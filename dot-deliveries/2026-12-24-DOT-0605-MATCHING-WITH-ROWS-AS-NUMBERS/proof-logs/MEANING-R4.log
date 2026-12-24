@@ -1,0 +1,1468 @@
+q0605/proof/PackedMeaning.lean:103:6: error: unsolved goals
+case pos.false.false.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.false.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.false.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 0 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.false.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.true.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.true.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.false.true.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 1 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some
+      (match rawLoop r G M A B i (used ||| 1 <<< m) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case pos.false.true.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.false.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.false.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.false.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 1 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some
+      (match rawLoop r G M A B i (used ||| 1 <<< m) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case pos.true.false.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.true.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.true.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.true.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 0 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case pos.true.true.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.false.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.false.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.false.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 1 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some
+      (match rawLoop r G M A B i (used ||| 1 <<< m) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case neg.true.false.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = false
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.true.false.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.true.false.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = false
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.true.true.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          ((program.value 0 [Value.case { name := "order", count := 3 } 0 Value.empty]).bind fun x =>
+                some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+            fun x =>
+            match x with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  some
+                    (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                    | true => Value.nat 1
+                    | false => Value.nat 0)
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true.true.true.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+hb : B.testBit m = true
+hm' : row.testBit m = true
+hu : used.testBit m = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+q0605/proof/PackedMeaning.lean:107:6: error: unsolved goals
+case pos.false
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : ¬m < r
+he : m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = false
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          some
+            (match rawLoop r G M A B i used with
+            | true => Value.nat 1
+            | false => Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some
+      (match rawLoop r G M A B i used with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case pos.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : ¬m < r
+he : m = r
+hs : row >>> r = 0
+hc : row &&& B = row
+ha : A.testBit i = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case neg.true
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : ¬m < r
+he : m = r
+hs : row >>> r = 0
+hc : ¬row &&& B = row
+ha : A.testBit i = true
+⊢ (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+    | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+q0605/proof/PackedMeaning.lean:110:6: error: unsolved goals
+case neg
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : ¬m < r
+he : ¬m = r
+⊢ row >>> r = 0 →
+    (A.testBit i = false → row &&& B = row) →
+      (match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+        | Value.case c' j v => if c' = { name := "order", count := 3 } then some (Value.nat 0) else some Value.none
+        | x => some Value.none) =
+        some (Value.nat 0)
+q0605/proof/PackedMeaning.lean:91:14: error: unsolved goals
+case succ.nat.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used n✝ : Nat
+hg : getV G i = Value.nat n✝
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ n✝ >>> r = 0 →
+    (A.testBit i = false → n✝ &&& B = n✝) →
+      (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+        | Value.case c' j v =>
+          if c' = { name := "order", count := 3 } then
+            if 1 = j then
+              match (primEvent PrimOp.compare (Value.tuple fields✝) (Value.nat r)).snd with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 0 = j then
+                    ((program.value 2 [Value.nat n✝, Value.tuple fields✝]).bind fun x =>
+                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((((program.value 2 [Value.nat used, Value.tuple fields✝]).bind fun x =>
+                                              some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                          fun v => some [v]).bind
+                                      (program.value 0)).bind
+                                  fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then
+                                    ((((((program.value 2 [Value.nat B, Value.tuple fields✝]).bind fun y =>
+                                                          some (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                  fun v => some [v]).bind
+                                              (program.value 0)).bind
+                                          fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                      fun x =>
+                                      match x with
+                                      | Value.case c' j v =>
+                                        if c' = { name := "order", count := 3 } then
+                                          if 1 = j then
+                                            program.value 3
+                                              [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                (primEvent PrimOp.bor (Value.nat used)
+                                                    (primEvent PrimOp.shl (Value.nat 1) (Value.tuple fields✝)).snd).snd]
+                                          else some (Value.nat 0)
+                                        else some Value.none
+                                      | x => some Value.none
+                                  else some (Value.nat 0)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else
+                    if 1 = j then
+                      if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                    else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+            else some (Value.nat 0)
+          else some Value.none
+        | x => some Value.none) =
+        some (Value.nat 0)
+
+case succ.nat.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used n✝ : Nat
+hg : getV G i = Value.nat n✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ n✝ >>> r = 0 →
+    (A.testBit i = false → n✝ &&& B = n✝) →
+      (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+        | Value.case c' j v =>
+          if c' = { name := "order", count := 3 } then
+            if 1 = j then
+              match (primEvent PrimOp.compare (Value.case choice✝ number✝ payload✝) (Value.nat r)).snd with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 0 = j then
+                    ((program.value 2 [Value.nat n✝, Value.case choice✝ number✝ payload✝]).bind fun x =>
+                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                      fun x =>
+                      match x with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          if 1 = j then
+                            (((((program.value 2 [Value.nat used, Value.case choice✝ number✝ payload✝]).bind fun x =>
+                                              some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                          fun v => some [v]).bind
+                                      (program.value 0)).bind
+                                  fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                              fun x =>
+                              match x with
+                              | Value.case c' j v =>
+                                if c' = { name := "order", count := 3 } then
+                                  if 1 = j then
+                                    ((((((program.value 2 [Value.nat B, Value.case choice✝ number✝ payload✝]).bind
+                                                          fun y =>
+                                                          some (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                  fun v => some [v]).bind
+                                              (program.value 0)).bind
+                                          fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                      fun x =>
+                                      match x with
+                                      | Value.case c' j v =>
+                                        if c' = { name := "order", count := 3 } then
+                                          if 1 = j then
+                                            program.value 3
+                                              [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                (primEvent PrimOp.bor (Value.nat used)
+                                                    (primEvent PrimOp.shl (Value.nat 1)
+                                                        (Value.case choice✝ number✝ payload✝)).snd).snd]
+                                          else some (Value.nat 0)
+                                        else some Value.none
+                                      | x => some Value.none
+                                  else some (Value.nat 0)
+                                else some Value.none
+                              | x => some Value.none
+                          else some (Value.nat 0)
+                        else some Value.none
+                      | x => some Value.none
+                  else
+                    if 1 = j then
+                      if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                    else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+            else some (Value.nat 0)
+          else some Value.none
+        | x => some Value.none) =
+        some (Value.nat 0)
+
+case succ.tuple.nat
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝ : List Value
+hg : getV G i = Value.tuple fields✝
+n✝ : Nat
+hm : getV M i = Value.nat n✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.tuple fields✝) (Value.nat B)).snd (Value.tuple fields✝) = true then
+            match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.nat n✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2 [Value.tuple fields✝, Value.nat n✝]).bind fun x =>
+                              some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                if used.testBit n✝ = false then
+                                  ((program.value 0
+                                            [Value.case { name := "order", count := 3 }
+                                                (if A.testBit i = B.testBit n✝ then 0 else 1) Value.empty]).bind
+                                        fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                    fun x =>
+                                    match x with
+                                    | Value.case c' j v =>
+                                      if c' = { name := "order", count := 3 } then
+                                        if 1 = j then some (flag (rawLoop r G M A B i (used ||| 1 <<< n✝)))
+                                        else some (Value.nat 0)
+                                      else some Value.none
+                                    | x => some Value.none
+                                else some (Value.nat 0)
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case succ.tuple.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝¹ : List Value
+hg : getV G i = Value.tuple fields✝¹
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.tuple fields✝¹) (Value.nat B)).snd (Value.tuple fields✝¹) = true then
+            match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.tuple fields✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2 [Value.tuple fields✝¹, Value.tuple fields✝]).bind fun x =>
+                              some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                (((((program.value 2 [Value.nat used, Value.tuple fields✝]).bind fun x =>
+                                                  some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                              fun v => some [v]).bind
+                                          (program.value 0)).bind
+                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                  fun x =>
+                                  match x with
+                                  | Value.case c' j v =>
+                                    if c' = { name := "order", count := 3 } then
+                                      if 1 = j then
+                                        ((((((program.value 2 [Value.nat B, Value.tuple fields✝]).bind fun y =>
+                                                              some
+                                                                (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                          fun x =>
+                                                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                      fun v => some [v]).bind
+                                                  (program.value 0)).bind
+                                              fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                          fun x =>
+                                          match x with
+                                          | Value.case c' j v =>
+                                            if c' = { name := "order", count := 3 } then
+                                              if 1 = j then
+                                                program.value 3
+                                                  [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                    (primEvent PrimOp.bor (Value.nat used)
+                                                        (primEvent PrimOp.shl (Value.nat 1)
+                                                            (Value.tuple fields✝)).snd).snd]
+                                              else some (Value.nat 0)
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.nat 0)
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case succ.tuple.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝ : List Value
+hg : getV G i = Value.tuple fields✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.tuple fields✝) (Value.nat B)).snd (Value.tuple fields✝) = true then
+            match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.case choice✝ number✝ payload✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2 [Value.tuple fields✝, Value.case choice✝ number✝ payload✝]).bind fun x =>
+                              some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                (((((program.value 2 [Value.nat used, Value.case choice✝ number✝ payload✝]).bind
+                                                  fun x => some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                              fun v => some [v]).bind
+                                          (program.value 0)).bind
+                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                  fun x =>
+                                  match x with
+                                  | Value.case c' j v =>
+                                    if c' = { name := "order", count := 3 } then
+                                      if 1 = j then
+                                        ((((((program.value 2 [Value.nat B, Value.case choice✝ number✝ payload✝]).bind
+                                                              fun y =>
+                                                              some
+                                                                (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                          fun x =>
+                                                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                      fun v => some [v]).bind
+                                                  (program.value 0)).bind
+                                              fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                          fun x =>
+                                          match x with
+                                          | Value.case c' j v =>
+                                            if c' = { name := "order", count := 3 } then
+                                              if 1 = j then
+                                                program.value 3
+                                                  [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                    (primEvent PrimOp.bor (Value.nat used)
+                                                        (primEvent PrimOp.shl (Value.nat 1)
+                                                            (Value.case choice✝ number✝ payload✝)).snd).snd]
+                                              else some (Value.nat 0)
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.nat 0)
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case succ.case.nat
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hg : getV G i = Value.case choice✝ number✝ payload✝
+n✝ : Nat
+hm : getV M i = Value.nat n✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.case choice✝ number✝ payload✝) (Value.nat B)).snd
+                    (Value.case choice✝ number✝ payload✝) =
+                  true then
+            match (primEvent PrimOp.compare (Value.nat 1) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.nat n✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2 [Value.case choice✝ number✝ payload✝, Value.nat n✝]).bind fun x =>
+                              some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                if used.testBit n✝ = false then
+                                  ((program.value 0
+                                            [Value.case { name := "order", count := 3 }
+                                                (if A.testBit i = B.testBit n✝ then 0 else 1) Value.empty]).bind
+                                        fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                    fun x =>
+                                    match x with
+                                    | Value.case c' j v =>
+                                      if c' = { name := "order", count := 3 } then
+                                        if 1 = j then some (flag (rawLoop r G M A B i (used ||| 1 <<< n✝)))
+                                        else some (Value.nat 0)
+                                      else some Value.none
+                                    | x => some Value.none
+                                else some (Value.nat 0)
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case succ.case.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hg : getV G i = Value.case choice✝ number✝ payload✝
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.case choice✝ number✝ payload✝) (Value.nat B)).snd
+                    (Value.case choice✝ number✝ payload✝) =
+                  true then
+            match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.tuple fields✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2 [Value.case choice✝ number✝ payload✝, Value.tuple fields✝]).bind fun x =>
+                              some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                (((((program.value 2 [Value.nat used, Value.tuple fields✝]).bind fun x =>
+                                                  some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                              fun v => some [v]).bind
+                                          (program.value 0)).bind
+                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                  fun x =>
+                                  match x with
+                                  | Value.case c' j v =>
+                                    if c' = { name := "order", count := 3 } then
+                                      if 1 = j then
+                                        ((((((program.value 2 [Value.nat B, Value.tuple fields✝]).bind fun y =>
+                                                              some
+                                                                (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                          fun x =>
+                                                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                      fun v => some [v]).bind
+                                                  (program.value 0)).bind
+                                              fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                          fun x =>
+                                          match x with
+                                          | Value.case c' j v =>
+                                            if c' = { name := "order", count := 3 } then
+                                              if 1 = j then
+                                                program.value 3
+                                                  [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                    (primEvent PrimOp.bor (Value.nat used)
+                                                        (primEvent PrimOp.shl (Value.nat 1)
+                                                            (Value.tuple fields✝)).snd).snd]
+                                              else some (Value.nat 0)
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.nat 0)
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)
+
+case succ.case.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+hg : getV G i = Value.case choice✝¹ number✝¹ payload✝¹
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ (match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        if 1 = j then
+          if
+              A.testBit i = false →
+                eqB (primEvent PrimOp.band (Value.case choice✝¹ number✝¹ payload✝¹) (Value.nat B)).snd
+                    (Value.case choice✝¹ number✝¹ payload✝¹) =
+                  true then
+            match (primEvent PrimOp.compare (Value.nat 0) (Value.nat 1)).snd with
+            | Value.case c' j v =>
+              if c' = { name := "order", count := 3 } then
+                if 1 = j then
+                  match (primEvent PrimOp.compare (Value.case choice✝ number✝ payload✝) (Value.nat r)).snd with
+                  | Value.case c' j v =>
+                    if c' = { name := "order", count := 3 } then
+                      if 0 = j then
+                        ((program.value 2
+                                  [Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝]).bind
+                              fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                          fun x =>
+                          match x with
+                          | Value.case c' j v =>
+                            if c' = { name := "order", count := 3 } then
+                              if 1 = j then
+                                (((((program.value 2 [Value.nat used, Value.case choice✝ number✝ payload✝]).bind
+                                                  fun x => some (primEvent PrimOp.compare x (Value.nat 0)).snd).bind
+                                              fun v => some [v]).bind
+                                          (program.value 0)).bind
+                                      fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                  fun x =>
+                                  match x with
+                                  | Value.case c' j v =>
+                                    if c' = { name := "order", count := 3 } then
+                                      if 1 = j then
+                                        ((((((program.value 2 [Value.nat B, Value.case choice✝ number✝ payload✝]).bind
+                                                              fun y =>
+                                                              some
+                                                                (primEvent PrimOp.bxor (flag (A.testBit i)) y).snd).bind
+                                                          fun x =>
+                                                          some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                                      fun v => some [v]).bind
+                                                  (program.value 0)).bind
+                                              fun x => some (primEvent PrimOp.compare x (Value.nat 1)).snd).bind
+                                          fun x =>
+                                          match x with
+                                          | Value.case c' j v =>
+                                            if c' = { name := "order", count := 3 } then
+                                              if 1 = j then
+                                                program.value 3
+                                                  [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i,
+                                                    (primEvent PrimOp.bor (Value.nat used)
+                                                        (primEvent PrimOp.shl (Value.nat 1)
+                                                            (Value.case choice✝ number✝ payload✝)).snd).snd]
+                                              else some (Value.nat 0)
+                                            else some Value.none
+                                          | x => some Value.none
+                                      else some (Value.nat 0)
+                                    else some Value.none
+                                  | x => some Value.none
+                              else some (Value.nat 0)
+                            else some Value.none
+                          | x => some Value.none
+                      else
+                        if 1 = j then
+                          if A.testBit i = false then some (flag (rawLoop r G M A B i used)) else some (Value.nat 0)
+                        else some (Value.nat 0)
+                    else some Value.none
+                  | x => some Value.none
+                else some (Value.nat 0)
+              else some Value.none
+            | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 0)

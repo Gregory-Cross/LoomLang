@@ -1,0 +1,2379 @@
+q0605/proof/PackedWhole.lean:57:108: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0605/proof/PackedWhole.lean:56:4: error: unsolved goals
+case pos.nat.nat.nat.nat.nat.nat
+n✝⁵ n✝⁴ n✝³ n✝² n✝¹ n✝ : Nat
+h : [Value.nat n✝⁵, Value.nat n✝², Value.nat n✝⁴, Value.nat n✝³, Value.nat n✝¹, Value.nat n✝].length = 6
+⊢ (match Value.none, Value.nat n✝⁵ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝¹ >>> n✝⁵ = 0 →
+      n✝ >>> n✝² = 0 →
+        (match rawLoop n✝² (Value.nat n✝⁴) (Value.nat n✝³) n✝¹ n✝ n✝⁵ 0 with
+          | true => Value.nat 1
+          | false => Value.nat 0) =
+          Value.nat 0
+
+case pos.nat.nat.nat.nat.nat.tuple
+n✝⁴ n✝³ n✝² n✝¹ n✝ : Nat
+fields✝ : List Value
+h : [Value.nat n✝⁴, Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.nat n✝, Value.tuple fields✝].length = 6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝⁴ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.nat n✝, Value.tuple fields✝, Value.nat n✝⁴, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.nat.case
+n✝⁴ n✝³ n✝² n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝⁴, Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝⁴ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.nat n✝, Value.case choice✝ number✝ payload✝,
+              Value.nat n✝⁴, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.tuple.nat
+n✝⁴ n✝³ n✝² n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h : [Value.nat n✝⁴, Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.tuple fields✝, Value.nat n✝].length = 6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.tuple fields✝, Value.nat n✝, Value.nat n✝⁴,
+              Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.tuple.tuple
+n✝³ n✝² n✝¹ n✝ : Nat
+fields✝¹ fields✝ : List Value
+h : [Value.nat n✝³, Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝].length = 6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝³,
+              Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.tuple.case
+n✝³ n✝² n✝¹ n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝ number✝ payload✝,
+              Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.case.nat
+n✝⁴ n✝³ n✝² n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝⁴, Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.case choice✝ number✝ payload✝,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.nat n✝³, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.nat n✝,
+              Value.nat n✝⁴, Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.case.tuple
+n✝³ n✝² n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝³, Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝,
+              Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.nat.nat.case.case
+n✝³ n✝² n✝¹ n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.nat.nat
+n✝⁴ n✝³ : Nat
+fields✝ : List Value
+n✝² n✝¹ n✝ : Nat
+h : [Value.nat n✝⁴, Value.nat n✝², Value.nat n✝³, Value.tuple fields✝, Value.nat n✝¹, Value.nat n✝].length = 6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝⁴ →
+      n✝¹ >>> n✝⁴ = 0 →
+        n✝ >>> n✝² = 0 →
+          (match rawLoop n✝² (Value.nat n✝³) (Value.tuple fields✝) n✝¹ n✝ n✝⁴ 0 with
+            | true => Value.nat 1
+            | false => Value.nat 0) =
+            Value.nat 0
+
+case pos.nat.nat.tuple.nat.nat.tuple
+n✝³ n✝² : Nat
+fields✝¹ : List Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h : [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝¹, Value.nat n✝, Value.tuple fields✝].length = 6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝³ →
+      n✝ >>> n✝³ = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝¹, Value.nat n✝, Value.tuple fields✝, Value.nat n✝³,
+                Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.nat.case
+n✝³ n✝² : Nat
+fields✝ : List Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝, Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝³ →
+      n✝ >>> n✝³ = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝, Value.nat n✝, Value.case choice✝ number✝ payload✝,
+                Value.nat n✝³, Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.tuple.nat
+n✝³ n✝² : Nat
+fields✝¹ : List Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h : [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝].length = 6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝³ →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝, Value.nat n✝³,
+                Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.tuple.tuple
+n✝² n✝¹ : Nat
+fields✝² : List Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝².length = n✝² →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.tuple.case
+n✝² n✝¹ : Nat
+fields✝¹ : List Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝² →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.case.nat
+n✝³ n✝² : Nat
+fields✝ : List Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝, Value.case choice✝ number✝ payload✝,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝³ →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.nat n✝², Value.tuple fields✝, Value.case choice✝ number✝ payload✝, Value.nat n✝,
+                Value.nat n✝³, Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.case.tuple
+n✝² n✝¹ : Nat
+fields✝¹ : List Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝² →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝,
+                Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.tuple.nat.case.case
+n✝² n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝² →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.case.nat.nat.nat
+n✝⁴ n✝³ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝² n✝¹ n✝ : Nat
+h :
+  [Value.nat n✝⁴, Value.nat n✝², Value.nat n✝³, Value.case choice✝ number✝ payload✝, Value.nat n✝¹,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝¹ >>> n✝⁴ = 0 →
+      n✝ >>> n✝² = 0 →
+        (match rawLoop n✝² (Value.nat n✝³) (Value.case choice✝ number✝ payload✝) n✝¹ n✝ n✝⁴ 0 with
+          | true => Value.nat 1
+          | false => Value.nat 0) =
+          Value.nat 0
+
+case pos.nat.nat.case.nat.nat.tuple
+n✝³ n✝² : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.nat n✝,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝³ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.nat n✝, Value.tuple fields✝,
+              Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.case.nat.nat.case
+n✝³ n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝³ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.nat n✝², Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.nat.case.nat.tuple.nat
+n✝³ n✝² : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.tuple fields✝,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.tuple fields✝, Value.nat n✝,
+              Value.nat n✝³, Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.nat.case.nat.tuple.tuple
+n✝² n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹,
+              Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.case.nat.tuple.case
+n✝² n✝¹ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.case.nat.case.nat
+n✝³ n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.nat n✝², Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.nat n✝², Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+              Value.nat n✝, Value.nat n✝³, Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.nat.case.nat.case.tuple
+n✝² n✝¹ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+              Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.nat.case.nat.case.case
+n✝² n✝¹ : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.nat n✝¹, Value.case choice✝² number✝² payload✝²,
+        Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.nat n✝¹, Value.case choice✝² number✝² payload✝²,
+              Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.nat.nat
+n✝⁴ : Nat
+fields✝ : List Value
+n✝³ n✝² n✝¹ n✝ : Nat
+h : [Value.nat n✝⁴, Value.nat n✝², Value.tuple fields✝, Value.nat n✝³, Value.nat n✝¹, Value.nat n✝].length = 6
+⊢ fields✝.length = n✝⁴ →
+    (match Value.none, Value.nat n✝⁴ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝¹ >>> n✝⁴ = 0 →
+        n✝ >>> n✝² = 0 →
+          (match rawLoop n✝² (Value.tuple fields✝) (Value.nat n✝³) n✝¹ n✝ n✝⁴ 0 with
+            | true => Value.nat 1
+            | false => Value.nat 0) =
+            Value.nat 0
+
+case pos.nat.tuple.nat.nat.nat.tuple
+n✝³ : Nat
+fields✝¹ : List Value
+n✝² n✝¹ n✝ : Nat
+fields✝ : List Value
+h : [Value.nat n✝³, Value.nat n✝¹, Value.tuple fields✝¹, Value.nat n✝², Value.nat n✝, Value.tuple fields✝].length = 6
+⊢ fields✝¹.length = n✝³ →
+    (match Value.none, Value.nat n✝³ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝³ = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.nat n✝², Value.nat n✝, Value.tuple fields✝, Value.nat n✝³,
+                Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.nat.case
+n✝³ : Nat
+fields✝ : List Value
+n✝² n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝², Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝.length = n✝³ →
+    (match Value.none, Value.nat n✝³ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝³ = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝², Value.nat n✝, Value.case choice✝ number✝ payload✝,
+                Value.nat n✝³, Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.tuple.nat
+n✝³ : Nat
+fields✝¹ : List Value
+n✝² n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h : [Value.nat n✝³, Value.nat n✝¹, Value.tuple fields✝¹, Value.nat n✝², Value.tuple fields✝, Value.nat n✝].length = 6
+⊢ fields✝¹.length = n✝³ →
+    (match Value.none, Value.nat n✝³ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.nat n✝², Value.tuple fields✝, Value.nat n✝, Value.nat n✝³,
+                Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.tuple.tuple
+n✝² : Nat
+fields✝² : List Value
+n✝¹ n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.tuple fields✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝].length =
+    6
+⊢ fields✝².length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.tuple.case
+n✝² : Nat
+fields✝¹ : List Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.tuple fields✝¹, Value.nat n✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝¹, Value.nat n✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.case.nat
+n✝³ : Nat
+fields✝ : List Value
+n✝² n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝², Value.case choice✝ number✝ payload✝,
+        Value.nat n✝].length =
+    6
+⊢ fields✝.length = n✝³ →
+    (match Value.none, Value.nat n✝³ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.nat n✝,
+                Value.nat n✝³, Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.case.tuple
+n✝² : Nat
+fields✝¹ : List Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.tuple fields✝¹, Value.nat n✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝¹, Value.nat n✝¹, Value.case choice✝ number✝ payload✝,
+                Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.nat.nat.case.case
+n✝² : Nat
+fields✝ : List Value
+n✝¹ n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.tuple fields✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.nat.nat
+n✝³ : Nat
+fields✝¹ fields✝ : List Value
+n✝² n✝¹ n✝ : Nat
+h : [Value.nat n✝³, Value.nat n✝², Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝¹, Value.nat n✝].length = 6
+⊢ (if fields✝¹.length = n✝³ then
+      if fields✝.length = n✝³ then
+        if n✝¹ >>> n✝³ = 0 then
+          if n✝ >>> n✝² = 0 then
+            some
+              (match rawLoop n✝² (Value.tuple fields✝¹) (Value.tuple fields✝) n✝¹ n✝ n✝³ 0 with
+              | true => Value.nat 1
+              | false => Value.nat 0)
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (match
+        decide (fields✝¹.length = n✝³) && decide (fields✝.length = n✝³) && decide (n✝¹ >>> n✝³ = 0) &&
+            decide (n✝ >>> n✝² = 0) &&
+          rawLoop n✝² (Value.tuple fields✝¹) (Value.tuple fields✝) n✝¹ n✝ n✝³ 0 with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.nat.tuple
+n✝² : Nat
+fields✝² fields✝¹ : List Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.nat n✝, Value.tuple fields✝].length =
+    6
+⊢ fields✝².length = n✝² →
+    fields✝¹.length = n✝² →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.nat n✝, Value.tuple fields✝,
+                Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.nat.case
+n✝² : Nat
+fields✝¹ fields✝ : List Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    fields✝.length = n✝² →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.tuple.nat
+n✝² : Nat
+fields✝² fields✝¹ : List Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝].length =
+    6
+⊢ fields✝².length = n✝² →
+    fields✝¹.length = n✝² →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝,
+                Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.tuple.tuple
+n✝¹ : Nat
+fields✝³ fields✝² : List Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝³, Value.tuple fields✝², Value.tuple fields✝¹,
+        Value.tuple fields✝].length =
+    6
+⊢ fields✝³.length = n✝¹ →
+    fields✝².length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝³, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.tuple.case
+n✝¹ : Nat
+fields✝² fields✝¹ : List Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝².length = n✝¹ →
+    fields✝¹.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝², Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.case.nat
+n✝² : Nat
+fields✝¹ fields✝ : List Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝, Value.case choice✝ number✝ payload✝,
+        Value.nat n✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    fields✝.length = n✝² →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.tuple fields✝, Value.case choice✝ number✝ payload✝,
+                Value.nat n✝, Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.case.tuple
+n✝¹ : Nat
+fields✝² fields✝¹ : List Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝², Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝].length =
+    6
+⊢ fields✝².length = n✝¹ →
+    fields✝¹.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝², Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝,
+                Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.tuple.nat.case.case
+n✝¹ : Nat
+fields✝¹ fields✝ : List Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝¹.length = n✝¹ →
+    fields✝.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.nat.nat
+n✝³ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝² n✝¹ n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝², Value.tuple fields✝, Value.case choice✝ number✝ payload✝, Value.nat n✝¹,
+        Value.nat n✝].length =
+    6
+⊢ fields✝.length = n✝³ →
+    (match Value.none, Value.nat n✝³ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝¹ >>> n✝³ = 0 →
+        n✝ >>> n✝² = 0 →
+          (match rawLoop n✝² (Value.tuple fields✝) (Value.case choice✝ number✝ payload✝) n✝¹ n✝ n✝³ 0 with
+            | true => Value.nat 1
+            | false => Value.nat 0) =
+            Value.nat 0
+
+case pos.nat.tuple.case.nat.nat.tuple
+n✝² : Nat
+fields✝¹ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝,
+        Value.tuple fields✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝,
+                Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.nat.case
+n✝² : Nat
+fields✝ : List Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.tuple.nat
+n✝² : Nat
+fields✝¹ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝,
+        Value.nat n✝].length =
+    6
+⊢ fields✝¹.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝,
+                Value.nat n✝, Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.tuple.tuple
+n✝¹ : Nat
+fields✝² : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝², Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹,
+        Value.tuple fields✝].length =
+    6
+⊢ fields✝².length = n✝¹ →
+    (match Value.none, Value.nat n✝¹ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝², Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹,
+                Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.tuple.case
+n✝¹ : Nat
+fields✝¹ : List Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝¹.length = n✝¹ →
+    (match Value.none, Value.nat n✝¹ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.case.nat
+n✝² : Nat
+fields✝ : List Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.nat n✝].length =
+    6
+⊢ fields✝.length = n✝² →
+    (match Value.none, Value.nat n✝² with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.tuple fields✝, Value.case choice✝¹ number✝¹ payload✝¹,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝, Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.case.tuple
+n✝¹ : Nat
+fields✝¹ : List Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length =
+    6
+⊢ fields✝¹.length = n✝¹ →
+    (match Value.none, Value.nat n✝¹ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝¹, Value.case choice✝¹ number✝¹ payload✝¹,
+                Value.case choice✝ number✝ payload✝, Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.tuple.case.nat.case.case
+n✝¹ : Nat
+fields✝ : List Value
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.tuple fields✝, Value.case choice✝² number✝² payload✝²,
+        Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ fields✝.length = n✝¹ →
+    (match Value.none, Value.nat n✝¹ with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.tuple fields✝, Value.case choice✝² number✝² payload✝²,
+                Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.nat.nat.nat.nat
+n✝⁴ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝³ n✝² n✝¹ n✝ : Nat
+h :
+  [Value.nat n✝⁴, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.nat n✝³, Value.nat n✝¹,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝⁴ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝¹ >>> n✝⁴ = 0 →
+      n✝ >>> n✝² = 0 →
+        (match rawLoop n✝² (Value.case choice✝ number✝ payload✝) (Value.nat n✝³) n✝¹ n✝ n✝⁴ 0 with
+          | true => Value.nat 1
+          | false => Value.nat 0) =
+          Value.nat 0
+
+case pos.nat.case.nat.nat.nat.tuple
+n✝³ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝² n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat n✝,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝³ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat n✝, Value.tuple fields✝,
+              Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.nat.nat.nat.case
+n✝³ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝² n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝², Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝³ = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝², Value.nat n✝,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝³, Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.nat.nat.tuple.nat
+n✝³ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝² n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.tuple fields✝,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.tuple fields✝, Value.nat n✝,
+              Value.nat n✝³, Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.case.nat.nat.tuple.tuple
+n✝² : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.tuple fields✝¹,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.tuple fields✝¹,
+              Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.nat.nat.tuple.case
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝¹, Value.tuple fields✝,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.nat.nat.case.nat
+n✝³ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝² n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝²,
+        Value.case choice✝ number✝ payload✝, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝², Value.case choice✝ number✝ payload✝,
+              Value.nat n✝, Value.nat n✝³, Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.case.nat.nat.case.tuple
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝¹,
+        Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.nat n✝¹, Value.case choice✝ number✝ payload✝,
+              Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.nat.nat.case.case
+n✝² : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+n✝¹ n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.nat n✝¹,
+        Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.nat n✝¹,
+              Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.nat.nat
+n✝³ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+n✝² n✝¹ n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝², Value.case choice✝ number✝ payload✝, Value.tuple fields✝, Value.nat n✝¹,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝³ →
+      n✝¹ >>> n✝³ = 0 →
+        n✝ >>> n✝² = 0 →
+          (match rawLoop n✝² (Value.case choice✝ number✝ payload✝) (Value.tuple fields✝) n✝¹ n✝ n✝³ 0 with
+            | true => Value.nat 1
+            | false => Value.nat 0) =
+            Value.nat 0
+
+case pos.nat.case.tuple.nat.nat.tuple
+n✝² : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝¹ : List Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹, Value.nat n✝,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝² →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹, Value.nat n✝,
+                Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.nat.case
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+fields✝ : List Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝, Value.nat n✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝² →
+      n✝ >>> n✝² = 0 →
+        (if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝, Value.nat n✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+          else some (Value.nat 0)) =
+          some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.tuple.nat
+n✝² : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝¹ : List Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹, Value.tuple fields✝,
+        Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝² →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.case choice✝ number✝ payload✝, Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.nat n✝, Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.tuple.tuple
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝² : List Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.tuple fields✝², Value.tuple fields✝¹,
+        Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝².length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.tuple fields✝², Value.tuple fields✝¹,
+                Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.tuple.case
+n✝¹ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+fields✝¹ : List Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.case.nat
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+fields✝ : List Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+        Value.case choice✝ number✝ payload✝, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝² →
+      (match Value.none, Value.nat 0 with
+          | Value.nat a, Value.nat b => a == b
+          | x, x_1 => false) =
+          true →
+        n✝ >>> n✝¹ = 0 →
+          program.value 3
+              [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝,
+                Value.case choice✝ number✝ payload✝, Value.nat n✝, Value.nat n✝², Value.nat 0] =
+            some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.case.tuple
+n✝¹ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+fields✝¹ : List Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝¹,
+        Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝¹.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.tuple fields✝¹,
+                Value.case choice✝ number✝ payload✝, Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.tuple.nat.case.case
+n✝¹ : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+fields✝ : List Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.tuple fields✝,
+        Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    fields✝.length = n✝¹ →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          if
+              (match Value.none, Value.nat 0 with
+                | Value.nat a, Value.nat b => a == b
+                | x, x_1 => false) =
+                true then
+            program.value 3
+              [Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.tuple fields✝,
+                Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+          else some (Value.nat 0)
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.case.nat.nat.nat
+n✝³ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝² n✝¹ n✝ : Nat
+h :
+  [Value.nat n✝³, Value.nat n✝², Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+        Value.nat n✝¹, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝³ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝¹ >>> n✝³ = 0 →
+      n✝ >>> n✝² = 0 →
+        (match
+            rawLoop n✝² (Value.case choice✝¹ number✝¹ payload✝¹) (Value.case choice✝ number✝ payload✝) n✝¹ n✝ n✝³ 0 with
+          | true => Value.nat 1
+          | false => Value.nat 0) =
+          Value.nat 0
+
+case pos.nat.case.case.nat.nat.tuple
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ n✝ : Nat
+fields✝ : List Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+        Value.nat n✝, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝² = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝,
+              Value.tuple fields✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.case.nat.nat.case
+n✝² : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.nat n✝, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    n✝ >>> n✝² = 0 →
+      (if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝¹, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+              Value.nat n✝, Value.case choice✝ number✝ payload✝, Value.nat n✝², Value.nat 0]
+        else some (Value.nat 0)) =
+        some (Value.nat 0)
+
+case pos.nat.case.case.nat.tuple.nat
+n✝² : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝¹ : Nat
+fields✝ : List Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+              Value.tuple fields✝, Value.nat n✝, Value.nat n✝², Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.case.case.nat.tuple.tuple
+n✝¹ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+fields✝¹ fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+        Value.tuple fields✝¹, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝,
+              Value.tuple fields✝¹, Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.case.nat.tuple.case
+n✝¹ : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+fields✝ : List Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.tuple fields✝, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+              Value.tuple fields✝, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.case.nat.case.nat
+n✝² : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝¹ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+n✝ : Nat
+h :
+  [Value.nat n✝², Value.nat n✝¹, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.nat n✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝² with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (match Value.none, Value.nat 0 with
+        | Value.nat a, Value.nat b => a == b
+        | x, x_1 => false) =
+        true →
+      n✝ >>> n✝¹ = 0 →
+        program.value 3
+            [Value.nat n✝¹, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+              Value.case choice✝ number✝ payload✝, Value.nat n✝, Value.nat n✝², Value.nat 0] =
+          some (Value.nat 0)
+
+case pos.nat.case.case.nat.case.tuple
+n✝¹ : Nat
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+n✝ : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+fields✝ : List Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+        Value.case choice✝ number✝ payload✝, Value.tuple fields✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝² number✝² payload✝², Value.case choice✝¹ number✝¹ payload✝¹,
+              Value.case choice✝ number✝ payload✝, Value.tuple fields✝, Value.nat n✝¹, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+
+case pos.nat.case.case.nat.case.case
+n✝¹ : Nat
+choice✝³ : Choice
+number✝³ : Nat
+payload✝³ : Value
+choice✝² : Choice
+number✝² : Nat
+payload✝² : Value
+n✝ : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+h :
+  [Value.nat n✝¹, Value.nat n✝, Value.case choice✝³ number✝³ payload✝³, Value.case choice✝² number✝² payload✝²,
+        Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝].length =
+    6
+⊢ (match Value.none, Value.nat n✝¹ with
+      | Value.nat a, Value.nat b => a == b
+      | x, x_1 => false) =
+      true →
+    (if
+          (match Value.none, Value.nat 0 with
+            | Value.nat a, Value.nat b => a == b
+            | x, x_1 => false) =
+            true then
+        if
+            (match Value.none, Value.nat 0 with
+              | Value.nat a, Value.nat b => a == b
+              | x, x_1 => false) =
+              true then
+          program.value 3
+            [Value.nat n✝, Value.case choice✝³ number✝³ payload✝³, Value.case choice✝² number✝² payload✝²,
+              Value.case choice✝¹ number✝¹ payload✝¹, Value.case choice✝ number✝ payload✝, Value.nat n✝¹, Value.nat 0]
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+      some (Value.nat 0)
+'LoomE4.PackedShelf.loop_mean' depends on axioms: [propext, Classical.choice, Quot.sound]

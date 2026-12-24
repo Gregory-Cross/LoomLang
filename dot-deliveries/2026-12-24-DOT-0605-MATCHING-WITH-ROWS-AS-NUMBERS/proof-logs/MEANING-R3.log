@@ -1,0 +1,263 @@
+q0605/proof/PackedMeaning.lean:96:23: error: unsolved goals
+case pos
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : m = r
+⊢ (if row >>> r = 0 then
+      if A.testBit i = false → row &&& B = row then
+        if A.testBit i = false then
+          some
+            (match rawLoop r G M A B i used with
+            | true => Value.nat 1
+            | false => Value.nat 0)
+        else some (Value.nat 0)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (match
+        decide (row >>> r = 0) && (A.testBit i || decide (row &&& B = row)) &&
+          (!A.testBit i && rawLoop r G M A B i used) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case neg
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : m < r
+he : ¬m = r
+⊢ (if row >>> r = 0 then
+      if A.testBit i = false → row &&& B = row then
+        if row.testBit m = true then
+          if used.testBit m = false then
+            ((program.value 0
+                      [Value.case { name := "order", count := 3 } (if A.testBit i = B.testBit m then 0 else 1)
+                          Value.empty]).bind
+                  fun x =>
+                  some
+                    (match PrimOp.compare, x, Value.nat 1 with
+                      | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                      | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                      | PrimOp.compare, Value.nat x, Value.nat y =>
+                        (compareQuote x y,
+                          Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                            Value.empty)
+                      | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                      | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                      | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                      | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                      | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                      | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                      | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                      | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                      | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                      | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                      | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                      | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                      | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                      | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                      | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                      | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                      | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd).bind
+              fun x =>
+              match x with
+              | Value.case c' j v =>
+                if c' = { name := "order", count := 3 } then
+                  if 1 = j then
+                    some
+                      (match rawLoop r G M A B i (used ||| 1 <<< m) with
+                      | true => Value.nat 1
+                      | false => Value.nat 0)
+                  else some (Value.nat 0)
+                else some Value.none
+              | x => some Value.none
+          else some (Value.nat 0)
+        else some (Value.nat 0)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (match
+        decide (row >>> r = 0) && (A.testBit i || decide (row &&& B = row)) &&
+          (row.testBit m && !used.testBit m && !decide (A.testBit i = B.testBit m) &&
+            rawLoop r G M A B i (used ||| 1 <<< m)) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+
+case pos
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used row : Nat
+hg : getV G i = Value.nat row
+m : Nat
+hm : getV M i = Value.nat m
+hl : ¬m < r
+he : m = r
+⊢ (if row >>> r = 0 then
+      if A.testBit i = false → row &&& B = row then
+        if A.testBit i = false then
+          some
+            (match rawLoop r G M A B i used with
+            | true => Value.nat 1
+            | false => Value.nat 0)
+        else some (Value.nat 0)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (match
+        decide (row >>> r = 0) && (A.testBit i || decide (row &&& B = row)) &&
+          (!A.testBit i && rawLoop r G M A B i used) with
+      | true => Value.nat 1
+      | false => Value.nat 0)
+q0605/proof/PackedMeaning.lean:88:14: error: unsolved goals
+case succ.nat.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used n✝ : Nat
+hg : getV G i = Value.nat n✝
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ Value.nat 0 = flag false
+
+case succ.nat.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used n✝ : Nat
+hg : getV G i = Value.nat n✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ Value.nat 0 = flag false
+
+case succ.tuple.nat
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝ : List Value
+hg : getV G i = Value.tuple fields✝
+n✝ : Nat
+hm : getV M i = Value.nat n✝
+⊢ Value.nat 0 = flag false
+
+case succ.tuple.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝¹ : List Value
+hg : getV G i = Value.tuple fields✝¹
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ Value.nat 0 = flag false
+
+case succ.tuple.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+fields✝ : List Value
+hg : getV G i = Value.tuple fields✝
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ Value.nat 0 = flag false
+
+case succ.case.nat
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hg : getV G i = Value.case choice✝ number✝ payload✝
+n✝ : Nat
+hm : getV M i = Value.nat n✝
+⊢ Value.nat 0 = flag false
+
+case succ.case.tuple
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hg : getV G i = Value.case choice✝ number✝ payload✝
+fields✝ : List Value
+hm : getV M i = Value.tuple fields✝
+⊢ Value.nat 0 = flag false
+
+case succ.case.case
+r : Nat
+G M : Value
+A B i : Nat
+ih :
+  ∀ (used : Nat),
+    program.value 3 [Value.nat r, G, M, Value.nat A, Value.nat B, Value.nat i, Value.nat used] =
+      some (flag (rawLoop r G M A B i used))
+used : Nat
+choice✝¹ : Choice
+number✝¹ : Nat
+payload✝¹ : Value
+hg : getV G i = Value.case choice✝¹ number✝¹ payload✝¹
+choice✝ : Choice
+number✝ : Nat
+payload✝ : Value
+hm : getV M i = Value.case choice✝ number✝ payload✝
+⊢ Value.nat 0 = flag false

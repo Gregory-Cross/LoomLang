@@ -1,0 +1,6 @@
+Four isolated actual packed source mutations (all in loop, not four different definitions), before these launches. Frozen program SHA f374a493b1aa30c1f1d975b8917589059bccd057c14ccc45d5680f619c8a4f4b.
+1. loop.s30 shr→and: skip effective high-bit guard on row=17 for l1,r4,M0,A1,B0. Packed input [1,4,[17],[0],1,0]; healthy0 (row too long), mutant1 since row&4=0, cover left valid and matched edge0 exists.
+2. loop.s61 local loop.s18 (m)→local loop.s10 (i): check wrong membership index. [1,2,[1],[1],1,0]; healthy0 (selected edge 1 absent), mutant1 (bit0 exists).
+3. loop.s68 local loop.used→local loop.A: wrong uniqueness bitset. [2,1,[1,1],[0,0],0,1]; healthy0 duplicate right, mutant1 (A always zero, B hits both, used final contains B).
+4. loop.s103 literal n0→n1: unmatched covered left accepted. [1,0,[0],[0],1,0]; healthy0, mutant1.
+Each exact single written row changed; no orphan sites. Four malformed packed controls separately frozen: high row [1,4,[17],[0],1,0]; M outside [1,4,[1],[5],1,0]; A high bit [1,4,[1],[0],3,0]; B high bit [1,4,[1],[0],1,16]. All healthy0. Controls 1/2/3/4 mutant inputs are additionally mathematical or representation faults. Existing comparable wrong controls four graph/certs in PANEL.jsonl. Same source binary and caps, no tuning.
