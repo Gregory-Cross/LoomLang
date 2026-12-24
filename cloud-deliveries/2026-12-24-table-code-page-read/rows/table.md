@@ -12,3 +12,10 @@
 | drawn, 32x4 | 11 | 152,419/10,178 | 148,067/9,634 | -2.9 % | 131,756/17,913 | -13.6 % |
 | drawn, 32x6 | 9 | 498,303/33,495 | 481,407/31,383 | -3.4 % | 354,394/50,152 | -28.9 % |
 | drawn, 64x4 | 27 | 316,469/22,148 | 307,765/21,060 | -2.8 % | 459,262/75,720 | +45.1 % |
+
+answers of the new program against counting: {'no right': 528, 'yes right': 116}
+a 2 in a row: truth.0(⟨⟩)
+a short row: truth.0(⟨⟩)
+no matrix: option.0(⟨⟩)
+d a tuple: option.0(⟨⟩)
+four fields: truth.0(⟨⟩)
