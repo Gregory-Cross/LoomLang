@@ -4,6 +4,8 @@ Loom was built by one person directing a team of AI agents. No human wrote the c
 
 The folder `playground/` is an exception. It came later, as an outside contribution by SpysyWeeb on GitHub, and this page does not describe how it was made.
 
+Another outside contribution, by nnevess on GitHub, is an evaluator of edition 3 written with Claude Code from the pages alone, in `contrib/evaluator-rust/`. On the way nnevess found places in the pages that can be read in two ways, and edition 4 settles them. Thank you.
+
 ## The numbers
 
 Counted from the work folders on 2026-12-12:
