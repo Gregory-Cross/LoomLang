@@ -1,0 +1,145 @@
+Proved04.lean:40:3: error: `simp` made no progress
+vs : List Value
+v : Value
+rest : List Value
+ih :
+  ∀ (pre : List Value),
+    vs = pre ++ rest →
+      Computes program [Value.tuple vs, Value.nat pre.length] body_walk (sumFields rest)
+        (suffixPrice vs pre.length rest)
+pre : List Value
+h : vs = pre ++ v :: rest
+hl : pre.length < vs.length
+hg : vs[pre.length]? = some v
+hn : vs = pre ++ [v] ++ rest
+ht :
+  Computes program [Value.tuple vs, Value.nat (pre.length + 1)] body_walk (sumFields rest)
+    (suffixPrice vs (pre.length + 1) rest)
+hc :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.get { definition := "walk", occurrence := "field" } (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+      (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+    v (localQuote.price + localQuote.price + (getEvent (Value.tuple vs) (Value.nat pre.length)).fst.price)
+hi :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+      (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+      (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1)))
+    (Value.nat (pre.length + 1)) (localQuote.price + literalQuote.price + (addQuote pre.length 1).price)
+⊢ Site
+
+vs : List Value
+v : Value
+rest : List Value
+ih :
+  ∀ (pre : List Value),
+    vs = pre ++ rest →
+      Computes program [Value.tuple vs, Value.nat pre.length] body_walk (sumFields rest)
+        (suffixPrice vs pre.length rest)
+pre : List Value
+h : vs = pre ++ v :: rest
+hl : pre.length < vs.length
+hg : vs[pre.length]? = some v
+hn : vs = pre ++ [v] ++ rest
+ht :
+  Computes program [Value.tuple vs, Value.nat (pre.length + 1)] body_walk (sumFields rest)
+    (suffixPrice vs (pre.length + 1) rest)
+hc :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.get { definition := "walk", occurrence := "field" } (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+      (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+    v (localQuote.price + localQuote.price + (getEvent (Value.tuple vs) (Value.nat pre.length)).fst.price)
+hi :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+      (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+      (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1)))
+    (Value.nat (pre.length + 1)) (localQuote.price + literalQuote.price + (addQuote pre.length 1).price)
+⊢ Site
+
+vs : List Value
+v : Value
+rest : List Value
+ih :
+  ∀ (pre : List Value),
+    vs = pre ++ rest →
+      Computes program [Value.tuple vs, Value.nat pre.length] body_walk (sumFields rest)
+        (suffixPrice vs pre.length rest)
+pre : List Value
+h : vs = pre ++ v :: rest
+hl : pre.length < vs.length
+hg : vs[pre.length]? = some v
+hn : vs = pre ++ [v] ++ rest
+ht :
+  Computes program [Value.tuple vs, Value.nat (pre.length + 1)] body_walk (sumFields rest)
+    (suffixPrice vs (pre.length + 1) rest)
+hc :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.get { definition := "walk", occurrence := "field" } (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+      (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+    v (localQuote.price + localQuote.price + (getEvent (Value.tuple vs) (Value.nat pre.length)).fst.price)
+hi :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+      (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+      (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1)))
+    (Value.nat (pre.length + 1)) (localQuote.price + literalQuote.price + (addQuote pre.length 1).price)
+⊢ Site
+
+vs : List Value
+v : Value
+rest : List Value
+ih :
+  ∀ (pre : List Value),
+    vs = pre ++ rest →
+      Computes program [Value.tuple vs, Value.nat pre.length] body_walk (sumFields rest)
+        (suffixPrice vs pre.length rest)
+pre : List Value
+h : vs = pre ++ v :: rest
+hl : pre.length < vs.length
+hg : vs[pre.length]? = some v
+hn : vs = pre ++ [v] ++ rest
+ht :
+  Computes program [Value.tuple vs, Value.nat (pre.length + 1)] body_walk (sumFields rest)
+    (suffixPrice vs (pre.length + 1) rest)
+hc :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.get { definition := "walk", occurrence := "field" } (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+      (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+    v (localQuote.price + localQuote.price + (getEvent (Value.tuple vs) (Value.nat pre.length)).fst.price)
+hi :
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+      (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+      (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1)))
+    (Value.nat (pre.length + 1)) (localQuote.price + literalQuote.price + (addQuote pre.length 1).price)
+⊢ analyse [Value.tuple vs, Value.nat pre.length] order
+      [(1, Expr.lit { definition := "walk", occurrence := "done" } (Value.nat 0))]
+      (some
+        (Expr.prim { definition := "walk", occurrence := "step" } PrimOp.add
+          (Expr.get { definition := "walk", occurrence := "field" }
+            (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+            (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+          (Expr.call { definition := "walk", occurrence := "tail" } 1
+            [Expr.loc { definition := "walk", occurrence := "t3" } 0,
+              Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+                (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+                (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1))])))
+      (primEvent PrimOp.compare (Value.nat pre.length) (lengthEvent (Value.tuple vs)).snd).snd =
+    some
+      (Control.eval [Value.tuple vs, Value.nat pre.length]
+        (Expr.prim ?m.303 PrimOp.add
+          (Expr.get { definition := "walk", occurrence := "field" }
+            (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+            (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+          (Expr.call ?m.312 1
+            [Expr.loc ?m.331 0,
+              Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+                (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+                (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1))])))
+'LoomE4.First04.walk_compute' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.First04.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.633s
+user	0m1.232s
+sys	0m0.399s

@@ -1,0 +1,120 @@
+Proved02.lean:14:90: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  0 ≤ a ≤ 5
+where
+ a := ↑n
+ b := ↑?m.65
+ c := ↑?m.66
+Proved02.lean:14:1: error: unsolved goals
+case pos
+n : Nat
+h : n < 6
+⊢ 6 = max n 6
+Proved02.lean:17:93: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  a ≥ 7
+where
+ a := ↑n
+ b := ↑?m.87
+ c := ↑?m.86
+Proved02.lean:17:3: error: unsolved goals
+case neg
+n : Nat
+h : ¬n < 6
+e : ¬n = 6
+⊢ n = max n 6
+Proved02.lean:31:77: error: unsolved goals
+n : Nat
+hc :
+  Computes program [Value.nat n]
+    (Expr.prim { definition := "main", occurrence := "test" } PrimOp.compare
+      (Expr.loc { definition := "main", occurrence := "a" } 0)
+      (Expr.lit { definition := "main", occurrence := "b" } (Value.nat 6)))
+    (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price)
+h : n < 6
+⊢ (match findArm 0 [(0, Expr.lit { definition := "main", occurrence := "low" } (Value.nat 6))],
+      some (Expr.loc { definition := "main", occurrence := "rest" } 0) with
+    | some e, x => some (Control.eval [Value.empty, Value.nat n] e)
+    | none, some e => some (Control.eval [Value.nat n] e)
+    | none, none => none) =
+    some
+      (Control.eval [Value.tuple [], Value.nat n]
+        (Expr.lit { definition := "main", occurrence := "low" } (Value.nat 6)))
+Proved02.lean:33:58: error(lean.unknownIdentifier): Unknown constant `LoomE4.Pair.add_assoc`
+Proved02.lean:33:5: error: Type mismatch: After simplification, term
+  hh
+ has type
+  Returns program (Value.nat n) (Value.nat 6)
+    (entryQuote.price +
+      (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price +
+        literalQuote.price))
+but is expected to have type
+  Returns program (Value.nat n) (Value.nat 6)
+    ({ W := 3, C := 0 } + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price + { W := 1, C := 0 })
+Proved02.lean:35:61: error: unsolved goals
+case pos
+n : Nat
+hc :
+  Computes program [Value.nat n]
+    (Expr.prim { definition := "main", occurrence := "test" } PrimOp.compare
+      (Expr.loc { definition := "main", occurrence := "a" } 0)
+      (Expr.lit { definition := "main", occurrence := "b" } (Value.nat 6)))
+    (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price)
+h : ¬n < 6
+e : n = 6
+⊢ (match findArm 1 [(0, Expr.lit { definition := "main", occurrence := "low" } (Value.nat 6))],
+      some (Expr.loc { definition := "main", occurrence := "rest" } 0) with
+    | some e, x => some (Control.eval [Value.empty, Value.nat 6] e)
+    | none, some e => some (Control.eval [Value.nat 6] e)
+    | none, none => none) =
+    some (Control.eval [Value.nat 6] (Expr.loc { definition := "main", occurrence := "rest" } 0))
+
+case neg
+n : Nat
+hc :
+  Computes program [Value.nat n]
+    (Expr.prim { definition := "main", occurrence := "test" } PrimOp.compare
+      (Expr.loc { definition := "main", occurrence := "a" } 0)
+      (Expr.lit { definition := "main", occurrence := "b" } (Value.nat 6)))
+    (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).snd
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price)
+h : ¬n < 6
+e : ¬n = 6
+⊢ (match findArm 2 [(0, Expr.lit { definition := "main", occurrence := "low" } (Value.nat 6))],
+      some (Expr.loc { definition := "main", occurrence := "rest" } 0) with
+    | some e, x => some (Control.eval [Value.empty, Value.nat n] e)
+    | none, some e => some (Control.eval [Value.nat n] e)
+    | none, none => none) =
+    some (Control.eval [Value.nat n] (Expr.loc { definition := "main", occurrence := "rest" } 0))
+Proved02.lean:38:56: error(lean.unknownIdentifier): Unknown constant `LoomE4.Pair.add_assoc`
+Proved02.lean:38:5: error: Type mismatch: After simplification, term
+  hh
+ has type
+  Returns program (Value.nat n) (Value.nat n)
+    (entryQuote.price +
+      (localQuote.price + literalQuote.price + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price +
+        localQuote.price))
+but is expected to have type
+  Returns program (Value.nat n) (Value.nat n)
+    ({ W := 3, C := 0 } + (primEvent PrimOp.compare (Value.nat n) (Value.nat 6)).fst.price + { W := 1, C := 0 })
+Proved02.lean:31:120: warning: This simp argument is unused:
+  evArms
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, h, order, analyse]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.First02.answer_run' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.First02.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.237s
+user	0m1.841s
+sys	0m0.402s

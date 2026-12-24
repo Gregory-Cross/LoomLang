@@ -1,0 +1,53 @@
+Audit617.lean:12:80: error: Type mismatch
+  First01.answer_run h hr
+has type
+  v = First01.answer x
+but is expected to have type
+  v =
+    match x, h with
+    | Value.nat n, h => Value.nat (n + 2)
+    | x, h => Value.case { name := "option", count := 2 } 0 (Value.tuple [])
+Audit617.lean:13:76: error: unexpected token '('; expected ')', ',' or ':'
+Audit617.lean:17:1: error: Tactic `rfl` failed: The left-hand side
+  (First01.price (Value.nat n)).C
+is not definitionally equal to the right-hand side
+  bits (n + 2)
+
+n : Nat
+⊢ (First01.price (Value.nat n)).C = bits (n + 2)
+Audit617.lean:20:31: error: unexpected token '('; expected ')', ',' or ':'
+Audit617.lean:29:31: error: unexpected token '('; expected ')', ',' or ':'
+Audit617.lean:41:91: error: Type mismatch
+  First05.answer_run h hr
+has type
+  v = First05.answer x
+but is expected to have type
+  v =
+    match x, h with
+    | Value.case c j p, h => if c = { name := "option", count := 2 } ∧ j = 1 then p else Value.nat 0
+    | x, h => Value.nat 0
+Audit617.lean:44:79: error: failed to synthesize
+  Decidable (First01.answer (Value.nat 3) = Value.nat 5 ∧ First01.price (Value.nat 3) = { W := 32, C := 3 })
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Audit617.lean:45:79: error: failed to synthesize
+  Decidable (First02.answer (Value.nat 3) = Value.nat 6 ∧ First02.price (Value.nat 3) = { W := 29, C := 2 })
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Audit617.lean:46:79: error: failed to synthesize
+  Decidable (First02.answer (Value.nat 9) = Value.nat 9 ∧ First02.price (Value.nat 9) = { W := 35, C := 2 })
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Audit617.lean:47:79: error: failed to synthesize
+  Decidable (First03.answer (Value.nat 0) = Value.nat 0 ∧ First03.price (Value.nat 0) = { W := 30, C := 2 })
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Audit617.lean:48:81: error: failed to synthesize
+  Decidable (First03.answer (Value.nat 3) = Value.nat 6 ∧ First03.price (Value.nat 3) = { W := 276, C := 18 })
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+audited theorems: 1528; only [propext, Classical.choice, Quot.sound]
+
+real	0m6.147s
+user	0m5.722s
+sys	0m0.425s

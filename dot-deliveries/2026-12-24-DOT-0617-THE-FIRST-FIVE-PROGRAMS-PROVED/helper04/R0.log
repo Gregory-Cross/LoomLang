@@ -1,0 +1,27 @@
+Proved04.lean:27:3: error: `simp` made no progress
+Proved04.lean:29:45: error: No goals to be solved
+Proved04.lean:37:5: error: Type mismatch
+  computes_prim (computes_loc ?m.229) computes_lit
+has type
+  Computes ?m.230 ?m.231 (Expr.prim ?m.214 ?m.215 (Expr.loc ?m.224 ?m.225) (Expr.lit ?m.232 ?m.233))
+    (primEvent ?m.215 ?m.226 ?m.233).snd
+    (localQuote.price + literalQuote.price + (primEvent ?m.215 ?m.226 ?m.233).fst.price)
+but is expected to have type
+  Computes program [Value.tuple vs, Value.nat pre.length]
+    (Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+      (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+      (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1)))
+    (Value.nat (pre.length + 1)) (localQuote.price + literalQuote.price + (addQuote pre.length 1).price)
+Proved04.lean:30:46: warning: This simp argument is unused:
+  List.getElem?_append_right
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, show pre.length - pre.length = 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.First04.walk_compute' depends on axioms: [propext, sorryAx]
+'LoomE4.First04.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m2.326s
+user	0m1.896s
+sys	0m0.424s

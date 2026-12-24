@@ -1,0 +1,44 @@
+Proved03.lean:18:63: warning: This simp argument is unused:
+  Nat.succ_ne_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [body_sum, ev, evs, evArms, evElse, primEvent, orderOf, order, total, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proved03.lean:48:191: error: unexpected token ')'; expected ':=' or '|'
+Proved03.lean:43:83: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.153 = ?m.153
+but is expected to have type
+  analyse [Value.nat 0] order [(1, Expr.lit { definition := "sum", occurrence := "done" } (Value.nat 0))]
+      (some
+        (Expr.prim { definition := "sum", occurrence := "step" } PrimOp.add
+          (Expr.loc { definition := "sum", occurrence := "head" } 0)
+          (Expr.call { definition := "sum", occurrence := "tail" } 1
+            [Expr.prim { definition := "sum", occurrence := "dec" } PrimOp.sub
+                (Expr.loc { definition := "sum", occurrence := "n2" } 0)
+                (Expr.lit { definition := "sum", occurrence := "one" } (Value.nat 1))])))
+      ?m.123 =
+    some (Control.eval ?m.156 (Expr.lit ?m.157 (answer (Value.nat 0))))
+in the application
+  computes_caseOf ?m.151 rfl
+Proved03.lean:46:7: error: Type mismatch
+  computes_prim (computes_loc ?m.215) computes_lit
+has type
+  Computes ?m.216 ?m.217 (Expr.prim ?m.200 ?m.201 (Expr.loc ?m.210 ?m.211) (Expr.lit ?m.218 ?m.219))
+    (primEvent ?m.201 ?m.212 ?m.219).snd
+    (localQuote.price + literalQuote.price + (primEvent ?m.201 ?m.212 ?m.219).fst.price)
+but is expected to have type
+  Computes program [Value.nat (n + 1)]
+    (Expr.prim { definition := "sum", occurrence := "test" } PrimOp.compare
+      (Expr.loc { definition := "sum", occurrence := "a" } 0)
+      (Expr.lit { definition := "sum", occurrence := "b" } (Value.nat 0)))
+    (orderOf (n + 1) 0) (localQuote.price + literalQuote.price + (compareQuote (n + 1) 0).price)
+'LoomE4.First03.twice_total' depends on axioms: [propext, Quot.sound]
+'LoomE4.First03.answer_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.First03.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m10.862s
+user	0m10.245s
+sys	0m0.569s

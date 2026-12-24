@@ -1,0 +1,17 @@
+Client03-2.lean:7:186: error: Type mismatch
+  @First03.answer_run
+has type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First03.program σ x k o → o.result = End.returned v → v = First03.answer x
+but is expected to have type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First03.program σ x k o →
+      o.result = End.returned v →
+        v =
+          match x with
+          | Value.nat n => Value.nat (First03.total n)
+          | x => Value.nat 0
+
+real	0m1.006s
+user	0m0.666s
+sys	0m0.330s

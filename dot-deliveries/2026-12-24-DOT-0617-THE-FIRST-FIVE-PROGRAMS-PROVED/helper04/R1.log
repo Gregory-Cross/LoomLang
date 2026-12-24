@@ -1,0 +1,42 @@
+Proved04.lean:28:3: error: `simp` made no progress
+Proved04.lean:39:197: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.348 = ?m.348
+but is expected to have type
+  Def.body ?m.313 = Body.plain body_walk
+in the application
+  computes_call (obtains_cons (computes_loc ?m.333) (obtains_cons hi obtains_nil)) ?m.346 rfl
+vs pre : List Value
+h : vs = pre ++ []
+he : pre.length = vs.length
+⊢ List Value
+
+vs pre : List Value
+h : vs = pre ++ []
+he : pre.length = vs.length
+⊢ Site
+
+vs pre : List Value
+h : vs = pre ++ []
+he : pre.length = vs.length
+⊢ analyse [Value.tuple vs, Value.nat pre.length] order
+      [(1, Expr.lit { definition := "walk", occurrence := "done" } (Value.nat 0))]
+      (some
+        (Expr.prim { definition := "walk", occurrence := "step" } PrimOp.add
+          (Expr.get { definition := "walk", occurrence := "field" }
+            (Expr.loc { definition := "walk", occurrence := "t2" } 0)
+            (Expr.loc { definition := "walk", occurrence := "i2" } 1))
+          (Expr.call { definition := "walk", occurrence := "tail" } 1
+            [Expr.loc { definition := "walk", occurrence := "t3" } 0,
+              Expr.prim { definition := "walk", occurrence := "inc" } PrimOp.add
+                (Expr.loc { definition := "walk", occurrence := "i3" } 1)
+                (Expr.lit { definition := "walk", occurrence := "one" } (Value.nat 1))])))
+      (primEvent PrimOp.compare (Value.nat pre.length) (lengthEvent (Value.tuple vs)).snd).snd =
+    some (Control.eval ?m.77 (Expr.lit ?m.78 (sumFields [])))
+'LoomE4.First04.walk_compute' depends on axioms: [propext, sorryAx]
+'LoomE4.First04.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.820s
+user	0m1.333s
+sys	0m0.472s

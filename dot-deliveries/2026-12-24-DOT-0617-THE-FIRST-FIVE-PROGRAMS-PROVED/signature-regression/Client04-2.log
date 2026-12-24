@@ -1,0 +1,17 @@
+Client04-2.lean:7:187: error: Type mismatch
+  @First04.answer_run
+has type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First04.program σ x k o → o.result = End.returned v → v = First04.answer x
+but is expected to have type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First04.program σ x k o →
+      o.result = End.returned v →
+        v =
+          match x with
+          | Value.tuple vs => First04.sumFields vs
+          | x => Value.nat 0
+
+real	0m0.983s
+user	0m0.725s
+sys	0m0.251s

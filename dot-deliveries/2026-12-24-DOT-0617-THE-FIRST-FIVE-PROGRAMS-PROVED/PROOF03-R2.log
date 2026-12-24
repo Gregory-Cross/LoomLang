@@ -1,0 +1,37 @@
+Proved03.lean:57:9: error: Type mismatch
+  computes_prim (computes_loc ?m.308) computes_lit
+has type
+  Computes ?m.309 ?m.310 (Expr.prim ?m.293 ?m.294 (Expr.loc ?m.303 ?m.304) (Expr.lit ?m.311 ?m.312))
+    (primEvent ?m.294 ?m.305 ?m.312).snd
+    (localQuote.price + literalQuote.price + (primEvent ?m.294 ?m.305 ?m.312).fst.price)
+but is expected to have type
+  Computes program [Value.nat (n + 1)] decExpr (Value.nat (n + 1 - 1))
+    (localQuote.price + literalQuote.price + (subQuote (n + 1) 1).price)
+Proved03.lean:62:7: error: Type mismatch
+  computes_prim (computes_loc ?m.392) htail
+has type
+  Computes program [Value.nat (n + 1)]
+    (Expr.prim ?m.377 ?m.378 (Expr.loc ?m.387 ?m.388)
+      (Expr.call { definition := "sum", occurrence := "tail" } 1 [decExpr]))
+    (primEvent ?m.378 ?m.389 (Value.nat (total n))).snd
+    (localQuote.price +
+        (localQuote.price + literalQuote.price + (subQuote (n + 1) 1).price + { W := 0, C := 0 } + callQuote.price +
+          bodyPrice (Value.nat n)) +
+      (primEvent ?m.378 ?m.389 (Value.nat (total n))).fst.price)
+but is expected to have type
+  Computes program [Value.nat (n + 1)] stepExpr (Value.nat (n + 1 + total n)) ?m.374
+Proved03.lean:62:35: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.391 = ?m.391
+but is expected to have type
+  [Value.nat (n + 1)][?m.388]? = some ?m.389
+in the application
+  computes_loc rfl
+'LoomE4.First03.twice_total' depends on axioms: [propext, Quot.sound]
+'LoomE4.First03.answer_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.First03.whole' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.296s
+user	0m2.804s
+sys	0m0.488s

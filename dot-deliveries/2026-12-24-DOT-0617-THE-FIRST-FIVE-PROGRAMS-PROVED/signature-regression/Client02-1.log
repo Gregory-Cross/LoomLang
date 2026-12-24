@@ -1,0 +1,17 @@
+Client02-1.lean:7:204: error: Type mismatch
+  @First02.answer_run
+has type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First02.program σ x k o → o.result = End.returned v → v = First02.answer x
+but is expected to have type
+  ∀ {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} {v : Value},
+    Runs First02.program σ x k o →
+      o.result = End.returned v →
+        v =
+          match x with
+          | Value.nat n => Value.nat (max n 7)
+          | x => Value.case { name := "option", count := 2 } 0 (Value.tuple [])
+
+real	0m1.154s
+user	0m0.797s
+sys	0m0.354s
