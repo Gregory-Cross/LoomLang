@@ -1,0 +1,47 @@
+q0600/delivery/NetComplete.lean:12:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetComplete.lean:19:32: warning: `if_true` has been deprecated: Use `ite_true` instead
+q0600/delivery/NetComplete.lean:12:52: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ebit_nat, he, if_false, Nat.reduceEqDiff, get_net cs k hkl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetComplete.lean:26:1: error: 'change' tactic failed, pattern
+  (if ebit (Value.nat 2) (Value.nat 2) = 1 then
+      if ebit (Value.nat n) (Value.nat n) = 1 then
+        if ebit (Value.nat cs.length) (Value.nat cs.length) = 1 then
+          (program.value 10 [Value.nat n, netVal cs, Value.nat cs.length, Value.nat 0]).bind fun w =>
+            onOrder (primEvent PrimOp.compare w (Value.nat 1)).snd
+              (fun x => program.value 15 [Value.nat n, netVal cs, Value.nat cs.length]) (some invalid)
+        else some invalid
+      else some invalid
+    else some invalid) =
+    ?m.73
+is not definitionally equal to target
+  (if ebit (lengthEvent (question n cs)).snd (Value.nat 2) = 1 then
+      if ebit (getEvent (question n cs) (Value.nat 0)).snd (getEvent (question n cs) (Value.nat 0)).snd = 1 then
+        if
+            ebit (lengthEvent (getEvent (question n cs) (Value.nat 1)).snd).snd
+                (lengthEvent (getEvent (question n cs) (Value.nat 1)).snd).snd =
+              1 then
+          (program.value 10
+                [(getEvent (question n cs) (Value.nat 0)).snd, (getEvent (question n cs) (Value.nat 1)).snd,
+                  (lengthEvent (getEvent (question n cs) (Value.nat 1)).snd).snd, Value.nat 0]).bind
+            fun y =>
+            onOrder (primEvent PrimOp.compare y (Value.nat 1)).snd
+              (fun ps30 =>
+                program.value 15
+                  [(getEvent (question n cs) (Value.nat 0)).snd, (getEvent (question n cs) (Value.nat 1)).snd,
+                    (lengthEvent (getEvent (question n cs) (Value.nat 1)).snd).snd])
+              (some (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))
+        else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+    else some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) =
+    program.value 15 [Value.nat n, netVal cs, Value.nat cs.length]
+'LoomE4.Net600.typed_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Net600.malformed_no_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m1.507s
+user	0m1.120s
+sys	0m0.388s

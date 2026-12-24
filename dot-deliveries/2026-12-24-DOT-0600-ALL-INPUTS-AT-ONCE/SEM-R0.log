@@ -1,0 +1,248 @@
+q0600/delivery/NetSem.lean:17:2: error: unsolved goals
+case pos
+a b : Nat
+h : a < b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 1).fit
+              (Value.case { name := "order", count := 3 } 0 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "eqResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 0 Value.empty],
+              Expr.lit { definition := "eqResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+q0600/delivery/NetSem.lean:18:2: error: unsolved goals
+case pos
+a b : Nat
+h : ¬a < b
+he : a = b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 1).fit
+              (Value.case { name := "order", count := 3 } 1 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "eqResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 1 Value.empty],
+              Expr.lit { definition := "eqResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 1)
+
+case neg
+a b : Nat
+h : ¬a < b
+he : ¬a = b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 1).fit
+              (Value.case { name := "order", count := 3 } 2 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "eqResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 2 Value.empty],
+              Expr.lit { definition := "eqResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+q0600/delivery/NetSem.lean:17:46: warning: This simp argument is unused:
+  fitHead
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, firstMatch, ev, ebit, h, Nat.ne_of_lt h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:17:54: warning: This simp argument is unused:
+  firstMatch
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, ev, ebit, h, Nat.ne_of_lt h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:17:65: warning: This simp argument is unused:
+  ev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, firstMatch, ebit, h, Nat.ne_of_lt h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:18:66: warning: This simp argument is unused:
+  fitHead
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, firstMatch, ev, ebit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:18:74: warning: This simp argument is unused:
+  firstMatch
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, ev, ebit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:18:85: warning: This simp argument is unused:
+  ev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, firstMatch, ebit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:25:2: error: unsolved goals
+case pos
+a b : Nat
+h : a < b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 0).fit
+              (Value.case { name := "order", count := 3 } 0 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "ltResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 0 Value.empty],
+              Expr.lit { definition := "ltResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 1)
+q0600/delivery/NetSem.lean:26:2: error: unsolved goals
+case pos
+a b : Nat
+h : ¬a < b
+he : a = b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 0).fit
+              (Value.case { name := "order", count := 3 } 1 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "ltResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 1 Value.empty],
+              Expr.lit { definition := "ltResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+
+case neg
+a b : Nat
+h : ¬a < b
+he : ¬a = b
+⊢ ((match
+          match
+            (Pattern.con0 { name := "order", count := 3 } 0).fit
+              (Value.case { name := "order", count := 3 } 2 Value.empty),
+            some [] with
+          | some bs, some cs => some (bs ++ cs)
+          | x, x_1 => none with
+        | some bs => some (bs, Expr.lit { definition := "ltResult", occurrence := "yes" } (Value.nat 1))
+        | none =>
+          some
+            ([Value.case { name := "order", count := 3 } 2 Value.empty],
+              Expr.lit { definition := "ltResult", occurrence := "no" } (Value.nat 0))).bind
+      fun r => ev program.value r.fst r.snd) =
+    some (Value.nat 0)
+q0600/delivery/NetSem.lean:25:46: warning: This simp argument is unused:
+  fitHead
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, firstMatch, ev, lbit, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:25:54: warning: This simp argument is unused:
+  firstMatch
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, ev, lbit, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:25:65: warning: This simp argument is unused:
+  ev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, firstMatch, lbit, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:26:66: warning: This simp argument is unused:
+  fitHead
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, firstMatch, ev, lbit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:26:74: warning: This simp argument is unused:
+  firstMatch
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, ev, lbit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:26:85: warning: This simp argument is unused:
+  ev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [primEvent, orderOf, order, Pattern.fit, fitHead, firstMatch, lbit, h, he]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:73:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetSem.lean:70:10: warning: This simp argument is unused:
+  linked
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:73:58: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.succ_ne_zero, if_false, Nat.reduceEqDiff, Nat.add_sub_cancel]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:88:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetSem.lean:88:60: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.succ_ne_zero, if_false, Nat.reduceEqDiff, Nat.add_sub_cancel, linked_tail]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:96:10: error: unsolved goals
+case cons.zero
+v x : Nat
+xs : List Nat
+ih : ∀ (i : Nat), i < xs.length → program.value 8 [linked xs, Value.nat i, Value.nat v] = some (linked (xs.set i v))
+hi : 0 < (x :: xs).length
+⊢ (getEvent (Value.tuple [Value.nat x, linked xs]) (Value.nat 1)).snd = linked xs
+q0600/delivery/NetSem.lean:99:34: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetSem.lean:96:49: warning: This simp argument is unused:
+  linked_tail
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [linked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetSem.lean:99:60: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.succ_ne_zero, if_false, Nat.reduceEqDiff, Nat.add_sub_cancel, linked_tail, linked_head]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Net600.repeat_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Net600.build_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Net600.step_sem' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.033s
+user	0m2.490s
+sys	0m0.616s

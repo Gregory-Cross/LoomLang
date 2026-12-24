@@ -1,0 +1,41 @@
+q0600/math-author/Network.lean:32:44: error: unexpected token ',*'; expected ']'
+q0600/math-author/Network.lean:31:95: error: unsolved goals
+case cons
+head✝ : Cmp
+tail✝ : List Cmp
+tail_ih✝ : ∀ (xs : List Nat), (run tail✝ xs).length = xs.length
+xs : List Nat
+⊢ (run tail✝ (step head✝ xs)).length = xs.length
+q0600/math-author/Network.lean:34:50: error: unexpected token ',*'; expected ']'
+q0600/math-author/Network.lean:33:107: error: unsolved goals
+case cons
+head✝ : Cmp
+tail✝ : List Cmp
+tail_ih✝ : ∀ (xs : List Nat), (runPacked tail✝ xs).length = xs.length
+xs : List Nat
+⊢ (runPacked tail✝ (stepPacked head✝ xs)).length = xs.length
+q0600/math-author/Network.lean:78:5: error: unknown tactic
+q0600/math-author/Network.lean:75:2: error: unsolved goals
+case mpr
+n : Nat
+cs : List Cmp
+h : ∀ (xs : List Nat), xs.length = n → binary xs → SortedN (run cs xs)
+xs : List Nat
+hx : xs.length = n
+i : Nat
+hi : i + 1 < (run cs xs).length
+ys : List Nat := run cs xs
+t : Nat := read ys (i + 1)
+⊢ read (run cs xs) i ≤ read (run cs xs) (i + 1)
+q0600/math-author/Network.lean:133:8: warning: This simp argument is unused:
+  Function.comp_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [bit, Nat.testBit_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/math-author/Network.lean:146:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑(encode xs)

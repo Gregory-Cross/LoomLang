@@ -1,0 +1,529 @@
+q0600/delivery/NetProgram.lean:66:280: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:74:285: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:77:2: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [v0, v1, v2]
+    (Expr.caseOf { definition := "build", occurrence := "s0" }
+      (Expr.prim { definition := "build", occurrence := "s1" } PrimOp.compare
+        (Expr.call { definition := "build", occurrence := "s2" } 2
+          [Expr.loc { definition := "build", occurrence := "s3" } 0,
+            Expr.lit { definition := "build", occurrence := "s4" } (Value.nat 0)])
+        (Expr.lit { definition := "build", occurrence := "s5" } (Value.nat 1)))
+      { name := "order", count := 3 } [(1, Expr.loc { definition := "build", occurrence := "s6" } 3)]
+      (some
+        (Expr.letIn { definition := "build", occurrence := "s7" }
+          (Expr.prim { definition := "build", occurrence := "s8" } PrimOp.sub
+            (Expr.loc { definition := "build", occurrence := "s9" } 0)
+            (Expr.lit { definition := "build", occurrence := "s10" } (Value.nat 1)))
+          (Expr.call { definition := "build", occurrence := "s11" } 6
+            [Expr.loc { definition := "build", occurrence := "s12" } 0,
+              Expr.loc { definition := "build", occurrence := "s13" } 2,
+              Expr.tup { definition := "build", occurrence := "s14" }
+                [Expr.call { definition := "build", occurrence := "s15" } 5
+                    [Expr.prim { definition := "build", occurrence := "s16" } PrimOp.shl
+                        (Expr.lit { definition := "build", occurrence := "s17" } (Value.nat 1))
+                        (Expr.loc { definition := "build", occurrence := "s18" } 0),
+                      Expr.loc { definition := "build", occurrence := "s19" } 2],
+                  Expr.loc { definition := "build", occurrence := "s20" } 3]]))))
+is not definitionally equal to the right-hand side
+  (((some v0).bind fun as2_0 => (some (Value.nat 0)).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind fun as1_0 =>
+        (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+    fun ws0 =>
+    onOrder ws0 (fun ps0 => some v2)
+      (((some v0).bind fun as8_0 =>
+            (some (Value.nat 1)).bind fun as8_1 => some (primEvent PrimOp.sub as8_0 as8_1).snd).bind
+        fun ps7 =>
+        (some ps7).bind fun as11_0 =>
+          (some v1).bind fun as11_1 =>
+            ((((some (Value.nat 1)).bind fun as16_0 =>
+                          (some ps7).bind fun as16_1 => some (primEvent PrimOp.shl as16_0 as16_1).snd).bind
+                      fun as15_0 => (some v1).bind fun as15_1 => program.value 5 [as15_0, as15_1]).bind
+                  fun as14_0 => (some v2).bind fun as14_1 => some (Value.tuple [as14_0, as14_1])).bind
+              fun as11_2 => program.value 6 [as11_0, as11_1, as11_2])
+
+v0 v1 v2 : Value
+⊢ ev program.value [v0, v1, v2]
+      (Expr.caseOf { definition := "build", occurrence := "s0" }
+        (Expr.prim { definition := "build", occurrence := "s1" } PrimOp.compare
+          (Expr.call { definition := "build", occurrence := "s2" } 2
+            [Expr.loc { definition := "build", occurrence := "s3" } 0,
+              Expr.lit { definition := "build", occurrence := "s4" } (Value.nat 0)])
+          (Expr.lit { definition := "build", occurrence := "s5" } (Value.nat 1)))
+        { name := "order", count := 3 } [(1, Expr.loc { definition := "build", occurrence := "s6" } 3)]
+        (some
+          (Expr.letIn { definition := "build", occurrence := "s7" }
+            (Expr.prim { definition := "build", occurrence := "s8" } PrimOp.sub
+              (Expr.loc { definition := "build", occurrence := "s9" } 0)
+              (Expr.lit { definition := "build", occurrence := "s10" } (Value.nat 1)))
+            (Expr.call { definition := "build", occurrence := "s11" } 6
+              [Expr.loc { definition := "build", occurrence := "s12" } 0,
+                Expr.loc { definition := "build", occurrence := "s13" } 2,
+                Expr.tup { definition := "build", occurrence := "s14" }
+                  [Expr.call { definition := "build", occurrence := "s15" } 5
+                      [Expr.prim { definition := "build", occurrence := "s16" } PrimOp.shl
+                          (Expr.lit { definition := "build", occurrence := "s17" } (Value.nat 1))
+                          (Expr.loc { definition := "build", occurrence := "s18" } 0),
+                        Expr.loc { definition := "build", occurrence := "s19" } 2],
+                    Expr.loc { definition := "build", occurrence := "s20" } 3]])))) =
+    (((some v0).bind fun as2_0 => (some (Value.nat 0)).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind
+          fun as1_0 => (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+      fun ws0 =>
+      onOrder ws0 (fun ps0 => some v2)
+        (((some v0).bind fun as8_0 =>
+              (some (Value.nat 1)).bind fun as8_1 => some (primEvent PrimOp.sub as8_0 as8_1).snd).bind
+          fun ps7 =>
+          (some ps7).bind fun as11_0 =>
+            (some v1).bind fun as11_1 =>
+              ((((some (Value.nat 1)).bind fun as16_0 =>
+                            (some ps7).bind fun as16_1 => some (primEvent PrimOp.shl as16_0 as16_1).snd).bind
+                        fun as15_0 => (some v1).bind fun as15_1 => program.value 5 [as15_0, as15_1]).bind
+                    fun as14_0 => (some v2).bind fun as14_1 => some (Value.tuple [as14_0, as14_1])).bind
+                fun as11_2 => program.value 6 [as11_0, as11_1, as11_2])
+q0600/delivery/NetProgram.lean:78:279: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:82:283: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:85:2: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [v0, v1, v2]
+    (Expr.caseOf { definition := "put", occurrence := "s0" }
+      (Expr.prim { definition := "put", occurrence := "s1" } PrimOp.compare
+        (Expr.call { definition := "put", occurrence := "s2" } 2
+          [Expr.loc { definition := "put", occurrence := "s3" } 1,
+            Expr.lit { definition := "put", occurrence := "s4" } (Value.nat 0)])
+        (Expr.lit { definition := "put", occurrence := "s5" } (Value.nat 1)))
+      { name := "order", count := 3 }
+      [(1,
+          Expr.tup { definition := "put", occurrence := "s6" }
+            [Expr.loc { definition := "put", occurrence := "s7" } 3,
+              Expr.get { definition := "put", occurrence := "s8" }
+                (Expr.loc { definition := "put", occurrence := "s9" } 1)
+                (Expr.lit { definition := "put", occurrence := "s10" } (Value.nat 1))])]
+      (some
+        (Expr.tup { definition := "put", occurrence := "s11" }
+          [Expr.get { definition := "put", occurrence := "s12" }
+              (Expr.loc { definition := "put", occurrence := "s13" } 0)
+              (Expr.lit { definition := "put", occurrence := "s14" } (Value.nat 0)),
+            Expr.call { definition := "put", occurrence := "s15" } 8
+              [Expr.get { definition := "put", occurrence := "s16" }
+                  (Expr.loc { definition := "put", occurrence := "s17" } 0)
+                  (Expr.lit { definition := "put", occurrence := "s18" } (Value.nat 1)),
+                Expr.prim { definition := "put", occurrence := "s19" } PrimOp.sub
+                  (Expr.loc { definition := "put", occurrence := "s20" } 1)
+                  (Expr.lit { definition := "put", occurrence := "s21" } (Value.nat 1)),
+                Expr.loc { definition := "put", occurrence := "s22" } 2]])))
+is not definitionally equal to the right-hand side
+  (((some v1).bind fun as2_0 => (some (Value.nat 0)).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind fun as1_0 =>
+        (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+    fun ws0 =>
+    onOrder ws0
+      (fun ps0 =>
+        (some v2).bind fun as6_0 =>
+          ((some v0).bind fun as8_0 => (some (Value.nat 1)).bind fun as8_1 => some (getEvent as8_0 as8_1).snd).bind
+            fun as6_1 => some (Value.tuple [as6_0, as6_1]))
+      (((some v0).bind fun as12_0 => (some (Value.nat 0)).bind fun as12_1 => some (getEvent as12_0 as12_1).snd).bind
+        fun as11_0 =>
+        (((some v0).bind fun as16_0 => (some (Value.nat 1)).bind fun as16_1 => some (getEvent as16_0 as16_1).snd).bind
+              fun as15_0 =>
+              ((some v1).bind fun as19_0 =>
+                    (some (Value.nat 1)).bind fun as19_1 => some (primEvent PrimOp.sub as19_0 as19_1).snd).bind
+                fun as15_1 => (some v2).bind fun as15_2 => program.value 8 [as15_0, as15_1, as15_2]).bind
+          fun as11_1 => some (Value.tuple [as11_0, as11_1]))
+
+v0 v1 v2 : Value
+⊢ ev program.value [v0, v1, v2]
+      (Expr.caseOf { definition := "put", occurrence := "s0" }
+        (Expr.prim { definition := "put", occurrence := "s1" } PrimOp.compare
+          (Expr.call { definition := "put", occurrence := "s2" } 2
+            [Expr.loc { definition := "put", occurrence := "s3" } 1,
+              Expr.lit { definition := "put", occurrence := "s4" } (Value.nat 0)])
+          (Expr.lit { definition := "put", occurrence := "s5" } (Value.nat 1)))
+        { name := "order", count := 3 }
+        [(1,
+            Expr.tup { definition := "put", occurrence := "s6" }
+              [Expr.loc { definition := "put", occurrence := "s7" } 3,
+                Expr.get { definition := "put", occurrence := "s8" }
+                  (Expr.loc { definition := "put", occurrence := "s9" } 1)
+                  (Expr.lit { definition := "put", occurrence := "s10" } (Value.nat 1))])]
+        (some
+          (Expr.tup { definition := "put", occurrence := "s11" }
+            [Expr.get { definition := "put", occurrence := "s12" }
+                (Expr.loc { definition := "put", occurrence := "s13" } 0)
+                (Expr.lit { definition := "put", occurrence := "s14" } (Value.nat 0)),
+              Expr.call { definition := "put", occurrence := "s15" } 8
+                [Expr.get { definition := "put", occurrence := "s16" }
+                    (Expr.loc { definition := "put", occurrence := "s17" } 0)
+                    (Expr.lit { definition := "put", occurrence := "s18" } (Value.nat 1)),
+                  Expr.prim { definition := "put", occurrence := "s19" } PrimOp.sub
+                    (Expr.loc { definition := "put", occurrence := "s20" } 1)
+                    (Expr.lit { definition := "put", occurrence := "s21" } (Value.nat 1)),
+                  Expr.loc { definition := "put", occurrence := "s22" } 2]]))) =
+    (((some v1).bind fun as2_0 => (some (Value.nat 0)).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind
+          fun as1_0 => (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+      fun ws0 =>
+      onOrder ws0
+        (fun ps0 =>
+          (some v2).bind fun as6_0 =>
+            ((some v0).bind fun as8_0 => (some (Value.nat 1)).bind fun as8_1 => some (getEvent as8_0 as8_1).snd).bind
+              fun as6_1 => some (Value.tuple [as6_0, as6_1]))
+        (((some v0).bind fun as12_0 => (some (Value.nat 0)).bind fun as12_1 => some (getEvent as12_0 as12_1).snd).bind
+          fun as11_0 =>
+          (((some v0).bind fun as16_0 => (some (Value.nat 1)).bind fun as16_1 => some (getEvent as16_0 as16_1).snd).bind
+                fun as15_0 =>
+                ((some v1).bind fun as19_0 =>
+                      (some (Value.nat 1)).bind fun as19_1 => some (primEvent PrimOp.sub as19_0 as19_1).snd).bind
+                  fun as15_1 => (some v2).bind fun as15_2 => program.value 8 [as15_0, as15_1, as15_2]).bind
+            fun as11_1 => some (Value.tuple [as11_0, as11_1]))
+q0600/delivery/NetProgram.lean:89:2: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [v0, v1, v2]
+    (Expr.letIn { definition := "step", occurrence := "s0" }
+      (Expr.call { definition := "step", occurrence := "s1" } 7
+        [Expr.loc { definition := "step", occurrence := "s2" } 0,
+          Expr.loc { definition := "step", occurrence := "s3" } 1])
+      (Expr.letIn { definition := "step", occurrence := "s4" }
+        (Expr.call { definition := "step", occurrence := "s5" } 7
+          [Expr.loc { definition := "step", occurrence := "s6" } 1,
+            Expr.loc { definition := "step", occurrence := "s7" } 3])
+        (Expr.call { definition := "step", occurrence := "s8" } 8
+          [Expr.call { definition := "step", occurrence := "s9" } 8
+              [Expr.loc { definition := "step", occurrence := "s10" } 2,
+                Expr.loc { definition := "step", occurrence := "s11" } 3,
+                Expr.prim { definition := "step", occurrence := "s12" } PrimOp.band
+                  (Expr.loc { definition := "step", occurrence := "s13" } 1)
+                  (Expr.loc { definition := "step", occurrence := "s14" } 0)],
+            Expr.loc { definition := "step", occurrence := "s15" } 4,
+            Expr.prim { definition := "step", occurrence := "s16" } PrimOp.bor
+              (Expr.loc { definition := "step", occurrence := "s17" } 1)
+              (Expr.loc { definition := "step", occurrence := "s18" } 0)])))
+is not definitionally equal to the right-hand side
+  ((some v0).bind fun as1_0 => (some v1).bind fun as1_1 => program.value 7 [as1_0, as1_1]).bind fun ps0 =>
+    ((some v0).bind fun as5_0 => (some v2).bind fun as5_1 => program.value 7 [as5_0, as5_1]).bind fun ps4 =>
+      ((some v0).bind fun as9_0 =>
+            (some v1).bind fun as9_1 =>
+              ((some ps0).bind fun as12_0 =>
+                    (some ps4).bind fun as12_1 => some (primEvent PrimOp.band as12_0 as12_1).snd).bind
+                fun as9_2 => program.value 8 [as9_0, as9_1, as9_2]).bind
+        fun as8_0 =>
+        (some v2).bind fun as8_1 =>
+          ((some ps0).bind fun as16_0 =>
+                (some ps4).bind fun as16_1 => some (primEvent PrimOp.bor as16_0 as16_1).snd).bind
+            fun as8_2 => program.value 8 [as8_0, as8_1, as8_2]
+
+v0 v1 v2 : Value
+⊢ ev program.value [v0, v1, v2]
+      (Expr.letIn { definition := "step", occurrence := "s0" }
+        (Expr.call { definition := "step", occurrence := "s1" } 7
+          [Expr.loc { definition := "step", occurrence := "s2" } 0,
+            Expr.loc { definition := "step", occurrence := "s3" } 1])
+        (Expr.letIn { definition := "step", occurrence := "s4" }
+          (Expr.call { definition := "step", occurrence := "s5" } 7
+            [Expr.loc { definition := "step", occurrence := "s6" } 1,
+              Expr.loc { definition := "step", occurrence := "s7" } 3])
+          (Expr.call { definition := "step", occurrence := "s8" } 8
+            [Expr.call { definition := "step", occurrence := "s9" } 8
+                [Expr.loc { definition := "step", occurrence := "s10" } 2,
+                  Expr.loc { definition := "step", occurrence := "s11" } 3,
+                  Expr.prim { definition := "step", occurrence := "s12" } PrimOp.band
+                    (Expr.loc { definition := "step", occurrence := "s13" } 1)
+                    (Expr.loc { definition := "step", occurrence := "s14" } 0)],
+              Expr.loc { definition := "step", occurrence := "s15" } 4,
+              Expr.prim { definition := "step", occurrence := "s16" } PrimOp.bor
+                (Expr.loc { definition := "step", occurrence := "s17" } 1)
+                (Expr.loc { definition := "step", occurrence := "s18" } 0)]))) =
+    ((some v0).bind fun as1_0 => (some v1).bind fun as1_1 => program.value 7 [as1_0, as1_1]).bind fun ps0 =>
+      ((some v0).bind fun as5_0 => (some v2).bind fun as5_1 => program.value 7 [as5_0, as5_1]).bind fun ps4 =>
+        ((some v0).bind fun as9_0 =>
+              (some v1).bind fun as9_1 =>
+                ((some ps0).bind fun as12_0 =>
+                      (some ps4).bind fun as12_1 => some (primEvent PrimOp.band as12_0 as12_1).snd).bind
+                  fun as9_2 => program.value 8 [as9_0, as9_1, as9_2]).bind
+          fun as8_0 =>
+          (some v2).bind fun as8_1 =>
+            ((some ps0).bind fun as16_0 =>
+                  (some ps4).bind fun as16_1 => some (primEvent PrimOp.bor as16_0 as16_1).snd).bind
+              fun as8_2 => program.value 8 [as8_0, as8_1, as8_2]
+q0600/delivery/NetProgram.lean:90:282: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:90:691: warning: Variable name `ps11` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps11
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:90:1161: warning: Variable name `ps26` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps26
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:90:1397: warning: Variable name `ps32` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps32
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:94:282: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:97:2: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [v0, v1, v2, v3]
+    (Expr.caseOf { definition := "apply", occurrence := "s0" }
+      (Expr.prim { definition := "apply", occurrence := "s1" } PrimOp.compare
+        (Expr.call { definition := "apply", occurrence := "s2" } 2
+          [Expr.loc { definition := "apply", occurrence := "s3" } 3,
+            Expr.loc { definition := "apply", occurrence := "s4" } 2])
+        (Expr.lit { definition := "apply", occurrence := "s5" } (Value.nat 1)))
+      { name := "order", count := 3 } [(1, Expr.loc { definition := "apply", occurrence := "s6" } 1)]
+      (some
+        (Expr.letIn { definition := "apply", occurrence := "s7" }
+          (Expr.get { definition := "apply", occurrence := "s8" }
+            (Expr.loc { definition := "apply", occurrence := "s9" } 1)
+            (Expr.loc { definition := "apply", occurrence := "s10" } 3))
+          (Expr.call { definition := "apply", occurrence := "s11" } 11
+            [Expr.call { definition := "apply", occurrence := "s12" } 9
+                [Expr.loc { definition := "apply", occurrence := "s13" } 1,
+                  Expr.get { definition := "apply", occurrence := "s14" }
+                    (Expr.loc { definition := "apply", occurrence := "s15" } 0)
+                    (Expr.lit { definition := "apply", occurrence := "s16" } (Value.nat 0)),
+                  Expr.get { definition := "apply", occurrence := "s17" }
+                    (Expr.loc { definition := "apply", occurrence := "s18" } 0)
+                    (Expr.lit { definition := "apply", occurrence := "s19" } (Value.nat 1))],
+              Expr.loc { definition := "apply", occurrence := "s20" } 2,
+              Expr.loc { definition := "apply", occurrence := "s21" } 3,
+              Expr.prim { definition := "apply", occurrence := "s22" } PrimOp.add
+                (Expr.loc { definition := "apply", occurrence := "s23" } 4)
+                (Expr.lit { definition := "apply", occurrence := "s24" } (Value.nat 1))]))))
+is not definitionally equal to the right-hand side
+  (((some v3).bind fun as2_0 => (some v2).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind fun as1_0 =>
+        (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+    fun ws0 =>
+    onOrder ws0 (fun ps0 => some v0)
+      (((some v1).bind fun as8_0 => (some v3).bind fun as8_1 => some (getEvent as8_0 as8_1).snd).bind fun ps7 =>
+        ((some v0).bind fun as12_0 =>
+              ((some ps7).bind fun as14_0 =>
+                    (some (Value.nat 0)).bind fun as14_1 => some (getEvent as14_0 as14_1).snd).bind
+                fun as12_1 =>
+                ((some ps7).bind fun as17_0 =>
+                      (some (Value.nat 1)).bind fun as17_1 => some (getEvent as17_0 as17_1).snd).bind
+                  fun as12_2 => program.value 9 [as12_0, as12_1, as12_2]).bind
+          fun as11_0 =>
+          (some v1).bind fun as11_1 =>
+            (some v2).bind fun as11_2 =>
+              ((some v3).bind fun as22_0 =>
+                    (some (Value.nat 1)).bind fun as22_1 => some (primEvent PrimOp.add as22_0 as22_1).snd).bind
+                fun as11_3 => program.value 11 [as11_0, as11_1, as11_2, as11_3])
+
+v0 v1 v2 v3 : Value
+⊢ ev program.value [v0, v1, v2, v3]
+      (Expr.caseOf { definition := "apply", occurrence := "s0" }
+        (Expr.prim { definition := "apply", occurrence := "s1" } PrimOp.compare
+          (Expr.call { definition := "apply", occurrence := "s2" } 2
+            [Expr.loc { definition := "apply", occurrence := "s3" } 3,
+              Expr.loc { definition := "apply", occurrence := "s4" } 2])
+          (Expr.lit { definition := "apply", occurrence := "s5" } (Value.nat 1)))
+        { name := "order", count := 3 } [(1, Expr.loc { definition := "apply", occurrence := "s6" } 1)]
+        (some
+          (Expr.letIn { definition := "apply", occurrence := "s7" }
+            (Expr.get { definition := "apply", occurrence := "s8" }
+              (Expr.loc { definition := "apply", occurrence := "s9" } 1)
+              (Expr.loc { definition := "apply", occurrence := "s10" } 3))
+            (Expr.call { definition := "apply", occurrence := "s11" } 11
+              [Expr.call { definition := "apply", occurrence := "s12" } 9
+                  [Expr.loc { definition := "apply", occurrence := "s13" } 1,
+                    Expr.get { definition := "apply", occurrence := "s14" }
+                      (Expr.loc { definition := "apply", occurrence := "s15" } 0)
+                      (Expr.lit { definition := "apply", occurrence := "s16" } (Value.nat 0)),
+                    Expr.get { definition := "apply", occurrence := "s17" }
+                      (Expr.loc { definition := "apply", occurrence := "s18" } 0)
+                      (Expr.lit { definition := "apply", occurrence := "s19" } (Value.nat 1))],
+                Expr.loc { definition := "apply", occurrence := "s20" } 2,
+                Expr.loc { definition := "apply", occurrence := "s21" } 3,
+                Expr.prim { definition := "apply", occurrence := "s22" } PrimOp.add
+                  (Expr.loc { definition := "apply", occurrence := "s23" } 4)
+                  (Expr.lit { definition := "apply", occurrence := "s24" } (Value.nat 1))])))) =
+    (((some v3).bind fun as2_0 => (some v2).bind fun as2_1 => program.value 2 [as2_0, as2_1]).bind fun as1_0 =>
+          (some (Value.nat 1)).bind fun as1_1 => some (primEvent PrimOp.compare as1_0 as1_1).snd).bind
+      fun ws0 =>
+      onOrder ws0 (fun ps0 => some v0)
+        (((some v1).bind fun as8_0 => (some v3).bind fun as8_1 => some (getEvent as8_0 as8_1).snd).bind fun ps7 =>
+          ((some v0).bind fun as12_0 =>
+                ((some ps7).bind fun as14_0 =>
+                      (some (Value.nat 0)).bind fun as14_1 => some (getEvent as14_0 as14_1).snd).bind
+                  fun as12_1 =>
+                  ((some ps7).bind fun as17_0 =>
+                        (some (Value.nat 1)).bind fun as17_1 => some (getEvent as17_0 as17_1).snd).bind
+                    fun as12_2 => program.value 9 [as12_0, as12_1, as12_2]).bind
+            fun as11_0 =>
+            (some v1).bind fun as11_1 =>
+              (some v2).bind fun as11_2 =>
+                ((some v3).bind fun as22_0 =>
+                      (some (Value.nat 1)).bind fun as22_1 => some (primEvent PrimOp.add as22_0 as22_1).snd).bind
+                  fun as11_3 => program.value 11 [as11_0, as11_1, as11_2, as11_3])
+q0600/delivery/NetProgram.lean:98:286: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:102:284: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:102:956: warning: Variable name `ps19` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps19
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:106:283: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:113:2: error: Tactic `rfl` failed: The left-hand side
+  ev program.value [v0, v1, v2]
+    (Expr.letIn { definition := "run", occurrence := "s0" }
+      (Expr.prim { definition := "run", occurrence := "s1" } PrimOp.shl
+        (Expr.lit { definition := "run", occurrence := "s2" } (Value.nat 1))
+        (Expr.loc { definition := "run", occurrence := "s3" } 0))
+      (Expr.letIn { definition := "run", occurrence := "s4" }
+        (Expr.call { definition := "run", occurrence := "s5" } 11
+          [Expr.call { definition := "run", occurrence := "s6" } 6
+              [Expr.loc { definition := "run", occurrence := "s7" } 1,
+                Expr.loc { definition := "run", occurrence := "s8" } 0,
+                Expr.lit { definition := "run", occurrence := "s9" } (Value.tuple [])],
+            Expr.loc { definition := "run", occurrence := "s10" } 2,
+            Expr.loc { definition := "run", occurrence := "s11" } 3,
+            Expr.lit { definition := "run", occurrence := "s12" } (Value.nat 0)])
+        (Expr.call { definition := "run", occurrence := "s13" } 14
+          [Expr.call { definition := "run", occurrence := "s14" } 12
+              [Expr.loc { definition := "run", occurrence := "s15" } 0,
+                Expr.loc { definition := "run", occurrence := "s16" } 2,
+                Expr.prim { definition := "run", occurrence := "s17" } PrimOp.sub
+                  (Expr.prim { definition := "run", occurrence := "s18" } PrimOp.shl
+                    (Expr.lit { definition := "run", occurrence := "s19" } (Value.nat 1))
+                    (Expr.loc { definition := "run", occurrence := "s20" } 1))
+                  (Expr.lit { definition := "run", occurrence := "s21" } (Value.nat 1)),
+                Expr.lit { definition := "run", occurrence := "s22" } (Value.nat 0)],
+            Expr.loc { definition := "run", occurrence := "s23" } 1])))
+is not definitionally equal to the right-hand side
+  ((some (Value.nat 1)).bind fun as1_0 => (some v0).bind fun as1_1 => some (primEvent PrimOp.shl as1_0 as1_1).snd).bind
+    fun ps0 =>
+    (((some v0).bind fun as6_0 =>
+              (some ps0).bind fun as6_1 =>
+                (some (Value.tuple [])).bind fun as6_2 => program.value 6 [as6_0, as6_1, as6_2]).bind
+          fun as5_0 =>
+          (some v1).bind fun as5_1 =>
+            (some v2).bind fun as5_2 =>
+              (some (Value.nat 0)).bind fun as5_3 => program.value 11 [as5_0, as5_1, as5_2, as5_3]).bind
+      fun ps4 =>
+      ((some ps4).bind fun as14_0 =>
+            (some v0).bind fun as14_1 =>
+              (((some (Value.nat 1)).bind fun as18_0 =>
+                        (some ps0).bind fun as18_1 => some (primEvent PrimOp.shl as18_0 as18_1).snd).bind
+                    fun as17_0 =>
+                    (some (Value.nat 1)).bind fun as17_1 => some (primEvent PrimOp.sub as17_0 as17_1).snd).bind
+                fun as14_2 =>
+                (some (Value.nat 0)).bind fun as14_3 => program.value 12 [as14_0, as14_1, as14_2, as14_3]).bind
+        fun as13_0 => (some ps0).bind fun as13_1 => program.value 14 [as13_0, as13_1]
+
+v0 v1 v2 : Value
+⊢ ev program.value [v0, v1, v2]
+      (Expr.letIn { definition := "run", occurrence := "s0" }
+        (Expr.prim { definition := "run", occurrence := "s1" } PrimOp.shl
+          (Expr.lit { definition := "run", occurrence := "s2" } (Value.nat 1))
+          (Expr.loc { definition := "run", occurrence := "s3" } 0))
+        (Expr.letIn { definition := "run", occurrence := "s4" }
+          (Expr.call { definition := "run", occurrence := "s5" } 11
+            [Expr.call { definition := "run", occurrence := "s6" } 6
+                [Expr.loc { definition := "run", occurrence := "s7" } 1,
+                  Expr.loc { definition := "run", occurrence := "s8" } 0,
+                  Expr.lit { definition := "run", occurrence := "s9" } (Value.tuple [])],
+              Expr.loc { definition := "run", occurrence := "s10" } 2,
+              Expr.loc { definition := "run", occurrence := "s11" } 3,
+              Expr.lit { definition := "run", occurrence := "s12" } (Value.nat 0)])
+          (Expr.call { definition := "run", occurrence := "s13" } 14
+            [Expr.call { definition := "run", occurrence := "s14" } 12
+                [Expr.loc { definition := "run", occurrence := "s15" } 0,
+                  Expr.loc { definition := "run", occurrence := "s16" } 2,
+                  Expr.prim { definition := "run", occurrence := "s17" } PrimOp.sub
+                    (Expr.prim { definition := "run", occurrence := "s18" } PrimOp.shl
+                      (Expr.lit { definition := "run", occurrence := "s19" } (Value.nat 1))
+                      (Expr.loc { definition := "run", occurrence := "s20" } 1))
+                    (Expr.lit { definition := "run", occurrence := "s21" } (Value.nat 1)),
+                  Expr.lit { definition := "run", occurrence := "s22" } (Value.nat 0)],
+              Expr.loc { definition := "run", occurrence := "s23" } 1]))) =
+    ((some (Value.nat 1)).bind fun as1_0 =>
+          (some v0).bind fun as1_1 => some (primEvent PrimOp.shl as1_0 as1_1).snd).bind
+      fun ps0 =>
+      (((some v0).bind fun as6_0 =>
+                (some ps0).bind fun as6_1 =>
+                  (some (Value.tuple [])).bind fun as6_2 => program.value 6 [as6_0, as6_1, as6_2]).bind
+            fun as5_0 =>
+            (some v1).bind fun as5_1 =>
+              (some v2).bind fun as5_2 =>
+                (some (Value.nat 0)).bind fun as5_3 => program.value 11 [as5_0, as5_1, as5_2, as5_3]).bind
+        fun ps4 =>
+        ((some ps4).bind fun as14_0 =>
+              (some v0).bind fun as14_1 =>
+                (((some (Value.nat 1)).bind fun as18_0 =>
+                          (some ps0).bind fun as18_1 => some (primEvent PrimOp.shl as18_0 as18_1).snd).bind
+                      fun as17_0 =>
+                      (some (Value.nat 1)).bind fun as17_1 => some (primEvent PrimOp.sub as17_0 as17_1).snd).bind
+                  fun as14_2 =>
+                  (some (Value.nat 0)).bind fun as14_3 => program.value 12 [as14_0, as14_1, as14_2, as14_3]).bind
+          fun as13_0 => (some ps0).bind fun as13_1 => program.value 14 [as13_0, as13_1]
+q0600/delivery/NetProgram.lean:114:326: warning: Variable name `ps0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:114:864: warning: Variable name `ps18` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps18
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:114:1102: warning: Variable name `ps24` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps24
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+q0600/delivery/NetProgram.lean:114:1422: warning: Variable name `ps30` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ps30
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+
+real	0m3.071s
+user	0m2.768s
+sys	0m0.405s

@@ -1,0 +1,44 @@
+q0600/delivery/MaskMath.lean:41:9: error: unknown tactic
+q0600/delivery/MaskMath.lean:40:45: error: unsolved goals
+i a v : Nat
+hi : i < a
+h : Column i (2 ^ a) v
+j : Nat
+hj : ¬j < 2 ^ a
+hjge : 2 ^ a ≤ j
+hj2 : j < 2 ^ a * 2
+hsub : j - 2 ^ a < 2 ^ a
+he : 2 ^ a + (j - 2 ^ a) = j
+⊢ (j - 2 ^ a).testBit i = j.testBit i
+q0600/delivery/MaskMath.lean:38:4: error: unsolved goals
+case pos
+i a v : Nat
+hi : i < a
+h : Column i (2 ^ a) v
+j : Nat
+hj : ¬j < 2 ^ a
+hjge : 2 ^ a ≤ j
+hj2 : j < 2 ^ a * 2
+hsub : j - 2 ^ a < 2 ^ a
+he : 2 ^ a + (j - 2 ^ a) = j
+hb : (j - 2 ^ a).testBit i = j.testBit i
+⊢ (decide (j < 2 ^ a) && j.testBit i || decide (j ≥ 2 ^ a) && (decide (j - 2 ^ a < 2 ^ a) && (j - 2 ^ a).testBit i)) =
+    (decide (j < 2 ^ a * 2) && j.testBit i)
+q0600/delivery/MaskMath.lean:36:2: error: unsolved goals
+case neg
+i a v : Nat
+hi : i < a
+h : Column i (2 ^ a) v
+j : Nat
+hj : ¬j < 2 ^ a
+hjge : 2 ^ a ≤ j
+hj2 : ¬j < 2 ^ a * 2
+⊢ (decide (j < 2 ^ a) && j.testBit i || decide (j ≥ 2 ^ a) && (decide (j - 2 ^ a < 2 ^ a) && (j - 2 ^ a).testBit i)) =
+    (decide (j < 2 ^ a * 2) && j.testBit i)
+'Mask600.seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Mask600.expand' depends on axioms: [propext, sorryAx, Quot.sound]
+'Mask600.column_bounded' depends on axioms: [propext, Quot.sound]
+
+real	0m0.647s
+user	0m0.466s
+sys	0m0.180s

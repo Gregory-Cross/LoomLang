@@ -1,0 +1,68 @@
+q0600/delivery/NetInput.lean:33:25: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetInput.lean:33:51: warning: `if_true` has been deprecated: Use `ite_true` instead
+q0600/delivery/NetInput.lean:47:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+q0600/delivery/NetInput.lean:47:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if lbit a b = 1 then ?m.273 else ?m.274
+in the target expression
+  (if lbit a b = 1 then
+      if lbit b (Value.nat n) = 1 then
+        program.value 10 [Value.nat n, Value.tuple vs, Value.nat vs.length, Value.nat (k + 1)]
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some (Value.nat 1)
+
+case pos
+n : Nat
+vs : List Value
+k j : Nat
+hk : k ≤ j
+hj : j < vs.length
+hkl : k < vs.length
+he : k ≠ vs.length
+hlen : ebit (lengthEvent vs[k]).snd (Value.nat 2) = 1
+a b : Value
+h :
+  (if lbit a b = 1 then
+      if lbit b (Value.nat n) = 1 then
+        program.value 10 [Value.nat n, Value.tuple vs, Value.nat vs.length, Value.nat (k + 1)]
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some (Value.nat 1)
+hab : vs[k] = Value.tuple [a, b]
+hablt : lbit a b = 1
+⊢ ∃ c, vs[j] = cmpVal c ∧ c.fst < c.snd ∧ c.snd < n
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    instDecidableEqNat
+      (lbit (getEvent (Value.tuple [a, b]) (Value.nat 0)).snd (getEvent (Value.tuple [a, b]) (Value.nat 1)).snd) 1
+  has type
+    Decidable
+      (lbit (getEvent (Value.tuple [a, b]) (Value.nat 0)).snd (getEvent (Value.tuple [a, b]) (Value.nat 1)).snd = 1)
+  but is expected to have type
+    Decidable (lbit a b = 1)
+  in the application
+    @ite (Option Value) (lbit a b = 1)
+      (instDecidableEqNat
+        (lbit (getEvent (Value.tuple [a, b]) (Value.nat 0)).snd (getEvent (Value.tuple [a, b]) (Value.nat 1)).snd) 1)
+q0600/delivery/NetInput.lean:62:0: warning: unused termination hints, function is not recursive
+q0600/delivery/NetInput.lean:33:51: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ebit_nat, he, if_false, Nat.reduceEqDiff, Option.bind_some, get_inside_nat vs k hkl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetInput.lean:33:59: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ebit_nat, he, if_false, Nat.reduceEqDiff, if_true, get_inside_nat vs k hkl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Net600.valid_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.784s
+user	0m1.258s
+sys	0m0.501s

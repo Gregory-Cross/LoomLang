@@ -1,0 +1,67 @@
+q0600/delivery/NetInput.lean:18:38: error: No goals to be solved
+q0600/delivery/NetInput.lean:20:38: error: No goals to be solved
+q0600/delivery/NetInput.lean:33:25: warning: `if_false` has been deprecated: Use `ite_false` instead
+q0600/delivery/NetInput.lean:33:51: warning: `if_true` has been deprecated: Use `ite_true` instead
+q0600/delivery/NetInput.lean:46:4: error: Tactic `split` failed: Could not split an `if` or `match` expression in the type
+  (if lbit a b = 1 then
+      if lbit b (Value.nat n) = 1 then
+        program.value 10 [Value.nat n, Value.tuple vs, Value.nat vs.length, Value.nat (k + 1)]
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some (Value.nat 1)
+of `h`
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case isTrue
+n : Nat
+vs : List Value
+k j : Nat
+hk : k ≤ j
+hj : j < vs.length
+hkl : k < vs.length
+he : k ≠ vs.length
+hlen : ebit (lengthEvent vs[k]).snd (Value.nat 2) = 1
+a b : Value
+h :
+  (if lbit a b = 1 then
+      if lbit b (Value.nat n) = 1 then
+        program.value 10 [Value.nat n, Value.tuple vs, Value.nat vs.length, Value.nat (k + 1)]
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some (Value.nat 1)
+hab : vs[k] = Value.tuple [a, b]
+⊢ ∃ c, vs[j] = cmpVal c ∧ c.fst < c.snd ∧ c.snd < n
+q0600/delivery/NetInput.lean:61:4: error: Tactic `contradiction` failed
+
+case isFalse
+n : Nat
+vs : List Value
+k j : Nat
+hk : k ≤ j
+hj : j < vs.length
+hkl : k < vs.length
+he : k ≠ vs.length
+h✝ : ¬ebit (lengthEvent vs[k]).snd (Value.nat 2) = 1
+h : some (Value.nat 0) = some (Value.nat 1)
+⊢ ∃ c, vs[j] = cmpVal c ∧ c.fst < c.snd ∧ c.snd < n
+q0600/delivery/NetInput.lean:62:0: warning: unused termination hints, function is not recursive
+q0600/delivery/NetInput.lean:33:51: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ebit_nat, he, if_false, Nat.reduceEqDiff, Option.bind_some, get_inside_nat vs k hkl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0600/delivery/NetInput.lean:33:59: warning: This simp argument is unused:
+  Option.bind_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ebit_nat, he, if_false, Nat.reduceEqDiff, if_true, get_inside_nat vs k hkl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Net600.valid_extract' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m1.769s
+user	0m1.244s
+sys	0m0.529s
