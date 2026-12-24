@@ -1,0 +1,129 @@
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
+ 
+-Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
++Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. The logical price of a completed run follows from fixed rules, not its host's speed. And whoever gets a result also gets a list of what was done for it.
+ 
+ It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. Edition 3, one fixed set of rules and prices, is [frozen](compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. Everything outside a frozen edition may still change.
+ 
+--- a/examples/02-larger-number/README.md
++++ b/examples/02-larger-number/README.md
+@@ -4,7 +4,7 @@
+ 
+ `compare` gives a case of `order`. Only `order.0`, less, takes the branch with the 6; the other branch reads x. The branch that isn't chosen isn't run and costs nothing.
+ 
+-Try 6. The answer is still 6, but the price is another one: comparing two numbers with the same number of binary digits costs more.
++Try 6. At fixed maximum width, equal-width comparisons cost more (1.22–2.13 times in our sample).
+ 
+ | Input | Ending | Paid |
+ |---|---|---|
+--- a/docs/start/LONG-LOOPS.md
++++ b/docs/start/LONG-LOOPS.md
+@@ -89,16 +89,16 @@
+ 
+ ## When the list is long
+ 
+-**Let nothing wait.** The loop above ends each round with the call: nothing is left to do after it. The loop in [times.json](times.json) is of another kind, `a + times(a, n − 1)`: each addition waits until all later rounds are done. The record, the file that a run writes, has a line for each step, and each line names all additions that wait. So the lines grow longer and longer. For a list of 200 numbers this makes a great difference, though the price is nearly the same:
++**Let nothing wait.** The loop above ends each round with the call: nothing is left to do after it. The loop in [times.json](times.json) is of another kind, `a + times(a, n − 1)`: each addition waits until all later rounds are done. The record, the file that a run writes, has a line for each step, and each line names all additions that wait. So the lines grow longer and longer. For this recorded list of 200 numbers, byte counts differ greatly and work nearly ties:
+ 
+ | Loop | Work / construction | Record |
+ |---|---|---|
+ | carries the sum along | 36,192 / 3,600 | 8 million bytes |
+ | lets each addition wait | 36,050 / 3,617 | 102 million bytes |
+ 
+-So carry what you have so far as a parameter. Give each value a parameter of its own, too: if `i` and `sum` go together in one tuple, the record of the first loop has 15 million bytes, and the loop costs 43,195 work.
++Carry the sum along. Separate parameters cost less than tuple state on 116 modeled lists (1.17–1.20 times); the recorded tuple case paid 43,195 work, 15 million bytes.
+ 
+-**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.
++**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. Recorded lists of 4/40/200/2000 entries cost about 100/145/180/225 work per entry. So try 10 entries, then 100, before you choose the grant for 10,000.
+ 
+ **The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. This command counts the record in place of keeping it:
+ 
+--- a/examples/10-pell-least-solution/README.md
++++ b/examples/10-pell-least-solution/README.md
+@@ -8,7 +8,7 @@
+ 
+ Try x = 4 with y = 2 in the first input: not shown, since 16 − 8 isn't 1.
+ 
+-**The same check on edition 4.** Edition 3 can't multiply, so this program builds each product out of additions. [edition-4](edition-4/program.json) is the same program with the product as a single step. A fair comparison needs a good program for edition 3 as well: [edition-3-faster](edition-3-faster/program.json), by another author, makes the same checks with a shorter way to multiply. All three give the same answers. *Work* pays for effort, *construction* for new values:
++**The same check on edition 4.** Edition 3 can't multiply, so this program builds each product out of additions. [edition-4](edition-4/program.json) is the same program with the product as a single step. A fair comparison needs a good program for edition 3 as well: [edition-3-faster](edition-3-faster/program.json), by another author, makes the same checks with a shorter way to multiply. On 103 modeled questions E4 used 0.30–0.53 times faster E3 work:
+ 
+ | Question | This program | Edition 3, faster | Edition 4 |
+ |---|---|---|---|
+--- a/examples/14-changing-table/README.md
++++ b/examples/14-changing-table/README.md
+@@ -22,7 +22,7 @@
+ 
+ Only the program with 4 branches is in this repository. The rows for 256 and 1024 can't be repeated with `run.py`, which keeps the whole record and stops at 64 MiB: in the trials with 256 places, 100 changes and 100 reads worked and 130 of each gave `No answer`. With 1024 places even 100 of each gave `No answer`. At 1024 places with 500 of each the input already gave `Nothing compared`.
+ 
+-Most of the gain comes from the ways, not from the four branches. It isn't all free: `run.py` finds the digits outside of Loom, where nobody counts them, and the input is longer.
++Ways save 3.77–6.33 times, four branches 1.11–1.17 (table). It isn't all free: `run.py` finds the digits outside of Loom, where nobody counts them, and the input is longer.
+ 
+ Try a table of 4 places with the one change `[2, 8]` and the reads `[2, 2]`: the answer is 16.
+ 
+--- a/examples/16-proth-prime/README.md
++++ b/examples/16-proth-prime/README.md
+@@ -12,7 +12,7 @@
+ 
+ The first input is a prime of 50 digits, 933·2^153 + 1, with a = 5. The second is 97 = 3·2^5 + 1 with a = 2. It is rejected, and 97 is still prime: 2^48 leaves 1, not 96. a = 5 works.
+ 
+-A prime of 100 digits needs more work than the 10,000,000 that `run.py` allows.
++13 modeled 100-digit proofs need 73–75.3M work (not a lower bound).
+ 
+ The program asks for edition 4 (profile `a4-pair`). Proved in Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)): if a run answers `1`, then n is prime, whatever the input and the allowance, and also if the run may be interrupted; every input that passes these checks gets `1`, if the allowance is large enough, and no other does; and a formula gives the exact price of every input (`allowance` in `Shelf4/Proth/Cost.lean`; it is long). That the evaluator follows the rules as they are written down there has been tested, not proved.
+ 
+--- a/examples/17-binary-equations/README.md
++++ b/examples/17-binary-equations/README.md
+@@ -27,14 +27,14 @@
+ 
+ **How it works.** `run.py` turns each equation into one number, whose lowest binary digit is the first unknown and whose highest is the right side. The certificate becomes a number in the same way. To show "no solution", the program adds the marked equations, each by one `xor` of edition 4, however many unknowns there are. To show "solution", it takes for each equation the digits that it shares with the solution, by one `and`, and finds out whether their number is odd: v `xor` (v shifted right by 1), then by 2, 4, …, until the lowest digit has the answer.
+ 
+-**What that gains, and what not.** *Work* is the price of the effort; the *record* is the file that a run writes, with about one line for each step. [one-by-one.json](one-by-one.json) is a program for edition 3 by another author. It takes the same digits one at a time, and in all our runs it paid **less** work:
++**What that gains, and what not.** *Work* is the price of the effort; the *record* is the file that a run writes, with about one line for each step. [one-by-one.json](one-by-one.json) is a program for edition 3 by another author. In 106/28 new SAT/UNSAT pairs, E4 paid 13.97–20.49/7.90–8.09 times E3 work:
+ 
+ | Equations and unknowns | Claim | This program | One by one, edition 3 |
+ |---|---|---|---|
+ | 64, 64 ([equations-64.json](equations-64.json)) | no solution | 49724 work, 4644 lines | 20702 work, 20342 lines |
+ | 64, 64 ([solution-64.json](solution-64.json)) | solution | 279070 work, 13827 lines | 17744 work, 21841 lines |
+ 
+-So for "no solution" the record is about 4 times shorter, for 2.4 times the work. For "solution" this program is a poor choice: 16 times the work for a record not much shorter. To count the first row's longer record yourself:
++In these two rows only: E4 takes 2.4/15.7 times work, 0.23/0.63 times lines. All new small instances had more lines in E4. To count the first row's longer record yourself:
+ 
+ ```sh
+ python3 examples/17-binary-equations/one-by-one.py examples/17-binary-equations/equations-64.json my-one-by-one.json
+--- a/examples/18-sorting-network/README.md
++++ b/examples/18-sorting-network/README.md
+@@ -37,7 +37,7 @@
+ | 8, 19 | 176876; 11090 | 52638; 34592 |
+ | 12, 42 | 4766301; 30963 | 470791; 335917 |
+ 
+-In none of our runs, from 4 to 14 wires, did the long numbers save work: edition 3 pays less, at 12 wires a tenth. **What they save is record, if the network sorts:** in our runs it is shorter from 5 wires on, at 12 wires 11 times, and there the run takes about 3 seconds instead of 35. If one doesn't, the other program can stop at the first bad case. If that comes early, it wins in both.
++In 106 sorting and 103 non-sorting modeled small networks, E4 pays 2.05–3.72 and 3.34–9.40 times E3 work respectively. In the recorded 4–14 wire trials, E3 also paid less; E4 saved record lines on sorting trials from 5 wires. Early failures can favor E3; time and record bytes are separate.
+ 
+ To see the row with 8 wires, in the folder `LoomLang`:
+ 
+--- a/examples/19-primes-below/README.md
++++ b/examples/19-primes-below/README.md
+@@ -15,7 +15,7 @@
+ 
+ For every N it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean: if a run of this program returns an answer, the answer is right. That holds if it is run by the rules of edition 4 as they are written down there; that the evaluator follows them, and the programs for edition 3, were tested, not proved.
+ 
+-**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and there the program for edition 3 is **cheaper**: an operation on a long number pays for all its digits. But every run writes a *record* with about one line for each step, and with the long number the record is shorter, from about N = 30 on:
++**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and E4 paid 1.00–8.27 times E3 work over 113 pairs (three ties); E4 had fewer lines in 84, fewer bytes in 87. The threshold is not universal:
+ 
+ | N | Primes | This program | The one for edition 3 |
+ |---|---|---|---|
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -53,7 +53,7 @@
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+-The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.
++The prices of these programs can't be read off their pages. Run one on something small first: width and path affect prices.
+ 
+ ## Try your own input
+ 

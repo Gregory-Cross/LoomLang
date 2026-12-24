@@ -1,0 +1,534 @@
+[
+  {
+    "id": "intro-termination",
+    "path": "README.md",
+    "line": 5,
+    "words": "Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.",
+    "claim": "finite grants; every call costs≥1",
+    "first_doubtful_inputs": "recursive self-call small grant; rule premise"
+  },
+  {
+    "id": "intro-machine",
+    "path": "README.md",
+    "line": 5,
+    "words": "Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.",
+    "claim": "same logical cost on every machine under same fixed rules",
+    "first_doubtful_inputs": "same start/edition observers; physical refusal vs mathematical logical prefix"
+  },
+  {
+    "id": "intro-example",
+    "path": "README.md",
+    "line": 21,
+    "words": "The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.",
+    "claim": "fixed 5+2 example related width quote and smaller grant",
+    "first_doubtful_inputs": "5+2 vs width boundary; formula"
+  },
+  {
+    "id": "ending-call",
+    "path": "docs/start/ENDINGS.md",
+    "line": 34,
+    "words": "A loop that never ends stops too, because each call costs work. With a very large allowance you may meet `No answer:` first.",
+    "claim": "loop stops because each call costs work",
+    "first_doubtful_inputs": "nonterminating finite grant; host limits excluded"
+  },
+  {
+    "id": "loop-grant",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 84,
+    "words": "- **Begin with a small grant.** A loop that never ends then stops with `Stopped: work ran out`. With a very large grant you get `No answer` instead, because the record grows too long.",
+    "claim": "grant growth may hit record cap",
+    "first_doubtful_inputs": "same loop and finite grant; tool caps"
+  },
+  {
+    "id": "loop-pending",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 92,
+    "words": "**Let nothing wait.** The loop above ends each round with the call: nothing is left to do after it. The loop in [times.json](times.json) is of another kind, `a + times(a, n − 1)`: each addition waits until all later rounds are done. The record, the file that a run writes, has a line for each step, and each line names all additions that wait. So the lines grow longer and longer. For a list of 200 numbers this makes a great difference, though the price is nearly the same:",
+    "claim": "tail vs pending record lines grow, prices near same n200",
+    "first_doubtful_inputs": "same list across sizes; zeros and huge equal-width entries; missing exact rival"
+  },
+  {
+    "id": "loop-pending-table",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 94,
+    "words": "| Loop | Work / construction | Record |",
+    "claim": "explicit n200 comparative table",
+    "first_doubtful_inputs": "94–97, same unknown data; exact old rival missing"
+  },
+  {
+    "id": "loop-tuple",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 99,
+    "words": "So carry what you have so far as a parameter. Give each value a parameter of its own, too: if `i` and `sum` go together in one tuple, the record of the first loop has 15 million bytes, and the loop costs 43,195 work.",
+    "claim": "two counters tuple vs separate parameter price/record",
+    "first_doubtful_inputs": "all zero and max-width input; exact rival missing"
+  },
+  {
+    "id": "loop-round",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 101,
+    "words": "**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.",
+    "claim": "round paid cost grows with digits; per-entry 100/145/180/225",
+    "first_doubtful_inputs": "fixed list length vs varied digit range, early exit not sum"
+  },
+  {
+    "id": "loop-cap",
+    "path": "docs/start/LONG-LOOPS.md",
+    "line": 103,
+    "words": "**The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. This command counts the record in place of keeping it:",
+    "claim": "record cap versus arbitrary allowance",
+    "first_doubtful_inputs": "host cap is not price"
+  },
+  {
+    "id": "write-long",
+    "path": "docs/start/WRITE.md",
+    "line": 45,
+    "words": "(The browser says the same in words of its own.) That is a proper ending, not a mistake in your file: the addition of longer numbers costs more than what was left. The [price list](SHEET.md#expressions-and-prices) gives 41 work for this addition, and 1 each for entering `main` and for the two reads. Set `W` to 44 and run it again: 14. (The 4 construction for it are covered by the 5 in `C`.)",
+    "claim": "x=12 costs more than grant; direct longer-add quote",
+    "first_doubtful_inputs": "same other operand; width boundary/carry"
+  },
+  {
+    "id": "sheet-compare",
+    "path": "docs/start/SHEET.md",
+    "line": 37,
+    "words": "| `[\"prim\", \"compare\", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if both have the same number of bits / 2 |",
+    "claim": "2m premium if equal widths, other terms differ",
+    "first_doubtful_inputs": "equal-width vs unequal of larger widths; compare fixed same max width"
+  },
+  {
+    "id": "sheet-struct",
+    "path": "docs/start/SHEET.md",
+    "line": 42,
+    "words": "- **`case_of`** has no price of its own: you pay for the subject S and for the one branch that is chosen.",
+    "claim": "case_of no own charge, only reached branch",
+    "first_doubtful_inputs": "chosen branch long/short; rule"
+  },
+  {
+    "id": "sheet-call",
+    "path": "docs/start/SHEET.md",
+    "line": 43,
+    "words": "- **A call** costs 1 on top of its arguments. Entering the called definition isn't charged again.",
+    "claim": "call 1, no separate body entry fee",
+    "first_doubtful_inputs": "arity1, higher arity; valid E3"
+  },
+  {
+    "id": "sheet-rules",
+    "path": "docs/start/SHEET.md",
+    "line": 61,
+    "words": "A definition can have `rules` in place of `root`, but not the one that `entry` names. They are tried in order at each call, and matching costs nothing:",
+    "claim": "matching rule cost nothing",
+    "first_doubtful_inputs": "many ordered heads, work not wall time"
+  },
+  {
+    "id": "run-grant",
+    "path": "docs/start/RUN.md",
+    "line": 13,
+    "words": "You see x + 2 computed for x = 5. Each step takes its price from two allowances: **work** pays for effort, **construction** pays for new values. Then choose example 3, the same program with less work. It stops before the addition, and says so.",
+    "claim": "same input, less grant stops",
+    "first_doubtful_inputs": "5+2 exact budget"
+  },
+  {
+    "id": "shelf01-width",
+    "path": "examples/01-add-and-budget/README.md",
+    "line": 9,
+    "words": "Try 4 in place of 3. The sum would be 6, but 4 has three binary digits, so with 32 work the run stops. With 40 work it finishes.",
+    "claim": "x4 vs x3 wider and grant32 fails, 40 succeeds",
+    "first_doubtful_inputs": "3,4,5,8, leading width"
+  },
+  {
+    "id": "shelf02-compare",
+    "path": "examples/02-larger-number/README.md",
+    "line": 7,
+    "words": "Try 6. The answer is still 6, but the price is another one: comparing two numbers with the same number of binary digits costs more.",
+    "claim": "same-width compare costs more",
+    "first_doubtful_inputs": "fixed6 right operand, x=0,3,4,7,8,2^40"
+  },
+  {
+    "id": "shelf02-branch",
+    "path": "examples/02-larger-number/README.md",
+    "line": 5,
+    "words": "`compare` gives a case of `order`. Only `order.0`, less, takes the branch with the 6; the other branch reads x. The branch that isn't chosen isn't run and costs nothing.",
+    "claim": "unchosen branch costs nothing",
+    "first_doubtful_inputs": "equal and opposite choices"
+  },
+  {
+    "id": "shelf05-match",
+    "path": "examples/05-first-rule/README.md",
+    "line": 5,
+    "words": "`pick` is a definition by two rules, tried in order. The first fits `option.1` and calls its content `v`. The second fits everything. Matching costs nothing.",
+    "claim": "matching costs nothing",
+    "first_doubtful_inputs": "fixed rule body, many unmatched preceding heads"
+  },
+  {
+    "id": "shelf08-cap",
+    "path": "examples/08-prime-proof-tree/README.md",
+    "line": 13,
+    "words": "This is a check for small numbers. The certificate for 1009 is right too, but the run gives `No answer:`, because its record grows past the limit of `examples/run.py`.",
+    "claim": "record size limit, prime1009",
+    "first_doubtful_inputs": "valid larger prime and short witness; no price inference"
+  },
+  {
+    "id": "shelf10-forms",
+    "path": "examples/10-pell-least-solution/README.md",
+    "line": 11,
+    "words": "**The same check on edition 4.** Edition 3 can't multiply, so this program builds each product out of additions. [edition-4](edition-4/program.json) is the same program with the product as a single step. A fair comparison needs a good program for edition 3 as well: [edition-3-faster](edition-3-faster/program.json), by another author, makes the same checks with a shorter way to multiply. All three give the same answers. *Work* pays for effort, *construction* for new values:",
+    "claim": "E3 multiply repeated adds, faster E3, E4 same checks",
+    "first_doubtful_inputs": "d2,d109, random small nonsquares; exact certificates/invalid"
+  },
+  {
+    "id": "shelf10-table",
+    "path": "examples/10-pell-least-solution/README.md",
+    "line": 15,
+    "words": "| d = 2, the first input | 5445 work, 433 construction | 4453 work, 303 construction | 2355 work, 140 construction |",
+    "claim": "first comparison row d2",
+    "first_doubtful_inputs": "d2, three exact sources"
+  },
+  {
+    "id": "shelf10-table2",
+    "path": "examples/10-pell-least-solution/README.md",
+    "line": 16,
+    "words": "| d = 109, where x has 15 digits ([d-109.json](d-109.json)) | 145305 work, 15316 construction | 104658 work, 9926 construction | 31877 work, 2520 construction |",
+    "claim": "d109 comparison row",
+    "first_doubtful_inputs": "d109 exact input; no universal claim"
+  },
+  {
+    "id": "shelf12-cap",
+    "path": "examples/12-irreducible-polynomial/README.md",
+    "line": 5,
+    "words": "The program takes only the primes 2, 3, 5 and 7, only the shifts 0 and 1, and for kind 2 only degrees up to 6. Any other certificate is rejected, also a right one. Some certificates of kind 2 within these limits still give `No answer:`, because the record grows too long, for example x⁴ + x + 2 modulo 3.",
+    "claim": "record size limit for kind2",
+    "first_doubtful_inputs": "bounded degrees/certificates; no price inference"
+  },
+  {
+    "id": "shelf14-chain",
+    "path": "examples/14-changing-table/README.md",
+    "line": 7,
+    "words": "A Loom tuple can't be changed, only written anew, and a chain of pairs takes k steps to its k-th place. So the table is a tree. Each fork is a tuple of four smaller trees, each leaf `leaf.0(…)` holds one number. The way to a place is its position in base 4, highest digit first: from 0 to 63, place 27 is 123 in base 4, so branch 1, then 2, then 3. `run.py` writes each position as such a way, `way.2(way.3(way.4(way.0(⟨⟩))))`, where `way.1` stands for branch 0 and `way.0` ends it. A position that isn't below n it refuses, and nothing is run. So it does with a number of more than 4096 binary digits.",
+    "claim": "chain of pairs k steps to kth place; tree",
+    "first_doubtful_inputs": "positions0 vs high index; structural count not full W"
+  },
+  {
+    "id": "shelf14-rules",
+    "path": "examples/14-changing-table/README.md",
+    "line": 9,
+    "words": "`read` and `change` are definitions by rules, one for the end and one for each branch. Trying rules costs nothing, so no position is ever compared. `change` writes one new fork for each digit and takes over the other three branches; the old tree stays as it was. A way that is too short or too long fits no rule, and the run ends in a failure.",
+    "claim": "trying rules free; one fork per digit",
+    "first_doubtful_inputs": "different path depth/position, same tree size"
+  },
+  {
+    "id": "shelf14-rival-table",
+    "path": "examples/14-changing-table/README.md",
+    "line": 13,
+    "words": "**Why four branches.** An earlier version of this program compared positions, as in a search tree with two branches. For n places, n changes and n reads, in work:",
+    "claim": "four representations cost comparison n changes and reads",
+    "first_doubtful_inputs": "13–21; random/no-op changes; only 4-branch source exists"
+  },
+  {
+    "id": "shelf14-cap",
+    "path": "examples/14-changing-table/README.md",
+    "line": 23,
+    "words": "Only the program with 4 branches is in this repository. The rows for 256 and 1024 can't be repeated with `run.py`, which keeps the whole record and stops at 64 MiB: in the trials with 256 places, 100 changes and 100 reads worked and 130 of each gave `No answer`. With 1024 places even 100 of each gave `No answer`. At 1024 places with 500 of each the input already gave `Nothing compared`.",
+    "claim": "record/host caps separate from price",
+    "first_doubtful_inputs": "256/1024 evidence; exact other forms missing"
+  },
+  {
+    "id": "shelf14-gain",
+    "path": "examples/14-changing-table/README.md",
+    "line": 25,
+    "words": "Most of the gain comes from the ways, not from the four branches. It isn't all free: `run.py` finds the digits outside of Loom, where nobody counts them, and the input is longer.",
+    "claim": "most gain ways not four branches; unmetered encoding",
+    "first_doubtful_inputs": "different n/input length and repeated index; exact alternate sources missing"
+  },
+  {
+    "id": "proth-100",
+    "path": "examples/16-proth-prime/README.md",
+    "line": 15,
+    "words": "A prime of 100 digits needs more work than the 10,000,000 that `run.py` allows.",
+    "claim": "100 decimal digit prime needs >10M W",
+    "first_doubtful_inputs": "valid low/dense exponents and witness choices; invalid not comparable"
+  },
+  {
+    "id": "proth-proof-price",
+    "path": "examples/16-proth-prime/README.md",
+    "line": 17,
+    "words": "The program asks for edition 4 (profile `a4-pair`). Proved in Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)): if a run answers `1`, then n is prime, whatever the input and the allowance, and also if the run may be interrupted; every input that passes these checks gets `1`, if the allowance is large enough, and no other does; and a formula gives the exact price of every input (`allowance` in `Shelf4/Proth/Cost.lean`; it is long). That the evaluator follows the rules as they are written down there has been tested, not proved.",
+    "claim": "exact price formula on every input",
+    "first_doubtful_inputs": "named theorem not full proof replay here"
+  },
+  {
+    "id": "eq-op",
+    "path": "examples/17-binary-equations/README.md",
+    "line": 28,
+    "words": "**How it works.** `run.py` turns each equation into one number, whose lowest binary digit is the first unknown and whose highest is the right side. The certificate becomes a number in the same way. To show \"no solution\", the program adds the marked equations, each by one `xor` of edition 4, however many unknowns there are. To show \"solution\", it takes for each equation the digits that it shares with the solution, by one `and`, and finds out whether their number is odd: v `xor` (v shifted right by 1), then by 2, 4, …, until the lowest digit has the answer.",
+    "claim": "one xor per selected row; parity via shifts",
+    "first_doubtful_inputs": "selected/dense/sparse row shapes; widths"
+  },
+  {
+    "id": "eq-rival",
+    "path": "examples/17-binary-equations/README.md",
+    "line": 30,
+    "words": "**What that gains, and what not.** *Work* is the price of the effort; the *record* is the file that a run writes, with about one line for each step. [one-by-one.json](one-by-one.json) is a program for edition 3 by another author. It takes the same digits one at a time, and in all our runs it paid **less** work:",
+    "claim": "bit-by-bit rival paid less in all source runs",
+    "first_doubtful_inputs": "sat/unsat small widths, sparse/dense, skip selections"
+  },
+  {
+    "id": "eq-table",
+    "path": "examples/17-binary-equations/README.md",
+    "line": 34,
+    "words": "| 64, 64 ([equations-64.json](equations-64.json)) | no solution | 49724 work, 4644 lines | 20702 work, 20342 lines |",
+    "claim": "64x64 unsat sample price/lines",
+    "first_doubtful_inputs": "exact named input"
+  },
+  {
+    "id": "eq-table2",
+    "path": "examples/17-binary-equations/README.md",
+    "line": 35,
+    "words": "| 64, 64 ([solution-64.json](solution-64.json)) | solution | 279070 work, 13827 lines | 17744 work, 21841 lines |",
+    "claim": "64x64 sat sample price/lines",
+    "first_doubtful_inputs": "exact named input"
+  },
+  {
+    "id": "eq-ratios",
+    "path": "examples/17-binary-equations/README.md",
+    "line": 37,
+    "words": "So for \"no solution\" the record is about 4 times shorter, for 2.4 times the work. For \"solution\" this program is a poor choice: 16 times the work for a record not much shorter. To count the first row's longer record yourself:",
+    "claim": "unsat 4x fewer lines/2.4x work; sat 16x work",
+    "first_doubtful_inputs": "new sample; early no, low bitwidth, selected count"
+  },
+  {
+    "id": "network-table",
+    "path": "examples/18-sorting-network/README.md",
+    "line": 33,
+    "words": "| Wires, comparators | This program, work and lines of the record | Case by case, edition 3 |",
+    "claim": "4/5/8/12 wires example ratios",
+    "first_doubtful_inputs": "33–38, varied network lengths; good/bad early"
+  },
+  {
+    "id": "network-ratios",
+    "path": "examples/18-sorting-network/README.md",
+    "line": 40,
+    "words": "In none of our runs, from 4 to 14 wires, did the long numbers save work: edition 3 pays less, at 12 wires a tenth. **What they save is record, if the network sorts:** in our runs it is shorter from 5 wires on, at 12 wires 11 times, and there the run takes about 3 seconds instead of 35. If one doesn't, the other program can stop at the first bad case. If that comes early, it wins in both.",
+    "claim": "rival less W in prior 4–14; sorting short record≥5; faulty early wins",
+    "first_doubtful_inputs": "sort/fail, redundant comparators, first/last counterexample"
+  },
+  {
+    "id": "network-growth",
+    "path": "examples/18-sorting-network/README.md",
+    "line": 52,
+    "words": "With each further wire the long numbers get twice as many digits. `run.py` ends a run after 30 seconds. 15 wires took 50 in our own runs, without that limit.",
+    "claim": "each wire doubles digits; time cap15",
+    "first_doubtful_inputs": "representation 2^n bits, mathematical not W guarantee"
+  },
+  {
+    "id": "prime-ratio",
+    "path": "examples/19-primes-below/README.md",
+    "line": 18,
+    "words": "**What that gains, and what not.** [edition-3](edition-3/program.json) has a second program for the same question. It goes through the odd numbers one by one, without the new operations. *Work* is the price of the effort, and there the program for edition 3 is **cheaper**: an operation on a long number pays for all its digits. But every run writes a *record* with about one line for each step, and with the long number the record is shorter, from about N = 30 on:",
+    "claim": "E3 cheaper, bitset record shorter from about N30",
+    "first_doubtful_inputs": "N0–102, near threshold small values and larger 300"
+  },
+  {
+    "id": "prime-table",
+    "path": "examples/19-primes-below/README.md",
+    "line": 20,
+    "words": "| N | Primes | This program | The one for edition 3 |",
+    "claim": "record/work comparison N30,300,4000",
+    "first_doubtful_inputs": "20–24; N4000 large may cap"
+  },
+  {
+    "id": "prime-alt",
+    "path": "examples/19-primes-below/README.md",
+    "line": 26,
+    "words": "Both programs of the table are by the same author. Another author, who had seen neither, wrote one more for edition 3. It pays a little more than the one here: 23315 work and 16923 lines for N = 300, 637765 work and 529895 lines for N = 4000. Its file isn't on the shelf. And if you know beforehand that N stays below 4096, a program with all these answers written in it pays 15 work for N = 300: a value that stands in the program costs 1 work, however large it is.",
+    "claim": "blind rival a little more at300/4000, table15 W at300",
+    "first_doubtful_inputs": "rival and table program absent; size of table and rule match"
+  },
+  {
+    "id": "shelf-grow",
+    "path": "examples/README.md",
+    "line": 56,
+    "words": "The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.",
+    "claim": "prices grow fast with larger numbers",
+    "first_doubtful_inputs": "same width large/small values, data-dependent early stop"
+  },
+  {
+    "id": "proof-patch-10",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 3,
+    "patch_line": 10,
+    "words": "[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of seven of them mean, written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Three are programs of edition 3 written anew, and take the same inputs:",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-17",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 9,
+    "patch_line": 17,
+    "words": "For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-23",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 15,
+    "patch_line": 23,
+    "words": "- 18, does a sorting network sort every input ([its page](../../../examples/18-sorting-network/README.md)): `data/18-sorting-network.json`",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-32",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 38,
+    "patch_line": 32,
+    "words": "- One exclusive or of two bits costs 23 work and 1 construction, without its call and its arguments, where it was 31 and 2 (`newXorBits_compute`, `oldXorBits_compute`). On other numbers the two aren't the same: 2 and 0 gave 1 and give 2. The program lets only bits come so far.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-38",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 44,
+    "patch_line": 38,
+    "words": "- Every value x has a price `allowance x`, a formula: without a schedule the run returns, and with exactly that price (`Price.allowance_returns`, `Price.allowance_unique`).",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-46",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 52,
+    "patch_line": 46,
+    "words": "- Without a schedule every right question has an exact price, a formula (`Price.mainSatReturns`, `mainUnsatReturns`), and an allowance of 128 · (n + m + 10) · (4 + (m + 1)(b + 6)) work and as much construction is always enough, for any b with n ≤ 2^b (`Price.enough_sat`, `enough_unsat`). It can be hundreds of times what the run needs.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-48",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 54,
+    "patch_line": 48,
+    "words": "**Program 18.** The input is ⟨n, network⟩. A *comparator* (i, j) puts the smaller number of the wires i and j on i, the larger on j. A *network* is a list of comparators, *valid* if i < j < n in each.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-50",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 56,
+    "patch_line": 50,
+    "words": "- If a run returns `sorting.0(⟨⟩)`, the network is valid, and every list of n natural numbers comes out rearranged in ascending order, not only those of zeros and ones that the program looks at. If it returns `sorting.1(j)`, the network is valid, j < 2^n, and it fails on input j: the list with binary digit i of j on wire i (`Network.check_run_sound`). For every input, allowance and schedule.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-51",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 57,
+    "patch_line": 51,
+    "words": "- From some price on, each run on a valid network that nobody interrupts returns: yes if the network sorts everything, no if it doesn't (`typed_returns`; `yes_iff` and `no_iff` in `Pins`). Nothing else gets a yes or a no (`malformed_no_claim`).",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-52",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 58,
+    "patch_line": 52,
+    "words": "- A network that sorts all lists of zeros and ones sorts all lists of natural numbers (`zeroOne`). This one speaks of networks alone, not of Loom.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-59",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 65,
+    "patch_line": 59,
+    "words": "**Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-63",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 115,
+    "patch_line": 63,
+    "words": "| 10, d = 2 | 5445 work, 433 construction | 2355 work, 140 construction | −57 % |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-64",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 116,
+    "patch_line": 64,
+    "words": "| 13, 3 places, 1 row | 4115 work, 256 construction | 4067 work, 250 construction | −1 % |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-66",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 118,
+    "patch_line": 66,
+    "words": "The programs of edition 3 in this table aren't the best that edition 3 can do. For 10 the shelf has [a faster one](../../../examples/10-pell-least-solution/README.md), which pays 4453 work and 303 construction for the same input, so −47 % is the fairer number there. For 08 nobody has written a better one, so −34 % is a gain over that program only.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-68",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 120,
+    "patch_line": 68,
+    "words": "Program 13 gains little: 8 work and 1 construction for each exclusive or. The most that was measured is −3.4 % of the work, on a code with 32 places and 6 rows. An exclusive or of whole rows would be the use for which the operation is made; it needs another program.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-83",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 131,
+    "patch_line": 83,
+    "words": "To believe the statements you need not read a proof. `checks/Audit.lean` writes each of them out once more, with the meaning of the words in it, and `Shelf4/Network/Pins.lean` does that for 18; the words *run* and *allowance* are those of `../E4/LoomE4`.",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-91",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 138,
+    "patch_line": 91,
+    "words": "| `Shelf4/Proth` | program 16: `Math.lean` without Loom, then the program, its meaning and its price |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-92",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 139,
+    "patch_line": 92,
+    "words": "| `Shelf4/Rows` | program 17: `Math.lean`, `Existence.lean` and `Plain.lean` without Loom, then the program, both directions (`Main.lean`, `Whole.lean`) and the prices (`Allowance.lean`) |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-93",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 140,
+    "patch_line": 93,
+    "words": "| `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  },
+  {
+    "id": "proof-patch-95",
+    "path": "reference/lean/E4-shelf/README.md",
+    "line": 142,
+    "patch_line": 95,
+    "words": "| `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |",
+    "claim": "partial exact postimage hunk context only",
+    "first_doubtful_inputs": "check cited theorem scope vs exact completed run; whole preimage missing"
+  }
+]
