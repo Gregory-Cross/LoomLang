@@ -44,6 +44,8 @@ def cases(folder):
     yield "a long record", (code, len(whole) > 64 << 20, message), (0, True, "")
     yield "the same without room for it", call(form, endless, memory=50), (
         3, b"", "no record: there is not enough memory for it\n")
+    # It needs little more than its own size: 71 MiB, not the 128 of a list that has doubled.
+    yield "the same with room for it once", call(form, endless, memory=100), (0, whole, "")
 
 
 def main():

@@ -10,7 +10,7 @@ mod rules;
 
 use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid, Pending};
 use super::values::Values;
-use super::TooLong;
+use super::{Parts, TooLong};
 use crate::admission::Choices;
 use crate::document::{Body, Content, Form, Primitive, Start};
 use crate::output::{list, Members, Out};
@@ -132,7 +132,7 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// Runs the entry on its input and gives the whole record.
-    pub fn record(mut self, input: usize) -> Result<Vec<u8>, TooLong> {
+    pub fn record(mut self, input: usize) -> Result<Parts, TooLong> {
         let value = match self.entry(input).and_then(|root| self.evaluate(root)) {
             Ok(value) => value,
             Err(Halt::Cut(axis, stop)) => return self.stopped(("axis", axis), stop),
@@ -148,7 +148,7 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// The whole record of a run that fails, since no rule of a definition matches its arguments.
-    fn failed(self, definition: usize, arguments: &[usize]) -> Result<Vec<u8>, TooLong> {
+    fn failed(self, definition: usize, arguments: &[usize]) -> Result<Parts, TooLong> {
         let (values, observer) = (&self.values, self.ledger.observer());
         let shown = arguments.iter().map(|argument| values.shown(*argument));
         let payload = vec![
@@ -167,7 +167,7 @@ impl<'a, 't> Run<'a, 't> {
 
     /// The whole record of a run that has no value, for this reason and with this stop object of
     /// its last event. Every analysis that waits for its subject has a line.
-    fn stopped(mut self, reason: (&str, &str), stop: Out<'t>) -> Result<Vec<u8>, TooLong> {
+    fn stopped(mut self, reason: (&str, &str), stop: Out<'t>) -> Result<Parts, TooLong> {
         while let Some(waiting) = self.waiting.pop() {
             if let Waiting::Subject(analysis) = waiting {
                 self.cut_subject(&analysis, stop.clone())?;

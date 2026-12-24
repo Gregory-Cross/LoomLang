@@ -123,11 +123,13 @@ fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
     }
     let document = Document::read(&text).map_err(Refusal::Reader)?;
     let start = Start::read(document.root())?;
-    let lines = match admission::decide(&start, observer == Observer::LinkedExact)? {
+    let parts = match admission::decide(&start, observer == Observer::LinkedExact)? {
         Decision::Report(report) => record::report(&start, observer, &report)?,
         Decision::Enter(choices) => record::run(&start, &choices, observer)?,
     };
-    out.write_all(&lines)?;
+    for part in &parts {
+        out.write_all(part)?;
+    }
     Ok(out.flush()?)
 }
 

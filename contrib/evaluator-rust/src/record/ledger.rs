@@ -1,6 +1,6 @@
 //! What a recorded run pays, and the lines that say so (EDITION.md E3-e and E3-h).
 
-use super::lines::Lines;
+use super::lines::{Lines, Parts};
 use super::sizing::Sizing;
 use super::{Observer, TooLong};
 use crate::document::{After, Interruption, Start, Target};
@@ -488,7 +488,7 @@ impl<'a, 't> Ledger<'a, 't> {
 
     /// Writes the last line, which says how the run ended and which reads show it. Gives the
     /// whole record.
-    pub fn close(mut self, end: (&'static str, Out), reads: Out) -> Result<Vec<u8>, TooLong> {
+    pub fn close(mut self, end: (&'static str, Out), reads: Out) -> Result<Parts, TooLong> {
         let mut projection = vec![
             end,
             ("public_actions", Out::List(vec![])),
@@ -503,7 +503,7 @@ impl<'a, 't> Ledger<'a, 't> {
         let members =
             vec![("projection", Out::Object(projection)), ("private_projection_accesses", reads)];
         self.lines.add("public-projection", members)?;
-        Ok(self.lines.into_bytes())
+        Ok(self.lines.into_parts())
     }
 }
 

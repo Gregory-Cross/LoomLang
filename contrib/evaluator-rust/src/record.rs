@@ -20,7 +20,7 @@ use crate::nat::Nat;
 use crate::output::Out;
 use ledger::Ledger;
 use lines::Lines;
-pub use lines::LONGEST;
+pub use lines::{Parts, LONGEST};
 use run::Run;
 use values::Values;
 
@@ -47,14 +47,14 @@ impl Observer {
 pub struct TooLong;
 
 /// The record of a start with one ground against its entry.
-pub fn report(start: &Start, observer: Observer, report: &Report) -> Result<Vec<u8>, TooLong> {
+pub fn report(start: &Start, observer: Observer, report: &Report) -> Result<Parts, TooLong> {
     let mut lines = Lines::new(start, observer);
     lines.add("pre-entry", vec![("report", report.to_out(start.program))])?;
-    Ok(lines.into_bytes())
+    Ok(lines.into_parts())
 }
 
 /// The record of a run.
-pub fn run(start: &Start, choices: &Choices, observer: Observer) -> Result<Vec<u8>, TooLong> {
+pub fn run(start: &Start, choices: &Choices, observer: Observer) -> Result<Parts, TooLong> {
     let (Some(work), Some(construction), Some(input)) =
         (&start.work, &start.construction, start.input)
     else {
