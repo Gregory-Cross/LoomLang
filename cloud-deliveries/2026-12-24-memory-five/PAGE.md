@@ -50,6 +50,7 @@ A formed value is alive while it has an owner. These are the owners. A *place* i
 - **A name keeps its value to the end given here, whether or not anything reads it again.**
 - At the Commit of a last call the arguments have moved first. Then the caller's names go, the innermost first and its
   parameters last. This is E3-c's rule for a jump, now for every last call, also one of the entry's definition.
+- An else has no name and makes no place. Values that weren't formed take places too; they only have no cells.
 - Two places are two owners, also of the same value. Handing on, copying and working room add none.
 
 ## E5-c · The count
@@ -62,7 +63,7 @@ The *live size* has three parts:
 - **calls**: 1 for each open call.
 - **names**: 1 for each place that a *waiting* open call keeps: its names, its parameters, and what is ready in it for the
   unfinished events around the call. The arguments of that call have moved and aren't among them. The open call that is
-  running has 0 here.
+  running has 0 here. The caller turns from running to waiting at the Commit, so it asks for its places in g.
 
 An event asks for its *growth* g:
 
@@ -83,6 +84,7 @@ are taken at that instant: operands and arguments are still owned.
 | entry, waiting call | Quote, WorkCheck, LiveCheck |
 | paired (E4-b) | Quote, PairCheck, LiveCheck |
 | sized (E4-b) | Quote, WorkCheck, WorkHold, SizePass, LiveCheck. The far row of `shr` has no SizePass |
+| last call, every other row | as in E4, without a LiveCheck |
 
 After a LiveCheck that passes, everything goes on as in E4: FullHold, Stage, Commit.
 
@@ -112,7 +114,8 @@ already asks).
 
 ## E5-f · Six examples
 
-The first three were worked out by hand from the rules above before any program had counted them, and so were the other three.
+Worked out by hand before any program counted them; 1, 4 and 6 follow examples of `memory-page`, which I had read.
+(The sentence on larger x in 2 was wrong at first. The second counter found it, and it is mended.)
 
 **1. A last call and a waiting one.** `i(y) = y`.
 
@@ -123,7 +126,7 @@ The first three were worked out by hand from the rules above before any program 
 
 **2. Two definitions in turn.** `ping(n) = case n compare 0 of order.1 → 0 else pong(n − 1)`; pong the same with ping.
 `main(x) = ping(x)`, x = 2. Entry 0+0+0+1; compare 0+1+0+2; 2 − 1: 0+1+0+1; compare 1+1+0+2; 1 − 1: 1+1+0+1; compare 1+1+0+2.
-Greatest **4**. For larger x it is the width of x − 1, and 3. If the caller waited, it would grow with x itself.
+Greatest **4**. For larger x it is bits(x − 1) + 1 + max(2, bits(x − 2)): 21 for x = 1000. If the caller waited, it would grow with x itself.
 
 **3. A sum that waits.** `f(n) = case n compare 0 of order.1 → 0 else n + f(n − 1)`, `main(x) = f(x)`, x = 2.
 
@@ -162,7 +165,7 @@ check fails. The fragment is
 2. **Every last call hands over.** E4 lets a compiled program choose; here it must, with one exception: the frame of the entry may stay. So
    its frames are never more than `calls` + 1.
 3. **Room is asked for before the entry.** A compiled program names three numbers α, β, γ in its manifest and asks for
-   α·L + β·I + γ bytes, I being the size of the start's values in cells, or for less if it can show that less suffices. If it doesn't
+   α·L + β·I + γ bytes, I being the size of the start's values in cells. If it doesn't
    get them it is incomplete before the first line. Once it has written a line, it never breaks off for lack of storage or for too
    many open calls. A bound on time, and a failure of the output, stay what they are in E4-e.
 
