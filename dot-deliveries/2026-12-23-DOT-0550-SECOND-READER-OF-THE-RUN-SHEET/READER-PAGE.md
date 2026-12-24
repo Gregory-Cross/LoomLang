@@ -1,0 +1,30 @@
+# Independent page-only run-sheet reader
+
+Read only bound RUN-SHEET.md, no tool source, author report or lead tests. This is a specification prediction, not an execution.
+
+## Exactly what a yes means
+
+A run record contains start.json, record.jsonl, run.json (sheet: named digests including program and recorded ending) and stderr.txt. A local check alone establishes that checked file bytes have the digests named by the supplied sheet, and that, by that sheet, they classify the ending as reported. The sheet digest sent independently lets the recipient identify the exact sheet they were sent; it is not a signature, proof of provenance or semantic proof. Someone controlling both folder and asserted digest can fabricate a self-consistent bundle. A second check with an evaluator repeats the supplied exact start/observer and compares returned bytes, and reports whether the program fingerprint is the one named. A matched repeat establishes reproducibility of the observed bytes for that start with that program, not that it computes according to the language or that original run really happened. The page says it cannot cover libraries or child programs. Matching binary fingerprint therefore does not bind full execution environment.
+
+Finished exit0 includes result, semantic stop and unmatched failure; it is a completed record classification, not a proof of success or mathematical answer. Refused exit2 is tool classification with no record or only one pre-entry report and diagnostic words; the reason may be storage failure rather than genuine document rejection. Unfinished exit3 is no result assertion, including timeout, stream cap or missing whole ending. No: exit1 means missing/unfit sheet, changed named file or repeat disagreement. A “yes” on a local check doesn't turn refused/unfinished into a return. No second execution for a previously unfinished run; repeat agreement cannot certify a missing interior line or consistently wrong producer.
+
+## Ten pre-run edge/mishap predictions
+
+All predictions conditional on page scope; exact output wording beyond its table not specified.
+
+| # | Edge/mishap | Prediction from page | Boundary / discriminating evidence |
+|---|---|---|---|
+|1| A fresh folder contains a real finished ordinary return, then local check and same evaluator repeat. | Finished0; digests match; repeat identical bytes and same program fingerprint. | Neither establishes result correct, no full-wire semantics or source correspondence proven. |
+|2| Change one byte of record.jsonl without updating sheet. | No:1, named file digest differs before repeat success. | Reverting byte restores hash, not semantic assurance. |
+|3| Change start.json to another valid input while keeping result bytes and sheet. | No:1, even if both inputs would return same value. | File-byte binding should notice changed start; equal semantic output not sufficient. |
+|4| Change stderr.txt only. | If sheet fingerprints each named file as prose implies, No:1. | Exact list of covered files is not enumerated here; sheet cannot self-hash straightforwardly. Check whether stderr is covered, rather than assume from storage alone. |
+|5| Forge a coherent new sheet and record, e.g. drop one interior paid-event line while preserving a plausible terminal line and recalculating named digests; no independently trusted sheet hash. | Local check can agree (explicit nonclaim), possibly finished0. An independently sent old sheet hash disagrees. Repeat of genuine complete producer should differ and yield No:1. | Even identical repeat from a faulty producer that emits same shortened record is reproducible, not correct. |
+|6| Repeat with different evaluator binary whose stdout record bytes coincide. | Must say it is not the program fingerprint named; byte comparison itself succeeds. | Page does not explicitly settle whether binary mismatch alone is a No:1 or a separately reported warning; distinguish fingerprint inequality from record inequality, and test actual contract. |
+|7| Correctly fingerprinted run ends with semantic stop or unmatched-call failure at exit0 and no complaint. | Finished0, not refused or unfinished. | A terminal stop/failure is not a successful value result. |
+|8| Producer exits2 and writes no record or one pre-entry report, with explanatory stderr; repeat of “refused” case. | Refused2 classification, reason to read. | Memory/disk can resemble document refusal; no semantic guarantee. Page explicitly says unfinished not repeated, but does not clearly promise repeat of every refused class. Empty exit2 without reason shouldn't alone be promoted to justified refusal; exact classification of absent diagnostic is underdescribed. |
+|9| Producer breaks off after valid private-event prefix without terminal projection, or exceeds wall60s/output64MB. | Unfinished3, no rerun if check requested with evaluator, no result claim. | Prefix may validly describe part of run, not whole. Page says “more than” but exact byte unit and boundary convention for MB/timeout not defined; test near limit separately. |
+|10| Folder already exists when run requested, or required sheet/file missing at check. | Fresh folder required; should fail No:1 without silently overwriting existing record. Missing file fails No:1. | Preservation of prior artifacts is expectation from new-folder rule, not tested. |
+
+Additional page boundary: “compares every byte” in repeat should not be weakened to public result equality; however whether stderr and exit comparisons are included under this sentence is not explicit. Exact recorded bytes, independently observed actual process status and transport diagnostics are separate from claimed ending. “It works for starts of every edition” is a format/tool compatibility promise, not a semantic checker per edition. Scripts and compiled Loom programs cannot have a sheet yet per final sentence; don't infer unsupported executable types or implementation details.
+
+No actual test results asserted. These are source-derived predicted distinctions to assess with independent tool tests.
