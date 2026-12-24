@@ -34,7 +34,7 @@ Every changed line of 1 to 5 has a reason that I could name. The numbers in the 
 
 - **1,500 drawn starts** (three seeds of 500; `checks/near.cjs`), a third near a limit of the page, a third near an allowance, a third with a wrong kind: **0 differ**. The reference has none of the page's limits. So the page's engine is read with small ones (64 digits, 36 to 38 steps, 2,500 digits kept), and where it has to give up is worked out from the reference's record alone. Compared per step: site, visit, activation, price asked and paid, both allowances before and after, the name of the value; then the ending. Left out: a few starts on which the reference took over 4 seconds or met its own limit.
 - Seven faults planted in the engine: all noticed. One, the certified stop a digit too early, my first draw missed; then I aimed at that border.
-- The repository's own comparison: 1,581 starts and texts in nine parts, 0 differ.
+- The repository's own comparison: 1,571 starts in nine parts, 0 differ.
 - Browser, Chromium 159: both editions, each kind of ending once in each, the page's own limits, a window 360 pixels wide: all as wanted, no script error ([results](results/browser.txt), [pictures](pictures)).
 
 ## The visitor

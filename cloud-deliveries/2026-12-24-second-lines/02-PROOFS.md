@@ -37,7 +37,7 @@ SOURCE, read or run here with Lean 4.34.0 on Linux, unless marked. Series 12 and
 | an operation that edition 3 doesn't know | no `P.on4` holds one of the seven, at any depth (proved). So the step says nothing about such programs, and doesn't claim to |
 | a call in last place | the same run, cut in the middle or not. Edition 4 lets a *compiled* program reuse the place; neither text in Lean counts open calls |
 | names of values | the texts of `Run.lean` have no names, so the step says nothing about them. On the evaluator they are the same in every run below |
-| every start of edition 3 in the repository, once with `a4-pair`, on the evaluator | profile `a3b-pair`: 458 of 458 the same, names included. `a3a-pair`: 192 the same, 8 not |
+| 658 starts and refused documents of edition 3 (its test set, the shelf, `docs/start`), once with `a4-pair`, on the evaluator | profile `a3b-pair`: 458 of 458 the same, names included (195 of them refused documents). `a3a-pair`: 192 the same, 8 not |
 
 The eight are due. Seven lack a row that `a3a-pair` doesn't have and `a4-pair` has; one uses `divmod`. In Lean `enters` means `a3b-pair`; its text says so.
 
@@ -47,8 +47,8 @@ INFERENCE: that the two texts in Lean say what the editions' pages say is not pa
 
 | | E3-shelf | E4-shelf with patch 11 |
 |---|---|---|
-| `check.py --fresh` | [passed](results/fresh-e3.txt), 69 files read again by the kernel, 3,326 theorems | [passed](results/fresh-e4.txt), @K4@ |
-| axioms, file by file | @AX@ | |
+| `check.py --fresh` | [passed](results/fresh-e3.txt), 69 files read again by the kernel, 3,326 theorems | [passed](results/fresh-e4.txt), 107 files read again, 3,336 theorems |
+| axioms, file by file | **none** in the 259 files of all four folders, 14,464 theorems | |
 
 An axiom planted in a file of its own is found by the same search.
 
