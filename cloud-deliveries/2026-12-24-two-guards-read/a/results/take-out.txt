@@ -1,0 +1,17 @@
+seen    require([c_value(x) for x in image[2:4]] == [entry, binder], "Print image entry") | writer refusal: 291 documents, 15 late words, 3 wrong
+seen    require(all(line.endswith("={0};") for line in re.findall(r"^\w+ loom_a1_.*$", text, re.MULTILINE)), "Print storage that isn't empty") | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    require([(c_value(x[8]), c_value(x[0]), c_value(x[2]), int(x[12])) for x in (row.split(",") for row in rows)] == [*sites], "Print sites") | writer refusal: 291 documents, 15 late words, 2 wrong
+seen    require(edition == "E1" or image[17] == edition[1:], "Print image edition") | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    require([c_value(x) for x in words("m1_choice choices[]")] == [*known, None, None] and image[21] == str(len(names.choices)), "Print choices") | writer refusal: 291 documents, 15 late words, 3 wrong
+seen    require({c_value(x) for x in words("char *const spoiled[]")} == {*names.spoiled, None} and image[23] == str(len(names.spoiled)), "Print spoiled choice | writer refusal: 291 documents, 15 late words, 2 wrong
+seen    require(report == (report_halves(*grounds) if len(grounds) == 1 else [None, None]), "Print image report") | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    require(image[26] == ("first" if copies else "NULL") and c_value(image[29]) == screened, "Print image copies and refusal") | writer refusal: 291 documents, 15 late words, 2 wrong
+seen    print_image(source, data, entry, program["definitions"][entry]["parameters"][0], grounds, sites=written) | writer refusal: 291 documents, 15 late words, 4 wrong
+seen    print_image(source, data, entry.name, entry.parameters[0], (), screened, any(node.same for node in nodes)) | writer refusal: 291 documents, 15 late words, 9 wrong
+seen    calls.print_image(source,d,entry,binder,sites=[(entry,"entry",None,0),*((entry,occ,lit,i) for i,(occ,_,lit,_) in enumerate(order,1))]) | writer refusal: 291 documents, 15 late words, 2 wrong
+seen    image[21] == str(len(names.choices)) | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    image[23] == str(len(names.spoiled)) | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    c_value(image[29]) == screened | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    image[26] == ("first" if copies else "NULL") | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    [entry, binder], "Print image entry" | writer refusal: 291 documents, 15 late words, 1 wrong
+seen    [entry, binder], "Print image entry" | writer refusal: 291 documents, 15 late words, 2 wrong
