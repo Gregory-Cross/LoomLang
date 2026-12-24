@@ -37,7 +37,7 @@ Each reader had the page, its small examples and a run command. The pages RUN an
 
 ## 2 The second set
 
-**Answers.** I wrote a small evaluator from the page of the edition alone (`tools/page.py`, 100 lines) and fixed its answers by digest before I compared. It agrees with the set on result, ending, amounts paid, sample and balance in all 138 runs, not only for twenty programs. Limits: the first three rows of the answers had been on my screen before; the records themselves, line by line, come from the reference only.
+**Answers.** I wrote a small evaluator from the page of the edition alone (`tools/page.py`, 88 lines) and fixed its answers by digest before I compared. It agrees with the set on result, ending, amounts paid, sample and balance in all 138 runs, not only for twenty programs. Limits: the first three rows of the answers had been on my screen before; the records themselves, line by line, come from the reference only.
 
 **Damage.** What the received runner said, and what it says now:
 
