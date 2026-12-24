@@ -1,0 +1,79 @@
+PolyRem620.lean:37:3: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat r, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat (r - d))
+    ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (compareQuote d r).work, C := (compareQuote d r).cons } +
+      ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (subQuote r d).work, C := (subQuote r d).cons }))
+but is expected to have type
+  Computes program [Value.nat r, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat (r - d))
+    ({ W := 2, C := 0 } + { W := (compareQuote d r).work, C := (compareQuote d r).cons } +
+      ({ W := 2, C := 0 } + { W := (subQuote r d).work, C := (subQuote r d).cons }))
+PolyRem620.lean:44:5: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat d, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat 0)
+    ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (compareQuote d d).work, C := (compareQuote d d).cons } +
+      ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (subQuote d d).work, C := (subQuote d d).cons }))
+but is expected to have type
+  Computes program [Value.nat d, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat 0)
+    ({ W := 2, C := 0 } + { W := (compareQuote d d).work, C := (compareQuote d d).cons } +
+      ({ W := 2, C := 0 } + { W := (subQuote d d).work, C := (subQuote d d).cons }))
+PolyRem620.lean:50:5: error: Type mismatch: After simplification, term
+  h
+ has type
+  Computes program [Value.nat r, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat r)
+    ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (compareQuote d r).work, C := (compareQuote d r).cons } +
+      { W := 1, C := 0 })
+but is expected to have type
+  Computes program [Value.nat r, Value.empty, Value.nat n, Value.nat d]
+    (Expr.caseOf (si (b + 6)) (exprCmp (b + 7) 3 0) order
+      [(0, exprSub (b + 10)), (1, exprSub (b + 13)), (2, Expr.loc (si (b + 16)) 1)] none)
+    (Value.nat r)
+    ({ W := 2, C := 0 } + { W := (compareQuote d r).work, C := (compareQuote d r).cons } + { W := 1, C := 0 })
+PolyRem620.lean:61:82: error(lean.unknownIdentifier): Unknown constant `LoomE3.Pair.add_assoc`
+PolyRem620.lean:61:97: error(lean.unknownIdentifier): Unknown constant `LoomE3.Pair.add_comm`
+PolyRem620.lean:61:111: error(lean.unknownIdentifier): Unknown constant `LoomE3.Pair.add_left_comm`
+PolyRem620.lean:61:1: error: Type mismatch: After simplification, term
+  hc
+ has type
+  Computes program [Value.empty, Value.nat n, Value.nat d]
+    (Expr.letIn (si b)
+      (Expr.call (si (b + 1)) 10
+        [Expr.loc (si (b + 2)) 1,
+          Expr.prim (si (b + 3)) PrimOp.add (Expr.loc (si (b + 4)) 2) (Expr.loc (si (b + 5)) 2)])
+      (nested b))
+    (Value.nat (afterValue d r))
+    ({ W := 1, C := 0 } +
+            ({ W := 1, C := 0 } + { W := 1, C := 0 } + { W := (addQuote d d).work, C := (addQuote d d).cons } +
+              { W := 0, C := 0 }) +
+          { W := 1, C := 0 } +
+        p +
+      afterPrice d r)
+but is expected to have type
+  Computes program [Value.empty, Value.nat n, Value.nat d]
+    (Expr.letIn (si b)
+      (Expr.call (si (b + 1)) 10
+        [Expr.loc (si (b + 2)) 1,
+          Expr.prim (si (b + 3)) PrimOp.add (Expr.loc (si (b + 4)) 2) (Expr.loc (si (b + 5)) 2)])
+      (nested b))
+    (Value.nat (afterValue d r))
+    ({ W := 4, C := 0 } + { W := (addQuote d d).work, C := (addQuote d d).cons } + p + afterPrice d r)
+
+real	0m1.338s
+user	0m1.092s
+sys	0m0.241s

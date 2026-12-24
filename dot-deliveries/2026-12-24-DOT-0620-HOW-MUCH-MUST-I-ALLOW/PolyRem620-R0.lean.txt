@@ -1,0 +1,63 @@
+import Shelf.Poly.Program
+import Shelf.Reading
+namespace LoomE3.PolyRem620
+open Poly12.Generated
+def si (i:Nat) : Site := ⟨"q_rem","s"++toString i⟩
+def exprCmp (i a b:Nat) : Expr := .prim (si i) .compare (.loc (si (i+1)) a) (.loc (si (i+2)) b)
+def exprSub (i:Nat) : Expr := .prim (si i) .sub (.loc (si (i+1)) 1) (.loc (si (i+2)) 4)
+def nested (b:Nat):Expr :=
+ .caseOf (si (b+6)) (exprCmp (b+7) 3 0) order
+ [(0,exprSub (b+10)),(1,exprSub (b+13)),(2,.loc (si (b+16)) 1)] none
+def branch (b:Nat):Expr :=
+ .letIn (si b) (.call (si (b+1)) 10
+  [.loc (si (b+2)) 1,.prim (si (b+3)) .add (.loc (si (b+4)) 2) (.loc (si (b+5)) 2)]) (nested b)
+
+theorem bodyEq : body_q_rem =
+ .caseOf (si 0) (exprCmp 1 1 0) order [(0,branch 4),(1,branch 21),(2,.loc (si 38) 1)] none := rfl
+
+def afterValue (d r:Nat) := if d≤r then r-d else r
+def afterPrice (d r:Nat) : Pair :=
+ ⟨2,0⟩+(compareQuote d r).price+
+   (if d≤r then ⟨2,0⟩+(subQuote r d).price else ⟨1,0⟩)
+def extra (d r:Nat) : Pair := ⟨4,0⟩+(addQuote d d).price+afterPrice d r
+theorem after_compute (b n d r:Nat) :
+ Computes program [.nat r,.empty,.nat n,.nat d] (nested b) (.nat (afterValue d r)) (afterPrice d r) := by
+ have cmp : Computes program [.nat r,.empty,.nat n,.nat d] (exprCmp (b+7) 3 0)
+   (orderOf d r) (localQuote.price+localQuote.price+(compareQuote d r).price) :=
+   computes_compare (computes_loc rfl) (computes_loc rfl)
+ have sa (i:Nat) : Computes program [.empty,.nat r,.empty,.nat n,.nat d] (exprSub i)
+   (.nat (r-d)) (localQuote.price+localQuote.price+(subQuote r d).price) :=
+   computes_sub (computes_loc rfl) (computes_loc rfl)
+ by_cases hlt:d<r
+ · have ha : analyse [.nat r,.empty,.nat n,.nat d] order
+      [(0,exprSub (b+10)),(1,exprSub (b+13)),(2,.loc (si (b+16)) 1)] none (orderOf d r)
+       =some (.eval [.empty,.nat r,.empty,.nat n,.nat d] (exprSub (b+10))) := by
+      simp [analyse,orderOf,order,hlt,findArm]
+   have h := computes_caseOf (s:=si (b+6)) cmp ha (sa (b+10))
+   simpa [nested,afterValue,afterPrice,Nat.le_of_lt hlt,localQuote,Quote.price,Quote.known] using h
+ · by_cases he:d=r
+   · subst r
+     have ha : analyse [.nat d,.empty,.nat n,.nat d] order
+       [(0,exprSub (b+10)),(1,exprSub (b+13)),(2,.loc (si (b+16)) 1)] none (orderOf d d)
+       =some (.eval [.empty,.nat d,.empty,.nat n,.nat d] (exprSub (b+13))) := by simp [analyse,orderOf,order,findArm]
+     have h:=computes_caseOf (s:=si (b+6)) cmp ha (sa (b+13))
+     simpa [nested,afterValue,afterPrice,localQuote,Quote.price,Quote.known] using h
+   · have hd:¬d≤r:=by omega
+     have ha : analyse [.nat r,.empty,.nat n,.nat d] order
+       [(0,exprSub (b+10)),(1,exprSub (b+13)),(2,.loc (si (b+16)) 1)] none (orderOf d r)
+       =some (.eval [.empty,.nat r,.empty,.nat n,.nat d] (.loc (si (b+16)) 1)) := by simp [analyse,orderOf,order,hlt,he,findArm]
+     have h:=computes_caseOf (s:=si (b+6)) cmp ha (computes_loc (v:=.nat r) rfl)
+     simpa [nested,afterValue,afterPrice,hd,localQuote,Quote.price,Quote.known] using h
+
+theorem branch_compute (b n d r:Nat) (p:Pair)
+ (h:Computes program [.nat n,.nat (d+d)] body_q_rem (.nat r) p) :
+ Computes program [.empty,.nat n,.nat d] (branch b) (.nat (afterValue d r)) (⟨4,0⟩+(addQuote d d).price+p+afterPrice d r) := by
+ have ca : Obtains program [.empty,.nat n,.nat d]
+  [.loc (si (b+2)) 1,.prim (si (b+3)) .add (.loc (si (b+4)) 2) (.loc (si (b+5)) 2)]
+  [.nat n,.nat (d+d)] _ := obtains_cons (computes_loc rfl) (obtains_cons (computes_add (computes_loc rfl) (computes_loc rfl)) obtains_nil)
+ have cb := computes_call (s:=si (b+1)) (d:=definition_q_rem) (f:=10) ca rfl rfl h
+ have hc := computes_let (s:=si b) cb (after_compute b n d r)
+ -- Price association, all five ordinary fixed charges counted directly by proof.
+ simpa [branch,localQuote,callQuote,Quote.price,Quote.known,Pair.add_W,Pair.add_C,Pair.add_assoc,Pair.add_comm,Pair.add_left_comm] using hc
+
+end LoomE3.PolyRem620

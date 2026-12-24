@@ -1,0 +1,32 @@
+<TABLE-STAGE>/TableAllowance.lean:30:95: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 0
+  a ≥ 0
+  a - d ≥ 0
+  a + b - d - e ≤ -1
+where
+ a := ↑L
+ b := ↑(pw1 L)
+ c := ↑(pw (bits x) (bits y))
+ d := if ↑(bits x) ≤ ↑(bits y) then ↑(bits y) else ↑(bits x)
+ e := ↑(pw (bits y) (bits y))
+<TABLE-STAGE>/TableAllowance.lean:79:15: error: Application type mismatch: The argument
+  hm
+has type
+  (match x with
+    | (k, v) => (k, Value.nat v)) ∈
+    List.map
+      (fun x =>
+        match x with
+        | (k, v) => (k, Value.nat v))
+      xs
+but is expected to have type
+  x ∈ xs
+in the application
+  hx x hm
+'LoomE3.TableShelf.totalPrice_le_tableAllowance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.TableShelf.typedReturnWithAllowance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
