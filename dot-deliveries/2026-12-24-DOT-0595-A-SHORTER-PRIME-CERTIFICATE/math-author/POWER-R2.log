@@ -1,0 +1,125 @@
+q0595/math-author/PowerCost.lean:89:12: error: invalid occurrence of `·` notation, it must be surrounded by parentheses (e.g. `(· + 1)`)
+q0595/math-author/PowerCost.lean:89:14: error(lean.unknownIdentifier): Unknown identifier `rw`
+q0595/math-author/PowerCost.lean:89:18: error: Type mismatch
+  this
+has type
+  orderOf e 0 = Value.case order 2 Value.empty
+of sort `Prop` but is expected to have type
+  Event
+of sort `Type`
+q0595/math-author/PowerCost.lean:88:72: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.618 = ?m.618
+but is expected to have type
+  ?m.621[1]? = some (Value.nat ?m.607)
+in the application
+  computes_loc rfl
+q0595/math-author/PowerCost.lean:74:6: error: unsolved goals
+case neg.inl.refine_2
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h0 : e % 2 = 0
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat acc] body_powbin
+    (Value.nat (acc * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n acc)
+r : Pair := localQuote.price
+l : Pair := literalQuote.price
+cc : Pair := callQuote.price
+sq : Pair := r + (r + r) + cc + mmulPrice g g n
+raw : Pair :=
+  r + l + (compareQuote e 0).price +
+    (r + l + (compareQuote e 1).price +
+      (r + l + (shrQuote e 1).price +
+        (r + l + (andQuote e 1).price + l + (compareQuote (e % 2) 0).price +
+          (sq + (r + (r + r)) + cc + powbinPrice (g * g % n) (e / 2) n acc))))
+⊢ raw =
+    { W := 17, C := 0 } + (compareQuote e 0).price + (compareQuote e 1).price + (shrQuote e 1).price +
+            (andQuote e 1).price +
+          (compareQuote 0 0).price +
+        mmulPrice g g n +
+      powbinPrice (g * g % n) (e / 2) n acc
+q0595/math-author/PowerCost.lean:61:4: error: unsolved goals
+case neg.inr
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h1 : e % 2 = 1
+⊢ Computes program [Value.nat g, Value.nat e, Value.nat n, Value.nat acc] body_powbin (Value.nat (acc * g ^ e % n))
+    (if e % 2 = 0 then
+      { W := 17, C := 0 } + (compareQuote e 0).price + (compareQuote e 1).price + (shrQuote e 1).price +
+              (andQuote e 1).price +
+            (compareQuote (e % 2) 0).price +
+          mmulPrice g g n +
+        powbinPrice (g * g % n) (e / 2) n acc
+    else
+      { W := 17, C := 0 } + (compareQuote e 0).price + (compareQuote e 1).price + (shrQuote e 1).price +
+                  (andQuote e 1).price +
+                (compareQuote (e % 2) 0).price +
+              mmulPrice g g n +
+            { W := 3, C := 0 } +
+          mmulPrice acc g n +
+        powbinPrice (g * g % n) (e / 2) n (acc * g % n))
+q0595/math-author/PowerCost.lean:55:26: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, ite_false, Nat.pow_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:55:43: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, Nat.reduceEqDiff, Nat.pow_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:97:16: error: unexpected token '·'; expected command
+q0595/math-author/PowerCost.lean:132:32: warning: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'LoomE4.ProthShelf.Price.mmulCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ProthShelf.Price.powbinCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.ProthShelf.Price.powCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m1.809s
+user	0m1.324s
+sys	0m0.476s

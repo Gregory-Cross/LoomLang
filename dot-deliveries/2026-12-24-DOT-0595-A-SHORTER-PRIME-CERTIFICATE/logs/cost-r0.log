@@ -1,0 +1,1214 @@
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean:126:32: error: unsolved goals
+n k e a F : Nat
+h_s4 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s5 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s5" } 2) (Value.nat e) localQuote.price
+h_s3 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s3" } 7
+      [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s5" } 2])
+    (flag (ltB (Value.nat 0) (Value.nat e)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e))
+h_s8 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s9 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s9" } 1) (Value.nat k) localQuote.price
+h_s7 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s7" } 7
+      [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s9" } 1])
+    (flag (ltB (Value.nat 0) (Value.nat k)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k))
+h_s13 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s13" } 1) (Value.nat k) localQuote.price
+h_s14 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s12 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+      (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+      (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)))
+    (Value.nat (k % 2))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price)
+h_s15 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s11 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s11" } 6
+      [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+          (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+          (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+        Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+    (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+          literalQuote.price +
+        call +
+      scalarCost (Value.nat (k % 2)) (Value.nat 1))
+h_s18 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s18" } 1) (Value.nat k) localQuote.price
+h_s19 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s19" } 4) (Value.nat F) localQuote.price
+h_s17 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s17" } 7
+      [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+        Expr.loc { definition := "gate", occurrence := "s19" } 4])
+    (flag (ltB (Value.nat k) (Value.nat F)))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F))
+h_s22 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s22" } 0) (Value.nat n) localQuote.price
+h_s25 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s25" } 1) (Value.nat k) localQuote.price
+h_s26 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s26" } 4) (Value.nat F) localQuote.price
+h_s24 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+      (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+      (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+    (Value.nat (k * F))
+    (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price)
+h_s27 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s23 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+      (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+        (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+        (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+      (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1)))
+    (Value.nat (k * F + 1))
+    (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price)
+h_s21 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s21" } 6
+      [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+        Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+          (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+            (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+            (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+          (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+    (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+    (localQuote.price +
+          (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+              literalQuote.price +
+            (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+        call +
+      scalarCost (Value.nat n) (Value.nat (k * F + 1)))
+h_s30 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s31 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s31" } 3) (Value.nat a) localQuote.price
+h_s29 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s29" } 7
+      [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s31" } 3])
+    (flag (ltB (Value.nat 0) (Value.nat a)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a))
+h_s33 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s33" } 3) (Value.nat a) localQuote.price
+h_s34 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s34" } 0) (Value.nat n) localQuote.price
+h_s32 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s32" } 7
+      [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+        Expr.loc { definition := "gate", occurrence := "s34" } 0])
+    (flag (ltB (Value.nat a) (Value.nat n)))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n))
+h_s28 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s29" } 7
+        [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s31" } 3])
+      (Expr.call { definition := "gate", occurrence := "s32" } 7
+        [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+          Expr.loc { definition := "gate", occurrence := "s34" } 0]))
+    (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+        (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+            (flag (ltB (Value.nat a) (Value.nat n)))).fst.price)
+h_s20 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s21" } 6
+        [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+          Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+            (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+              (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+              (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+            (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+      (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s29" } 7
+          [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s31" } 3])
+        (Expr.call { definition := "gate", occurrence := "s32" } 7
+          [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+            Expr.loc { definition := "gate", occurrence := "s34" } 0])))
+    (flag
+      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))
+    (localQuote.price +
+              (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                  literalQuote.price +
+                (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+            call +
+          scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+            (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+            (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price)
+h_s16 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s17" } 7
+        [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+          Expr.loc { definition := "gate", occurrence := "s19" } 4])
+      (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s21" } 6
+          [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+            Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+              (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+              (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+        (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s29" } 7
+            [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+              Expr.loc { definition := "gate", occurrence := "s31" } 3])
+          (Expr.call { definition := "gate", occurrence := "s32" } 7
+            [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+              Expr.loc { definition := "gate", occurrence := "s34" } 0]))))
+    (flag
+      (ltB (Value.nat k) (Value.nat F) &&
+        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+        (localQuote.price +
+                  (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                      literalQuote.price +
+                    (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                call +
+              scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                    (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+            (flag
+              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price)
+h_s10 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s11" } 6
+        [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+            (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+            (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+          Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+      (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s17" } 7
+          [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+            Expr.loc { definition := "gate", occurrence := "s19" } 4])
+        (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s21" } 6
+            [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+              Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                  (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                  (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+          (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s29" } 7
+              [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                Expr.loc { definition := "gate", occurrence := "s31" } 3])
+            (Expr.call { definition := "gate", occurrence := "s32" } 7
+              [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                Expr.loc { definition := "gate", occurrence := "s34" } 0])))))
+    (flag
+      (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+        (ltB (Value.nat k) (Value.nat F) &&
+          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+              literalQuote.price +
+            call +
+          scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+        (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+            (localQuote.price +
+                      (localQuote.price + localQuote.price +
+                            (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                          literalQuote.price +
+                        (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                    call +
+                  scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                    (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                  (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                        (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                    (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                (flag
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+            (flag
+              (ltB (Value.nat k) (Value.nat F) &&
+                (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                  (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price)
+h_s6 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s7" } 7
+        [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s9" } 1])
+      (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s11" } 6
+          [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+              (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+              (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+            Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+        (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s17" } 7
+            [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+              Expr.loc { definition := "gate", occurrence := "s19" } 4])
+          (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s21" } 6
+              [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                  (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                    (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                    (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                  (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+            (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s29" } 7
+                [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                  Expr.loc { definition := "gate", occurrence := "s31" } 3])
+              (Expr.call { definition := "gate", occurrence := "s32" } 7
+                [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                  Expr.loc { definition := "gate", occurrence := "s34" } 0]))))))
+    (flag
+      (ltB (Value.nat 0) (Value.nat k) &&
+        (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+          (ltB (Value.nat k) (Value.nat F) &&
+            (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+              (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                  literalQuote.price +
+                call +
+              scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+            (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                (localQuote.price +
+                          (localQuote.price + localQuote.price +
+                                (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                              literalQuote.price +
+                            (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                        call +
+                      scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                        (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                            (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                        (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                    (flag
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                (flag
+                  (ltB (Value.nat k) (Value.nat F) &&
+                    (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                      (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+            (flag
+              (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                (ltB (Value.nat k) (Value.nat F) &&
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price)
+h_s2 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s2" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s3" } 7
+        [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s5" } 2])
+      (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s7" } 7
+          [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s9" } 1])
+        (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s11" } 6
+            [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+                (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+                (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+              Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+          (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s17" } 7
+              [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+                Expr.loc { definition := "gate", occurrence := "s19" } 4])
+            (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s21" } 6
+                [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                  Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                    (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                      (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                      (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                    (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+              (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+                (Expr.call { definition := "gate", occurrence := "s29" } 7
+                  [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                    Expr.loc { definition := "gate", occurrence := "s31" } 3])
+                (Expr.call { definition := "gate", occurrence := "s32" } 7
+                  [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                    Expr.loc { definition := "gate", occurrence := "s34" } 0])))))))
+    (flag
+      (ltB (Value.nat 0) (Value.nat e) &&
+        (ltB (Value.nat 0) (Value.nat k) &&
+          (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+            (ltB (Value.nat k) (Value.nat F) &&
+              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e) +
+        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+            (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                      literalQuote.price +
+                    call +
+                  scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+                (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                    (localQuote.price +
+                              (localQuote.price + localQuote.price +
+                                    (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                                  literalQuote.price +
+                                (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                            call +
+                          scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                            (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                                (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                      (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                            (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                  (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                        (flag
+                          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                    (flag
+                      (ltB (Value.nat k) (Value.nat F) &&
+                        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+                (flag
+                  (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                    (ltB (Value.nat k) (Value.nat F) &&
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat e)))
+            (flag
+              (ltB (Value.nat 0) (Value.nat k) &&
+                (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                  (ltB (Value.nat k) (Value.nat F) &&
+                    (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                      (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))).fst.price)
+h_s35 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s35" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s1 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s1" } PrimOp.compare
+      (Expr.prim { definition := "gate", occurrence := "s2" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s3" } 7
+          [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s5" } 2])
+        (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s7" } 7
+            [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+              Expr.loc { definition := "gate", occurrence := "s9" } 1])
+          (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s11" } 6
+              [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+                  (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+                  (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+                Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+            (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s17" } 7
+                [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+                  Expr.loc { definition := "gate", occurrence := "s19" } 4])
+              (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+                (Expr.call { definition := "gate", occurrence := "s21" } 6
+                  [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                    Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                      (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                        (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                        (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                      (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+                (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+                  (Expr.call { definition := "gate", occurrence := "s29" } 7
+                    [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                      Expr.loc { definition := "gate", occurrence := "s31" } 3])
+                  (Expr.call { definition := "gate", occurrence := "s32" } 7
+                    [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                      Expr.loc { definition := "gate", occurrence := "s34" } 0])))))))
+      (Expr.lit { definition := "gate", occurrence := "s35" } (Value.nat 1)))
+    (primEvent PrimOp.compare
+        (flag
+          (ltB (Value.nat 0) (Value.nat e) &&
+            (ltB (Value.nat 0) (Value.nat k) &&
+              (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                (ltB (Value.nat k) (Value.nat F) &&
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+        (Value.nat 1)).snd
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e) +
+            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+                (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                          literalQuote.price +
+                        call +
+                      scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+                    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                        (localQuote.price +
+                                  (localQuote.price + localQuote.price +
+                                        (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                                      literalQuote.price +
+                                    (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                                call +
+                              scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                                (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                                    (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                          (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                                (flag
+                                  (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                      (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                            (flag
+                              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                        (flag
+                          (ltB (Value.nat k) (Value.nat F) &&
+                            (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                              (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+                    (flag
+                      (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                        (ltB (Value.nat k) (Value.nat F) &&
+                          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat e)))
+                (flag
+                  (ltB (Value.nat 0) (Value.nat k) &&
+                    (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                      (ltB (Value.nat k) (Value.nat F) &&
+                        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.compare
+            (flag
+              (ltB (Value.nat 0) (Value.nat e) &&
+                (ltB (Value.nat 0) (Value.nat k) &&
+                  (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                    (ltB (Value.nat k) (Value.nat F) &&
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+            (Value.nat 1)).fst.price)
+h_s39 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s39" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h : 0 < e → 0 < k → k % 2 = 1 → k < F → n = k * F + 1 → 0 < a → n ≤ a
+⊢ (match
+      (match PrimOp.compare,
+          match
+            decide (0 < e) &&
+              (decide (0 < k) &&
+                (k % 2 == 1 && (decide (k < F) && (n == k * F + 1 && (decide (0 < a) && decide (a < n)))))) with
+          | true => Value.nat 1
+          | false => Value.nat 0,
+          Value.nat 1 with
+        | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+        | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+        | PrimOp.compare, Value.nat x, Value.nat y =>
+          (compareQuote x y,
+            Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2) Value.empty)
+        | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+        | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+        | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+        | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+        | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+        | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+        | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+        | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+        | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+        | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+        | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+        | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+        | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+        | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+        | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+        | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+        | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        match
+          if 1 = j then
+            some
+              (Expr.call { definition := "gate", occurrence := "s36" } 8
+                [Expr.loc { definition := "gate", occurrence := "s37" } 1,
+                  Expr.loc { definition := "gate", occurrence := "s38" } 4])
+          else none,
+          some (Expr.lit { definition := "gate", occurrence := "s39" } (Value.nat 0)) with
+        | some e_1, x => some (Control.eval [v, Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F] e_1)
+        | none, some e_1 => some (Control.eval [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F] e_1)
+        | none, none => none
+      else some (Control.ret Value.none)
+    | x => some (Control.ret Value.none)) =
+    some
+      (Control.eval [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+        (Expr.lit { definition := "gate", occurrence := "s39" } (Value.nat 0)))
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean:137:32: error: unsolved goals
+n k e a F : Nat
+h_s4 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s5 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s5" } 2) (Value.nat e) localQuote.price
+h_s3 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s3" } 7
+      [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s5" } 2])
+    (flag (ltB (Value.nat 0) (Value.nat e)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e))
+h_s8 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s9 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s9" } 1) (Value.nat k) localQuote.price
+h_s7 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s7" } 7
+      [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s9" } 1])
+    (flag (ltB (Value.nat 0) (Value.nat k)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k))
+h_s13 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s13" } 1) (Value.nat k) localQuote.price
+h_s14 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s12 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+      (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+      (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)))
+    (Value.nat (k % 2))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price)
+h_s15 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s11 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s11" } 6
+      [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+          (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+          (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+        Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+    (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+          literalQuote.price +
+        call +
+      scalarCost (Value.nat (k % 2)) (Value.nat 1))
+h_s18 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s18" } 1) (Value.nat k) localQuote.price
+h_s19 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s19" } 4) (Value.nat F) localQuote.price
+h_s17 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s17" } 7
+      [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+        Expr.loc { definition := "gate", occurrence := "s19" } 4])
+    (flag (ltB (Value.nat k) (Value.nat F)))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F))
+h_s22 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s22" } 0) (Value.nat n) localQuote.price
+h_s25 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s25" } 1) (Value.nat k) localQuote.price
+h_s26 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s26" } 4) (Value.nat F) localQuote.price
+h_s24 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+      (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+      (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+    (Value.nat (k * F))
+    (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price)
+h_s27 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s23 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+      (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+        (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+        (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+      (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1)))
+    (Value.nat (k * F + 1))
+    (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price)
+h_s21 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s21" } 6
+      [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+        Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+          (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+            (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+            (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+          (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+    (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+    (localQuote.price +
+          (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+              literalQuote.price +
+            (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+        call +
+      scalarCost (Value.nat n) (Value.nat (k * F + 1)))
+h_s30 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0)) (Value.nat 0) literalQuote.price
+h_s31 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s31" } 3) (Value.nat a) localQuote.price
+h_s29 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s29" } 7
+      [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+        Expr.loc { definition := "gate", occurrence := "s31" } 3])
+    (flag (ltB (Value.nat 0) (Value.nat a)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a))
+h_s33 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s33" } 3) (Value.nat a) localQuote.price
+h_s34 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s34" } 0) (Value.nat n) localQuote.price
+h_s32 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s32" } 7
+      [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+        Expr.loc { definition := "gate", occurrence := "s34" } 0])
+    (flag (ltB (Value.nat a) (Value.nat n)))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n))
+h_s28 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s29" } 7
+        [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s31" } 3])
+      (Expr.call { definition := "gate", occurrence := "s32" } 7
+        [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+          Expr.loc { definition := "gate", occurrence := "s34" } 0]))
+    (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+        (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+            (flag (ltB (Value.nat a) (Value.nat n)))).fst.price)
+h_s20 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s21" } 6
+        [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+          Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+            (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+              (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+              (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+            (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+      (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s29" } 7
+          [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s31" } 3])
+        (Expr.call { definition := "gate", occurrence := "s32" } 7
+          [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+            Expr.loc { definition := "gate", occurrence := "s34" } 0])))
+    (flag
+      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))
+    (localQuote.price +
+              (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                  literalQuote.price +
+                (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+            call +
+          scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+            (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+            (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price)
+h_s16 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s17" } 7
+        [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+          Expr.loc { definition := "gate", occurrence := "s19" } 4])
+      (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s21" } 6
+          [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+            Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+              (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+              (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+        (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s29" } 7
+            [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+              Expr.loc { definition := "gate", occurrence := "s31" } 3])
+          (Expr.call { definition := "gate", occurrence := "s32" } 7
+            [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+              Expr.loc { definition := "gate", occurrence := "s34" } 0]))))
+    (flag
+      (ltB (Value.nat k) (Value.nat F) &&
+        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))
+    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+        (localQuote.price +
+                  (localQuote.price + localQuote.price + (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                      literalQuote.price +
+                    (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                call +
+              scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                    (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+            (flag
+              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price)
+h_s10 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s11" } 6
+        [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+            (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+            (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+          Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+      (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s17" } 7
+          [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+            Expr.loc { definition := "gate", occurrence := "s19" } 4])
+        (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s21" } 6
+            [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+              Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                  (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                  (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+          (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s29" } 7
+              [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                Expr.loc { definition := "gate", occurrence := "s31" } 3])
+            (Expr.call { definition := "gate", occurrence := "s32" } 7
+              [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                Expr.loc { definition := "gate", occurrence := "s34" } 0])))))
+    (flag
+      (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+        (ltB (Value.nat k) (Value.nat F) &&
+          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))
+    (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+              literalQuote.price +
+            call +
+          scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+        (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+            (localQuote.price +
+                      (localQuote.price + localQuote.price +
+                            (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                          literalQuote.price +
+                        (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                    call +
+                  scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                    (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                  (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                        (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                    (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                (flag
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+            (flag
+              (ltB (Value.nat k) (Value.nat F) &&
+                (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                  (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price)
+h_s6 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s7" } 7
+        [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s9" } 1])
+      (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s11" } 6
+          [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+              (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+              (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+            Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+        (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s17" } 7
+            [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+              Expr.loc { definition := "gate", occurrence := "s19" } 4])
+          (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s21" } 6
+              [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                  (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                    (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                    (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                  (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+            (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s29" } 7
+                [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                  Expr.loc { definition := "gate", occurrence := "s31" } 3])
+              (Expr.call { definition := "gate", occurrence := "s32" } 7
+                [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                  Expr.loc { definition := "gate", occurrence := "s34" } 0]))))))
+    (flag
+      (ltB (Value.nat 0) (Value.nat k) &&
+        (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+          (ltB (Value.nat k) (Value.nat F) &&
+            (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+              (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+        (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                  literalQuote.price +
+                call +
+              scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+            (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                (localQuote.price +
+                          (localQuote.price + localQuote.price +
+                                (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                              literalQuote.price +
+                            (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                        call +
+                      scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                        (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                            (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                        (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                    (flag
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                (flag
+                  (ltB (Value.nat k) (Value.nat F) &&
+                    (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                      (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+            (flag
+              (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                (ltB (Value.nat k) (Value.nat F) &&
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price)
+h_s2 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s2" } PrimOp.band
+      (Expr.call { definition := "gate", occurrence := "s3" } 7
+        [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+          Expr.loc { definition := "gate", occurrence := "s5" } 2])
+      (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s7" } 7
+          [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s9" } 1])
+        (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s11" } 6
+            [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+                (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+                (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+              Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+          (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s17" } 7
+              [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+                Expr.loc { definition := "gate", occurrence := "s19" } 4])
+            (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s21" } 6
+                [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                  Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                    (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                      (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                      (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                    (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+              (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+                (Expr.call { definition := "gate", occurrence := "s29" } 7
+                  [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                    Expr.loc { definition := "gate", occurrence := "s31" } 3])
+                (Expr.call { definition := "gate", occurrence := "s32" } 7
+                  [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                    Expr.loc { definition := "gate", occurrence := "s34" } 0])))))))
+    (flag
+      (ltB (Value.nat 0) (Value.nat e) &&
+        (ltB (Value.nat 0) (Value.nat k) &&
+          (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+            (ltB (Value.nat k) (Value.nat F) &&
+              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e) +
+        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+            (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                      literalQuote.price +
+                    call +
+                  scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+                (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                    (localQuote.price +
+                              (localQuote.price + localQuote.price +
+                                    (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                                  literalQuote.price +
+                                (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                            call +
+                          scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                        (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                            (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                                (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                      (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                            (flag (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                  (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                        (flag
+                          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                    (flag
+                      (ltB (Value.nat k) (Value.nat F) &&
+                        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+                (flag
+                  (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                    (ltB (Value.nat k) (Value.nat F) &&
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price) +
+      (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat e)))
+            (flag
+              (ltB (Value.nat 0) (Value.nat k) &&
+                (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                  (ltB (Value.nat k) (Value.nat F) &&
+                    (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                      (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))).fst.price)
+h_s35 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.lit { definition := "gate", occurrence := "s35" } (Value.nat 1)) (Value.nat 1) literalQuote.price
+h_s1 :
+  Computes program [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.prim { definition := "gate", occurrence := "s1" } PrimOp.compare
+      (Expr.prim { definition := "gate", occurrence := "s2" } PrimOp.band
+        (Expr.call { definition := "gate", occurrence := "s3" } 7
+          [Expr.lit { definition := "gate", occurrence := "s4" } (Value.nat 0),
+            Expr.loc { definition := "gate", occurrence := "s5" } 2])
+        (Expr.prim { definition := "gate", occurrence := "s6" } PrimOp.band
+          (Expr.call { definition := "gate", occurrence := "s7" } 7
+            [Expr.lit { definition := "gate", occurrence := "s8" } (Value.nat 0),
+              Expr.loc { definition := "gate", occurrence := "s9" } 1])
+          (Expr.prim { definition := "gate", occurrence := "s10" } PrimOp.band
+            (Expr.call { definition := "gate", occurrence := "s11" } 6
+              [Expr.prim { definition := "gate", occurrence := "s12" } PrimOp.band
+                  (Expr.loc { definition := "gate", occurrence := "s13" } 1)
+                  (Expr.lit { definition := "gate", occurrence := "s14" } (Value.nat 1)),
+                Expr.lit { definition := "gate", occurrence := "s15" } (Value.nat 1)])
+            (Expr.prim { definition := "gate", occurrence := "s16" } PrimOp.band
+              (Expr.call { definition := "gate", occurrence := "s17" } 7
+                [Expr.loc { definition := "gate", occurrence := "s18" } 1,
+                  Expr.loc { definition := "gate", occurrence := "s19" } 4])
+              (Expr.prim { definition := "gate", occurrence := "s20" } PrimOp.band
+                (Expr.call { definition := "gate", occurrence := "s21" } 6
+                  [Expr.loc { definition := "gate", occurrence := "s22" } 0,
+                    Expr.prim { definition := "gate", occurrence := "s23" } PrimOp.add
+                      (Expr.prim { definition := "gate", occurrence := "s24" } PrimOp.mul
+                        (Expr.loc { definition := "gate", occurrence := "s25" } 1)
+                        (Expr.loc { definition := "gate", occurrence := "s26" } 4))
+                      (Expr.lit { definition := "gate", occurrence := "s27" } (Value.nat 1))])
+                (Expr.prim { definition := "gate", occurrence := "s28" } PrimOp.band
+                  (Expr.call { definition := "gate", occurrence := "s29" } 7
+                    [Expr.lit { definition := "gate", occurrence := "s30" } (Value.nat 0),
+                      Expr.loc { definition := "gate", occurrence := "s31" } 3])
+                  (Expr.call { definition := "gate", occurrence := "s32" } 7
+                    [Expr.loc { definition := "gate", occurrence := "s33" } 3,
+                      Expr.loc { definition := "gate", occurrence := "s34" } 0])))))))
+      (Expr.lit { definition := "gate", occurrence := "s35" } (Value.nat 1)))
+    (primEvent PrimOp.compare
+        (flag
+          (ltB (Value.nat 0) (Value.nat e) &&
+            (ltB (Value.nat 0) (Value.nat k) &&
+              (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                (ltB (Value.nat k) (Value.nat F) &&
+                  (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                    (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+        (Value.nat 1)).snd
+    (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat e) +
+            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat k) +
+                (localQuote.price + literalQuote.price + (primEvent PrimOp.band (Value.nat k) (Value.nat 1)).fst.price +
+                          literalQuote.price +
+                        call +
+                      scalarCost (Value.nat (k % 2)) (Value.nat 1) +
+                    (localQuote.price + localQuote.price + call + scalarCost (Value.nat k) (Value.nat F) +
+                        (localQuote.price +
+                                  (localQuote.price + localQuote.price +
+                                        (primEvent PrimOp.mul (Value.nat k) (Value.nat F)).fst.price +
+                                      literalQuote.price +
+                                    (primEvent PrimOp.add (Value.nat (k * F)) (Value.nat 1)).fst.price) +
+                                call +
+                              scalarCost (Value.nat n) (Value.nat (k * F + 1)) +
+                            (literalQuote.price + localQuote.price + call + scalarCost (Value.nat 0) (Value.nat a) +
+                                (localQuote.price + localQuote.price + call + scalarCost (Value.nat a) (Value.nat n)) +
+                              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat a)))
+                                    (flag (ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                          (primEvent PrimOp.band (flag (eqB (Value.nat n) (Value.nat (k * F + 1))))
+                                (flag
+                                  (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))).fst.price) +
+                      (primEvent PrimOp.band (flag (ltB (Value.nat k) (Value.nat F)))
+                            (flag
+                              (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                                (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (Value.nat (k % 2)) (Value.nat 1)))
+                        (flag
+                          (ltB (Value.nat k) (Value.nat F) &&
+                            (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                              (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))).fst.price) +
+              (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat k)))
+                    (flag
+                      (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                        (ltB (Value.nat k) (Value.nat F) &&
+                          (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                            (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))).fst.price) +
+          (primEvent PrimOp.band (flag (ltB (Value.nat 0) (Value.nat e)))
+                (flag
+                  (ltB (Value.nat 0) (Value.nat k) &&
+                    (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                      (ltB (Value.nat k) (Value.nat F) &&
+                        (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                          (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n)))))))).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.compare
+            (flag
+              (ltB (Value.nat 0) (Value.nat e) &&
+                (ltB (Value.nat 0) (Value.nat k) &&
+                  (eqB (Value.nat (k % 2)) (Value.nat 1) &&
+                    (ltB (Value.nat k) (Value.nat F) &&
+                      (eqB (Value.nat n) (Value.nat (k * F + 1)) &&
+                        (ltB (Value.nat 0) (Value.nat a) && ltB (Value.nat a) (Value.nat n))))))))
+            (Value.nat 1)).fst.price)
+hh : 0 < e ∧ 0 < k ∧ k % 2 = 1 ∧ k < F ∧ n = k * F + 1 ∧ 0 < a ∧ a < n
+hpos : 0 < k * F
+hn : 1 < n
+ha : a < n
+h_s37 :
+  Computes program [Value.empty, Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s37" } 1) (Value.nat n) localQuote.price
+h_s38 :
+  Computes program [Value.empty, Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.loc { definition := "gate", occurrence := "s38" } 4) (Value.nat a) localQuote.price
+h_s36 :
+  Computes program [Value.empty, Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+    (Expr.call { definition := "gate", occurrence := "s36" } 8
+      [Expr.loc { definition := "gate", occurrence := "s37" } 1,
+        Expr.loc { definition := "gate", occurrence := "s38" } 4])
+    (flag (witnessOK n a)) (localQuote.price + localQuote.price + callQuote.price + strongPrice n a)
+h : 0 < e ∧ 0 < k ∧ k % 2 = 1 ∧ k < F ∧ n = k * F + 1 ∧ 0 < a ∧ a < n
+⊢ (match
+      (match PrimOp.compare,
+          match decide (a < k * F + 1) with
+          | true => Value.nat 1
+          | false => Value.nat 0,
+          Value.nat 1 with
+        | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+        | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+        | PrimOp.compare, Value.nat x, Value.nat y =>
+          (compareQuote x y,
+            Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2) Value.empty)
+        | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+        | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+        | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+        | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+        | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+        | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+        | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+        | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+        | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+        | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+        | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+        | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+        | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+        | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+        | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+        | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+        | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        match
+          if 1 = j then
+            some
+              (Expr.call { definition := "gate", occurrence := "s36" } 8
+                [Expr.loc { definition := "gate", occurrence := "s37" } 1,
+                  Expr.loc { definition := "gate", occurrence := "s38" } 4])
+          else none,
+          some (Expr.lit { definition := "gate", occurrence := "s39" } (Value.nat 0)) with
+        | some e_1, x =>
+          some (Control.eval [v, Value.nat (k * F + 1), Value.nat k, Value.nat e, Value.nat a, Value.nat F] e_1)
+        | none, some e_1 =>
+          some (Control.eval [Value.nat (k * F + 1), Value.nat k, Value.nat e, Value.nat a, Value.nat F] e_1)
+        | none, none => none
+      else some (Control.ret Value.none)
+    | x => some (Control.ret Value.none)) =
+    some
+      (Control.eval [Value.empty, Value.nat (k * F + 1), Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+        (Expr.call { definition := "gate", occurrence := "s36" } 8
+          [Expr.loc { definition := "gate", occurrence := "s37" } 1,
+            Expr.loc { definition := "gate", occurrence := "s38" } 4]))
+
+real	0m3.579s
+user	0m3.274s
+sys	0m0.375s

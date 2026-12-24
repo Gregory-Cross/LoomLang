@@ -1,0 +1,3 @@
+# 0595 own page-only Proth forecast before execution
+
+Read only USER-PAGE.md SHA256 5882b65be73e377aa5ae5320ef01cc41724d23dd5807014aca180dbd7b31c3d6. Choose n=97, k=3,e=5 since 3*32+1=97, k positive odd<32 and e≥1. Witness a=5 satisfies 5^2=25, 5^4≡43,5^8≡6,5^16≡36,5^32≡35,5^48≡35*36=1260≡96=97−1. Thus mathematical Proth certificate valid. Independently small primality trial 2,3,5,7 no factor and sqrt97<10. Predict finder own finds some witness (may choose5), checker returned natural1 at adequate grant if run completes. Finder finite search not complete, one run not proof Proth theorem or exact price. Freeze before page command, no author's run/results read.

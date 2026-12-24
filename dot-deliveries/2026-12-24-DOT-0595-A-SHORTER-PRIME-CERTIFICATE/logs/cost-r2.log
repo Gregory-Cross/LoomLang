@@ -1,0 +1,679 @@
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean:268:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  eqB (size x) (Value.nat 4) &&
+    (eqB (get x 0) (get x 0) && (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))
+in the target expression
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s1" } PrimOp.compare
+      (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.band
+        (Expr.call { definition := "check", occurrence := "s3" } 6
+          [Expr.len { definition := "check", occurrence := "s4" }
+              (Expr.loc { definition := "check", occurrence := "s5" } 0),
+            Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)])
+        (Expr.prim { definition := "check", occurrence := "s7" } PrimOp.band
+          (Expr.call { definition := "check", occurrence := "s8" } 6
+            [Expr.get { definition := "check", occurrence := "s9" }
+                (Expr.loc { definition := "check", occurrence := "s10" } 0)
+                (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+              Expr.get { definition := "check", occurrence := "s12" }
+                (Expr.loc { definition := "check", occurrence := "s13" } 0)
+                (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+          (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+            (Expr.call { definition := "check", occurrence := "s16" } 6
+              [Expr.get { definition := "check", occurrence := "s17" }
+                  (Expr.loc { definition := "check", occurrence := "s18" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+                Expr.get { definition := "check", occurrence := "s20" }
+                  (Expr.loc { definition := "check", occurrence := "s21" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+            (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+              (Expr.call { definition := "check", occurrence := "s24" } 6
+                [Expr.get { definition := "check", occurrence := "s25" }
+                    (Expr.loc { definition := "check", occurrence := "s26" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+                  Expr.get { definition := "check", occurrence := "s28" }
+                    (Expr.loc { definition := "check", occurrence := "s29" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+              (Expr.call { definition := "check", occurrence := "s31" } 6
+                [Expr.get { definition := "check", occurrence := "s32" }
+                    (Expr.loc { definition := "check", occurrence := "s33" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+                  Expr.get { definition := "check", occurrence := "s35" }
+                    (Expr.loc { definition := "check", occurrence := "s36" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])))))
+      (Expr.lit { definition := "check", occurrence := "s38" } (Value.nat 1)))
+    (primEvent PrimOp.compare
+        (flag
+          (eqB (lengthEvent x).snd (Value.nat 4) &&
+            (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+              (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                  eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))))
+        (Value.nat 1)).snd
+    (localQuote.price + (lengthEvent x).fst.price + literalQuote.price + call +
+              scalarCost (lengthEvent x).snd (Value.nat 4) +
+            (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price +
+                      (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price) +
+                    call +
+                  scalarCost (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd +
+                (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+                          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+                        call +
+                      scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd +
+                    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+                              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+                            call +
+                          scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+                        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+                              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+                            call +
+                          scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+                      (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+                            (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+                        (flag
+                          (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                            eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd))
+                    (flag
+                      (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                        (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                          eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (lengthEvent x).snd (Value.nat 4)))
+                (flag
+                  (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+                    (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                      (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                        eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))))).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.compare
+            (flag
+              (eqB (lengthEvent x).snd (Value.nat 4) &&
+                (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+                  (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                    (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                      eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))))
+            (Value.nat 1)).fst.price)
+
+x : Value
+hs : shape x = false
+h_s5 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s5" } 0) x localQuote.price
+h_s4 :
+  Computes program [x]
+    (Expr.len { definition := "check", occurrence := "s4" } (Expr.loc { definition := "check", occurrence := "s5" } 0))
+    (lengthEvent x).snd (localQuote.price + (lengthEvent x).fst.price)
+h_s6 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)) (Value.nat 4)
+    literalQuote.price
+h_s3 :
+  Computes program [x]
+    (Expr.call { definition := "check", occurrence := "s3" } 6
+      [Expr.len { definition := "check", occurrence := "s4" }
+          (Expr.loc { definition := "check", occurrence := "s5" } 0),
+        Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)])
+    (flag (eqB (lengthEvent x).snd (Value.nat 4)))
+    (localQuote.price + (lengthEvent x).fst.price + literalQuote.price + call +
+      scalarCost (lengthEvent x).snd (Value.nat 4))
+h_s10 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s10" } 0) x localQuote.price
+h_s11 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)) (Value.nat 0)
+    literalQuote.price
+h_s9 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s9" } (Expr.loc { definition := "check", occurrence := "s10" } 0)
+      (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)))
+    (getEvent x (Value.nat 0)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price)
+h_s13 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s13" } 0) x localQuote.price
+h_s14 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0)) (Value.nat 0)
+    literalQuote.price
+h_s12 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s12" } (Expr.loc { definition := "check", occurrence := "s13" } 0)
+      (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0)))
+    (getEvent x (Value.nat 0)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price)
+h_s8 :
+  Computes program [x]
+    (Expr.call { definition := "check", occurrence := "s8" } 6
+      [Expr.get { definition := "check", occurrence := "s9" }
+          (Expr.loc { definition := "check", occurrence := "s10" } 0)
+          (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+        Expr.get { definition := "check", occurrence := "s12" }
+          (Expr.loc { definition := "check", occurrence := "s13" } 0)
+          (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+    (flag (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price +
+          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price) +
+        call +
+      scalarCost (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd)
+h_s18 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s18" } 0) x localQuote.price
+h_s19 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)) (Value.nat 1)
+    literalQuote.price
+h_s17 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s17" } (Expr.loc { definition := "check", occurrence := "s18" } 0)
+      (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)))
+    (getEvent x (Value.nat 1)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price)
+h_s21 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s21" } 0) x localQuote.price
+h_s22 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1)) (Value.nat 1)
+    literalQuote.price
+h_s20 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s20" } (Expr.loc { definition := "check", occurrence := "s21" } 0)
+      (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1)))
+    (getEvent x (Value.nat 1)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price)
+h_s16 :
+  Computes program [x]
+    (Expr.call { definition := "check", occurrence := "s16" } 6
+      [Expr.get { definition := "check", occurrence := "s17" }
+          (Expr.loc { definition := "check", occurrence := "s18" } 0)
+          (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+        Expr.get { definition := "check", occurrence := "s20" }
+          (Expr.loc { definition := "check", occurrence := "s21" } 0)
+          (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+    (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+        call +
+      scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd)
+h_s26 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s26" } 0) x localQuote.price
+h_s27 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)) (Value.nat 2)
+    literalQuote.price
+h_s25 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s25" } (Expr.loc { definition := "check", occurrence := "s26" } 0)
+      (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)))
+    (getEvent x (Value.nat 2)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price)
+h_s29 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s29" } 0) x localQuote.price
+h_s30 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2)) (Value.nat 2)
+    literalQuote.price
+h_s28 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s28" } (Expr.loc { definition := "check", occurrence := "s29" } 0)
+      (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2)))
+    (getEvent x (Value.nat 2)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price)
+h_s24 :
+  Computes program [x]
+    (Expr.call { definition := "check", occurrence := "s24" } 6
+      [Expr.get { definition := "check", occurrence := "s25" }
+          (Expr.loc { definition := "check", occurrence := "s26" } 0)
+          (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+        Expr.get { definition := "check", occurrence := "s28" }
+          (Expr.loc { definition := "check", occurrence := "s29" } 0)
+          (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+    (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+        call +
+      scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd)
+h_s33 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s33" } 0) x localQuote.price
+h_s34 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)) (Value.nat 3)
+    literalQuote.price
+h_s32 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s32" } (Expr.loc { definition := "check", occurrence := "s33" } 0)
+      (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)))
+    (getEvent x (Value.nat 3)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price)
+h_s36 : Computes program [x] (Expr.loc { definition := "check", occurrence := "s36" } 0) x localQuote.price
+h_s37 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3)) (Value.nat 3)
+    literalQuote.price
+h_s35 :
+  Computes program [x]
+    (Expr.get { definition := "check", occurrence := "s35" } (Expr.loc { definition := "check", occurrence := "s36" } 0)
+      (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3)))
+    (getEvent x (Value.nat 3)).snd (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price)
+h_s31 :
+  Computes program [x]
+    (Expr.call { definition := "check", occurrence := "s31" } 6
+      [Expr.get { definition := "check", occurrence := "s32" }
+          (Expr.loc { definition := "check", occurrence := "s33" } 0)
+          (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+        Expr.get { definition := "check", occurrence := "s35" }
+          (Expr.loc { definition := "check", occurrence := "s36" } 0)
+          (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])
+    (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+        call +
+      scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)
+h_s23 :
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+      (Expr.call { definition := "check", occurrence := "s24" } 6
+        [Expr.get { definition := "check", occurrence := "s25" }
+            (Expr.loc { definition := "check", occurrence := "s26" } 0)
+            (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+          Expr.get { definition := "check", occurrence := "s28" }
+            (Expr.loc { definition := "check", occurrence := "s29" } 0)
+            (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+      (Expr.call { definition := "check", occurrence := "s31" } 6
+        [Expr.get { definition := "check", occurrence := "s32" }
+            (Expr.loc { definition := "check", occurrence := "s33" } 0)
+            (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+          Expr.get { definition := "check", occurrence := "s35" }
+            (Expr.loc { definition := "check", occurrence := "s36" } 0)
+            (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))]))
+    (flag
+      (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+        eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+            call +
+          scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+            call +
+          scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+      (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+            (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price)
+h_s15 :
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+      (Expr.call { definition := "check", occurrence := "s16" } 6
+        [Expr.get { definition := "check", occurrence := "s17" }
+            (Expr.loc { definition := "check", occurrence := "s18" } 0)
+            (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+          Expr.get { definition := "check", occurrence := "s20" }
+            (Expr.loc { definition := "check", occurrence := "s21" } 0)
+            (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+      (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+        (Expr.call { definition := "check", occurrence := "s24" } 6
+          [Expr.get { definition := "check", occurrence := "s25" }
+              (Expr.loc { definition := "check", occurrence := "s26" } 0)
+              (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+            Expr.get { definition := "check", occurrence := "s28" }
+              (Expr.loc { definition := "check", occurrence := "s29" } 0)
+              (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+        (Expr.call { definition := "check", occurrence := "s31" } 6
+          [Expr.get { definition := "check", occurrence := "s32" }
+              (Expr.loc { definition := "check", occurrence := "s33" } 0)
+              (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+            Expr.get { definition := "check", occurrence := "s35" }
+              (Expr.loc { definition := "check", occurrence := "s36" } 0)
+              (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])))
+    (flag
+      (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+        (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+          eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+            call +
+          scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd +
+        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+                call +
+              scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+            (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+                call +
+              scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+          (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+                (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+            (flag
+              (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price)
+h_s7 :
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s7" } PrimOp.band
+      (Expr.call { definition := "check", occurrence := "s8" } 6
+        [Expr.get { definition := "check", occurrence := "s9" }
+            (Expr.loc { definition := "check", occurrence := "s10" } 0)
+            (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+          Expr.get { definition := "check", occurrence := "s12" }
+            (Expr.loc { definition := "check", occurrence := "s13" } 0)
+            (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+      (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+        (Expr.call { definition := "check", occurrence := "s16" } 6
+          [Expr.get { definition := "check", occurrence := "s17" }
+              (Expr.loc { definition := "check", occurrence := "s18" } 0)
+              (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+            Expr.get { definition := "check", occurrence := "s20" }
+              (Expr.loc { definition := "check", occurrence := "s21" } 0)
+              (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+        (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+          (Expr.call { definition := "check", occurrence := "s24" } 6
+            [Expr.get { definition := "check", occurrence := "s25" }
+                (Expr.loc { definition := "check", occurrence := "s26" } 0)
+                (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+              Expr.get { definition := "check", occurrence := "s28" }
+                (Expr.loc { definition := "check", occurrence := "s29" } 0)
+                (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+          (Expr.call { definition := "check", occurrence := "s31" } 6
+            [Expr.get { definition := "check", occurrence := "s32" }
+                (Expr.loc { definition := "check", occurrence := "s33" } 0)
+                (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+              Expr.get { definition := "check", occurrence := "s35" }
+                (Expr.loc { definition := "check", occurrence := "s36" } 0)
+                (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))]))))
+    (flag
+      (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+        (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+          (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+            eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))))
+    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price +
+              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price) +
+            call +
+          scalarCost (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd +
+        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+                call +
+              scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd +
+            (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+                      (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+                    call +
+                  scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+                (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+                      (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+                    call +
+                  scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+              (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+                    (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+                (flag
+                  (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                    eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd))
+            (flag
+              (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                  eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))).fst.price)
+h_s2 :
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.band
+      (Expr.call { definition := "check", occurrence := "s3" } 6
+        [Expr.len { definition := "check", occurrence := "s4" }
+            (Expr.loc { definition := "check", occurrence := "s5" } 0),
+          Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)])
+      (Expr.prim { definition := "check", occurrence := "s7" } PrimOp.band
+        (Expr.call { definition := "check", occurrence := "s8" } 6
+          [Expr.get { definition := "check", occurrence := "s9" }
+              (Expr.loc { definition := "check", occurrence := "s10" } 0)
+              (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+            Expr.get { definition := "check", occurrence := "s12" }
+              (Expr.loc { definition := "check", occurrence := "s13" } 0)
+              (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+        (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+          (Expr.call { definition := "check", occurrence := "s16" } 6
+            [Expr.get { definition := "check", occurrence := "s17" }
+                (Expr.loc { definition := "check", occurrence := "s18" } 0)
+                (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+              Expr.get { definition := "check", occurrence := "s20" }
+                (Expr.loc { definition := "check", occurrence := "s21" } 0)
+                (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+          (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+            (Expr.call { definition := "check", occurrence := "s24" } 6
+              [Expr.get { definition := "check", occurrence := "s25" }
+                  (Expr.loc { definition := "check", occurrence := "s26" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+                Expr.get { definition := "check", occurrence := "s28" }
+                  (Expr.loc { definition := "check", occurrence := "s29" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+            (Expr.call { definition := "check", occurrence := "s31" } 6
+              [Expr.get { definition := "check", occurrence := "s32" }
+                  (Expr.loc { definition := "check", occurrence := "s33" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+                Expr.get { definition := "check", occurrence := "s35" }
+                  (Expr.loc { definition := "check", occurrence := "s36" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])))))
+    (flag
+      (eqB (lengthEvent x).snd (Value.nat 4) &&
+        (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+          (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+            (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+              eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))))
+    (localQuote.price + (lengthEvent x).fst.price + literalQuote.price + call +
+          scalarCost (lengthEvent x).snd (Value.nat 4) +
+        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price +
+                  (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price) +
+                call +
+              scalarCost (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd +
+            (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+                      (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+                    call +
+                  scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd +
+                (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+                          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+                        call +
+                      scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+                    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+                          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+                        call +
+                      scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+                  (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+                        (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+                    (flag
+                      (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                        eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd))
+                (flag
+                  (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                    (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                      eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))).fst.price) +
+      (primEvent PrimOp.band (flag (eqB (lengthEvent x).snd (Value.nat 4)))
+            (flag
+              (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+                (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                  (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                    eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))))).fst.price)
+h_s38 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s38" } (Value.nat 1)) (Value.nat 1)
+    literalQuote.price
+h_s1 :
+  Computes program [x]
+    (Expr.prim { definition := "check", occurrence := "s1" } PrimOp.compare
+      (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.band
+        (Expr.call { definition := "check", occurrence := "s3" } 6
+          [Expr.len { definition := "check", occurrence := "s4" }
+              (Expr.loc { definition := "check", occurrence := "s5" } 0),
+            Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)])
+        (Expr.prim { definition := "check", occurrence := "s7" } PrimOp.band
+          (Expr.call { definition := "check", occurrence := "s8" } 6
+            [Expr.get { definition := "check", occurrence := "s9" }
+                (Expr.loc { definition := "check", occurrence := "s10" } 0)
+                (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+              Expr.get { definition := "check", occurrence := "s12" }
+                (Expr.loc { definition := "check", occurrence := "s13" } 0)
+                (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+          (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+            (Expr.call { definition := "check", occurrence := "s16" } 6
+              [Expr.get { definition := "check", occurrence := "s17" }
+                  (Expr.loc { definition := "check", occurrence := "s18" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+                Expr.get { definition := "check", occurrence := "s20" }
+                  (Expr.loc { definition := "check", occurrence := "s21" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+            (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+              (Expr.call { definition := "check", occurrence := "s24" } 6
+                [Expr.get { definition := "check", occurrence := "s25" }
+                    (Expr.loc { definition := "check", occurrence := "s26" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+                  Expr.get { definition := "check", occurrence := "s28" }
+                    (Expr.loc { definition := "check", occurrence := "s29" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+              (Expr.call { definition := "check", occurrence := "s31" } 6
+                [Expr.get { definition := "check", occurrence := "s32" }
+                    (Expr.loc { definition := "check", occurrence := "s33" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+                  Expr.get { definition := "check", occurrence := "s35" }
+                    (Expr.loc { definition := "check", occurrence := "s36" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])))))
+      (Expr.lit { definition := "check", occurrence := "s38" } (Value.nat 1)))
+    (primEvent PrimOp.compare
+        (flag
+          (eqB (lengthEvent x).snd (Value.nat 4) &&
+            (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+              (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                  eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))))
+        (Value.nat 1)).snd
+    (localQuote.price + (lengthEvent x).fst.price + literalQuote.price + call +
+              scalarCost (lengthEvent x).snd (Value.nat 4) +
+            (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price +
+                      (localQuote.price + literalQuote.price + (getEvent x (Value.nat 0)).fst.price) +
+                    call +
+                  scalarCost (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd +
+                (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price +
+                          (localQuote.price + literalQuote.price + (getEvent x (Value.nat 1)).fst.price) +
+                        call +
+                      scalarCost (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd +
+                    (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price +
+                              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 2)).fst.price) +
+                            call +
+                          scalarCost (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd +
+                        (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price +
+                              (localQuote.price + literalQuote.price + (getEvent x (Value.nat 3)).fst.price) +
+                            call +
+                          scalarCost (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd) +
+                      (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd))
+                            (flag (eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+                  (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd))
+                        (flag
+                          (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                            eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))).fst.price) +
+              (primEvent PrimOp.band (flag (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd))
+                    (flag
+                      (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                        (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                          eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))).fst.price) +
+          (primEvent PrimOp.band (flag (eqB (lengthEvent x).snd (Value.nat 4)))
+                (flag
+                  (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+                    (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                      (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                        eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd))))).fst.price +
+        literalQuote.price +
+      (primEvent PrimOp.compare
+            (flag
+              (eqB (lengthEvent x).snd (Value.nat 4) &&
+                (eqB (getEvent x (Value.nat 0)).snd (getEvent x (Value.nat 0)).snd &&
+                  (eqB (getEvent x (Value.nat 1)).snd (getEvent x (Value.nat 1)).snd &&
+                    (eqB (getEvent x (Value.nat 2)).snd (getEvent x (Value.nat 2)).snd &&
+                      eqB (getEvent x (Value.nat 3)).snd (getEvent x (Value.nat 3)).snd)))))
+            (Value.nat 1)).fst.price)
+h_s52 :
+  Computes program [x] (Expr.lit { definition := "check", occurrence := "s52" } (Value.nat 0)) (Value.nat 0)
+    literalQuote.price
+hg :
+  (eqB (size x) (Value.nat 4) &&
+      (eqB (get x 0) (get x 0) && (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))) =
+    shape x
+⊢ Computes program [x]
+    (Expr.caseOf { definition := "check", occurrence := "s0" }
+      (Expr.prim { definition := "check", occurrence := "s1" } PrimOp.compare
+        (Expr.prim { definition := "check", occurrence := "s2" } PrimOp.band
+          (Expr.call { definition := "check", occurrence := "s3" } 6
+            [Expr.len { definition := "check", occurrence := "s4" }
+                (Expr.loc { definition := "check", occurrence := "s5" } 0),
+              Expr.lit { definition := "check", occurrence := "s6" } (Value.nat 4)])
+          (Expr.prim { definition := "check", occurrence := "s7" } PrimOp.band
+            (Expr.call { definition := "check", occurrence := "s8" } 6
+              [Expr.get { definition := "check", occurrence := "s9" }
+                  (Expr.loc { definition := "check", occurrence := "s10" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s11" } (Value.nat 0)),
+                Expr.get { definition := "check", occurrence := "s12" }
+                  (Expr.loc { definition := "check", occurrence := "s13" } 0)
+                  (Expr.lit { definition := "check", occurrence := "s14" } (Value.nat 0))])
+            (Expr.prim { definition := "check", occurrence := "s15" } PrimOp.band
+              (Expr.call { definition := "check", occurrence := "s16" } 6
+                [Expr.get { definition := "check", occurrence := "s17" }
+                    (Expr.loc { definition := "check", occurrence := "s18" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s19" } (Value.nat 1)),
+                  Expr.get { definition := "check", occurrence := "s20" }
+                    (Expr.loc { definition := "check", occurrence := "s21" } 0)
+                    (Expr.lit { definition := "check", occurrence := "s22" } (Value.nat 1))])
+              (Expr.prim { definition := "check", occurrence := "s23" } PrimOp.band
+                (Expr.call { definition := "check", occurrence := "s24" } 6
+                  [Expr.get { definition := "check", occurrence := "s25" }
+                      (Expr.loc { definition := "check", occurrence := "s26" } 0)
+                      (Expr.lit { definition := "check", occurrence := "s27" } (Value.nat 2)),
+                    Expr.get { definition := "check", occurrence := "s28" }
+                      (Expr.loc { definition := "check", occurrence := "s29" } 0)
+                      (Expr.lit { definition := "check", occurrence := "s30" } (Value.nat 2))])
+                (Expr.call { definition := "check", occurrence := "s31" } 6
+                  [Expr.get { definition := "check", occurrence := "s32" }
+                      (Expr.loc { definition := "check", occurrence := "s33" } 0)
+                      (Expr.lit { definition := "check", occurrence := "s34" } (Value.nat 3)),
+                    Expr.get { definition := "check", occurrence := "s35" }
+                      (Expr.loc { definition := "check", occurrence := "s36" } 0)
+                      (Expr.lit { definition := "check", occurrence := "s37" } (Value.nat 3))])))))
+        (Expr.lit { definition := "check", occurrence := "s38" } (Value.nat 1)))
+      { name := "order", count := 3 }
+      [(1,
+          Expr.call { definition := "check", occurrence := "s39" } 10
+            [Expr.get { definition := "check", occurrence := "s40" }
+                (Expr.loc { definition := "check", occurrence := "s41" } 1)
+                (Expr.lit { definition := "check", occurrence := "s42" } (Value.nat 0)),
+              Expr.get { definition := "check", occurrence := "s43" }
+                (Expr.loc { definition := "check", occurrence := "s44" } 1)
+                (Expr.lit { definition := "check", occurrence := "s45" } (Value.nat 1)),
+              Expr.get { definition := "check", occurrence := "s46" }
+                (Expr.loc { definition := "check", occurrence := "s47" } 1)
+                (Expr.lit { definition := "check", occurrence := "s48" } (Value.nat 2)),
+              Expr.get { definition := "check", occurrence := "s49" }
+                (Expr.loc { definition := "check", occurrence := "s50" } 1)
+                (Expr.lit { definition := "check", occurrence := "s51" } (Value.nat 3))])]
+      (some (Expr.lit { definition := "check", occurrence := "s52" } (Value.nat 0))))
+    (Value.nat 0)
+    (rd + (lengthEvent x).fst.price + lit + call + scalarCost (size x) (Value.nat 4) +
+              (rd + lit + (getEvent x (Value.nat 0)).fst.price + (rd + lit + (getEvent x (Value.nat 0)).fst.price) +
+                      call +
+                    scalarCost (get x 0) (get x 0) +
+                  (rd + lit + (getEvent x (Value.nat 1)).fst.price + (rd + lit + (getEvent x (Value.nat 1)).fst.price) +
+                          call +
+                        scalarCost (get x 1) (get x 1) +
+                      (rd + lit + (getEvent x (Value.nat 2)).fst.price +
+                                (rd + lit + (getEvent x (Value.nat 2)).fst.price) +
+                              call +
+                            scalarCost (get x 2) (get x 2) +
+                          (rd + lit + (getEvent x (Value.nat 3)).fst.price +
+                                (rd + lit + (getEvent x (Value.nat 3)).fst.price) +
+                              call +
+                            scalarCost (get x 3) (get x 3)) +
+                        cp PrimOp.band (flag (eqB (get x 2) (get x 2))) (flag (eqB (get x 3) (get x 3)))) +
+                    cp PrimOp.band (flag (eqB (get x 1) (get x 1)))
+                      (flag (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3)))) +
+                cp PrimOp.band (flag (eqB (get x 0) (get x 0)))
+                  (flag (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))) +
+            cp PrimOp.band (flag (eqB (size x) (Value.nat 4)))
+              (flag
+                (eqB (get x 0) (get x 0) &&
+                  (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))) +
+          lit +
+        cp PrimOp.compare
+          (flag
+            (eqB (size x) (Value.nat 4) &&
+              (eqB (get x 0) (get x 0) &&
+                (eqB (get x 1) (get x 1) && (eqB (get x 2) (get x 2) && eqB (get x 3) (get x 3))))))
+          (Value.nat 1) +
+      lit)
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean:295:27: error: Application type mismatch: The argument
+  n
+has type
+  Value
+but is expected to have type
+  Nat
+in the application
+  input n
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Cost.lean:294:2: error: unsolved goals
+case h_1
+n : Value
+k e a a✝ : Nat
+h : shape (Value.tuple [Value.nat k, Value.nat e, Value.nat a, Value.nat a✝]) = false
+hs : shape (Value.tuple [Value.nat (sorry ()), Value.nat k, Value.nat e, Value.nat a]) = true
+⊢ certificatePrice k e a a✝ =
+    entryQuote.price + malformedPrice (Value.tuple [Value.nat k, Value.nat e, Value.nat a, Value.nat a✝])
+'LoomE4.ProthShelf.Price.typedReturns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.ProthShelf.Price.exactGoodPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.ProthShelf.Price.badShapeCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.ProthShelf.Price.allowance_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.163s
+user	0m2.794s
+sys	0m0.444s

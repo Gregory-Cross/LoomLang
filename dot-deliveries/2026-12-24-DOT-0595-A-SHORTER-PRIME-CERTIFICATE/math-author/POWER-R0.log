@@ -1,0 +1,524 @@
+q0595/math-author/PowerCost.lean:79:11: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h0 : e % 2 = 0
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat acc] body_powbin
+    (Value.nat (acc * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n acc)
+⊢ [Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc] = ?m.518 ∧
+    { definition := "powbin", occurrence := "n6" } = ?m.488 ∧
+      ({ definition := "powbin", occurrence := "n7" } = ?m.501 ∧
+          { definition := "powbin", occurrence := "n8" } = ?m.510 ∧
+            { definition := "powbin", occurrence := "n9" } = ?m.519 ∧ 1 = ?m.505) ∧
+        { name := "order", count := 3 } = ?m.490 ∧
+          [(0,
+                  Expr.letIn { definition := "powbin", occurrence := "n10" }
+                    (Expr.prim { definition := "powbin", occurrence := "n11" } PrimOp.shr
+                      (Expr.loc { definition := "powbin", occurrence := "n12" } 3)
+                      (Expr.lit { definition := "powbin", occurrence := "n13" } (Value.nat 1)))
+                    (Expr.caseOf { definition := "powbin", occurrence := "n14" }
+                      (Expr.prim { definition := "powbin", occurrence := "n15" } PrimOp.compare
+                        (Expr.prim { definition := "powbin", occurrence := "n16" } PrimOp.band
+                          (Expr.loc { definition := "powbin", occurrence := "n17" } 4)
+                          (Expr.lit { definition := "powbin", occurrence := "n18" } (Value.nat 1)))
+                        (Expr.lit { definition := "powbin", occurrence := "n19" } (Value.nat 0)))
+                      { name := "order", count := 3 }
+                      [(0,
+                          Expr.call { definition := "powbin", occurrence := "n20" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n21" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n22" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n23" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n24" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n25" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n26" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n27" } 7]),
+                        (1,
+                          Expr.call { definition := "powbin", occurrence := "n28" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n29" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n30" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n31" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n32" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n33" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n34" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n35" } 7]),
+                        (2,
+                          Expr.call { definition := "powbin", occurrence := "n36" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n37" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n38" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n39" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n40" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n41" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n42" } 6,
+                              Expr.call { definition := "powbin", occurrence := "n43" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n44" } 7,
+                                  Expr.loc { definition := "powbin", occurrence := "n45" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n46" } 6]])]
+                      none)),
+                (1,
+                  Expr.call { definition := "powbin", occurrence := "n47" } 1
+                    [Expr.loc { definition := "powbin", occurrence := "n48" } 5,
+                      Expr.loc { definition := "powbin", occurrence := "n49" } 2,
+                      Expr.loc { definition := "powbin", occurrence := "n50" } 4]),
+                (2,
+                  Expr.letIn { definition := "powbin", occurrence := "n51" }
+                    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+                      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+                      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+                    (Expr.caseOf { definition := "powbin", occurrence := "n55" }
+                      (Expr.prim { definition := "powbin", occurrence := "n56" } PrimOp.compare
+                        (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+                          (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+                          (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+                        (Expr.lit { definition := "powbin", occurrence := "n60" } (Value.nat 0)))
+                      { name := "order", count := 3 }
+                      [(0,
+                          Expr.call { definition := "powbin", occurrence := "n61" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n62" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n63" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n64" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n65" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n66" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n67" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n68" } 7]),
+                        (1,
+                          Expr.call { definition := "powbin", occurrence := "n69" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n70" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n71" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n72" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n73" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n74" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n75" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n76" } 7]),
+                        (2,
+                          Expr.call { definition := "powbin", occurrence := "n77" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n78" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n79" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n80" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n81" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n82" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n83" } 6,
+                              Expr.call { definition := "powbin", occurrence := "n84" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n85" } 7,
+                                  Expr.loc { definition := "powbin", occurrence := "n86" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n87" } 6]])]
+                      none))] =
+              ?m.491 ∧
+            none = ?m.492
+q0595/math-author/PowerCost.lean:81:13: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h0 : e % 2 = 0
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat acc] body_powbin
+    (Value.nat (acc * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n acc)
+⊢ (if { name := "order", count := 3 } = ?m.490 then
+      match findArm (if ?m.504 < ?m.505 then 0 else if ?m.504 = ?m.505 then 1 else 2) ?m.491, ?m.492 with
+      | some e, x => some (Control.eval (Value.empty :: ?m.518) e)
+      | none, some e => some (Control.eval ?m.518 e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+        (Expr.letIn ?m.524
+          (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+            (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+            (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+          (Expr.caseOf ?m.533
+            (Expr.prim ?m.546 PrimOp.compare
+              (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+                (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+                (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+              (Expr.lit ?m.555 (Value.nat ?m.550)))
+            ?m.535 ?m.536 ?m.537)))
+q0595/math-author/PowerCost.lean:84:17: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h0 : e % 2 = 0
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat acc] body_powbin
+    (Value.nat (acc * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n acc)
+⊢ (if { name := "order", count := 3 } = ?m.535 then
+      match findArm (if 0 < ?m.550 then 0 else if 0 = ?m.550 then 1 else 2) ?m.536, ?m.537 with
+      | some e_1, x =>
+        some
+          (Control.eval
+            [Value.empty, Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n,
+              Value.nat acc]
+            e_1)
+      | none, some e_1 =>
+        some
+          (Control.eval
+            [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc] e_1)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval ?m.660
+        (Expr.call ?m.562 3
+          [Expr.call ?m.578 1 [Expr.loc ?m.592 4, Expr.loc ?m.609 4, Expr.loc ?m.618 6], Expr.loc ?m.635 1,
+            Expr.loc ?m.652 6, Expr.loc ?m.661 7]))
+q0595/math-author/PowerCost.lean:87:118: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.666 = ?m.666
+but is expected to have type
+  ?m.660[7]? = some (Value.nat acc)
+in the application
+  computes_loc rfl
+q0595/math-author/PowerCost.lean:94:11: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h1 : e % 2 = 1
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat (acc * g % n)] body_powbin
+    (Value.nat (acc * g % n * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n (acc * g % n))
+⊢ [Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc] = ?m.783 ∧
+    { definition := "powbin", occurrence := "n6" } = ?m.753 ∧
+      ({ definition := "powbin", occurrence := "n7" } = ?m.766 ∧
+          { definition := "powbin", occurrence := "n8" } = ?m.775 ∧
+            { definition := "powbin", occurrence := "n9" } = ?m.784 ∧ 1 = ?m.770) ∧
+        { name := "order", count := 3 } = ?m.755 ∧
+          [(0,
+                  Expr.letIn { definition := "powbin", occurrence := "n10" }
+                    (Expr.prim { definition := "powbin", occurrence := "n11" } PrimOp.shr
+                      (Expr.loc { definition := "powbin", occurrence := "n12" } 3)
+                      (Expr.lit { definition := "powbin", occurrence := "n13" } (Value.nat 1)))
+                    (Expr.caseOf { definition := "powbin", occurrence := "n14" }
+                      (Expr.prim { definition := "powbin", occurrence := "n15" } PrimOp.compare
+                        (Expr.prim { definition := "powbin", occurrence := "n16" } PrimOp.band
+                          (Expr.loc { definition := "powbin", occurrence := "n17" } 4)
+                          (Expr.lit { definition := "powbin", occurrence := "n18" } (Value.nat 1)))
+                        (Expr.lit { definition := "powbin", occurrence := "n19" } (Value.nat 0)))
+                      { name := "order", count := 3 }
+                      [(0,
+                          Expr.call { definition := "powbin", occurrence := "n20" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n21" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n22" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n23" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n24" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n25" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n26" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n27" } 7]),
+                        (1,
+                          Expr.call { definition := "powbin", occurrence := "n28" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n29" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n30" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n31" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n32" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n33" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n34" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n35" } 7]),
+                        (2,
+                          Expr.call { definition := "powbin", occurrence := "n36" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n37" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n38" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n39" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n40" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n41" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n42" } 6,
+                              Expr.call { definition := "powbin", occurrence := "n43" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n44" } 7,
+                                  Expr.loc { definition := "powbin", occurrence := "n45" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n46" } 6]])]
+                      none)),
+                (1,
+                  Expr.call { definition := "powbin", occurrence := "n47" } 1
+                    [Expr.loc { definition := "powbin", occurrence := "n48" } 5,
+                      Expr.loc { definition := "powbin", occurrence := "n49" } 2,
+                      Expr.loc { definition := "powbin", occurrence := "n50" } 4]),
+                (2,
+                  Expr.letIn { definition := "powbin", occurrence := "n51" }
+                    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+                      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+                      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+                    (Expr.caseOf { definition := "powbin", occurrence := "n55" }
+                      (Expr.prim { definition := "powbin", occurrence := "n56" } PrimOp.compare
+                        (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+                          (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+                          (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+                        (Expr.lit { definition := "powbin", occurrence := "n60" } (Value.nat 0)))
+                      { name := "order", count := 3 }
+                      [(0,
+                          Expr.call { definition := "powbin", occurrence := "n61" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n62" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n63" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n64" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n65" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n66" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n67" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n68" } 7]),
+                        (1,
+                          Expr.call { definition := "powbin", occurrence := "n69" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n70" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n71" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n72" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n73" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n74" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n75" } 6,
+                              Expr.loc { definition := "powbin", occurrence := "n76" } 7]),
+                        (2,
+                          Expr.call { definition := "powbin", occurrence := "n77" } 3
+                            [Expr.call { definition := "powbin", occurrence := "n78" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n79" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n80" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n81" } 6],
+                              Expr.loc { definition := "powbin", occurrence := "n82" } 1,
+                              Expr.loc { definition := "powbin", occurrence := "n83" } 6,
+                              Expr.call { definition := "powbin", occurrence := "n84" } 1
+                                [Expr.loc { definition := "powbin", occurrence := "n85" } 7,
+                                  Expr.loc { definition := "powbin", occurrence := "n86" } 4,
+                                  Expr.loc { definition := "powbin", occurrence := "n87" } 6]])]
+                      none))] =
+              ?m.756 ∧
+            none = ?m.757
+q0595/math-author/PowerCost.lean:96:13: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h1 : e % 2 = 1
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat (acc * g % n)] body_powbin
+    (Value.nat (acc * g % n * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n (acc * g % n))
+⊢ (if { name := "order", count := 3 } = ?m.755 then
+      match findArm (if ?m.769 < ?m.770 then 0 else if ?m.769 = ?m.770 then 1 else 2) ?m.756, ?m.757 with
+      | some e, x => some (Control.eval (Value.empty :: ?m.783) e)
+      | none, some e => some (Control.eval ?m.783 e)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+        (Expr.letIn ?m.789
+          (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+            (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+            (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+          (Expr.caseOf ?m.798
+            (Expr.prim ?m.811 PrimOp.compare
+              (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+                (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+                (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+              (Expr.lit ?m.820 (Value.nat ?m.815)))
+            ?m.800 ?m.801 ?m.802)))
+q0595/math-author/PowerCost.lean:99:17: error: unsolved goals
+g e n acc : Nat
+hn : 1 < n
+ha : acc < n
+he : ¬e = 0
+he1 : ¬e = 1
+hl : 1 < e
+hshift : e >>> 1 = e / 2
+hpar : e &&& 1 = e % 2
+hshr :
+  Computes program [Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n52" } PrimOp.shr
+      (Expr.loc { definition := "powbin", occurrence := "n53" } 3)
+      (Expr.lit { definition := "powbin", occurrence := "n54" } (Value.nat 1)))
+    (Value.nat (e / 2)) (localQuote.price + literalQuote.price + (shrQuote e 1).price)
+hband :
+  Computes program [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc]
+    (Expr.prim { definition := "powbin", occurrence := "n57" } PrimOp.band
+      (Expr.loc { definition := "powbin", occurrence := "n58" } 4)
+      (Expr.lit { definition := "powbin", occurrence := "n59" } (Value.nat 1)))
+    (Value.nat (e % 2)) (localQuote.price + literalQuote.price + (andQuote e 1).price)
+h1 : e % 2 = 1
+hrec :
+  Computes program [Value.nat (g * g % n), Value.nat (e / 2), Value.nat n, Value.nat (acc * g % n)] body_powbin
+    (Value.nat (acc * g % n * (g * g % n) ^ (e / 2) % n)) (powbinPrice (g * g % n) (e / 2) n (acc * g % n))
+⊢ (if { name := "order", count := 3 } = ?m.800 then
+      match findArm (if 1 < ?m.815 then 0 else if 1 = ?m.815 then 1 else 2) ?m.801, ?m.802 with
+      | some e_1, x =>
+        some
+          (Control.eval
+            [Value.empty, Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n,
+              Value.nat acc]
+            e_1)
+      | none, some e_1 =>
+        some
+          (Control.eval
+            [Value.nat (e / 2), Value.empty, Value.empty, Value.nat g, Value.nat e, Value.nat n, Value.nat acc] e_1)
+      | none, none => none
+    else some (Control.ret Value.none)) =
+    some
+      (Control.eval ?m.966
+        (Expr.call ?m.827 3
+          [Expr.call ?m.843 1 [Expr.loc ?m.857 4, Expr.loc ?m.874 4, Expr.loc ?m.883 6], Expr.loc ?m.900 1,
+            Expr.loc ?m.917 6, Expr.call ?m.927 1 [Expr.loc ?m.941 7, Expr.loc ?m.958 4, Expr.loc ?m.967 6]]))
+q0595/math-author/PowerCost.lean:103:128: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.972 = ?m.972
+but is expected to have type
+  ?m.966[6]? = some (Value.nat n)
+in the application
+  computes_loc rfl
+q0595/math-author/PowerCost.lean:105:0: warning: unused `termination_by`, function is not recursive
+q0595/math-author/PowerCost.lean:55:26: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, ite_false, Nat.pow_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:55:43: warning: This simp argument is unused:
+  ite_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, Nat.reduceEqDiff, Nat.pow_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:81:44: warning: This simp argument is unused:
+  findArm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, he1, show ¬e < 1 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:81:52: warning: This simp argument is unused:
+  he1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, findArm, show ¬e < 1 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:81:56: warning: This simp argument is unused:
+  show ¬e < 1 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, findArm, he1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:84:48: warning: This simp argument is unused:
+  findArm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, h0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:96:44: warning: This simp argument is unused:
+  findArm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, he1, show ¬e < 1 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:96:52: warning: This simp argument is unused:
+  he1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, findArm, show ¬e < 1 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:96:56: warning: This simp argument is unused:
+  show ¬e < 1 by omega
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, findArm, he1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:99:48: warning: This simp argument is unused:
+  findArm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [analyse, orderOf, order, h1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0595/math-author/PowerCost.lean:107:32: warning: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'LoomE4.ProthShelf.Price.mmulCompute' depends on axioms: [propext, Quot.sound]
+'LoomE4.ProthShelf.Price.powbinCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.ProthShelf.Price.powCompute' depends on axioms: [propext, sorryAx, Quot.sound]
+
+real	0m2.125s
+user	0m1.741s
+sys	0m0.377s

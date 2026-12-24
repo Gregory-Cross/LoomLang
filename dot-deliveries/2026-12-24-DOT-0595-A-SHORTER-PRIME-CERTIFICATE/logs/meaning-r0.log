@@ -1,0 +1,27 @@
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Meaning.lean:75:55: error: unexpected token '('; expected ')', ',' or ':'
+<stage>/reference/lean/E4-shelf/Shelf4/Proth/Meaning.lean:91:2: error: 'change' tactic failed, pattern
+  evArms program.value [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F] ?m.25 ?m.26 ?m.27 ?m.28 = ?m.30
+is not definitionally equal to target
+  (match
+      (primEvent PrimOp.compare
+          (flag
+            (decide (0 < e) &&
+              (decide (0 < k) &&
+                (k % 2 == 1 && (decide (k < F) && (n == k * F + 1 && (decide (0 < a) && decide (a < n))))))))
+          (Value.nat 1)).snd with
+    | Value.case c' j v =>
+      if c' = { name := "order", count := 3 } then
+        evArms program.value [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F] v j
+          (evElse program.value [Value.nat n, Value.nat k, Value.nat e, Value.nat a, Value.nat F]
+            (some (Expr.lit { definition := "gate", occurrence := "s39" } (Value.nat 0))))
+          [(1,
+              Expr.call { definition := "gate", occurrence := "s36" } 8
+                [Expr.loc { definition := "gate", occurrence := "s37" } 1,
+                  Expr.loc { definition := "gate", occurrence := "s38" } 4])]
+      else some Value.none
+    | x => some Value.none) =
+    some (flag (if gateOK n k e a F = true then witnessOK n a else false))
+
+real	0m2.530s
+user	0m2.183s
+sys	0m0.339s
