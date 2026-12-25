@@ -72,7 +72,7 @@ py -3 -B checks\check.py --texts; $LASTEXITCODE   # 0
 | 8 | seven lines `kernel again: .. passed` | 6 min, **5.5 GB** in `Three` |
 | 9 | `fingerprints: 53 theorems, 0 moved or new` | |
 
-**If 5 names a text that isn't `accepted`, stop.** Don't build `Texts` by hand: `decide` then takes more than 11 GB before it fails. For the same reason leave `faults.py --texts` to a computer with 16 GB.
+**If 5 names a text that isn't `accepted`, stop.** Don't build `Texts` by hand: `decide` then takes up to 14 GB before it fails. For the same reason leave `faults.py --texts` to a computer with more than 16 GB.
 
 If Lean ends in 6 or 8 with no message, memory ran out: that is no finding about a proof. Free some, start the same command again; what is built stays.
 

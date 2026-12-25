@@ -20,7 +20,7 @@ Read line by line: `Judge.lean`, `Export.lean`, `judge.py`, `check.py`, `fingerp
 
 ## Memory: a finding
 
-**A text that isn't accepted costs 13.4 GB in `Twice`** (one Lean, measured alone), where an accepted one costs 4: `decide +kernel`, told no, computes on. I met it when three such faults ran beside each other and Linux ended two of them; that run doesn't count and was done again. For the PC it means: after a change of the compiler, `lake build Texts` could freeze it. So `check.py` now asks `textcheck4` before it builds those files, and has the answer in seconds.
+**A text that isn't accepted costs up to 14.1 GB in `Twice`** (one Lean, measured alone), where an accepted one costs 4: `decide +kernel`, told no, computes on. I met it when three such faults ran beside each other and Linux ended two of them; that run doesn't count and was done again. For the PC it means: after a change of the compiler, `lake build Texts` could freeze it. So `check.py` now asks `textcheck4` before it builds those files, and has the answer in seconds.
 
 PROPOSED: [later/kernel-says.lean](later/kernel-says.lean), a tactic of two lines that asks the kernel once and stops. Tried on one wrong pair in `Called`: 2.6 GB instead of 4.7. The words of some twenty planted faults would have to follow, so it isn't in the series.
 
@@ -30,11 +30,11 @@ Run on the final files of patch 04, in three parts beside each other, the heavy 
 
 | | Noticed where due |
 |---|---|
-| the 71 of the folder | RESULT71 |
+| the 71 of the folder | **71 of 71** |
 | my three | 3 of 3 |
 | `tool.py --faults` ([05](05-program.md)) | 4 of 4 |
 | ten of my own and two more, [tries/mine.py](tries/mine.py) | 12 of 12 |
 
 Mine, planted in a copy and judged by the whole check: a proof file that writes the list of fingerprints while it is built; `1 = 2` past the kernel in a file that only `Texts.lean` imports; `c_run`, `c_follow`, `r_receive`, `r_project`, `r_limit` and `s_run` weakened or bent; `Right` with "some record"; one size left unbounded, and faults in reserved values uncounted; one blank more in a kept text. The unbounded size builds, and only the fingerprints notice it: so that list matters, and nobody should write it anew without reading.
 
-Logs: [folder-faults.txt](logs/folder-faults.txt), [my-faults.txt](logs/my-faults.txt). `faults.py --texts` in one go: NOT RUN; one after another it would take about an hour and 16 GB.
+Logs: [folder-faults.txt](logs/folder-faults.txt), [my-faults.txt](logs/my-faults.txt). `faults.py --texts` in one go: NOT RUN; one after another it would take about 80 minutes and more than 14 GB.
