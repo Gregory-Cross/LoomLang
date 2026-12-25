@@ -1,0 +1,33 @@
+# 08 PARTIAL — algebraic formula exact; actual E4 source replay NOT RUN
+
+**Missing exact prerequisite:** reference/lean/E4/LoomE4/Allowance.lean, Rules.lean, Width.lean and the rest of the E4 core (including the last-lines-four series/7-lean.patch named by the proofs-joined INSTALL) are not bound by this card's public input table. The previous E4-shelf source's theorem enough cannot be freshly checked here without those explicit inputs. No old cached module substituted. The source-bound program 08 cost proof exists in the proofs-joined e4/04-cost-of-08 patch; its Cost.Answer.enough states the full logical adequate-grant result, not a new claim of this card.
+
+SOURCE/EXECUTED: Lean4.34 core algebra module Grant673.short_eq proves coordinatewise equality for every natural width, route and count tuple between the exact arithmetic transcription of the source bound's tariff/component formula and the compact expansion in FORMULA08.md. All six component equalities and the joined equality have only standard axioms propext, Classical.choice, Quot.sound; no sorry. This is an isolated arithmetic proof with a mathematical Pair; it is not a fresh proof of the actual E4 implementation. Existing source definitions size, bound, and enough supply the composition if separately kernel-qualified. No claim of smaller allowance; the condensation introduces zero numerical slack.
+
+## Why size depends on both number and evidence
+
+The prime checker reads recursively written certificate trees; numbers' widths limit per-operation costs and exponent/product recursion, while the number of submitted rows and certificates bounds repeated checking. The count is by occurrence, not deduplicated factors or sharing. A claimed prime's width alone does not bound submitted proof tree size. Counting the whole admitted value's maximum natural/tuple-arity width also avoids overlooking larger fields elsewhere in evidence. The existing formula treats wrong-content routes as ordinary admitted input shapes; this card does not perform wrong-kind/adversarial or specifically targeted limit exercises. Wrong-evidence actual runs NOT RUN.
+
+## Fresh healthy mathematical evidence panel
+
+Before revealing data, frozen prime_panel.py chooses one candidate prime per binary width 2 through 200. For widths through 12 it uses small exact factoring. Beyond that it constructs p=1+kq with small factored k and a previous smaller prime q; a finite deterministic search with seed 673, up to 2,048 candidates per specified offset, finds a generator witness. A separate recursive pure-math checker requires all child primes certified, strictly increasing complete factorization of p−1, each q^k factor counted, correct t=(p−1)/q, g in (1,p), modular-power equality g^(p−1)=1 and inequality for each t. This is a complete Lucas/Pratt-style mathematical certificate, not probable-prime assertion or a Loom execution. No 1-bit prime exists.
+
+All 199 widths succeed, 6,697 candidate attempts, no cap. The independently coded old arithmetic component formula and the new expansion agree on every certificate's measured D,L,I,R (kernel arithmetic equality is general). The full mathematical certificate documents, hashes, generator and aggregate summaries are in prime-panel/. Compiled/native/reference interpreter price observations: NONE in this panel. No claim that a computed grant was exercised. Calculated W spans 263..12,014,176,303 with median 845,425,302; C spans 18..132,713,532 with median 17,044,270. This is grant arithmetic, not paid runtime, speed, memory, or overhead ratio. No actual falsification search against an implementation could be completed without the source.
+
+Three actual mathematical 40-decimal-digit primes were obtained:
+- 1562491211197564658584344815040198827353, width/D131, L67 I67 R133 → 2,400,481,396W / 38,311,200C.
+- 4774161434570137094799369837488602588789, D132, L62 I62 R123 → 2,269,287,601W / 35,975,520C.
+- 9593488918488593493901484566196520160741, D133, L66 I66 R131 → 2,469,387,341W / 38,888,458C.
+
+The last is one concrete hand example. For D133, a/b/c/e=10/10/9/9, z=0: base=1572/137, leaf=2451/141, internal=10665022/161621, row=13475821/215359. Multiply by counts 66,66,131 and add the base: above grant. Mathematically valid certificate and computed allowance, not runtime result. Independent formula-only reader instead used hypothetical L8 I7 R14 and separately worked 263,337,828/4,147,638 (READER08.md); correctly states the number width is not enough to determine allowance.
+
+## Tightness and page sentence
+
+On historical E4 shelf prime 7, verified data shape D3 L2 I2 R3 computes exactly 14301W/978C under both formulas. Bound source Cost.Answer.bound7 records the original E4 paid 5734/383, ratio 2.494W/2.554C. Current base example README is E3 (8626/630); do not compare its price to this E4 formula. No fresh paid ratios or median/worst across the width panel, so the requested test whether actual slack exceeds ×10 is NOT RUN. Formula condensation is exactly equal to the old bound and cannot itself tighten the allowance. A future directly bound source proof could exploit per-subtree width rather than the whole tree's maximum; that remains a proposed proof, not a new allowance.
+
+Page sentence: “For an admitted prime proof tree, count its leaves, internal nodes and rows, and its largest natural/tuple width; the four coefficient pairs above compute the existing E4 sufficient allowance. This algebraic condensation is checked, but the prior full runtime theorem has not been rebuilt on this card.” The sentence does not promise host execution, or claim a 40-digit number's width alone decides the required allowance.
+
+## Reproducibility and standing
+771 unique input rows independently hash checked (450 explicit card rows plus 321 expanded workshop/0668/0663 manifest children), with 321 duplicate manifest rechecks. Named 08 proof patch source fragment taken from exact new-file hunks, unchanged arithmetic transcription in Algebra08.lean. No unbound E4 cache or source. R0 algebra failed because of a redundant tactic and a simplified gamma argument; R1 exact equality passes without changing formula or scope. Lean4.34 core, -j1 -s65536, shared blocking lock wait180s/run150s, 8GiB VAS; Python standard library finite panel shared lock wait180s/run120s,1GiB VAS. No native runs, no changed runtime, no malformed inputs or fault probes.
+
+Physical source count: Algebra08.lean is 132 lines including the exact arithmetic transcription (the theorem bridge is not a replacement for the much larger existing runtime proof). No line-count reduction of the full E4 proof is claimed.
