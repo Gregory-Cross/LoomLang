@@ -26,3 +26,14 @@ Only `SAME` ends with exit code 0.
 For a program of [the shelf](../../examples/README.md), let `python3 examples/run.py NAME --prepare --records ../starts` write the start documents.
 
 Compiling takes one to two seconds. It pays for long runs: a record of 6.5 GB took the evaluator about 150 seconds and the compiled program about 35.
+
+## Many inputs, without the list of steps
+
+To try many inputs you may leave out the list of steps, on request only:
+
+```sh
+python3 compiler/run-note.py run docs/start/sum-4.json ../sum-4-note ../sum-4.note
+python3 compiler/run-note.py check ../sum-4.note docs/start/sum-4.json --evaluator ../loom-linux/evaluator --record ../sum-4.list
+```
+
+The first command needs no evaluator. It compiles the program without its list, runs it and writes a **note**: how the run ended, with what answer and at what price, all of it only *claimed* by the program. That is for searching: run a thousand inputs, and pick out the few that matter. It is no evidence. The program runs the same steps, but nobody can see them, and a wrong step that costs as much as the right one leaves no trace in the note. So the first command never ends with exit code 0, but with 5 if the note claims an ending, 2 if the document was refused, 3 if there is no answer and 1 if nothing was run. The second command gets you the list afterwards: the evaluator runs the same start, writes its [record](RECORD.md) into `sum-4.list`, and `SAME END` says that ending, answer and price in the note are those of the record. Cite the record, never the note. Compiling takes about a second for each input, so for a short run the note saves no time. For a long one it saves the list's room on the disk, and the time to write it: often most of the run.

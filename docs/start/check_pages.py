@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(REPO, here, symlinks=True, ignore=shutil.ignore_patterns(".git", "__pycache__", "my-*")); return ""
         if line.startswith("cd "): at = (at / line[3:]).resolve(); return ""
         p = subprocess.run(line, shell=True, cwd=at, capture_output=True, text=True, encoding="utf-8")
-        check(p.returncode == 0, page, line, p.stdout + p.stderr); return p.stdout + p.stderr
+        check(p.returncode == (5 if "run-note.py run " in line else 0), page, line, p.stdout + p.stderr); return p.stdout + p.stderr     # a run without its list never ends with 0
     def start(name, **change):   # a copy of a start document with other allowances or input
         d = json.loads((here / name).read_text(encoding="utf-8")); d["grant"].update({k: v for k, v in change.items() if k in "WC"})
         if "x" in change: d["pool"]["mine"] = change["x"]; d["admissions"]["input"] = "mine"
