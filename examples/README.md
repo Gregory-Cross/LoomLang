@@ -24,6 +24,7 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
 | Is this number a prime? | [08](08-prime-proof-tree/README.md), for any below 300, and [16](16-proth-prime/README.md), for large ones of the form k · 2^e + 1 |
 | How many primes are below N? | [19](19-primes-below/README.md) |
 | Is there no cheaper way from here to there? | [09](09-shortest-walk/README.md) |
+| How many colours does this map need? | [21](21-colours/README.md) |
 
 [All programs](ALL.md) are on a page of their own: one for each thing that the language can do, and more questions.
 
@@ -35,7 +36,7 @@ Each gets a question and a certificate, and only checks. None of them searches f
 - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
 - `nothing shown`: the run stopped, or it answered another question than the one you asked.
 
-Programs 16 to 20 say on their pages what each answer means. Some of them check a certificate too, the others answer the question themselves. What a yes means there is proved as well, for the program and the written rules, not for the evaluator.
+Programs 16 to 20, and all with a higher number, say on their pages what each answer means. Some of them check a certificate too, the others answer the question themselves. What a yes means there is proved as well, for the program and the written rules, not for the evaluator.
 
 Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
 
