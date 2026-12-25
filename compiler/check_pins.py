@@ -65,7 +65,7 @@ def discover(root, limit, scanner):
                 count += 1
                 if count >= limit:
                     raise Capped("directory entries")
-                if entry.name in (".git", "__pycache__"):
+                if entry.name in (".git", ".lake", "__pycache__"):  # .lake holds only what Lake built
                     continue
                 p = Path(entry.path)
                 if entry.is_symlink() or p.is_junction():
