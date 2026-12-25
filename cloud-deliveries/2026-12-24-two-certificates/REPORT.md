@@ -10,7 +10,7 @@
 1. Their theorems speak only of inputs of the right form, though the programs check the form themselves. On the shelf a yes holds for every input.
 2. Their records are too long. The shelf stops at 64 MiB: the author's A needs 81 MB for "six people" with my short proof, the author's B 122 MB for Motzkin's polynomial and 95 MB for Cauchy with three pairs.
 
-The new forms need about a third of the record for A, and for B between a third and a sixteenth in most questions. In B this costs more work as soon as there are four or more variables.
+The new forms need about a third of the record for A, and for B between a third and a sixteenth in most questions. In B this often costs more work with four or more variables or a high degree.
 
 ## Still open
 
