@@ -1,0 +1,24 @@
+import Main684
+import MainOk684
+import MainLow684
+import MainHigh684
+import MainEmpty684
+namespace LoomE4.PellMainAll684
+open PellGrant673 LoomE4.PellBody676 LoomE4.PellShape681 LoomE4.PellRoute681 LoomE4.PellQuote676 LoomE4.PellHelpers681 LoomE4.PellMainEarly681
+theorem main_exact684 (k d x y mode a0:Nat)(per:List Value):
+  close prog 100 (k+3) 5 [.tuple (inputFields d x y mode a0 per)]=mainFormula (close prog 100 (k+2)) d x y mode a0 per:=by
+  by_cases hm:mode≤2
+  · by_cases ha:a0=0
+    · subst a0;exact PellMain684.main_zero k d x y mode per hm
+    · have hap:0<a0:=by omega
+      by_cases hlo:a0*a0<d
+      · by_cases hhi:d<(a0+1)*(a0+1)
+        · by_cases hper:per.length=0
+          · exact PellMainEmpty684.main_reject k d x y mode a0 per hm hap hlo hhi hper
+          · exact PellMainOk684.main_success k d x y mode a0 per hm hap hlo hhi (by omega)
+        · exact PellMainHigh684.main_reject k d x y mode a0 per hm hap hlo hhi
+      · exact PellMainLow684.main_reject k d x y mode a0 per hm hap hlo
+  · rw [main_early k d x y mode a0 per (by omega)]
+    simp [mainFormula,pre,hm]
+#print axioms main_exact684
+end LoomE4.PellMainAll684

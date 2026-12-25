@@ -1,0 +1,25 @@
+import PellMainEarly681
+namespace LoomE4.PellMainOk684
+open PellGrant673 LoomE4.PellBody676 LoomE4.PellShape681 LoomE4.PellRoute681 LoomE4.PellQuote676 LoomE4.PellHelpers681 LoomE4.PellMainEarly681
+set_option maxRecDepth 100000
+set_option maxHeartbeats 30000000
+
+private theorem zero_add (q:Pair):(⟨0,0⟩:Pair)+q=q:=by apply Pair.ext' <;> simp
+private theorem add_zero (q:Pair):q+(⟨0,0⟩:Pair)=q:=by apply Pair.ext' <;> simp
+private theorem eqtag1 (k:Nat):close prog 100 (k+1) 7 [.case ⟨"order",3⟩ 1 (.tuple [])]=some (.nat 1,literalQuote.price):=rfl
+
+theorem main_success (k d x y mode a0:Nat)(per:List Value)(hm:mode≤2)(ha:0<a0)(hlow:a0*a0<d)(hhigh:d<(a0+1)*(a0+1))(hper:0<per.length):
+  close prog 100 (k+3) 5 [.tuple (inputFields d x y mode a0 per)]= mainFormula (close prog 100 (k+2)) d x y mode a0 per:=by
+  change eval (close prog 100 (k+2)) [.tuple (inputFields d x y mode a0 per)] 100 PellGenerated.body_main= _
+  have hane:a0≠0:=by omega
+  have hlne:a0*a0≠d:=by omega
+  have hhne:d≠(a0+1)*(a0+1):=by omega
+  have hpne:per.length≠0:=by omega
+  by_cases hmt:mode<2
+  · have hme:mode≠2:=by omega
+    simp [PellGenerated.body_main,eval,args,analyse,findArm,primEvent,orderOf,order,Value.empty,truth,mainFormula,inputFields,mainInit,pre,reject,done,cmpL,lenP,getP,natP,lr,li,ca,isp,zero_add,add_zero,Pair.add_assoc',getEvent,lengthEvent,eqtag1,eqtag_exact,eqflag,ord,isnat_exact_nat,hm,hmt,hme,Nat.not_lt_zero,mulP,add1P,lowP,highP,mp,mul_exact,ha,hane,hlow,hlne,hhigh,hhne,hper,hpne,LoomE4.ShelfPell.loopArgs]
+  · have hme:mode=2:=by omega
+    subst mode
+    simp [PellGenerated.body_main,eval,args,analyse,findArm,primEvent,orderOf,order,Value.empty,truth,mainFormula,inputFields,mainInit,pre,reject,done,cmpL,lenP,getP,natP,lr,li,ca,isp,zero_add,add_zero,Pair.add_assoc',getEvent,lengthEvent,eqtag1,eqtag_exact,eqflag,ord,isnat_exact_nat,Nat.not_lt_zero,mulP,add1P,lowP,highP,mp,mul_exact,ha,hane,hlow,hlne,hhigh,hhne,hper,hpne,LoomE4.ShelfPell.loopArgs]
+#print axioms main_success
+end LoomE4.PellMainOk684

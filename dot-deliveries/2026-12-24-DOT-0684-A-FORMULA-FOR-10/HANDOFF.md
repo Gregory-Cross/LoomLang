@@ -1,0 +1,4 @@
+PASS explicit typed all-evidence numeric allowance (mathematical E4 Finishes theorem and exact closed polynomial identity); actual healthy Linux 20/20 exact. Paper exact prefix-price equations match all20 but whole symbolic equation not separately kernel-proved; sharper right-only row-local grant remains conditional. No malformed/fault/limit testing or native/compiler qualification.
+
+Lessons: replace monolithic symbolic pricing simplification with compositional exact source certificates, price-cap shapes and a one-tail-call bound; separately discharge explicit typed numeric recurrence widths and termination.
+New ideas: parameterize the same certified body proof by per-row width premises to turn the sharper correct-period grant into a theorem, and retain exact prefix equations as separate checkable cost-model documentation.
