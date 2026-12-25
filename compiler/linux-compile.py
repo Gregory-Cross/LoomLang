@@ -75,7 +75,7 @@ def verdict(a, b, at, wrong, cut, longer):
     if all(refused): return "BOTH REFUSED, nothing compared"
     if any(refused): return "DIFFERENT"                       # one takes the document and the other doesn't
     if longer: return "DIFFERENT" if min(a, b, key=lambda s: s.size).exit == 0 else "BROKEN OFF"
-    return "SAME" if at == a.size == b.size > 0 and a.ending and b.ending else "BROKEN OFF"
+    return "SAME" if at == a.size == b.size > 0 and a.ending and b.ending and not (a.said or b.said) else "BROKEN OFF"
 
 def compiled(folder, raw, observer):
     import a1_emit
@@ -89,7 +89,7 @@ def main():
     p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
     p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
-    o = p.parse_args(); folder = o.folder.resolve()
+    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9"); folder = o.folder.resolve()
     print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
     if folder.exists(): sys.exit("The folder exists already: choose another name.")
     if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")

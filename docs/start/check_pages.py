@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
     def said(quote, out, there=None):   # the page prints this, and the program says it
         check(quote in text[page] and (there or quote) in out, page, there or quote, out)
     for page in PAGES:
+        for link in re.findall(r"\]\((?!https?:)([^)#]+)", text[page]): check((REPO / page).parent.joinpath(link).exists(), page, "no file " + link)
         if page.startswith("examples/") and not (here / "my-input.json").exists():
             shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
         out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"
@@ -41,9 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
                 (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
                 if page.endswith("WRITE.md"): out = start("docs/start/first.json", x=12)
-                check(block.strip() in out, page, block, out)
+                check(re.search(re.escape(block.strip()) + r"(?!\d)", out), page, block, out)
             elif re.match(r" +\d+  add", block):
                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
+            elif kind not in ("text", "json") or "Paid in all:" in block: check(False, page, "nobody compares this block: " + block)
         if page.endswith("/RUN.md"):
             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
@@ -55,9 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
             (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
             stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")
-        for inp, says, paid in re.findall(r"^\| \[(input-\d\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M):   # the shelf
+        inputs = len(list((REPO / page).parent.glob("input-*.json"))) if re.match(r"examples/\d", page) else 0
+        rows = re.findall(r"^\| \[((?:input|wires)-\d+\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M) if inputs else []   # the shelf
+        check(sum(r[0].startswith("input") for r in rows) == inputs, page, f"{inputs} inputs, but not as many rows")
+        for inp, says, paid in rows:
             row = next((x for x in out.splitlines() if f" {inp} " in x), "")
-            check(says in row and paid in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
+            check(f" | {says}" in row and f" | {paid} | " in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
         if page.endswith("/RECORD.md"):   # then the page on the run sheet
             page = "docs/start/RUN-SHEET.md"; text[page] = (REPO / page).read_text(encoding="utf-8")
             for kind, block in re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M):

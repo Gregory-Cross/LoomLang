@@ -278,6 +278,7 @@ def faults(starts):
     missed, depth = 0, DEPTHS[0]
     healthy = [(raw, text) for _, _, raw in starts if type(text := emitted(raw, depth)) is bytes]
     mine = [second(raw, depth) for raw, _ in healthy]
+    assert mine == [text for _, text in healthy], "the writer differs without a slip: run the test without --faults first"
     for module, names in OWN.items():
         for name in names:
             if hasattr(module, name):
