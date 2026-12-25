@@ -82,7 +82,17 @@ cd ..\E4-shelf
 py -3 -B checks\check.py; $LASTEXITCODE                               # "kernel again: 296 files passed, from nothing; 13551 proofs", 0
 ~~~
 
-TIMES
+**Memory and time.** SOURCE: measured on Linux, four processors at 2.3 GHz, with other work beside it. *Own* is what one program holds for itself; the 1.5 GB of compiled files that it reads besides can be dropped by the system at any time.
+
+| | Time there | Largest single program |
+|---|---|---|
+| `lake build`, from nothing, **two** threads | 687 s | **4.9 GB own**, for one file, `FromFile/PrimeRead.lean`, near the end, 40 s; the next is `FromFile/Pell.lean` with 3.1 GB |
+| `E4`, `checks\build.py` | 239 s | 1.1 GB |
+| `E4-shelf`, `checks\check.py` | SHELF | **5.2 GB own**, the judge |
+
+- One thread makes one Lean at a time. INFERENCE for the PC: the build 25 to 45 minutes, `E4` with its checks 10 to 15, the shelf 10 to 15. **Allow an hour and a half.**
+- **So 6 GB free is just enough and no more**, twice: near the end of the build and in the last command. INFERENCE: with a page file on, Windows gets through a short lack, slowly.
+- Without B the same check of the whole list held 3.9 GB (SOURCE: its report). B is what makes it tight.
 
 **With less than 6 GB:** all but the last command. The last one is the judge of the shelf. Then it is a decision, not a detail: either it runs on a day with more room, or the run on Linux ([results](results)) counts for it. Don't push B without saying which.
 

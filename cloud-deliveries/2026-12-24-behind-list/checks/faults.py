@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""faults.py TREE NEW_FOLDER EVALUATOR    the sixteen faults of note-ready, 13 and 14 at their new place, and ten for what was mended here. Each goes into a copy of its own, and a kept test must complain. First the clean tree."""
+"""faults.py TREE NEW_FOLDER EVALUATOR    the sixteen faults of note-ready, 13 and 14 at their new place, and twelve for what was mended here. Each goes into a copy of its own, and a kept test must complain. First the clean tree."""
 import os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -26,10 +26,12 @@ FAULTS = [
     ("19 an interruption from the keyboard or a closed window isn't an ordinary end", N, "(signal.SIGTERM, signal.SIGINT, signal.SIGHUP):", "(signal.SIGTERM,):"),
     ("20 a disk without second names loses the note", N, "                os.rename(f.name, path)\n", "                raise\n"),
     ("21 the note can't be written, and nobody is shown it", N, "    try: print(note, end=\"\", flush=True)", "    try: lost or print(note, end=\"\", flush=True)"),
-    ("22 a screen that can't show a sign ends the command", N, "f.reconfigure(errors=\"backslashreplace\")", "pass"),
+    ("22 a screen that can't show a sign ends the command", N, "f.reconfigure(errors=\"backslashreplace\")", "f"),
     ("23 the compiler's own files go into the common folder", L, ', "TMPDIR": str(folder)}', "}"),
     ("24 the clock on the wall decides whether time is over", L, "cut, stop = 0, None, False, time.monotonic() + seconds", "cut, stop = 0, None, False, time.time() + seconds"),
     ("25 a name is put into quotation marks by hand and read by a shell", L, "subprocess.run([compiler, *FLAGS,", "subprocess.run('\"%s\" \"$@\"' % compiler and [\"sh\", \"-c\", compiler + ' \"$@\"', \"sh\", *FLAGS,"),
+    ("27 a closed output ends the command with 1, which means that the note is wrong", N, "in filter(None, (sys.stdout, sys.stderr)):", "in (sys.stdout, sys.stderr):"),
+    ("28 a disk without rights loses the note", N, "with contextlib.suppress(OSError): os.fchmod", "os.fchmod"),
     ("26 linux-compile.py's programs go on alone", L, "preexec_fn=lambda: bounds(here))", "preexec_fn=storage)"),
 ]
 tree, out, evaluator = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), os.path.abspath(sys.argv[3]); out.mkdir()
