@@ -1,0 +1,46 @@
+Evaluation689.lean:59:53: warning: This simp argument is unused:
+  Function.comp_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, coeff, List.getElem?_cons_zero,
+    List.getElem?_cons_succ, Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:60:3: warning: This simp argument is unused:
+  List.getElem?_cons_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_apply, coeff, List.getElem?_cons_zero,
+    Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:60:40: warning: This simp argument is unused:
+  Nat.succ_sub_succ_eq_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_apply, coeff, List.getElem?_cons_zero,
+    List.getElem?_cons_succ, Nat.sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:126:20: error: Type mismatch: After simplification, term
+  hj
+ has type
+  j < i + 1
+but is expected to have type
+  j ≤ i
+Evaluation689.lean:128:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  List.map (fun a => coeff r (i - a) * coeff q (i - (i - a))) (List.range (i + 1))
+in the target expression
+  (List.map ((fun j => coeff r j * coeff q (i - j)) ∘ fun j => i - j) (List.range (i + 1))).sum = coeff f i
+
+f q r : List Int
+h : Factors f q r
+i : Nat
+hr : (List.range (i + 1)).reverse = List.map (fun j => i - j) (List.range (i + 1))
+he : ∀ (j : Nat), j ∈ List.range (i + 1) → coeff r (i - j) * coeff q (i - (i - j)) = coeff q j * coeff r (i - j)
+⊢ (List.map ((fun j => coeff r j * coeff q (i - j)) ∘ fun j => i - j) (List.range (i + 1))).sum = coeff f i
+'LoomE4.Poly682.Appearance689.eval_mul' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.coeff_mul' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.coeff_eval_eq' depends on axioms: [propext]
+'LoomE4.Poly682.Appearance689.factors_eval' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.factors_comm' depends on axioms: [propext, sorryAx]

@@ -1,0 +1,38 @@
+Algebra689.lean:11:62: error: Tactic `rfl` failed: The left-hand side
+  prodCoeff a b 0
+is not definitionally equal to the right-hand side
+  a 0 * b 0
+
+a b : Poly
+⊢ prodCoeff a b 0 = a 0 * b 0
+Algebra689.lean:18:1: error: Tactic `apply` failed: could not unify the conclusion of `@funext`
+  ?f = ?g
+with the goal
+  List.map (fun x => a x.succ * b (n + 1 - x.succ)) (List.range (n + 1)) =
+    List.map (fun i => a (i + 1) * b (n - i)) (List.range (n + 1))
+
+Note: The full type of `@funext` is
+  ∀ {α : Sort ?u.42} {β : α → Sort ?u.41} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+
+case e_a
+a b : Poly
+n : Nat
+⊢ List.map (fun x => a x.succ * b (n + 1 - x.succ)) (List.range (n + 1)) =
+    List.map (fun i => a (i + 1) * b (n - i)) (List.range (n + 1))
+Algebra689.lean:16:76: warning: This simp argument is unused:
+  Nat.zero_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_def, tail]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Algebra689.lean:55:5: error: No goals to be solved
+Algebra689.lean:58:8: error(lean.unknownIdentifier): Unknown constant `List.reverse_map`
+Algebra689.lean:101:63: error: unsolved goals
+a : Poly
+i : Nat
+⊢ (List.map (fun i => 0) (List.range (i + 1))).sum = 0
+'Poly689.prod_assoc' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Poly689.prod_comm' depends on axioms: [propext, sorryAx, Quot.sound]
+'Poly689.prod_sub_left' depends on axioms: [propext, Quot.sound]
+'Poly689.tailzero_prod' depends on axioms: [propext, Quot.sound]

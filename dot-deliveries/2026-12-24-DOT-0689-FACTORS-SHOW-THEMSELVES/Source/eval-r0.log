@@ -1,0 +1,72 @@
+Evaluation689.lean:43:48: error: Invalid `←` modifier: `coeff` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `coeff`.
+Evaluation689.lean:43:48: error: Invalid `←` modifier: `coeff` is a declaration name to be unfolded
+
+Hint: The simplifier cannot "refold" definitions by name. Use `rw` for this instead,
+                      or use the `←` simp modifier with an equational lemma for `coeff`.
+Evaluation689.lean:43:14: error: unsolved goals
+case cons.cons.succ
+x : Int
+xs : List Int
+ih : ∀ (ys : List Int) (i : Nat), coeff (addI xs ys) i = coeff xs i + coeff ys i
+y : Int
+ys : List Int
+n✝ : Nat
+⊢ (addI xs ys)[n✝]?.getD 0 = xs[n✝]?.getD 0 + ys[n✝]?.getD 0
+Evaluation689.lean:43:45: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [addI, coeff, ← coeff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:58:1: error: Tactic `rfl` failed: The left-hand side
+  (some x).getD 0 * ys[i + 1]?.getD 0 +
+    (List.map ((fun j => (x :: xs)[j]?.getD 0 * ys[i + 1 - j]?.getD 0) ∘ Nat.succ) (List.range (i + 1))).sum
+is not definitionally equal to the right-hand side
+  x * ys[i + 1]?.getD 0 + (List.map (fun j => xs[j]?.getD 0 * ys[i - j]?.getD 0) (List.range (i + 1))).sum
+
+x : Int
+xs ys : List Int
+i : Nat
+⊢ (some x).getD 0 * ys[i + 1]?.getD 0 +
+      (List.map ((fun j => (x :: xs)[j]?.getD 0 * ys[i + 1 - j]?.getD 0) ∘ Nat.succ) (List.range (i + 1))).sum =
+    x * ys[i + 1]?.getD 0 + (List.map (fun j => xs[j]?.getD 0 * ys[i - j]?.getD 0) (List.range (i + 1))).sum
+Evaluation689.lean:56:53: warning: This simp argument is unused:
+  Function.comp_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, coeff, List.getElem?_cons_zero,
+    List.getElem?_cons_succ, Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:57:3: warning: This simp argument is unused:
+  List.getElem?_cons_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_apply, coeff, List.getElem?_cons_zero,
+    Nat.sub_zero, Nat.succ_sub_succ_eq_sub]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:57:40: warning: This simp argument is unused:
+  Nat.succ_sub_succ_eq_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, List.sum_cons, List.map_map, Function.comp_apply, coeff, List.getElem?_cons_zero,
+    List.getElem?_cons_succ, Nat.sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Evaluation689.lean:62:6: error: unsolved goals
+case nil
+ys : List Int
+i : Nat
+⊢ 0 = (List.map (fun j => 0) (List.range (i + 1))).sum
+Evaluation689.lean:111:5: error: No goals to be solved
+Evaluation689.lean:113:1: error: `simp` made no progress
+'LoomE4.Poly682.Appearance689.eval_mul' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.coeff_mul' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Poly682.Appearance689.coeff_eval_eq' depends on axioms: [propext]
+'LoomE4.Poly682.Appearance689.factors_eval' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Poly682.Appearance689.factors_comm' depends on axioms: [propext, sorryAx]

@@ -1,0 +1,36 @@
+Disjoint689.lean:73:41: error: unexpected token '('; expected ':=' or '|'
+Disjoint689.lean:73:19: error: type expected, got
+  (MonicDegree (degree z) : Poly → Prop)
+Disjoint689.lean:73:8: error: Missing cases:
+Disjoint689.lean:72:26: error: unsolved goals
+case leftC
+α : Type
+p : Int
+fac : α → Poly
+degree : α → Nat
+xs✝ ys✝ zs✝ xs ys zs : List α
+x : α
+hs : SplitChoice xs ys zs
+ih :
+  (∀ (x : α), x ∈ xs → MonicDegree (degree x) (fac x)) →
+    List.Pairwise (fun x y => BezoutMod p (fac x) (fac y)) xs → BezoutMod p (product fac ys) (product fac zs)
+hm : ∀ (x_1 : α), x_1 ∈ x :: xs → MonicDegree (degree x_1) (fac x_1)
+hpair : List.Pairwise (fun x y => BezoutMod p (fac x) (fac y)) (x :: xs)
+hm' : α → sorry
+⊢ BezoutMod p (product fac (x :: ys)) (product fac zs)
+Disjoint689.lean:70:1: error: Alternative `rightC` has not been provided
+Disjoint689.lean:104:6: warning: Variable name `ys` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ys
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Disjoint689.lean:104:9: warning: Variable name `zs` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _zs
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Poly689.bezout_mul_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poly689.disjoint_bezout' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Poly689.grouping_lift_pairwise' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

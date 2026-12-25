@@ -1,0 +1,46 @@
+SourceEval689.lean:41:26: error(lean.unknownIdentifier): Unknown constant `List.zipWith_cons`
+SourceEval689.lean:42:20: error: Tactic `rcases` failed: `List.zipWith (fun a b => (a % M + M - b % M) % M) xs ys` is not a free variable
+SourceEval689.lean:41:44: warning: This simp argument is unused:
+  List.mem_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [subDigits, List.zipWith_cons] at hc
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SourceEval689.lean:60:52: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  lower (pack T (subDigits M xs ys)) T (subDigits M xs ys).length
+in the target expression
+  ∀ (c : Nat),
+    c ∈
+        lower (pack T (subDigits M (lower P T (subDigits M xs ys).length) (lower 0 T (subDigits M xs ys).length))) T
+          (subDigits M xs ys).length →
+      c < M
+
+P T M k : Nat
+hM : 0 < M
+hMT : M ≤ T
+xs : List Nat := lower P T k
+ys : List Nat := lower 0 T k
+hl : (subDigits M xs ys).length = k
+ht : 0 < T
+hsmall : ∀ (c : Nat), c ∈ subDigits M xs ys → c < M
+he : lower (pack T (subDigits M xs ys)) T (subDigits M xs ys).length = subDigits M xs ys
+⊢ ∀ (c : Nat),
+    c ∈
+        lower (pack T (subDigits M (lower P T (subDigits M xs ys).length) (lower 0 T (subDigits M xs ys).length))) T
+          (subDigits M xs ys).length →
+      c < M
+SourceEval689.lean:110:46: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 2
+  b - c ≥ 2
+where
+ b := ↑q.length
+ c := ↑z.fst
+'LoomE4.Poly682.Appearance689.fcoeff_eval' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.source_N' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Appearance689.normResidues' depends on axioms: [propext, sorryAx]
+'LoomE4.Poly682.Appearance689.selectedResidues' depends on axioms: [propext, sorryAx]
+'LoomE4.Poly682.Appearance689.sourceResidues' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Appearance689.candidateBridge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

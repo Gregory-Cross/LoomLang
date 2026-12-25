@@ -1,0 +1,4 @@
+# Independent steps reader
+Root read only the frozen STEPS.md, not proof source, execution or outcomes. Doubts 2 (unique monic grouping and coprime cancellation from actual trial/distinctness), 4 (exact H, not just any height), and 5 (source packed product interpreted coefficientwise and evaluation agrees with centered true factor). Steps 1/6 actual source validation coverage also essential. Hensel existence unnecessary but uniqueness still requires degree restrictions and genuine polynomial congruence. Evaluation at one point gives true-product divisibility only in the forward direction, not factor recovery. Scope precise.
+
+Author response: step 5 now kernel checked with actual packing/product/centering identities, and step 2/4 remain the explicit named obligations in Final689.lean. This was a statement-only check, not a full independent Lean or source review.

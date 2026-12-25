@@ -1,0 +1,52 @@
+Validation689.lean:26:3: error: unsolved goals
+case pos
+T M z : Nat
+hT : z < T
+k : Nat
+ih : ∀ (P : Nat), digitsCode P T M z k = 1 → (lower P T (k + 1)).getLast? = some z
+P : Nat
+h : digitsCode P T M z (k + 1) = 1
+hb : P % T < M
+ht : digitsCode (P / T) T M z k = 1
+hlast : (lower (P / T) T (k + 1)).getLast? = some z
+hne : lower (P / T) T (k + 1) ≠ []
+⊢ (lower (P / T / T) T k).getLast?.getD (P / T % T) = z
+Validation689.lean:29:38: warning: This simp argument is unused:
+  hlast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [lower, List.getLast?_cons]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Validation689.lean:76:97: error: Tactic `assumption` failed
+
+case cons
+head✝ : Nat × Nat
+tail✝ : List (Nat × Nat)
+tail_ih✝ : Subsets.Choice tail✝ tail✝
+⊢ Subsets.Choice tail✝ (head✝ :: tail✝)
+Validation689.lean:99:21: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f ≤ 0
+  d ≥ 2
+  d - e ≤ 0
+  d - g ≥ 2
+  c ≥ 1
+  b ≥ 2
+where
+ b := ↑p
+ c := ↑a
+ d := ↑(sourceM p a)
+ e := ↑M * ↑M
+ f := ↑(n + 1) * ↑(M * M)
+ g := ↑(n + 1) * ↑(sourceM p a * sourceM p a)
+'LoomE4.Poly682.Appearance689.monic_list' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.digit_final' depends on axioms: [propext, sorryAx]
+'LoomE4.Poly682.Appearance689.monic_lift' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Poly682.Appearance689.sub_digit_cong' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.sub_encoding_cong' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Appearance689.valid_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Appearance689.actual_mod_product' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
