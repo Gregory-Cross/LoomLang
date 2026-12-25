@@ -16,7 +16,7 @@ SOURCE, run here: Linux, four processors, 15 GB, Lean 4.34.0 (sha256 of the zip 
 | planted faults about files | `E4` 12 of 12, shelf 4 of 4 |
 | **C** alone on main, `--texts` | 53 fingerprints, 0 moved; audit and `tool.py` pass |
 | C with A and B, `--texts` | the same |
-| planted faults of C | build 41 of 41, last step **10 of 10 with main's stricter judge**, `tool.py` 4 of 4, the heavy ones HEAVY |
+| planted faults of C | build 41 of 41, last step **10 of 10 with main's stricter judge**, `tool.py` 4 of 4, the heavy ones 23 of 23: **74 of 74** |
 
 ## What a join could have made idle
 
