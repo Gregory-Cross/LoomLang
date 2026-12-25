@@ -1,0 +1,8 @@
+1. Work measures the charges prescribed for operations by the language rules; construction counts newly formed logical cells. They do not measure elapsed time or occupied memory.
+2. The evaluator spends 3 work entering the program and reading the numbers, then stops because it cannot afford the addition. It returns no numerical answer, not even zero.
+3. Yes means no assignment of true and false to the variables can satisfy the conditions. Rejected evidence has not established that conclusion, and running out of an allowance gives no answer.
+4. The proofs give a sufficient pair of allowances for every input of the specified mathematical form, even when the evidence is wrong. This does not establish that every Loom program terminates or establish a bound on machine resources.
+5. Lean gave the six expected answers, while Loom agreed on four completed runs and the other two reached a record-capture limit. Lean's short answer and Loom's full execution record are different amounts of output, so their running times would not make a fair general speed comparison.
+6. No, the trials have not found a mathematical task that needs Loom. The concrete difference worth examining is Loom's common rule-defined accounting for executions and records of what the runs paid and how they ended.
+
+Unclear words/details: “shelf” appears to be a collection of example programs, but is not defined. “Logical cells” gives binary digits as an example but not a full counting rule. “Specified mathematical form” does not say exactly which inputs qualify. “Record-capture limit” does not explain what precise resource limit was hit or whether the mathematical computations themselves had finished. “Source proofs” does not explain the proof system or where the proofs are checked.
