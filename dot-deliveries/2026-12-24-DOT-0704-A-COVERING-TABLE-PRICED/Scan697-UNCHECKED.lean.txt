@@ -1,0 +1,102 @@
+import Field697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 10000
+set_option maxHeartbeats 3000000
+
+def aEnv (a b M:Nat)(rs:List CoverFib690.Row)(k:Nat):List Value:=[.nat a,.nat b,.nat M,rowsV rs,.nat k]
+def aTest : Expr:=prim "all" "cmp" .compare (loc "all" "k" 4) (nat "all" "zero" 0)
+def aArgs : List Expr:=[loc "all" "a" 0,loc "all" "b" 1,loc "all" "M" 2,field "all" "p" 3 4 0,field "all" "r" 3 4 1,field "all" "s" 3 4 2]
+def aRec : List Expr:=[loc "all" "a1" 1,loc "all" "b1" 2,loc "all" "M1" 3,loc "all" "rs" 4,minusOne "all" "dec" (loc "all" "k1" 5)]
+def aCall : Expr:=call "all" "rowCall" 1 aArgs
+def aAgain : Expr:=call "all" "again" 2 aRec
+def aBranch : Expr:=gate "all" "test" truth 1 aCall aAgain (litN "all" "no")
+
+theorem a_test (H a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)(h1:1≤H)(hk:bits k≤H):
+ BC H 3 (aEnv a b M rs k) aTest (orderOf k 0):=by
+ let env:=aEnv a b M rs k
+ have hl:= @bLoc H env (at_ "all" "k") 4 (.nat k) rfl
+ have hr:= @bLit H env (at_ "all" "zero") (.nat 0)
+ exact @bCmp H 1 1 env (at_ "all" "cmp") (loc "all" "k" 4) (nat "all" "zero" 0) k 0 hl hr hk h1
+
+theorem a_args (H a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)(r:CoverFib690.Row)
+ (hH:3≤H)(hk:bits k≤H)(hk1:bits (k+1)≤H)(hr:rs[k]?=some r):
+ BA H 24 (aEnv a b M rs (k+1)) aArgs (env6 a b M r.p r.r r.s):=by
+ let env:=aEnv a b M rs (k+1)
+ have h1:1≤H:=by omega
+ have h2:bits 2≤H:=by change 2≤H;omega
+ have hp := @field_budget H 3 4 k env "all" "p" rs r (.nat r.p) 0 h1 hk hk1 h1 rfl rfl hr rfl
+ have hR := @field_budget H 3 4 k env "all" "r" rs r (.nat r.r) 1 h1 hk hk1 h1 rfl rfl hr rfl
+ have hs := @field_budget H 3 4 k env "all" "s" rs r (.nat r.s) 2 h1 hk hk1 h2 rfl rfl hr rfl
+ have ha:= @bLoc H env (at_ "all" "a") 0 (.nat a) rfl
+ have hb:= @bLoc H env (at_ "all" "b") 1 (.nat b) rfl
+ have hm:= @bLoc H env (at_ "all" "M") 2 (.nat M) rfl
+ exact bCons ha (bCons hb (bCons hm (bCons hp (bCons hR (bCons hs (@bNil H env))))))
+
+theorem a_rec (H a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)(h1:1≤H)(hk1:bits (k+1)≤H):
+ BA H 7 (.empty::aEnv a b M rs (k+1)) aRec (aEnv a b M rs k):=by
+ let env:=.empty::aEnv a b M rs (k+1)
+ have ha:= @bLoc H env (at_ "all" "a1") 1 (.nat a) rfl
+ have hb:= @bLoc H env (at_ "all" "b1") 2 (.nat b) rfl
+ have hm:= @bLoc H env (at_ "all" "M1") 3 (.nat M) rfl
+ have hs:= @bLoc H env (at_ "all" "rs") 4 (rowsV rs) rfl
+ have hd:= @dec_budget H 5 k env "all" "dec" "k1" hk1 h1 rfl
+ exact bCons ha (bCons hb (bCons hm (bCons hs (bCons hd (@bNil H env)))))
+
+theorem a_base (H K a b M:Nat)(rs:List CoverFib690.Row)(hH:3≤H):
+ BCall H (allCount K 0) 2 (aEnv a b M rs 0) (boolV (scanRows a b M rs 0)):=by
+ let env:=aEnv a b M rs 0
+ have h1:1≤H:=by omega
+ have ht:=a_test H a b M rs 0 h1 h1
+ have hc:BC H 4 env allBody yes:=
+   @bGateYes H 3 1 env "all" "base" order 1 aTest (litY "all" "yes") aBranch .empty yes ht
+     (@bLit H (.empty::env) (at_ "all" "yes") yes)
+ exact body_call (d:=⟨"all",5,.plain allBody⟩) hc rfl rfl
+
+theorem a_step (H K a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)(r:CoverFib690.Row)
+ (hH:3≤H)(hk:bits k≤H)(hk1:bits (k+1)≤H)(hr:rs[k]?=some r)
+ (hrow:BCall H (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r)))
+ (hrec:BCall H (allCount K k) 2 (aEnv a b M rs k) (boolV (scanRows a b M rs k))):
+ BCall H (allCount K (k+1)) 2 (aEnv a b M rs (k+1)) (boolV (scanRows a b M rs (k+1))):=by
+ let env:=aEnv a b M rs (k+1)
+ have h1:1≤H:=by omega
+ have ht:=a_test H a b M rs (k+1) h1 hk1
+ rw [cmp_zero_pos] at ht
+ have ha:=a_args H a b M rs k r hH hk hk1 hr
+ have hcall:= @bCall H 24 (rowCount K) env (at_ "all" "rowCall") 1 aArgs (env6 a b M r.p r.r r.s) _ ha hrow
+ by_cases h:rowB a b M r=true
+ · have hv:boolV (rowB a b M r)=yes:=by simp [boolV,h]
+   rw [hv] at hcall
+   have hra:=a_rec H a b M rs k h1 hk1
+   have hn:= @bCall H 7 (allCount K k) (.empty::env) (at_ "all" "again") 2 aRec (aEnv a b M rs k) _ hra hrec
+   have hg:= @bGateYes H (25+rowCount K) (8+allCount K k) env "all" "test" truth 1 aCall aAgain (litN "all" "no") .empty _ hcall hn
+   have hc:= @bGateNo H 3 (25+rowCount K+(8+allCount K k)) env "all" "base" order 1 2 aTest (litY "all" "yes") aBranch .empty _ (by decide) ht hg
+   have hb:3+(25+rowCount K+(8+allCount K k))≤allCount K (k+1):=by simp [allCount,Nat.mul_add];omega
+   have he:boolV (scanRows a b M rs (k+1))=boolV (scanRows a b M rs k):=by simp [scanRows,hr,h]
+   rw [he]
+   exact body_call (d:=⟨"all",5,.plain allBody⟩) (bc_mono hb hc) rfl rfl
+ · have hf:rowB a b M r=false:=Bool.eq_false_iff.mpr h
+   have hv:boolV (rowB a b M r)=no:=by simp [boolV,hf]
+   rw [hv] at hcall
+   have hg:= @bGateNo H (25+rowCount K) 1 env "all" "test" truth 1 0 aCall aAgain (litN "all" "no") .empty no (by decide) hcall (@bLit H env (at_ "all" "no") no)
+   have hc:= @bGateNo H 3 (25+rowCount K+1) env "all" "base" order 1 2 aTest (litY "all" "yes") aBranch .empty no (by decide) ht hg
+   have hb:3+(25+rowCount K+1)≤allCount K (k+1):=by simp [allCount,Nat.mul_add];omega
+   have he:boolV (scanRows a b M rs (k+1))=no:=by simp [scanRows,hr,hf,boolV]
+   rw [he]
+   exact body_call (d:=⟨"all",5,.plain allBody⟩) (bc_mono hb hc) rfl rfl
+
+theorem all_budget (H K a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)
+ (hH:3≤H)(hk:k≤rs.length)(hL:bits rs.length≤H)
+ (hrow:∀ r∈rs,BCall H (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r))):
+ BCall H (allCount K k) 2 [.nat a,.nat b,.nat M,rowsV rs,.nat k] (boolV (scanRows a b M rs k)):=by
+ induction k with
+ | zero=> exact a_base H K a b M rs hH
+ | succ k ih=>
+   have hlt:k<rs.length:=by omega
+   let r:=rs[k]
+   have hr:rs[k]?=some r:=List.getElem?_eq_getElem hlt
+   have hkb:bits k≤H:=Nat.le_trans (bits_mono (Nat.le_of_lt hlt)) hL
+   have hkb1:bits (k+1)≤H:=Nat.le_trans (bits_mono hk) hL
+   exact a_step H K a b M rs k r hH hkb hkb1 hr (hrow r (List.getElem_mem hlt)) (ih (by omega))
+#print axioms all_budget
+end Cover697

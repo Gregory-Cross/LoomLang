@@ -1,0 +1,53 @@
+import RowSimple704
+import ModBudget697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+theorem row_atFirst_raw (B a b M p r s:Nat)(hB:1≤B)(hpp:0<p)
+ (ha:bits a≤B)(hb:bits b≤B)(hp:bits p≤B)(hr:bits r≤B)
+ (pad:List Value)(n:String):
+ BC (B+2) (7+modCount r) (REnv pad a b M p r s) (rowSubject .atFirst pad.length n) (orderOf (modRec p r a b) 0):=by
+ let H:=B+2
+ let env:=REnv pad a b M p r s
+ have hpL:BC H 1 env (loc "row" (n++"p") (pad.length+3)) (.nat p):=rloc _ rfl
+ have hrL:BC H 1 env (loc "row" (n++"r") (pad.length+4)) (.nat r):=rloc _ rfl
+ have haL:BC H 1 env (loc "row" (n++"a") (pad.length+0)) (.nat a):=rloc _ rfl
+ have hbL:BC H 1 env (loc "row" (n++"b") (pad.length+1)) (.nat b):=rloc _ rfl
+ have args:BA H 4 env [loc "row" (n++"p") (pad.length+3),loc "row" (n++"r") (pad.length+4),loc "row" (n++"a") (pad.length+0),loc "row" (n++"b") (pad.length+1)] [.nat p,.nat r,.nat a,.nat b]:=
+   bCons hpL (bCons hrL (bCons haL (bCons hbL bNil)))
+ have hc:BC H (4+1+modCount r) env (call "row" (n++"rec") 0 [loc "row" (n++"p") (pad.length+3),loc "row" (n++"r") (pad.length+4),loc "row" (n++"a") (pad.length+0),loc "row" (n++"b") (pad.length+1)]) (.nat (modRec p r a b)):=
+   bCall (s:=at_ "row" (n++"rec")) args (mod_budget B p r a b hB hpp hp hr ha hb)
+ have hw:bits (modRec p r a b)≤H:=by
+   rw [modRec_correct];exact Nat.le_trans (bits_mono (Nat.le_of_lt (Nat.mod_lt _ hpp))) (by unfold H;omega)
+ have hz:BC H 1 env (nat "row" (n++"zero") 0) (.nat 0):=bLit
+ have hcmp:=bCmp (s:=at_ "row" (n++"cmp")) hc hz hw (show bits 0≤H from by unfold H;change 1≤B+2;omega)
+ have he:4+1+modCount r+1+1=7+modCount r:=by omega
+ rw [he] at hcmp
+ exact hcmp
+
+theorem row_atStep_raw (B a b M p r s:Nat)(hB:1≤B)(hpp:0<p)
+ (hp:bits p≤B)(hs:bits s≤B)(pad:List Value)(n:String):
+ BC (B+2) (7+modCount s) (REnv pad a b M p r s) (rowSubject .atStep pad.length n) (orderOf (modRec p s 0 1) 0):=by
+ let H:=B+2
+ let env:=REnv pad a b M p r s
+ have hpL:BC H 1 env (loc "row" (n++"p") (pad.length+3)) (.nat p):=rloc _ rfl
+ have hsL:BC H 1 env (loc "row" (n++"s") (pad.length+5)) (.nat s):=rloc _ rfl
+ have hzL:BC H 1 env (nat "row" (n++"zero0") 0) (.nat 0):=bLit
+ have h1L:BC H 1 env (nat "row" (n++"one") 1) (.nat 1):=bLit
+ have args:BA H 4 env [loc "row" (n++"p") (pad.length+3),loc "row" (n++"s") (pad.length+5),nat "row" (n++"zero0") 0,nat "row" (n++"one") 1] [.nat p,.nat s,.nat 0,.nat 1]:=
+   bCons hpL (bCons hsL (bCons hzL (bCons h1L bNil)))
+ have hc:BC H (4+1+modCount s) env (call "row" (n++"rec") 0 [loc "row" (n++"p") (pad.length+3),loc "row" (n++"s") (pad.length+5),nat "row" (n++"zero0") 0,nat "row" (n++"one") 1]) (.nat (modRec p s 0 1)):=
+   bCall (s:=at_ "row" (n++"rec")) args (mod_budget B p s 0 1 hB hpp hp hs (show bits 0≤B from hB) (show bits 1≤B from hB))
+ have hw:bits (modRec p s 0 1)≤H:=by
+   rw [modRec_correct];exact Nat.le_trans (bits_mono (Nat.le_of_lt (Nat.mod_lt _ hpp))) (by unfold H;omega)
+ have hz:BC H 1 env (nat "row" (n++"zero") 0) (.nat 0):=bLit
+ have hcmp:=bCmp (s:=at_ "row" (n++"cmp")) hc hz hw (show bits 0≤H from by unfold H;change 1≤B+2;omega)
+ have he:4+1+modCount s+1+1=7+modCount s:=by omega
+ rw [he] at hcmp
+ exact hcmp
+
+#print axioms row_atFirst_raw
+#print axioms row_atStep_raw
+end Cover697

@@ -1,0 +1,29 @@
+import Units697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 2000000
+
+def REnv (pad:List Value)(a b M p r s:Nat):List Value:=pad++env6 a b M p r s
+
+theorem rlookup (pad:List Value)(a b M p r s j:Nat)(v:Value)(h:(env6 a b M p r s)[j]?=some v):
+ (REnv pad a b M p r s)[pad.length+j]?=some v:=by
+ unfold REnv;rw [List.getElem?_append_right (by omega),show pad.length+j-pad.length=j by omega];exact h
+
+theorem gt1_budget (H a b M p r s:Nat)(hp:bits p≤H)(h1:1≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .gt1 pad.length n) (orderOf p 1):=by
+ let env:=REnv pad a b M p r s
+ let ls:Site:=at_ "row" (n++"p")
+ let rs:Site:=at_ "row" (n++"one")
+ let cs:Site:=at_ "row" (n++"cmp")
+ let i:=pad.length+3
+ have hx:env[i]?=some (.nat p):=rlookup pad a b M p r s 3 (.nat p) rfl
+ have hl:BC H 1 env (.loc ls i) (.nat p):=@bLoc H env ls i (.nat p) hx
+ have hr:BC H 1 env (.lit rs (.nat 1)) (.nat 1):=@bLit H env rs (.nat 1)
+ have hc:BC H (1+1+1) env (.prim cs .compare (.loc ls i) (.lit rs (.nat 1))) (orderOf p 1):=
+   @bCmp H 1 1 env cs (.loc ls i) (.lit rs (.nat 1)) p 1 hl hr hp (show bits 1≤H from h1)
+ exact hc
+
+#print axioms rlookup
+#print axioms gt1_budget
+end Cover697

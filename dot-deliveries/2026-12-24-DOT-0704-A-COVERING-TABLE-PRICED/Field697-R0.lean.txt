@@ -1,0 +1,37 @@
+import Units697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 10000
+set_option maxHeartbeats 2000000
+
+theorem cmp_zero_pos (k:Nat):orderOf (k+1) 0=.case order 2 .empty:=by
+ simp [orderOf,Nat.not_lt_zero,Value.empty]
+theorem cmp_zero_eq:orderOf 0 0=.case order 1 .empty:=rfl
+
+theorem dec_budget {H j x : Nat} {env : List Value} {f s o : String}
+ (hx:bits (x+1)≤H)(h1:1≤H)(h:env[j]?=some (.nat (x+1))):
+ BC H 3 env (minusOne f s (loc f o j)) (.nat x):=by
+ have hl:= @bLoc H env (at_ f o) j (.nat (x+1)) h
+ have hr:= @bLit H env (at_ f (s++"one")) (.nat 1)
+ have hz:= @bSub H 1 1 env (at_ f (s++"sub")) (loc f o j)
+   (nat f (s++"one") 1) (x+1) 1 hl hr hx h1
+ simpa only [Nat.add_sub_cancel] using hz
+
+theorem field_budget {H ri ki k:Nat}{env:List Value}{f s:String}{rs:List CoverFib690.Row}{r:CoverFib690.Row}{v:Value}{j:Nat}
+ (h1:1≤H)(hk:bits k≤H)(hk1:bits (k+1)≤H)(hj:bits j≤H)
+ (hR:env[ri]?=some (rowsV rs))(hK:env[ki]?=some (.nat (k+1)))
+ (hr:rs[k]?=some r)(hv:[Value.nat r.p,Value.nat r.r,Value.nat r.s][j]?=some v):
+ BC H 7 env (field f s ri ki j) v:=by
+ have hrow:(rs.map rowV)[k]?=some (rowV r):=by simp [List.getElem?_map,hr]
+ have hd:= @dec_budget H ki k env f (s++"k") (s++"index") hk1 h1 hK
+ have hl:= @bLoc H env (at_ f (s++"rows")) ri (rowsV rs) hR
+ have hIn:= @bGet H 1 3 env (at_ f (s++"row")) (loc f (s++"rows") ri)
+   (minusOne f (s++"k") (loc f (s++"index") ki)) (rs.map rowV) k (rowV r) hl hd hk hrow
+ have hvj:= @bLit H env (at_ f (s++"fieldIndex")) (.nat j)
+ exact @bGet H 5 1 env (at_ f (s++"field"))
+   (get f (s++"row") (loc f (s++"rows") ri) (minusOne f (s++"k") (loc f (s++"index") ki)))
+   (nat f (s++"fieldIndex") j) [.nat r.p,.nat r.r,.nat r.s] j v hIn hvj hj hv
+#print axioms cmp_zero_pos
+#print axioms dec_budget
+#print axioms field_budget
+end Cover697

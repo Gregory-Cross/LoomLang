@@ -1,0 +1,18 @@
+import Units697
+namespace Cover697
+open LoomE4 Cover693
+def units704 (K L M:Nat):Nat:=42+(125+32*K)*L+(19+28*L)*M
+def grant704 (B K L M:Nat):Pair:=cap (B+2) (units704 K L M)
+theorem units_eq (K L M:Nat):1+mainCount K L M=units704 K L M:=by
+ unfold units704 mainCount allCount rowCount coverCount hasCount
+ simp only [Nat.mul_add,Nat.add_mul,Nat.mul_assoc,Nat.mul_one,Nat.one_mul]
+ omega
+theorem grant_eq (B K L M:Nat):cap (B+2) (1+mainCount K L M)=grant704 B K L M:=by
+ rw [units_eq];rfl
+theorem known_grant : grant704 37 720 17 720 = ⟨1798342059,61520254⟩:=by decide
+theorem pair_grant : grant704 191 720 25 720 = ⟨45213130187,427770330⟩:=by decide
+#print axioms units_eq
+#print axioms grant_eq
+#print axioms known_grant
+#print axioms pair_grant
+end Cover697

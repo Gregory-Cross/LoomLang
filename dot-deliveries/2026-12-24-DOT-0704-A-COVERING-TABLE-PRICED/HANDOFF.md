@@ -1,0 +1,3 @@
+PARTIAL — fresh exact Units697 and ModBudget697 check, actual main body grant conditional on two bounded source callbacks. Whole typed cap, new two healthy runs, and raw-shape guard theorem unproved/not run.
+Lessons: A counted main paths theorem can be checked separately from recursive body witnesses; explicit call/argument types avoid some elaboration blowups, but shared slot waits and actual Lean time caps remain distinct.
+New ideas: Reuse the smaller explicit local field and guard lemmas; prove one counted source loop at a time, then discharge actual main callbacks, and only then run at the certified allowance.

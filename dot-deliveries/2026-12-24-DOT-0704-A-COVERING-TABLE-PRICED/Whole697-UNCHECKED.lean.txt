@@ -1,0 +1,74 @@
+import Main697
+import RowBudget697
+import Numeric697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+
+theorem whole_budget (B K a b M:Nat)(rs:List CoverFib690.Row)(h:Widths B a b M rs)
+ (hK:∀ r∈rs,r.r≤K ∧ r.s≤K):
+ ∃ p,Returns program (input a b M rs) (boolV (generalCheck a b M rs)) p ∧
+  p≤cap (B+2) (1+mainCount K rs.length M):=by
+ have hH:3≤B+2:=by have:=h.hB;omega
+ have hL:bits rs.length≤B+2:=by have:=h.hL;omega
+ have hM:bits M≤B+2:=by have:=h.hM;omega
+ have hRows:∀ r∈rs,bits r.r≤B+2 ∧ bits r.s≤B+2:=by
+   intro r hr
+   obtain ⟨_,hb,hc⟩:=h.hr r hr
+   exact ⟨by omega,by omega⟩
+ have hrow:∀ r∈rs,BCall (B+2) (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r)):=by
+   intro r hr
+   obtain ⟨hp,hr',hs⟩:=h.hr r hr
+   obtain ⟨hRK,hSK⟩:=hK r hr
+   obtain ⟨p,r',s⟩:=r
+   exact row_budget B K a b M p r' s h.hB h.ha h.hb h.hM hp hr' hs hRK hSK
+ obtain ⟨p,hp,hpc⟩:=main_budget (B+2) K a b M rs hH hL hM hRows hrow
+ have hret:=program_returns_whole (d:=⟨"main",1,.plain mainBody⟩) rfl rfl hp
+ exact ⟨_,hret,unit_add one_quote hpc⟩
+
+theorem whole_width (B a b M:Nat)(rs:List CoverFib690.Row)(h:Widths B a b M rs):
+ ∃ p,Returns program (input a b M rs) (boolV (generalCheck a b M rs)) p ∧ p≤widthGrant B rs.length:=by
+ let K:=2^B-1
+ have hK:∀ r∈rs,r.r≤K ∧ r.s≤K:=by
+   intro r hr
+   obtain ⟨_,hr',hs⟩:=h.hr r hr
+   exact ⟨bits_to_K hr',bits_to_K hs⟩
+ obtain ⟨p,hp,hpc⟩:=whole_budget B K a b M rs h hK
+ have hcnt:=envelope K rs.length M (bits_to_K h.hM)
+ have hK1:K+1=2^B:=by unfold K;have:=Nat.two_pow_pos B;omega
+ rw [hK1] at hcnt
+ exact ⟨p,hp,unit_mono hcnt hpc⟩
+
+theorem sufficient_width (B a b M:Nat)(rs:List CoverFib690.Row)(h:Widths B a b M rs):
+ ∃ p o,Runs program none (input a b M rs) (widthGrant B rs.length) o ∧
+  o.result=.returned (boolV (generalCheck a b M rs)) ∧ total o.trace=p ∧ p≤widthGrant B rs.length:=by
+ obtain ⟨p,hp,hpc⟩:=whole_width B a b M rs h
+ obtain ⟨o,ho,_,hf,_⟩:=hp (widthGrant B rs.length)
+ obtain ⟨hr,ht,_⟩:=hf hpc
+ exact ⟨p,o,ho,hr,ht,hpc⟩
+
+theorem every_paid_width (B a b M:Nat)(rs:List CoverFib690.Row)(h:Widths B a b M rs)
+ (k:Pair)(o:Outcome)(ho:Runs program none (input a b M rs) k o):
+ total o.trace≤widthGrant B rs.length:=by
+ obtain ⟨p,hp,hpc⟩:=whole_width B a b M rs h
+ obtain ⟨o',ho',hu,hf,hcut⟩:=hp k
+ obtain rfl:=hu o ho
+ by_cases hk:p≤k
+ · have ht:total o'.trace=p:=(hf hk).2.1
+   rw [ht];exact hpc
+ · obtain ⟨r,hr,_⟩:=hcut hk
+   have hle:total o'.trace≤p:=(refused_below_price ho' hr (Behaves.price hp)).1
+   exact ⟨Nat.le_trans hle.1 hpc.1,Nat.le_trans hle.2 hpc.2⟩
+
+theorem typed_price_and_answer (B a b M:Nat)(rs:List CoverFib690.Row)(h:Widths B a b M rs):
+ (∃ p o,Runs program none (input a b M rs) (widthGrant B rs.length) o ∧
+  o.result=.returned (boolV (generalCheck a b M rs)) ∧ total o.trace=p ∧ p≤widthGrant B rs.length) ∧
+ (∀ k o,Runs program none (input a b M rs) k o→total o.trace≤widthGrant B rs.length) :=
+ ⟨sufficient_width B a b M rs h,fun k o ho=>every_paid_width B a b M rs h k o ho⟩
+#print axioms whole_budget
+#print axioms whole_width
+#print axioms sufficient_width
+#print axioms every_paid_width
+#print axioms typed_price_and_answer
+end Cover697

@@ -1,0 +1,36 @@
+import RowMods704
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+def testCount (K:Nat):Check→Nat
+ | .atFirst | .atStep=>7+modCount K
+ | _=>7
+
+def rowChecksCount (K:Nat)(cs:List Check):Nat:=(cs.map (testCount K)).sum+1
+
+theorem subject_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K)(hpp:0<p)
+ (pad:List Value)(c:Check)(n:String):
+ BC (B+2) (testCount K c) (pad++env6 a b M p r s) (rowSubject c pad.length n)
+  (orderOf (testL a b M p r s c) (testR a b M p r s c)):=by
+ have ha':bits a≤B+2:=by omega
+ have hb':bits b≤B+2:=by omega
+ have hM':bits M≤B+2:=by omega
+ have hp':bits p≤B+2:=by omega
+ have hr':bits r≤B+2:=by omega
+ have hs':bits s≤B+2:=by omega
+ have h1:1≤B+2:=by omega
+ cases c with
+ | gt1=>exact bc_mono (by decide:3≤7) (gt1_budget (B+2) a b M p r s hp' h1 pad n)
+ | ltA=>exact bc_mono (by decide:3≤7) (ltA_budget (B+2) a b M p r s hp' ha' pad n)
+ | ltB=>exact bc_mono (by decide:3≤7) (ltB_budget (B+2) a b M p r s hp' hb' pad n)
+ | stepPos=>exact bc_mono (by decide:3≤7) (stepPos_budget (B+2) a b M p r s hs' h1 pad n)
+ | firstLt=>exact bc_mono (by decide:3≤7) (firstLt_budget (B+2) a b M p r s hr' hs' pad n)
+ | divides=>exact divides_budget (B+2) a b M p r s hM' hs' h1 pad n
+ | atFirst=>exact bc_mono (by unfold modCount;omega) (row_atFirst_raw B a b M p r s hB hpp ha hb hp hr pad n)
+ | atStep=>exact bc_mono (by unfold modCount;omega) (row_atStep_raw B a b M p r s hB hpp hp hs pad n)
+
+#print axioms subject_budget
+end Cover697

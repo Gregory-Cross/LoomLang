@@ -1,0 +1,29 @@
+import RowExpr704
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+theorem row_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K):
+ BCall (B+2) (rowCount K) 1 (env6 a b M p r s) (boolV (rowB a b M ⟨p,r,s⟩)):=by
+ refine body_call (d:=⟨"row",6,.plain rowBody⟩) ?_ rfl rfl
+ by_cases h:p=0
+ · subst p
+   have hc:BC (B+2) 3 (env6 a b M 0 r s) (rowSubject .gt1 0 "c0_") (.case order 0 .empty):=
+     gt1_budget (B+2) a b M 0 r s (by change 1≤B+2;omega) (by omega) [] "c0_"
+   have hno:=bGateNo (f:="row") (s:="c0_gate") (j:=2) (j':=0)
+       (succeed:=rowExpr ([.ltA,.ltB,.stepPos,.firstLt,.divides,.atFirst,.atStep]) 1 1) (by decide:0≠2) hc
+       (bLit (s:=at_ "row" "c0_no") (v:=no))
+   have hh:3+1≤rowCount K:=by unfold rowCount;omega
+   have hres:rowB a b M ⟨0,r,s⟩=false:=by simp [rowB]
+   rw [hres]
+   exact bc_mono hh hno
+ · have hc:=expr_budget B K a b M p r s hB ha hb hM hp hr hs hRK hSK (by omega) checks [] 0
+   rw [checks_iff] at hc
+   have he:rowChecksCount K checks=rowCount K:=by
+     simp [rowChecksCount,checks,testCount,modCount,rowCount];omega
+   rw [he] at hc
+   exact hc
+#print axioms row_budget
+end Cover697

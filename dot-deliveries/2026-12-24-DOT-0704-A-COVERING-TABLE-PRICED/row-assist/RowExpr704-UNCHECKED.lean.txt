@@ -1,0 +1,38 @@
+import RowSubjects704
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+theorem rowCount_cons (K:Nat)(c:Check)(cs:List Check):testCount K c+rowChecksCount K cs=rowChecksCount K (c::cs):=by
+ simp [rowChecksCount];omega
+
+theorem expr_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K)(hpp:0<p)
+ (cs:List Check)(pad:List Value)(n:Nat):
+ BC (B+2) (rowChecksCount K cs) (pad++env6 a b M p r s) (rowExpr cs pad.length n)
+   (boolV (cs.all (testB a b M p r s))):=by
+ induction cs generalizing pad n with
+ | nil=>exact bLit
+ | cons c cs ih=>
+   let sn:="c"++toString n++"_"
+   let env:=pad++env6 a b M p r s
+   have hc:BC (B+2) (testCount K c) env (rowSubject c pad.length sn)
+      (.case order (cmpTag (testL a b M p r s c) (testR a b M p r s c)) .empty):=
+      subject_budget B K a b M p r s hB ha hb hM hp hr hs hRK hSK hpp pad c sn
+   by_cases ht:cmpTag (testL a b M p r s c) (testR a b M p r s c)=tagOf c
+   · rw [ht] at hc
+     have hnext:BC (B+2) (rowChecksCount K cs) (.empty::env) (rowExpr cs (pad.length+1) (n+1)) (boolV (cs.all (testB a b M p r s))):=ih (.empty::pad) (n+1)
+     have hyes:=bGateYes (f:="row") (s:=sn++"gate") (fail:=litN "row" (sn++"no")) hc hnext
+     rw [rowCount_cons] at hyes
+     have htB:testB a b M p r s c=true:=by simp [testB,ht]
+     simpa only [rowExpr,List.all_cons,htB,Bool.true_and,sn] using hyes
+   · have hno:=bGateNo (f:="row") (s:=sn++"gate") (succeed:=rowExpr cs (pad.length+1) (n+1)) ht hc
+          (bLit (s:=at_ "row" (sn++"no")) (v:=no))
+     have hcnt:testCount K c+1≤rowChecksCount K (c::cs):=by rw [←rowCount_cons];unfold rowChecksCount;omega
+     have hno':BC (B+2) (rowChecksCount K (c::cs)) env (rowExpr (c::cs) pad.length n) no:=bc_mono hcnt hno
+     have htB:testB a b M p r s c=false:=by simp [testB,ht]
+     simpa only [List.all_cons,htB,Bool.false_and,boolV,Bool.false_eq_true,ite_false] using hno'
+
+#print axioms expr_budget
+end Cover697

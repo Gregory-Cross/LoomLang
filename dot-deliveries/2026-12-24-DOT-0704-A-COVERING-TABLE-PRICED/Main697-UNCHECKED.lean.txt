@@ -1,0 +1,15 @@
+import MainBudget704
+import Scan697
+import HasCover697
+namespace Cover697
+open LoomE4 Cover693
+theorem main_budget (H K a b M:Nat)(rs:List CoverFib690.Row)
+ (hH:3≤H)(hL:bits rs.length≤H)(hM:bits M≤H)
+ (hrows:∀ r∈rs,bits r.r≤H ∧ bits r.s≤H)
+ (hrow:∀ r∈rs,BCall H (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r))):
+ BC H (mainCount K rs.length M) [input a b M rs] mainBody (boolV (generalCheck a b M rs)):=
+ main_budget_of H K a b M rs hH hL hM
+  (all_budget H K a b M rs rs.length hH (Nat.le_refl _) hL hrow)
+  (cover_budget H rs rs.length M hH (Nat.le_refl _) hL hM hrows)
+#print axioms main_budget
+end Cover697

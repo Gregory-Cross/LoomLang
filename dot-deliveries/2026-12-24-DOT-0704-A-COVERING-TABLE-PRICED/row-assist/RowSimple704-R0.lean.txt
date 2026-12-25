@@ -1,0 +1,61 @@
+import Units697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 4000000
+
+def REnv (pad:List Value)(a b M p r s:Nat):List Value:=pad++env6 a b M p r s
+
+theorem rlookup (pad:List Value)(a b M p r s j:Nat)(v:Value)(h:(env6 a b M p r s)[j]?=some v):
+ (REnv pad a b M p r s)[pad.length+j]?=some v:=by
+ unfold REnv;rw [List.getElem?_append_right (by omega),show pad.length+j-pad.length=j by omega];exact h
+
+theorem rloc {H:Nat}{pad:List Value}{a b M p r s j:Nat}{v:Value}(site:String)(h:(env6 a b M p r s)[j]?=some v):
+ BC H 1 (REnv pad a b M p r s) (loc "row" site (pad.length+j)) v:=
+ bLoc (rlookup pad a b M p r s j v h)
+
+theorem gt1_budget (H a b M p r s:Nat)(hp:bits p≤H)(h1:1≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .gt1 pad.length n) (orderOf p 1):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"p") (pad.length+3)) (.nat p):=rloc _ rfl
+ have hr:BC H 1 (REnv pad a b M p r s) (nat "row" (n++"one") 1) (.nat 1):=bLit
+ exact bCmp (s:=at_ "row" (n++"cmp")) hl hr hp (show bits 1≤H from h1)
+
+theorem ltA_budget (H a b M p r s:Nat)(hp:bits p≤H)(ha:bits a≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .ltA pad.length n) (orderOf p a):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"p") (pad.length+3)) (.nat p):=rloc _ rfl
+ have hr:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"a") (pad.length+0)) (.nat a):=rloc _ rfl
+ exact bCmp (s:=at_ "row" (n++"cmp")) hl hr hp ha
+
+theorem ltB_budget (H a b M p r s:Nat)(hp:bits p≤H)(hb:bits b≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .ltB pad.length n) (orderOf p b):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"p") (pad.length+3)) (.nat p):=rloc _ rfl
+ have hr:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"b") (pad.length+1)) (.nat b):=rloc _ rfl
+ exact bCmp (s:=at_ "row" (n++"cmp")) hl hr hp hb
+
+theorem stepPos_budget (H a b M p r s:Nat)(hs:bits s≤H)(h1:1≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .stepPos pad.length n) (orderOf s 0):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"s") (pad.length+5)) (.nat s):=rloc _ rfl
+ have hr:BC H 1 (REnv pad a b M p r s) (nat "row" (n++"zero") 0) (.nat 0):=bLit
+ exact bCmp (s:=at_ "row" (n++"cmp")) hl hr hs (show bits 0≤H from h1)
+
+theorem firstLt_budget (H a b M p r s:Nat)(hr:bits r≤H)(hs:bits s≤H)(pad:List Value)(n:String):
+ BC H 3 (REnv pad a b M p r s) (rowSubject .firstLt pad.length n) (orderOf r s):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"r") (pad.length+4)) (.nat r):=rloc _ rfl
+ have hr':BC H 1 (REnv pad a b M p r s) (loc "row" (n++"s") (pad.length+5)) (.nat s):=rloc _ rfl
+ exact bCmp (s:=at_ "row" (n++"cmp")) hl hr' hr hs
+
+theorem divides_budget (H a b M p r s:Nat)(hM:bits M≤H)(hs:bits s≤H)(h1:1≤H)(pad:List Value)(n:String):
+ BC H 7 (REnv pad a b M p r s) (rowSubject .divides pad.length n) (orderOf (M%s) 0):=by
+ have hl:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"M") (pad.length+2)) (.nat M):=rloc _ rfl
+ have hr:BC H 1 (REnv pad a b M p r s) (loc "row" (n++"s") (pad.length+5)) (.nat s):=rloc _ rfl
+ have hrem:BC H 5 (REnv pad a b M p r s) (rem "row" (n++"r0") (loc "row" (n++"M") (pad.length+2)) (loc "row" (n++"s") (pad.length+5))) (.nat (M%s)):=bRem hl hr hM hs h1
+ have hz:BC H 1 (REnv pad a b M p r s) (nat "row" (n++"zero") 0) (.nat 0):=bLit
+ exact bCmp (s:=at_ "row" (n++"cmp")) hrem hz (Nat.le_trans (bits_mono (Nat.mod_le _ _)) hM) (show bits 0≤H from h1)
+
+#print axioms gt1_budget
+#print axioms ltA_budget
+#print axioms ltB_budget
+#print axioms stepPos_budget
+#print axioms firstLt_budget
+#print axioms divides_budget
+end Cover697
