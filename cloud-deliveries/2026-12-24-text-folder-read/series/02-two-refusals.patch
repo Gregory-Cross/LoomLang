@@ -1,0 +1,277 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 04:05:13 +0000
+Subject: [PATCH 2/6] Refuse two kinds of C text that C reads otherwise than
+ the proof
+
+A choice that is declared twice, and an array of a driver with a size of
+2^64 or more: the compiler writes neither, but the check took both, and for
+them suppositions are false of the real runtime. The list of fingerprints
+may no longer be empty or leave out a file of texts.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0152VVeQBtCcBL4yXaBjPnnE
+---
+ reference/lean/E4-text/Text/Assumed.lean      |  4 +-
+ reference/lean/E4-text/Text/Begins.lean       |  2 +-
+ reference/lean/E4-text/Text/Source.lean       |  5 +-
+ reference/lean/E4-text/checks/Audit.lean      |  8 +-
+ reference/lean/E4-text/checks/faults.py       |  3 +
+ reference/lean/E4-text/checks/fingerprints.py | 12 ++-
+ .../lean/E4-text/checks/fingerprints.txt      | 96 +++++++++----------
+ 7 files changed, 73 insertions(+), 57 deletions(-)
+
+diff --git a/reference/lean/E4-text/Text/Assumed.lean b/reference/lean/E4-text/Text/Assumed.lean
+index 1fa2540..7495f4d 100644
+--- a/reference/lean/E4-text/Text/Assumed.lean
++++ b/reference/lean/E4-text/Text/Assumed.lean
+@@ -6,6 +6,7 @@ What is taken for granted about a computer that runs a compiled program. Nothing
+ `definition_N` and by the end of such a function; they are definitions, to be read beside `Stmt.print` and `Fun.lines`. `Assumed` says what is supposed of the computer: that it does the lines (`c_`), and of each function of
+ the runtime what ONE call does (`r_`). None speaks of a whole run, and each speaks only of calls that really occur: of a text by
+ the layout, for an offer that the runtime has taken, in a state to which the text's own lines have led (`Machine.At`).
++So each may lean on what earlier lines left in variables of C that `Memory` doesn't show, such as `r->called`.
+ -/
+ namespace LoomText4
+ open LoomE4
+@@ -389,7 +390,8 @@ def callsOf : List Stmt → List Call
+ 
+ structure Assumed (M : Machine) : Prop where
+   /-- C: if the lines of `root`, and of the functions that it calls, one after another as `Machine.At` says, lead to a return, then the compiled
+-  function returns this status and leaves the memory so. Or the run breaks off at a limit of the computer. (Of lines that never lead to a return this says nothing.) -/
++  function returns this status and leaves the memory so. Or the run breaks off at a limit of the computer. The order of calls and returns, and the loop of a driver over the
++  calls that are handed over, stand in `Machine.At`; that C keeps it is supposed here too. (Of lines that never lead to a return this says nothing.) -/
+   c_run : ∀ {text o t}, M.Taken text o t → ∀ {r}, M.Returns text o t r → (M.view (M.run text o).1).limit = true ∨
+     M.view (M.run text o).1 = M.view r.1 ∧ (M.run text o).2 = r.2
+   /-- C: where a block calls, `pass` gets the values of these cells, the cells are emptied, and the function begins with an empty frame of its own.
+diff --git a/reference/lean/E4-text/Text/Begins.lean b/reference/lean/E4-text/Text/Begins.lean
+index 6951d9c..a780ad8 100644
+--- a/reference/lean/E4-text/Text/Begins.lean
++++ b/reference/lean/E4-text/Text/Begins.lean
+@@ -119,7 +119,7 @@ structure Starts (C : Computer) : Prop where
+   second from `a1_root`, whose last line is that of `a1_project`, with `"kind":"public-projection"`. -/
+   s_last : ∀ {text t s}, read text = some t → (∃ p : Source, p.laid t = true) → C.exit text s = 0 →
+     C.last text s = some .report ∨ C.last text s = some .projection
+-  /-- `else status=a1_root(&r)`: a run begins if the document is in order and has no ground. It is that of the start's own offer, and so is its exit. -/
++  /-- `else status=a1_root(&r)`: a run begins only if the document is in order and has no ground. It is that of the start's own offer, and so is its exit. -/
+   s_run : ∀ {text t s}, read text = some t → (∃ p : Source, p.laid t = true) → C.exit text s = 0 → C.last text s = some .projection →
+     t.orderly s = true ∧ t.grounds s = 0 ∧ ∃ o, s.offer = some o ∧ (C.on s.rest).taken text o ∧ (C.on s.rest).exit text o = 0
+   /-- `if (grounds) status=a1_report(..)`: a report says that there is a ground. (There is just one, since `if (grounds>1)` ends with exit 2; nobody needs that here.) -/
+diff --git a/reference/lean/E4-text/Text/Source.lean b/reference/lean/E4-text/Text/Source.lean
+index 711ba41..14fbe22 100644
+--- a/reference/lean/E4-text/Text/Source.lean
++++ b/reference/lean/E4-text/Text/Source.lean
+@@ -762,7 +762,8 @@ def CText.writtenRight (t : CText) : Bool :=
+ def Open.ordered (x : Open) (n : Nat) : Bool := x.order.length = n && (List.range n).all (x.order.contains ·)
+ 
+ /-- The numbers of a text stay inside its arrays, and the number of an alternative is one that C reads as it stands (from 2^63 on the emitter
+-writes a `u` behind it, and `print` doesn't; from 2^64 on C has another number). -/
++writes a `u` behind it, and `print` doesn't; from 2^64 on C has another number). And no choice stands twice in the table: the runtime searches it by halves
++(`choice_number`), this text from the front, and of two they could find different ones. -/
+ def Call.inside (t : CText) (g : Fun) : Call → Bool
+   | .step i | .bind i | .enter i | .opened i | .tail i | .jump i | .hand i => match t.rows[i]? with
+     | some r => (r.op = .call || r.dest < g.frame) && r.binding < g.frame
+@@ -779,7 +780,7 @@ def Stmt.inside (t : CText) (g : Fun) : Stmt → Bool
+   | .call _ i l _ _ => l.all (· < g.frame) && (match t.rows[i]? with | some r => r.dest < g.frame | none => false)
+   | _ => true
+ def CText.sound (t : CText) : Bool :=
+-  [t.tickets, t.sets, t.positions, t.subjects].all (· < 2 ^ 63) &&
++  [t.tickets, t.sets, t.positions, t.subjects].all (· < 2 ^ 63) && t.drivers.all (·.room < 2 ^ 63) && (t.choices.map (·.1)).Nodup &&
+   t.rows.all (fun r => r.binder < t.rows.length && r.alternative < 2 ^ 63) &&
+   t.tables.all (fun (_, l) => l.all (· < t.rows.length)) && t.arms.all (fun (_, l) => l.all fun (j, _, _) => j < 2 ^ 63) &&
+   t.heads.all (fun (_, l) => l.all fun h => h.all fun p => p.tags.all fun (_, j) => j < 2 ^ 63) &&
+diff --git a/reference/lean/E4-text/checks/Audit.lean b/reference/lean/E4-text/checks/Audit.lean
+index 76a5a2d..6e439b1 100644
+--- a/reference/lean/E4-text/checks/Audit.lean
++++ b/reference/lean/E4-text/checks/Audit.lean
+@@ -162,10 +162,14 @@ run_cmd do
+   let case (k j : Nat) : Bool := own ⟨[("c", k)], [⟨"d", ["x"], .plain (.op "f" (.cas ⟨"c", k⟩ j) (.cons (.loc "a" 0) .nil))⟩]⟩
+   unless case (2 ^ 65) (2 ^ 63 - 1) && number (2 ^ 65) (2 ^ 63 - 1) do throwError "a number that C reads is refused"
+   if case (2 ^ 65) (2 ^ 63) || case (2 ^ 65) (2 ^ 64 + 1) || number (2 ^ 65) (2 ^ 63) || number (2 ^ 65) (2 ^ 64 + 1) then throwError "accepted with a number that C reads otherwise"
++  -- the runtime and `faults` would look for `c` in different ways
++  let twice (l : List (String × Nat)) : Bool := own ⟨l, [⟨"d", ["x"], .plain (.loc "a" 0)⟩]⟩
++  unless twice [("c", 2), ("b", 3)] do throwError "two choices are refused"
++  for l in [[("c", 2), ("c", 3)], [("c", 2), ("c", 2)], [("order", 3)]] do if twice l then throwError "accepted with a choice that is declared twice"
+   unless trial "a.b-c 7_" do throwError "a plain name is refused"
+   for n in ["a\\", "a\"b", "a\",\"b", "a\nb", "a??/", "a/*", "ä", "a\tb", "a,b", "a{"] do
+     if trial n then throwError "accepted with the name {n}"
+-  logInfo "names: ten that C would read otherwise, or the emitter writes otherwise, are refused, and two numbers"
++  logInfo "names: ten that C would read otherwise, or the emitter writes otherwise, are refused, two numbers, and a choice that is declared twice"
+ 
+ /- Calls and drivers: a call needs its number of arguments and its definition; two sites are one only if definition and occurrence agree; the drivers need
+ each way, no other, one number each, and room for the arguments; a call goes through a driver if and only if its definition hands calls over. -/
+@@ -197,6 +201,8 @@ run_cmd do
+     unless (own.splitOn a).length > 1 do throwError "nothing to change: {a}"
+     if accepts (own.replace a b) p then throwError "accepted with {b}"
+   if accepts (String.ofList (p.tree ⟨c!"00", [], 2 ^ 64 + 1, 9, 9, 9, [⟨1, 2, ways⟩], List.range 4⟩).print) p then throwError "accepted with a table that C can't have"
++  -- C would read 2^64 + 1 as 1, and the second argument would lie outside the array
++  if accepts (ownText p (drivers := [⟨1, 2 ^ 64 + 1, ways⟩])) p then throwError "accepted with room that C reads otherwise"
+   -- rules: a head for each parameter, a rule that fits every call, and the arrays as they stand
+   let rules (rs : List Ruling) : Source := ⟨[], [⟨"d", ["x"], .plain (.op "c" (.call 1) one)⟩, ⟨"f", ["y"], .ruled rs⟩]⟩
+   let some1 : Ruling := ⟨[.con1 option 1 (.con0 truth 1)], .loc "u" 0⟩
+diff --git a/reference/lean/E4-text/checks/faults.py b/reference/lean/E4-text/checks/faults.py
+index 89e5fdc..b418dea 100644
+--- a/reference/lean/E4-text/checks/faults.py
++++ b/reference/lean/E4-text/checks/faults.py
+@@ -64,6 +64,8 @@ FAULTS = [  # name; the file whose build must stop, or "last" for the last step;
+     ("supposition: exit 0 also at the limit of nested calls, as in edition 3", RIGHT, "", ASSUMED, "(M.run text o).2 = .done ∧ (M.view (M.run text o).1).limit = false\n", "(M.run text o).2 = .done\n"),
+     ("supposition: `a1_hand` leaves the row unsaid", BESIDE, "", ASSUMED, "with cells := fun _ => none, next := i })", "with cells := fun _ => none })"),
+     ("supposition: the first argument doesn't take the call", RIGHT, "", ASSUMED, ", next := if j = 0 then 0 else (M.view s).next }", " }"),
++    ("layout: a choice may be declared twice", AUDIT, "a choice that is declared twice", SOURCE, " && (t.choices.map (·.1)).Nodup &&\n", " &&\n"),
++    ("drivers: the room may be a number that C reads otherwise", AUDIT, "room that C reads otherwise", SOURCE, " && t.drivers.all (·.room < 2 ^ 63) &&", " &&"),
+     ("rules, text: a pattern asks for one tag less", RULED, "decide", TWO, '{tags_8+0,2,2,"f.r0.p"}', '{tags_8+0,1,2,"f.r0.p"}'),
+     ("rules, text: two bodies exchanged", RULED, "decide", TWO, "args_8[]={6,7}", "args_8[]={7,6}"),
+     ("rules, text: a variable of the head stays full", RULED, "decide", TWO, "if(!a1_release(r,&f,4,false)) return false;\nif(!a1_release(r,&f,3,false)) return false;\n", "if(!a1_release(r,&f,4,false)) return false;\n"),
+@@ -101,6 +103,7 @@ FAULTS = [  # name; the file whose build must stop, or "last" for the last step;
+     ("belongs: the digest isn't asked for", DIGEST, "", DIGEST, "| some p => accepts text p && carries text w\n", "| some p => accepts text p\n"),
+     ("text: another digest", ANSWERS, "", SHELF, '"6cd01a85', '"6cd01a86'),
+     # These build. The last step must notice them: the kernel in the judge, or a fingerprint.
++    ("list: it names no theorem any more", "last", r"the list names no theorem of Text", "checks/fingerprints.txt", None, "leanprover/lean4:v4.34.0\n"),
+     ("theorem: an axiom more, in a new file", "last", r"the axiom LoomText4\.trick is none of Lean's three", "Text/Q.lean", None, "import Text.Right\naxiom LoomText4.trick : 1 = 2\n", *Q),
+     ("theorem: a missing proof, with the warning turned off", "last", r"LoomText4\.no rests on the axiom sorryAx", "Text/Q.lean", None, "set_option warn.sorry false\ntheorem LoomText4.no : 1 = 2 := sorry\n", *Q),
+     ("theorem: 1 = 2 by compiled code", "last", r"the axiom LoomText4\.lie\S* is none of Lean's three", "Text/Q.lean", None, """def LoomText4.yes : Bool := true
+diff --git a/reference/lean/E4-text/checks/fingerprints.py b/reference/lean/E4-text/checks/fingerprints.py
+index 5fb6cb7..a8a879b 100644
+--- a/reference/lean/E4-text/checks/fingerprints.py
++++ b/reference/lean/E4-text/checks/fingerprints.py
+@@ -9,7 +9,7 @@
+ Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (judge.py); what the kernel refuses ends the
+ check, and so does an axiom that isn't one of Lean's three. A fingerprint is a SHA-256 over a statement and every definition under it, down to Lean's core, as that kernel
+ holds them. A weakened supposition moves it, another proof doesn't. It says "as on the day when the list was written", not "right"."""
+-import hashlib, json, sys
++import hashlib, json, re, sys
+ from pathlib import Path
+ 
+ sys.dont_write_bytecode = True
+@@ -47,9 +47,9 @@ def fingerprint(root, keys, digest):
+     return whole.hexdigest()
+ 
+ 
+-def groups(texts):
++def groups(texts, place):
+     """The list, in parts: a module and the theorems that it is asked for. Each part is one run of the judge, so that no run needs the memory of all texts."""
+-    first, *rows = LIST.read_text(encoding="utf-8").splitlines()
++    first, *rows = (place / "checks/fingerprints.txt").read_text(encoding="utf-8").splitlines()
+     out = {}
+     for row in rows:
+         module, name, *print_ = row.split()
+@@ -60,8 +60,12 @@ def groups(texts):
+ 
+ def check(texts=False, write=False, under=None, place=HERE):
+     lean = (place / "lean-toolchain").read_text(encoding="utf-8").strip()
+-    first, parts = groups(texts)
++    first, parts = groups(texts, place)
+     moved, all_, now = [], 0, {}
++    # what the list doesn't name, the judge never sees: neither an empty list nor a file that Texts.lean alone imports may pass
++    if missing := [m for m in ["Text", *(re.findall(r"(?m)^import (Text\.\S+)", (place / "Texts.lean").read_text(encoding="utf-8")) if texts else [])] if not parts.get(m)]:
++        print(f"fingerprints: the list names no theorem of {', '.join(missing)}")
++        return False
+     if first != lean:
+         print(f"fingerprints: the list was made with {first}, here is {lean}")
+         moved.append("the version of Lean")
+diff --git a/reference/lean/E4-text/checks/fingerprints.txt b/reference/lean/E4-text/checks/fingerprints.txt
+index cd4e343..b42777d 100644
+--- a/reference/lean/E4-text/checks/fingerprints.txt
++++ b/reference/lean/E4-text/checks/fingerprints.txt
+@@ -1,54 +1,54 @@
+ leanprover/lean4:v4.34.0
+ Text LoomText4.read_exact 1420f2e37d479b08bd4fc2306b1926cde2a5d05a5751742aa51efd3ea478a4e0
+-Text LoomText4.accepts_iff e08300175c0d86887d310c4cda7353ae28664e58c95a7df7e403a30044061568
+-Text LoomText4.text_right 85a987b00b742679ad089a71b7bede46e0b813989f8a3f8dd5ec619ed31f4eba
+-Text LoomText4.model_assumed 1ad090ee75520777df7666c61f4f8261c0bdea2348fdde6c8aea9c451559e766
++Text LoomText4.accepts_iff 4378c8550d5fbf28d41ddf1f7aa4c4648a777e7214aa3cfb9faae0e262cf053a
++Text LoomText4.text_right ad7d56a8adead1fa7e81cf6273169adb2ab9bb85c73b7cd73dd9c9dd075f593d
++Text LoomText4.model_assumed 5a899ff180e6c7ef17ca128a65e6030ce997c678fb096868d21990677792ccc1
+ Text LoomText4.strong_limit a5d337b0414d0378b51b92739365f9717008a3c97be53fbce1512318f4b5ed75
+ Text LoomText4.Machine.Returns.one feb87f4eb3aa25a8f99679e15116c5d6812a73e53845ad07eea6e73da90cf065
+-Text LoomText4.start_right 64145ff0d32453f519e2d2c8c2ef0f58ac0a0471da7203463b729cdac9223372
+-Text LoomText4.start_runs a8dae33e157ac4e5ec798e672041f1516a411e0ffe26ba21e5d7261fd9e83cda
+-Text LoomText4.whole_starts 781525d284709b6e99f729c8037b0d73ad359ff0c166a78a9492b07e96dc701b
+-Text LoomText4.whole_runs 57cda2ad5f1e24315a3355b7ba1c04472fefd31ba01d253db5a48f58e0d36859
++Text LoomText4.start_right 1effc571442d39a87492478bf755895a615bfe70ba8c8afa21f68c7fe5f90802
++Text LoomText4.start_runs 547340fd86c815c373088a377513d24e6273ee9e64c2528530391d63105b3f77
++Text LoomText4.whole_starts 4da3e621a4068c512c8c7aed3002d1d38e9d1a9065a8cbe786a81928ec3a1352
++Text LoomText4.whole_runs e5535d820aeba6137065162b134c4badebb6a035fbd7e046eae474803a294a2b
+ Text LoomText4.whole_reports f7e90e1192fb268fbfed1e600bca6695563a1d56bb85d2e571c7da504383617e
+-Text LoomText4.belongs_iff 53b1215cb693befc3001160de175aee81f4e989f2684e65a7ff0e51075843751
+-Text LoomText4.belongs_right b6a69d2ad72aa486c2715b0b80f1ef42003c71717726c6a4409f1dc605a083b4
+-Text LoomText4.foreign fc004f0fb876c07c978e51713e6102332f3e17db448fb765d536594caa5d1958
++Text LoomText4.belongs_iff cba56cd3237f285d14c1c195a4cb8c4cdc0d085a2655975705393a6bca4ad386
++Text LoomText4.belongs_right b107257f727c136dbc3b2825f177bd80e504fd5dc836f988d2b6736bc507141f
++Text LoomText4.foreign 61efe0867d6b467d1114edc72d7cce9b999ef930d25eb824ace83d07d54fa14b
+ Text LoomText4.Shelf.answers 2a4ca23be650a16345c44896517ca2c99c89a82f163f153e28132c4248360b88
+-Text LoomText4.Shelf.belonging cf61ffb3d3b25e9ad3198370d62794e5ad7ba39dc32ed214ffeeed7c61728bb2
+-Text LoomText4.Shelf.not_belonging 0c598a81e8010f3db2524003d371f14bf473f5cacc8b1e0d300e03cfe2f0d143
+-Text LoomText4.Shelf.accepted e3456ca47bd46f81df8a4573bd6968e1031dbbaa8015c461812d973a82f93e54
+-Text LoomText4.Shelf.right c567a93b839553b9c33d8e440ceb9697d5fe5918e4772e409833748187ab54bd
+-Text LoomText4.Zero.accepted f6b51fc81610603fe69a338c7519baaec74cafe915d2f4db0727b952ef247e57
+-Text LoomText4.Zero.right ffe8872273d267aea36a67d2bdc3ed7227caa395fd0de18943d8885151b2350c
+-Text LoomText4.Shared.accepted ae1d0813cbd23958458f66d54d2a21bd4d09dd02ab97f7bc32ad5f206eca612b
+-Text LoomText4.Shared.right e827fcaebd75a06baa238726fd8b2340a6e0a6f5d3bbd911bab3d6447758733b
+-Text LoomText4.Whole.accepted d8e20d283802c33997cc2f0f6e10512d7c78659d7486f9f0d168d9038ac96b16
+-Text LoomText4.Whole.right e2f1b05632d136a479fc1dc922447c1147980ccd9bc9eaed234604e8ed400907
+-Text.Choice LoomText4.Larger.accepted 882cd2ec578e12c01dc4605e3d03ffdb56a97acaf127dec8ba050d0c309cee2d
+-Text.Choice LoomText4.Larger.right 5e8dc9ac4e58d0e31aedfdae5c5e8cf21f8f8f887a5f4e394a40fef3c6de69a0
+-Text.Choice LoomText4.Double.accepted 4f904f5c170f3b1ed0145955cf954b80b5be216febbc1d7b2060d511cd39e2f1
+-Text.Choice LoomText4.Double.right 1dd3545dd155519f058269e71987eda80b39068e8fc093993f01207912a13d0d
+-Text.Choice LoomText4.Pair.accepted 518913a560dda6185efc74f3620ea9d995204e05fa54261ec2bc910b53e64736
+-Text.Choice LoomText4.Pair.right 915dc4228710b57b67fd35c46c982a5e1d419888ba400f350b57c3ccc2dfdef1
+-Text.Choice LoomText4.Branch.accepted 258205c17fe1c637491ddabdd95e193818c200b729e10768738773a43f6fa7fc
+-Text.Choice LoomText4.Branch.right bc0656b29065fa4c7f33c3c89ef6a44e233777d442629f15ef9b1f55abe8601a
+-Text.Choice LoomText4.Ways.accepted 8a80bf23adf633fa74332f035f025e29636599511938deb9f7338464952ad004
+-Text.Choice LoomText4.Ways.right b62120e80eb80830be993da52fe5e82a658601e5c1023b2148d593cdd63d994e
+-Text.Called LoomText4.Sum.accepted 16d8df5d6d561cccf6224b16170e47463a8f0f9e621ddff621191e65b1a840c4
+-Text.Called LoomText4.Sum.right b5eb9d16a39727ed8c5d2a1fee957a470b2bbc13202e78d56afba505327bd64f
+-Text.Called LoomText4.Walk.accepted 49bfa7c4c8dfeac11b922d14bbd04833b5f70aa1e85062d9621eb919084063d6
+-Text.Called LoomText4.Walk.right 10fff8f509a3633fc9c0411901017cf2d330e495e6b98431bc1c3b3d4de2f536
+-Text.Called LoomText4.Loop.accepted 47b3d817f91e3dffdbcd7bca02e9bfa4b22c931a54cdc3b78ec5e19c468ec298
+-Text.Called LoomText4.Loop.right 91a055565e05bc6aef6c2dd44639fa753d027d7c54b096c74d518ea0f8859e6f
+-Text.Twice LoomText4.Entry.accepted 858de938fdcd5defa8152e7a470671891fc91d2e4337492886ed12d454e28d3a
+-Text.Twice LoomText4.Entry.right 92eff9621d96652e96dcdef3e642be448565870d51858a80c5ef1d82f4cd06f4
+-Text.Twice LoomText4.Turns.accepted 1df106423fab901c3912fd0002941d79b40c19d934a9f63f64d46fd8584fec19
+-Text.Twice LoomText4.Turns.right 66a5dd99912ce7cb63ce98d4a470799b989a5c593ca3fb0b0304ef84408b798d
+-Text.Later LoomText4.Seven.accepted 8bae74da9a8b0c893fae61ed5d92c362aad1162388e5a56828a430223eb4d2fc
+-Text.Later LoomText4.Seven.right f7f77b18fb28042cb6849d9c35370e29b0bc4f855873e9340602c0b55a0ab933
+-Text.Three LoomText4.Three.accepted 5e28ee75e1a85cda57233f349f31eeb114657befc59603251da5b463d99cb878
+-Text.Three LoomText4.Three.right 8c76635e416a4d1f6277f0c8ae3dcf24be82fb7e92df18444d200c8fd1c1bcc4
+-Text.Ruled LoomText4.Two.accepted 7535b79c333f554ecbda77e135c202132e7741e979477033f048eeb4024f2e6a
+-Text.Ruled LoomText4.Two.right 909bd9eefb7cbaa51af50c0de1dedfc059964406e512d7572b065e91a4db39e7
+-Text.Ruled LoomText4.Count.accepted c1b8f64dba2ae7196febfc8a86bf1f1e26d7f55c0e99493233383e0769298995
+-Text.Ruled LoomText4.Count.right 961257bb5a6af9b5c8e798af024f70897048273f34eeb056f4f3fb351c6fd456
++Text LoomText4.Shelf.belonging 2eda236771c28faad2a9f23d4e82bae8f996ff210e773a007f79a0f6ae854b2d
++Text LoomText4.Shelf.not_belonging 226ef5419cf5d102656ce91781f082ed8027230c0f926236c5412c97630faf25
++Text LoomText4.Shelf.accepted 44d3fcbb26eacb2df75aed834d4a1ba8c7c023685ffb75ef0d9b16525f3a4902
++Text LoomText4.Shelf.right 6109e692db539d83978fdaea89a3a21821bf849e08eae614dc80f0d6f72ec0e1
++Text LoomText4.Zero.accepted b8e47b487464a301a1f827f014be8d8d62b6eb68b2ede8c5215dcfb499cd318b
++Text LoomText4.Zero.right 64a2f827537c18047fdb949b489d7bbafc5a588373ea8f406068b0e140006a26
++Text LoomText4.Shared.accepted d201d244b325ae45ba0005410c2cd5a4bd8a9612f2e502b113f499f33e22484f
++Text LoomText4.Shared.right d29d912f2b2823942ca0f8e826f96e1b3ed2a8990665af4d5a98d12bf88cdcc3
++Text LoomText4.Whole.accepted 80dbfddf91a51a56942c0fdfb8aa59e9074999f37579f5a38da7409acba22300
++Text LoomText4.Whole.right 8877868db7451180484e1f03fc66c633f01b0e143a8b3e0edb9726a27c52121c
++Text.Choice LoomText4.Larger.accepted 3c191711824186d369c59c612dba8f0e3f7963fe5c5d706ff58db634561109ab
++Text.Choice LoomText4.Larger.right 3d08d0ca71c8d7d57c1f1b0b33bbd3554ddda5060a584f985bf57d960b797095
++Text.Choice LoomText4.Double.accepted 44733aaf82743998e19c049f434ef765e4b18a4efdb0e0b7eac886cbe6d57a52
++Text.Choice LoomText4.Double.right 1010f472f03be4ab0d3e9fd34dc60b6d590581cc9aa58a4dcf19c921886185d3
++Text.Choice LoomText4.Pair.accepted ec2c88d343b73f227915d72220ac7e3c333550c46ffc812939bd0a9ee381b74d
++Text.Choice LoomText4.Pair.right 546044abed2975334b63ab7425a6650c5bb972d872307c50b16e3692d60f85ef
++Text.Choice LoomText4.Branch.accepted 63c9d2276f91d7c1b29bc4ab980f6f7894f43ffa70848bbaed577dd5f688f144
++Text.Choice LoomText4.Branch.right 8ebbebffaac31ac7e0f6ba82abf757975f2948bdaeb9715c9612320e314a4500
++Text.Choice LoomText4.Ways.accepted 6e915c6edd09edb69c76647115dde9484ecb48573b40caba940cd829081c8d00
++Text.Choice LoomText4.Ways.right aec80317ddecaa6198698d9bc085c1758a9fca81ef8b8f70a287937518c6a37e
++Text.Called LoomText4.Sum.accepted c8d96fe8bcc0fc476722378688d5f1754f58f93506454f6f6b5fe65ce96afb1b
++Text.Called LoomText4.Sum.right 87e7cb60b65eb294c615a81988bdfa86540b7ad11f3a36a7c48239abd49233a0
++Text.Called LoomText4.Walk.accepted 56642bb667d4961e8d3e4f92af01c0dc19ff4f089902b2f101f06b0c0c37fa13
++Text.Called LoomText4.Walk.right 82c9ce09d749b04697e8976b3a382480eca3bc9b25f3612494253103886f0fd6
++Text.Called LoomText4.Loop.accepted 8012052bf72f78e9a9ed7d4234d4a28712266203f653f159ff6493d3d2e060a8
++Text.Called LoomText4.Loop.right 76be571411d2884b21ef543cce3d5499ebdb74e845d7cc473540e0673eda3e2b
++Text.Twice LoomText4.Entry.accepted 9ca7ba4b5dd0b73937879c922f4f531a9f286f7b3ebce7bca6ada9939f1a0d48
++Text.Twice LoomText4.Entry.right 6600bc615d477d6dcec8362e236e48c739a868ac231f362895d354ccfa330ff9
++Text.Twice LoomText4.Turns.accepted d0e3821b4c427f6d5a6dee0a425b9cf10488deb164ce7fd4207d42d172402423
++Text.Twice LoomText4.Turns.right 39be6545af772b23e02c887d01e5463a4239292e7dee7dbe5670eb5d0469e503
++Text.Later LoomText4.Seven.accepted e9793bdd773496d2a155b188fc1564e2597048177c41048bc3b4ef58799829a2
++Text.Later LoomText4.Seven.right d74c0b9d2394d58ec98912c94682e5b042b6d45e1866fd89e0d6b04b54348331
++Text.Three LoomText4.Three.accepted 3f4ae45470d1cd7e0f0dafc9e89d22dabbbc42a55fe0a8f50c69132e23adab75
++Text.Three LoomText4.Three.right 0e373b48e1ac4540b59e1702536597514c92af28b87e3ffd1ef9fabf928bde03
++Text.Ruled LoomText4.Two.accepted f1beea7d6c5ef7830c3eaf6fa33110a2c96b0192e9ecffc1b3e68cfff21c8aa7
++Text.Ruled LoomText4.Two.right 09aacdd6cec7c5ea4f5bac9d42939d0a77372a518552e6814b20cb6b9e437977
++Text.Ruled LoomText4.Count.accepted 5c99e04c15e4f4e51545a6bce39426d8ead335cf0b552d711963540a7fa2d160
++Text.Ruled LoomText4.Count.right 2a5781482da30b3ed5194a1f8061a9bc82da4c8bf078068547a33a3d95561d9b
