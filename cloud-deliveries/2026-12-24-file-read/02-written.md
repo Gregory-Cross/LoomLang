@@ -14,7 +14,7 @@ SOURCE unless marked: read and run here. My rules: [01-rules.md](01-rules.md), p
 | 1,562 of the repository (edition 4's whole set and others) | 1,065 | **0** | 347 | 145 | 5 |
 | 80,000 made by small changes, other member orders and blanks (`checks/fuzz.py`, seeds 1 to 8) | 17,932 | **0** | 58,676 | 3,392 | 0 |
 
-The five are my omission: the page's bound of 100,000 on walks from the roots (E3-d) stands in no rule of 01. **The comparison can fail**: see [results/beside-faults.txt](results/beside-faults.txt).
+The five are my omission: the page's bound of 100,000 on walks from the roots (E3-d) stands in no rule of 01. **The evaluator too:** on the 895 of the set and 5,000 of the others it refuses exactly what my program refuses, or what has several grounds or a screened operand; it answers all else ([results/evaluator.txt](results/evaluator.txt)). So the 46 left open in 01 are explained: 2 with several grounds, 44 with a screened operand (`a live operand is an analysis`). **The comparison can fail**: see [results/beside-faults.txt](results/beside-faults.txt).
 
 ## Rule by rule
 

@@ -31,3 +31,7 @@ SHA-256, message and tree of each: [plan.json](plan.json).
 **Not in it: `22-text-from-file`.** It needs `E4-text` of `text-theorem-five`, which the whole list doesn't have. It waits for that folder; its own file isn't touched by 35. NOT RUN here.
 
 **33 without 35** leaves check 3 of `E4` red: eleven older fingerprints move there, and 34 breaks the faults of `E4-shelf`. So take all four, or none.
+
+## The second reading of the judge
+
+`judge-read`'s patch 22 isn't in the whole list. It applies behind 36 but for one line in the list of `E4-shelf`. [beside/22-judge-read-fitted.patch](beside/22-judge-read-fitted.patch) is the same patch with that line at its place, PROPOSED, `git apply --index`, with that delivery's own message. It isn't in `add.py`: whether it goes in is asked there. My patches need it in nothing.

@@ -345,6 +345,20 @@ index 6510a6f41c38575bf5c43fd3f0c6138e777f8a1d..1a4d25c62a87407c09b7111547a0f989
  python3 -B checks/testset.py        9  the 895 documents of edition 4's own test set, beside its frozen records
  python3 -B checks/faults.py         plants faults in copies; each must be noticed by its check
  ~~~
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index dcdbe84e7b3a92d918bc19fd0f501acae3a63fdd..02e8c52e2e68cb250d45a0e1e765906a9b7201f7 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -153,7 +153,8 @@ Eight programs are written for edition 4 alone:
+     - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
+     - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
+ 
+-    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so.
++    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so. It has to refuse many: the rules say what a document
++    means and not whether it is allowed, so they give a start also to documents that the page forbids. The head of `LoomE4/Written.lean` lists what they don't ask.
+ 
+ ## What isn't proved
+ 
 diff --git a/reference/lean/E4/checks/Trees.lean b/reference/lean/E4/checks/Trees.lean
 new file mode 100644
 index 0000000000000000000000000000000000000000..a593f5cce1ac9e6e4d8b10935a6a46e64390dc48
