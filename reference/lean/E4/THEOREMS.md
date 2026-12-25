@@ -83,13 +83,41 @@ Each has a theorem `solves`: for every input of the stated form, the program ret
 
 ## 8. Programs of the shelf
 
-These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule.
+These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule. A *schedule* says where a run is interrupted from outside. Where an item says *without a schedule*, it speaks of runs that nobody interrupts.
 
 34. **A certificate that a number is prime**, program 08 (`ShelfPrime.primeRun`). If a run returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime.
 35. **The least Pell solution**, program 10 (`ShelfPell.smallestRun`). If a run returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1 in positive whole numbers.
 36. **The least distance of a binary code**, program 13 (`ShelfCode.distanceRun`). If a run returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance.
 37. **What program 08 may cost** (`Cost.enough`). An allowance that covers a formula in the size of the input is enough for every input that the edition lets in: without a schedule the run returns, and with the yes exactly if the certificate is right.
 38. **The same inputs get a yes on both editions**, for each of the three programs (`BothEditions.same_yes`, `PellBoth.same_yes`, `CodeBoth.same_yes`), each with some allowance and some schedule.
+
+Programs 01 to 14 are written for edition 3. For them edition 4 takes over what is proved there:
+
+39. **Any program of edition 3** runs here as it does there. Each of its runs in edition 3 is a run here, with the same end and the same events at the same prices (`LoomE3.same_runs`). If a run here returns a value, under any allowance and any schedule, then a run in edition 3 without a schedule returns the same value, with some allowance (`LoomE3.returned_back`). So what is proved there about the value that a program returned holds here too. This is item 27 for the original of edition 3's definitions, not for the copy.
+40. **Five small programs, 01 to 05** (`First01.whole` to `First05.whole`). On every input, right or wrong in kind, without a schedule: the answer and the exact price, which are those of edition 3. If the allowance covers the price, the run returns the answer; with any other it is refused. The answers:
+    - 01: n + 2 for a number n, else none, which is `option.0(⟨⟩)`;
+    - 02: the larger of n and 6 for a number n, else none;
+    - 03: 1 + 2 + … + n for a number n, else none;
+    - 04: the sum of a tuple of numbers, else none (`First04.answer_numbers`, `First04.otherwise`);
+    - 05: v for `option.1(v)`, whatever v is, else 0.
+
+Five programs are written for edition 4 alone:
+
+41. **One power shows that a number is prime**, program 16. If a run on any input returns 1, with any allowance and any schedule, the input was ⟨n, k, e, a⟩ with n = k·2^e + 1, 0 < e, k odd, 0 < k < 2^e and 0 < a < n, the power a^((n−1)/2) leaves n − 1 when divided by n, and n is prime (`ProthShelf.prothRun`). Every input for which these conditions hold gets the 1 with some allowance, and no other input does (`ProthShelf.yes_iff_good`). Without a schedule, every input has an exact price, given by a formula (`Price.allowance_returns`, `Price.allowance_unique`). **Not proved:** that every such prime has a fitting a.
+42. **Equations in 0 and 1**, program 17. An input ⟨n, rows, kind, w⟩ is a *right question* if each row is a number below 2^(n+1), and either kind is 0 and w < 2^n, or kind is 1 and w < 2^m, with m the number of rows. Digit j of a row, for j < n, is the coefficient of the unknown x_j, and digit n is the right side; sums are taken modulo 2.
+    - Some run on an input returns `linear.0(⟨⟩)` if and only if the input is a right question of kind 0 and the digits of w solve every row (`ShelfRows.sat_any_iff`).
+    - Some run on an input returns `linear.1(⟨⟩)` if and only if the input is a right question of kind 1 and the rows that the digits of w mark add up to 0 = 1 (`ShelfRows.unsat_any_iff`). For rows below 2^(n+1), some choice of rows adds up to 0 = 1 if and only if no x solves them all (`RowsMath.contradiction_sound`, `RowsMath.inconsistent_has_combination`).
+    - If a run on a right question returns anything else, it is `truth.0(⟨⟩)`, and w isn't as described (`ShelfRows.sat_any_return`, `ShelfRows.unsat_any_return`).
+    - Without a schedule, every right question has an exact price, given by a formula (`Price.mainSatReturns`, `Price.mainUnsatReturns`). An allowance of 128·(n + m + 10)·(4 + (m + 1)(b + 6)) for work, and as much for construction, is always enough, for any b with n ≤ 2^b (`Price.enough_sat`, `Price.enough_unsat`).
+43. **Does a sorting network sort everything?**, program 18. The input is ⟨n, network⟩. A *network* is a list of pairs (i, j), done one after the other; each puts the smaller number of the places i and j on i and the larger on j. It is *valid* if i < j < n in every pair.
+    - If a run on any input, with any allowance and any schedule, returns `sorting.0(⟨⟩)`, the input was a valid network, and every list of n natural numbers comes out rearranged in ascending order. If it returns `sorting.1(j)`, the input was a valid network, j < 2^n, and the list with binary digit i of j at place i comes out unsorted (`Network.check_run_sound`). So an input that isn't a valid network never gets either answer (`Network.malformed_no_claim`).
+    - Every valid network has a price from which on each run without a schedule returns the right one of the two answers (`Network.typed_returns`). There is no formula for this price.
+    - A network sorts all lists of n natural numbers if and only if it sorts those of zeros and ones (`Network.zeroOne`). This speaks of networks alone, not of a run.
+44. **How many primes are below n**, program 19. If a run on a number n returns a value, with any allowance and any schedule, it is the number of the primes below n; if a run on anything else returns a value, it is `option.0(⟨⟩)` (`ShelfCount.countRun`). For every n there is an allowance with which, without a schedule, the run returns that number (`ShelfCount.countReturns`). There is no formula for this allowance.
+45. **A graph with no s points all joined and no t all apart**, program 20. The input is ⟨n, s, t, rows⟩; the points are 0 to n − 1, and digit j of row i is 1 if i and j are joined.
+    - If a run on any input, with any allowance and any schedule, returns `ramsey.0(⟨⟩)`, the input was such a graph, with s and t at least 1, no s points of which each two are joined, and no t points of which no two are. If it returns `ramsey.1(w)`, the digits of w name s points that are all joined; if `ramsey.2(w)`, t points of which no two are (`ShelfGraph.graphRun`).
+    - Every such graph gets one of the three answers with some allowance, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`ShelfGraph.graphReturns`). There is no formula for this allowance.
+    - A graph on 42 points gets `ramsey.0(⟨⟩)` for s = t = 5 (`ShelfGraph.returns42`). So if every graph on n points has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). This speaks of graphs alone. **Not proved:** that there is such an n.
 
 ## What isn't proved
 

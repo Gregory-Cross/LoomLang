@@ -4,6 +4,27 @@ Five small programs with which a visitor begins, 01 to 05: for these every answe
 
 Programs of [the shelf](../../../examples/README.md) that check a claim answer yes or no. This folder proves in Lean 4 that the yes is right for [06](../../../examples/06-check-a-double/README.md) (n = 2q), [08](../../../examples/08-prime-proof-tree/README.md) (a number is prime), [09](../../../examples/09-shortest-walk/README.md) (a distance is the shortest), [10](../../../examples/10-pell-least-solution/README.md) (x and y are the least solution of x² − d·y² = 1), [12](../../../examples/12-irreducible-polynomial/README.md) (a polynomial is irreducible over the rational numbers) and [13](../../../examples/13-code-distance/README.md) (a number is the least distance of a binary code). For [11](../../../examples/11-planar-triangle/README.md) it proves less than the page of that program claims: something about the lists of the certificate, and **not** that the graph can be drawn without crossings ([why](#the-step-that-isnt-in-lean)). For [07](../../../examples/07-exact-difference/README.md), a difference, it proves the ending and the price on every input. For [14](../../../examples/14-changing-table/README.md), a table that changes, it proves that a lookup gives the last number stored, and the price. All rests on [the Lean text of edition 3](../E3/README.md), and that folder's checks don't build this one.
 
+## From a program to its theorem
+
+Lean is a program that checks mathematical proofs. In the files, look for the word `theorem` and the name. Are these theorems about the files of the shelf, and not about other programs? [checks/Audit.lean](checks/Audit.lean) reads each file, at its end, and compares it whole with the program of the theorems; `python3 -B checks/check.py` runs that.
+
+| Program | Theorems that say what its answer means | File |
+|---|---|---|
+| 01 | `First01.whole` | [Shelf/First.lean](Shelf/First.lean) |
+| 02 | `First02.whole` | [Shelf/First.lean](Shelf/First.lean) |
+| 03 | `First03.whole` | [Shelf/First.lean](Shelf/First.lean) |
+| 04 | `First04.whole` | [Shelf/First.lean](Shelf/First.lean) |
+| 05 | `First05.whole` | [Shelf/First.lean](Shelf/First.lean) |
+| 06 | `answerRun`, `doubleRun` | [Shelf/Double.lean](Shelf/Double.lean) |
+| 07 | `everyRun` | [Shelf/Difference.lean](Shelf/Difference.lean) |
+| 08 | `primeRun` | [Shelf/Prime/Proved.lean](Shelf/Prime/Proved.lean) |
+| 09 | `shelfShortestRun`, `shelfNoPathRun`, `shelfNegativeRun` | [Shelf/Walk/FiniteSound.lean](Shelf/Walk/FiniteSound.lean), [Shelf/Walk/NoPathSound.lean](Shelf/Walk/NoPathSound.lean), [Shelf/Walk/NegativeSound.lean](Shelf/Walk/NegativeSound.lean) |
+| 10 | `everyRun` | [Shelf/Pell/Any.lean](Shelf/Pell/Any.lean) |
+| 11, less than its page claims | `rotationRun` | [Shelf/Planar/Proved.lean](Shelf/Planar/Proved.lean) |
+| 12 | `irreducibleRun` | [Shelf/Poly/Proved.lean](Shelf/Poly/Proved.lean) |
+| 13 | `distanceRun` | [Shelf/Code/Proved.lean](Shelf/Code/Proved.lean) |
+| 14 | `typedReturns`, `typedAnyReturn` | [Shelf/Table/Typed.lean](Shelf/Table/Typed.lean) |
+
 ## What is proved
 
 *Run* means a run as `../E3/LoomE3/Run.lean` defines it. The programs are those of the fourteen files `program.json`, compared whole, site by site. Costs and numbers may be of any size.
