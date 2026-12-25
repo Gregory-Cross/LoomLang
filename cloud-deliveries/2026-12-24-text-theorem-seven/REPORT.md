@@ -27,7 +27,7 @@ What a visitor must believe, on one screen: [04](04-sentence.md). **It may stand
 
 ## Open
 
-1. **For the owner:** may the folder patch go in after the freeze? My lean: yes, after one reader of `checks/Judge.lean`, `check.py`, `fingerprints.py` and the two pages. No byte of `compiler/m2/editions/E4` changes.
+1. **For the owner:** may the folder patch go in? Edition 4 was frozen meanwhile (main 24500252, which adds only `FREEZE.md`); both patches of [folder/](folder) apply there too, and the 18 texts are still the compiler's. My lean: yes, after one reader of `checks/Judge.lean`, `check.py`, `fingerprints.py` and the two pages. No byte of `compiler/m2/editions/E4` changes.
 2. **Nobody but me and my two subagents has read** the changes here. The proof for rules that match nothing and the folder were made by subagents; I read the statements and proofs of the first, and the pages and check scripts of the second, not its `faults.py`.
 3. The checking program doesn't ask whether the language admits the program. I made a text that it accepts for a document that the language refuses. No theorem is hurt, since they say it in a premise.
 4. Its reader of documents isn't tied to the proved one. The cheap way: compare the two programs and refuse, 20 lines.

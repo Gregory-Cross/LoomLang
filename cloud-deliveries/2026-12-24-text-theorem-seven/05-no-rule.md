@@ -3,7 +3,7 @@
 **Verdict.**
 1. The compiler patch applies to main e2c7b8b8 as it is and changes no text that exists today.
 2. The theorem as it stands doesn't reach the new texts (`Doing.fits` refuses them, and nothing is said of a search that finds nothing).
-3. The step is small, and it is done and proved: [E4-text-no-rule.patch](E4-text-no-rule.patch), 7 files of `Text/`, **one new supposition, no other changed in its formula**. Build without a warning, audit and `leanchecker` pass; no axiom beyond Lean's three.
+3. The step is small, and it is done and proved: [E4-text-no-rule.patch](rules/E4-text-no-rule.patch), 7 files of `Text/`, **one new supposition, no other changed in its formula**. Build without a warning, audit and `leanchecker` pass; no axiom beyond Lean's three.
 4. The suppositions stay true of the patched runtime, as far as reading and running can show.
 
 SOURCE (read or run here, Linux, GCC, Lean 4.34.0) unless marked. The patch is PROPOSED and needs a reader who isn't me.
