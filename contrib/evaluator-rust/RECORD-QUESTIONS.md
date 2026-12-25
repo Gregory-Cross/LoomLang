@@ -2,14 +2,17 @@
 
 For Gregory. While I wrote the event record I noted eight places where the pages seemed to leave a
 choice, and a review of it added the last two. The pages answer six of the ten. In 4, 8, 9 and 10
-something stays open.
+something stays open for edition 3. The pages of edition 4 answer these four.
 
 A *record* is the lines of JSON that an evaluator writes for one start and one observer. A *root* is
 the offered value, a literal of the program or a label of `builtin_pool`. E3 is
 `compiler/m2/editions/E3/EDITION.md`, PI is `reference/ocaml/PROGRAM-INPUT.md`, and the number is the
-line, the same at the freeze (`9ea8072cd197`) and at `8ba9ad834246`. *Contract n* is the entry *n* of
-`contract` in `descriptor.json`, and *README* is that of the tests. The other words are those of E3. A
-quote is SOURCE, the answer drawn from it is INFERENCE, and PROPOSED is my suggestion.
+line, the same at the freeze (`9ea8072cd197`) and at `8ba9ad834246`. `FREEZE.md` and
+`docs/start/CHECK-A-RECORD.md` are newer than the freeze commit, so their lines are those of
+`8ba9ad834246`. On main at `24500252`, PI 143, 147, 230 and 232 stand ten lines lower. *Contract n* is
+the entry *n* of `contract` in `descriptor.json`, and *README* is that of the tests. The other words
+are those of E3. A quote is SOURCE, the answer drawn from it is INFERENCE, and PROPOSED is my
+suggestion.
 
 | # | What it was | Where the pages answer it | What stays open |
 |---|---|---|---|
