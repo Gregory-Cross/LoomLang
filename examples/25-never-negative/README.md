@@ -60,6 +60,36 @@ Is x² + x + 1 ever negative? No: it is (x + ½)² + ¾. The program takes whole
 
 and run `python3 examples/run.py 25-never-negative --input my-input.json`. The answer is `1`. Don't round: with 0.33 for ⅓ the two sides aren't the same.
 
-`grant` is the allowance, *W* for work and *C* for construction, the two things that a run pays with. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`. The price grows with the number of terms, and much faster with the number of variables: in degree 2, five variables take a second and seven between 3 and 20.
+`grant` is the allowance, *W* for work and *C* for construction, the two things that a run pays with. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`; how far at most, the next section says. The price grows with the number of terms, and much faster with the number of variables: in degree 2, five variables take a second and seven between 3 and 20.
+
+## How much to allow
+
+The script works it out before the run:
+
+```sh
+python3 examples/run.py 25-never-negative --cap
+```
+
+By hand it takes a few minutes. *Digits* are binary digits, and 0 has one; signs are left off everywhere.
+
+1. Let g be the larger of two numbers: the greatest exponent inside a square, as written, and half the greatest exponent in the polynomial, rounded up. Then h = g + 1 and t = 2h − 1. Let n be the number of variables.
+2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z.
+3. E = z · (tⁿ − 1), and S is half of E, rounded down.
+4. Let N be the digits of the largest of: 4, 2h, z, E, tⁿ − 1, n, Z, size² for each square, each weight, the number of squares, and the number of terms in the polynomial and in each square.
+5. For a number R, let U(R) = 2^k − 1, where k is the digits of R, let F(R) = 3N + 2k + 2U(R) + 4 · (the digits of 2(N + U(R) + 2)), and let q(R) be the digits of 4R + 4. Write a = N + S and e = N + E.
+
+| | Work | Construction |
+|---|---|---|
+| each exponent written, in the polynomial and in the squares, zeros too | N² + 29N + 24q(N) + 31 | 3N + 4 |
+| each term of the polynomial | N² + 44N + 32q(N) + 77 + 2F(E) + 10e + 8q(e) | 6N + 4e + 6 |
+| each term of a square | N² + 44N + 32q(N) + 77 + 2F(S) + 10a + 8q(a) | 6N + 4a + 6 |
+| each square | 2N² + 66N + 40q(N) + 112 + 3a² + 33a + 24q(a) + 2Ne + 30e + 32q(e) | 6N + 9e + 12 |
+| once | 7e + 4q(e) + 47N + 32q(N) + 104 | 6N + 16 |
+
+Add the lines up, each as often as it says. No run pays more, and this much is always enough.
+
+It holds for right sums and for wrong ones, also with a weight below 0, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`SquaresCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, or with smaller bounds for exponents and coefficients than those that `run.py` adds, nothing is proved about the price.
+
+For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes it about t times as large.
 
 Back to [the shelf](../README.md).

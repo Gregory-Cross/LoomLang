@@ -43,7 +43,8 @@ with tempfile.TemporaryDirectory() as tmp:
         blocks = re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M)
         if re.match(r"examples/\d", page): blocks.sort(key=lambda b: b[0] != "sh")   # there the command stands last
         for kind, block in blocks:
-            if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
+            if kind == "sh" and all(x.endswith(" --cap") for x in block.splitlines()): [type_in(x) for x in block.splitlines()]      # runs nothing: compared below
+            elif kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
             elif kind == "json" and '"batch"' in block:
                 (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
@@ -56,6 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
             for more, says in ((0, "Result: 1"), (1 << 4000, "Stopped: construction ran out")):
                 d = json.loads((here / "examples/21-colours/input-1.json").read_text(encoding="utf-8")); d["data"][2][0] |= more; d["grant"] = {"W": 56013, "C": 3797}
                 (here / "my-input.json").write_text(json.dumps(d), encoding="utf-8"); said("| 10, 4 | 56013 | 3797 |", type_in("python3 examples/run.py 21-colours --input my-input.json"), says)
+        for name, prices in (("10-pell-least-solution/edition-4", ((None, 5735, 396), ("examples/10-pell-least-solution/d-109.json", 107563, 7678))), ("23-refutation", (("block", 5354, 366),)), ("25-never-negative", (("block", 11884, 1030),))):
+            if page != f"examples/{name[:2]}{page[11:]}" or "How much to allow" not in text[page]: continue      # the caps that the page works out
+            for inp, w, c in prices:
+                if inp == "block": inp = "my-input.json"; (here / inp).write_text(re.search(r"^~~~json\n(.*?)^~~~$", text[page], re.S | re.M)[1], encoding="utf-8")
+                cap = type_in(f"python3 examples/run.py {name} --cap" + (f" --input {inp}" if inp else ""))
+                check(f"at most {w} work and {c} construction" in cap and str(w) in text[page] and str(c) in text[page], page, f"a cap of {w} and {c}", cap)
         if page.endswith("/RUN.md"):
             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")

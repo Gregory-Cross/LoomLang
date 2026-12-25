@@ -28,4 +28,26 @@ python3 examples/run.py 10-pell-least-solution/edition-3-faster
 python3 examples/run.py 10-pell-least-solution/edition-4
 ```
 
+## How much to allow
+
+This is for the program of edition 4 only. The script works it out before the run:
+
+```sh
+python3 examples/run.py 10-pell-least-solution/edition-4 --cap
+```
+
+By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
+
+| | s | w | Work | Construction |
+|---|---|---|---|---|
+| the start, once | B + 1 | the larger of 2B + 2 and the digits of the larger of x and y | 2sw + 10s + 105w + 100q + 195 | 2s + 6w + 42 |
+| each row, with its own M | B | the larger of 2B + 2 and the digits of M | 7sw + 35s + 167w + 172q + 227 | 7s + 18w + 50 |
+| the end, once | the digits of the last M | the larger of 2s + 2, with the s of this line, and the w of the start | 4sw + 20s + 64w + 72q + 79 | 4s + 7w + 19 |
+
+Add the lines up, and 1 work for entering. That much is always enough, and no run pays more.
+
+It holds for right evidence and for wrong, if every row has three numbers. That is [proved](../../reference/lean/E4-shelf/README.md) (`PellCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. If a row has more or fewer than three numbers, nothing is proved about the price.
+
+For d = 2 there is one row, B = 3 and M₁ = 2. The start has the widths 4 and 8, the row 3 and 8, the end 2 and 8, and q = 6 each time. The three lines give 1739, 2868 and 1127 work, with the 1 for entering 5735, and 98, 215 and 83 construction, 396 in all. The run pays 2355 and 140. For d = 109 the cap is 107563 and 7678, about three times what the run pays.
+
 Back to [the shelf](../README.md).

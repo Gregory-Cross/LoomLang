@@ -49,7 +49,13 @@ Programs 16 to 20, and all with a higher number, say on their pages what each an
 
 Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
 
-For 09 and 13 their pages say how much is always enough. For the others, run one on something small first: with larger numbers the prices grow fast.
+For 09, 13, 23, 25 and the program of 10 for edition 4 it is proved how much is always enough. `--cap` works that out for your question, runs nothing, and names the theorem; for the other programs it says that it has none:
+
+```sh
+python3 examples/run.py 23-refutation --cap
+```
+
+For the others, run one on something small first: with larger numbers the prices grow fast.
 
 ## Try your own input
 

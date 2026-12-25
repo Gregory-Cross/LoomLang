@@ -68,6 +68,23 @@ With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-s
 python3 examples/run.py 23-refutation
 ```
 
-**Your own:** copy `input-1.json` to `my-input.json`, change it, and run it in the folder `LoomLang` with `python3 examples/run.py 23-refutation --input my-input.json`. Variables are numbered from 1, conditions from 0. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`.
+**Your own:** copy `input-1.json` to `my-input.json`, change it, and run it in the folder `LoomLang` with `python3 examples/run.py 23-refutation --input my-input.json`. Variables are numbered from 1, conditions from 0. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`; how far at most, the next section says.
+
+## How much to allow
+
+The script works it out before the run:
+
+```sh
+python3 examples/run.py 23-refutation --cap
+```
+
+By hand: *digits* are binary digits. Let there be m conditions, not counting the steps, and s steps. Behind each step stands a list of numbers; let r be the lengths of these lists added up. Let B be the largest of: 2; the highest variable, 7 if x₇ is the last that you use; the digits of m + s; the digits of the greatest number in these lists; the digits of (the length of the longest of these lists + 2). Let p be the digits of 4B + 4. No run pays more than this, and this much is always enough:
+
+- work: (m + 1) · (25B + 20p + 38) + (r + s + 1) · (54B + 48p + 68) + (s + 1) · (17B + 12p + 40) + 9B + 4p + 29
+- construction: (m + 1) · (3B + 6) + (r + s + 1) · (8B + 8) + (s + 1) · (2B + 4) + B + 2
+
+It holds for right steps and for wrong ones, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`RefuteCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, which `run.py` never makes, nothing is proved about the price.
+
+For the small example above m = 4, s = 2 and r = 5, so B = 3 and p = 5: 5354 work and 366 construction. The map pays about a third of its cap. The greatest variable counts most: if you use 1, 2 and 1000, number them 1, 2 and 3.
 
 Back to [the shelf](../README.md).

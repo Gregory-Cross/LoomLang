@@ -33,6 +33,8 @@ The 3 work are for entering `main` and for the two reads. Nothing is taken for a
 
 A loop that never ends stops too, because each call costs work. With a very large allowance you may meet `No answer:` first.
 
+**A proved cap** tells you before the run how much is always enough. A time limit can't do that: if it runs out, you don't know whether one more second would have done, and on another day or computer it may end elsewhere. With a cap you know that your question gets an answer, right evidence or wrong, and the same price everywhere; if you allow that much and the run stops all the same, something is broken. A cap doesn't promise seconds, nor memory, nor how long the record gets: `run.py` may still end with `No answer:` at its own limits. It speaks of the written rules; that the evaluator follows them is tested, not proved. And it says nothing about whether the answer will be yes. For five programs of the shelf `run.py` prints one, for example with `python3 examples/run.py 23-refutation --cap`.
+
 ## No rule fits
 
 [unmatched.json](unmatched.json) calls a definition whose only rule takes `option.1(…)`, and gives it the number 5:
