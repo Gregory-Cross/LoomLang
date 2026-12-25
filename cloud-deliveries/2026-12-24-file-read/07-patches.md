@@ -1,6 +1,6 @@
 # 7. The patches, and one command
 
-PROPOSED, nothing is installed. They go behind step 32 of [`whole-list`](https://github.com/Gregory-Cross/LoomLang/tree/f655847d98547cc25d6f003f7ca8599fc8789b83/cloud-deliveries/2026-12-24-whole-list), whose series they need. **They touch only `reference/lean/E4` and `E4-shelf`.** No page, price, frozen file, example, or file of the owner's nine questions.
+PROPOSED, nothing is installed. They go behind step 32 of [`whole-list`](https://github.com/Gregory-Cross/LoomLang/tree/e2562bc2b876da2b99ac0c9ecbe8cf859327e243/cloud-deliveries/2026-12-24-whole-list), whose series they need. **They touch only `reference/lean/E4` and `E4-shelf`.** No page, price, frozen file, example, or file of the owner's nine questions.
 
 ~~~sh
 python3 -B add.py WHOLE_LIST SOURCE NEW_FOLDER                        # the 32 steps, then these four
@@ -16,6 +16,8 @@ python3 -B add.py --behind CLONE WHOLE_LIST                           # the four
 | 34 | `shelf-from-files` | file-to-program 21 | only places, and the check's last condition joined with the whole list's |
 | 35 | `file-read` | mine | see below |
 | 36 | `two-small-programs` | mine | programs 03 and 06 ([09](09-more.md)) |
+
+Made on the whole list at `e2562bc2`, its last commit, which has its report, and on main at `24500252`. It moved while I worked (one planted fault more in `check.py`); `add.py` said `STOP` before step 34 until I had fitted 34 to 36 anew. Trees: before 33 `a78c457cf4316515b7cdf09acb4f91c97a7aaa7e`, after 36 `f869d27e9b77a1c5e712268fce7ce4912ed21233`, with a yes to all `c0d37ae04be306f5efab6a6431f6b0d34b89e8fe`. The proof folders are the same bytes with and without the owner's answers.
 
 SHA-256, message and tree of each: [plan.json](plan.json).
 
