@@ -39,7 +39,7 @@ def trial(m):
         if len(seen) == MANY: break
     return m[0], m[1], len(seen), seen, crash
 def child(m, pipe):
-    resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30)); pipe.send(trial(m))
+    resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30)); pipe.send(trial(m)); pipe.close()
 def run(ms):
     """each in a process of its own, with 2 GB and 30 seconds. One that is ended so counts as noticed: the changed program hangs"""
     c = get_context("fork"); todo = list(enumerate(ms))[::-1]; live = {}; rows = {}
