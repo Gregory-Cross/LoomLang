@@ -7,8 +7,8 @@ The set in editions/E3/tests is frozen, so these starts stand here. NAME may hav
 
 e3_gaps.json has in `rows` for each start: why it is there, the start, for each observer the exit and the SHA-256 of the evaluator's whole stream, and
 its `sources` beside the evaluator. `writer` and `ev4` are two programs written from the page of edition 4, which keeps these rules; their lines were
-turned back into those of edition 3 where E3-h differs, and gave every byte. `rust` is contrib/evaluator-rust: the end, the result, what was paid and
-the sample. `hand` prices each event from the table of E3-b: the prices, the end and the result. In `records` stand the streams themselves, packed (base64 of xz), but for the
+turned back into those of edition 3 where E3-h differs, and gave every byte. `rust` is contrib/evaluator-rust, written from the pages of
+edition 3: every byte too. `hand` prices each event from the table of E3-b: the prices, the end and the result. In `records` stand the streams themselves, packed (base64 of xz), but for the
 `long` starts, which have only the digest. `own` belongs to a start whose run needs a 65th activation. A compiled program stops itself there
 (CONFORMANCE.md, Controlled stack stops), and `own` has the exit and the digests of the stream that it must write then: the evaluator's one under a
 stop ordered at that call, under the hold and with the cause "stack guard", with the start's own schedule in the lines. Such a run is INCOMPLETE and

@@ -56,7 +56,7 @@ It starts `PROGRAM START.json`, and `PROGRAM --linked-exact START.json` for the 
 | 2 | *(none)* | `SET ERROR`, as above, or the command is wrong. |
 | 3 | `NOT THE WHOLE SET` | The same for the part that you asked for with `--case`. |
 
-[The evaluator in Rust](../evaluator-rust/REPORT.md) and that of the [playground](../../playground/README.md) gave all 140 answers: `python3 -B public.py -- PATH/loom-e3` and, with Node, `python3 -B public.py -- node playground.js`.
+[The evaluator in Rust](../evaluator-rust/REPORT.md) writes the records too, and all 140 are the same: `python3 -B run.py -- PATH/loom-e3`. The [playground](../../playground/README.md) writes none; it gave all 140 answers, with Node: `python3 -B public.py -- node playground.js`.
 
 ## What it catches
 
