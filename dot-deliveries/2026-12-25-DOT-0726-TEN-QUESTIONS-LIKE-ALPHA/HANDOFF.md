@@ -1,0 +1,2 @@
+Lessons: Find a later primary result before proposing a census; distinguish exact adjacent, generalized, and weaker inequalities; table coverage of objects is not coverage of an inequality.
+New ideas: CPC cut-at-y factorization identifies the coupling obstruction; W17's first/last-letter multiplicity argument removes a whole initial strip without code; local/global character-square equality follows from inflation and McKay counting when a normal complement exists.
