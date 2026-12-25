@@ -1,0 +1,3 @@
+Status: PARTIAL; pure generic table equivalence/soundness and actual E4 typed mathematical checker plus finite AST identity passed, conservative price composition paper only, full untyped source theorem not claimed, one native wrong-table stream capped. See final status in REPORT.md.
+Lessons: the generic 203-site checker is smaller than the fixed 394-site version, because modular recurrence and coverage are ordinary loops; exact proof must keep a strict divisor<term condition and distinguish no from non-completion.
+New ideas: use CRT or a bitset cover witness to reduce the expensive full remainder scan; precompute modular transition powers for O(log step) rather than linear stepping. Both are new implementations requiring separate source/price proofs, not adopted.

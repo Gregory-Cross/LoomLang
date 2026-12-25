@@ -1,0 +1,1 @@
+Measure693 same source and four healthy pure mathematical cases. Initial 2GiB/default thread launch failed to create thread before measurement; retry using already approved Lean proof configuration -j1 -s65536, VAS8GiB and 45s cap. No source change. If it fails, timing remains NOT RUN, no further retry. Measure compute-only Bool wall time, not E4 native equivalent observation.

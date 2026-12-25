@@ -1,0 +1,1 @@
+One healthy known-pair ordinary run, frozen start-known-yes.json, predicted truth.1 at specified paper grant. Same independently bound graph as original positive. 2GB stream cap, 90s evaluator timeout, 2GiB VAS, shared slot. No retry if cap/refusal; no raw stream saved.

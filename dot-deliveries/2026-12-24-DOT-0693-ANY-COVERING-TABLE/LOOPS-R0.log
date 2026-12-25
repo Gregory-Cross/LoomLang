@@ -1,0 +1,269 @@
+Loops693.lean:23:3: error: unsolved goals
+case pos
+a b M : Nat
+rs : List CoverFib690.Row
+k : Nat
+ih :
+  k ≤ rs.length →
+    program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat k] = some (boolV (scanRows a b M rs k))
+hk : k + 1 ≤ rs.length
+hlt : k < rs.length
+r : CoverFib690.Row := rs[k]
+hr : rs[k]? = some r
+hK : k ≤ rs.length
+hrec :
+  program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat k] = some (boolV (scanRows a b M rs k))
+hn : k + 1 ≠ 0
+hrow :
+  program.value 1 [Value.nat a, Value.nat b, Value.nat M, Value.nat r.p, Value.nat r.r, Value.nat r.s] =
+    some (boolV (rowB a b M r))
+h : rowB a b M r = true
+⊢ program.value 2 [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs), Value.nat k] =
+    some
+      (if scanRows a b M rs k = true then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+Loops693.lean:24:3: error: unsolved goals
+case neg
+a b M : Nat
+rs : List CoverFib690.Row
+k : Nat
+ih :
+  k ≤ rs.length →
+    program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat k] = some (boolV (scanRows a b M rs k))
+hk : k + 1 ≤ rs.length
+hlt : k < rs.length
+r : CoverFib690.Row := rs[k]
+hr : rs[k]? = some r
+hK : k ≤ rs.length
+hrec :
+  program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat k] = some (boolV (scanRows a b M rs k))
+hn : k + 1 ≠ 0
+hrow :
+  program.value 1 [Value.nat a, Value.nat b, Value.nat M, Value.nat r.p, Value.nat r.r, Value.nat r.s] =
+    some (boolV (rowB a b M r))
+h : ¬rowB a b M r = true
+⊢ ev program.value [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs), Value.nat (k + 1)]
+      (litN "all" "no") =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+Loops693.lean:23:124: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [allBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, primEvent, orderOf,
+    order, truth, Value.empty, rowsV, rowV, getEvent, List.getElem?_map, hr, hrow, hrec, boolV, h, scanRows, yes, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:23:173: warning: This simp argument is unused:
+  hrec
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [allBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, primEvent, orderOf,
+    order, truth, Value.empty, hn, rowsV, rowV, getEvent, List.getElem?_map, hr, hrow, boolV, h, scanRows, yes, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:24:124: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [allBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, primEvent, orderOf,
+    order, truth, Value.empty, rowsV, rowV, getEvent, List.getElem?_map, hr, hrow, boolV, h, scanRows, yes, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:24:190: warning: This simp argument is unused:
+  yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [allBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, primEvent, orderOf,
+    order, truth, Value.empty, hn, rowsV, rowV, getEvent, List.getElem?_map, hr, hrow, boolV, h, scanRows, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:39:3: error: unsolved goals
+case pos
+rs : List CoverFib690.Row
+i k : Nat
+ih : k ≤ rs.length → program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hk : k + 1 ≤ rs.length
+hlt : k < rs.length
+r : CoverFib690.Row := rs[k]
+hr : rs[k]? = some r
+hK : k ≤ rs.length
+hrec : program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hn : k + 1 ≠ 0
+h : i % r.s = r.r
+hlt' : ¬i % r.s < r.r
+⊢ ev program.value [Value.tuple [], Value.tuple (List.map rowV rs), Value.nat i, Value.nat (k + 1)] (litY "has" "yes") =
+    some (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+Loops693.lean:41:3: error: unsolved goals
+case pos
+rs : List CoverFib690.Row
+i k : Nat
+ih : k ≤ rs.length → program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hk : k + 1 ≤ rs.length
+hlt : k < rs.length
+r : CoverFib690.Row := rs[k]
+hr : rs[k]? = some r
+hK : k ≤ rs.length
+hrec : program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hn : k + 1 ≠ 0
+h : ¬i % r.s = r.r
+hlt' : i % r.s < r.r
+⊢ program.value 3 [Value.tuple (List.map rowV rs), Value.nat i, Value.nat k] =
+    some
+      (if hasRest rs i k = true then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+
+case neg
+rs : List CoverFib690.Row
+i k : Nat
+ih : k ≤ rs.length → program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hk : k + 1 ≤ rs.length
+hlt : k < rs.length
+r : CoverFib690.Row := rs[k]
+hr : rs[k]? = some r
+hK : k ≤ rs.length
+hrec : program.value 3 [rowsV rs, Value.nat i, Value.nat k] = some (boolV (hasRest rs i k))
+hn : k + 1 ≠ 0
+h : ¬i % r.s = r.r
+hlt' : ¬i % r.s < r.r
+⊢ program.value 3 [Value.tuple (List.map rowV rs), Value.nat i, Value.nat k] =
+    some
+      (if hasRest rs i k = true then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+Loops693.lean:40:128: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hasBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, rem, primEvent,
+    orderOf, order, truth, Value.empty, rowsV, rowV, getEvent, divmodOf, List.getElem?_map, hr, h, boolV, hlt', hasRest,
+    yes, no, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:40:189: warning: This simp argument is unused:
+  hlt'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hasBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, rem, primEvent,
+    orderOf, order, truth, Value.empty, hn, rowsV, rowV, getEvent, divmodOf, List.getElem?_map, hr, h, boolV, hasRest,
+    yes, no, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:40:206: warning: This simp argument is unused:
+  no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hasBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, rem, primEvent,
+    orderOf, order, truth, Value.empty, hn, rowsV, rowV, getEvent, divmodOf, List.getElem?_map, hr, h, boolV, hlt',
+    hasRest, yes, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:42:138: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hasBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, rem, primEvent,
+    orderOf, order, truth, Value.empty, rowsV, rowV, getEvent, divmodOf, List.getElem?_map, hr, h, hrec, boolV, hlt',
+    hasRest, yes, no, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:42:193: warning: This simp argument is unused:
+  hrec
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hasBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, field, get, minusOne, rem, primEvent,
+    orderOf, order, truth, Value.empty, hn, rowsV, rowV, getEvent, divmodOf, List.getElem?_map, hr, h, boolV, hlt',
+    hasRest, yes, no, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:48:12: error: unsolved goals
+case neg
+rs : List CoverFib690.Row
+L : Nat
+hL : L ≤ rs.length
+k : Nat
+ih : program.value 4 [rowsV rs, Value.nat L, Value.nat k] = some (boolV (cover rs L k))
+hn : k + 1 ≠ 0
+hhas : program.value 3 [rowsV rs, Value.nat k, Value.nat L] = some (boolV (hasRest rs k L))
+h : ¬hasRest rs k L = true
+⊢ ev program.value [rowsV rs, Value.nat L, Value.nat (k + 1)] (litN "cover" "no") =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+Loops693.lean:53:124: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [coverBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, minusOne, primEvent, orderOf, order,
+    truth, Value.empty, hhas, ih, h, boolV, cover, yes, no, Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:61:1: error: unsolved goals
+case pos
+a b M : Nat
+rs : List CoverFib690.Row
+hall :
+  program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat rs.length] =
+    some (boolV (scanRows a b M rs rs.length))
+hcover : program.value 4 [rowsV rs, Value.nat rs.length, Value.nat M] = some (boolV (cover rs rs.length M))
+hM : 0 < M
+hne : M ≠ 0
+h : scanRows a b M rs rs.length = true
+⊢ ((program.value 2 [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs), Value.nat rs.length]).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then program.value 4 [Value.tuple (List.map rowV rs), Value.nat rs.length, Value.nat M]
+          else
+            ev program.value
+              [Value.tuple [], Value.tuple [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs)]]
+              (litN "main" "noAll")
+        else some Value.none
+      | x => some Value.none) =
+    some
+      (if cover rs rs.length M = true then Value.case { name := "truth", count := 2 } 1 (Value.tuple [])
+      else Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+
+case neg
+a b M : Nat
+rs : List CoverFib690.Row
+hall :
+  program.value 2 [Value.nat a, Value.nat b, Value.nat M, rowsV rs, Value.nat rs.length] =
+    some (boolV (scanRows a b M rs rs.length))
+hcover : program.value 4 [rowsV rs, Value.nat rs.length, Value.nat M] = some (boolV (cover rs rs.length M))
+hM : 0 < M
+hne : M ≠ 0
+h : ¬scanRows a b M rs rs.length = true
+⊢ ((program.value 2 [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs), Value.nat rs.length]).bind
+      fun x =>
+      match x with
+      | Value.case c' j v =>
+        if c' = { name := "truth", count := 2 } then
+          if 1 = j then program.value 4 [Value.tuple (List.map rowV rs), Value.nat rs.length, Value.nat M]
+          else
+            ev program.value
+              [Value.tuple [], Value.tuple [Value.nat a, Value.nat b, Value.nat M, Value.tuple (List.map rowV rs)]]
+              (litN "main" "noAll")
+        else some Value.none
+      | x => some Value.none) =
+    some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+Loops693.lean:63:166: warning: This simp argument is unused:
+  hall
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mainBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, inp, get, len, primEvent, orderOf, order,
+    truth, Value.empty, input, rowsV, getEvent, lengthEvent, hM, hne, hcover, h, boolV, generalCheck, yes, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Loops693.lean:63:171: warning: This simp argument is unused:
+  hcover
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mainBody, gate, prim, loc, nat, ev, evs, evArms, evElse, call, inp, get, len, primEvent, orderOf, order,
+    truth, Value.empty, input, rowsV, getEvent, lengthEvent, hM, hne, hall, h, boolV, generalCheck, yes, no,
+    Nat.not_lt_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Cover693.typed_run_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

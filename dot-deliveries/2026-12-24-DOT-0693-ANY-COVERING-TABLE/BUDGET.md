@@ -1,0 +1,20 @@
+# Conservative typed mathematical allowance (paper composition, not a kernel join)
+
+Let L be number of rows, M the proposed common period, B the largest binary width among a,b,M,L and every supplied p,r,s (zero has width1, so B≥1). Let H=B+2 and pwidth=bits(4H+4).
+
+Frozen sufficient pair:
+- E=1024(L+1)(M+1)+1
+- QW=H²+20H+8pwidth+32, QC=2H+4
+- W=E·QW, C=E·QC.
+
+If only B,L are supplied, replace M by 2^B−1, giving E≤1024(L+1)2^B+1. This reflects the deliberately simple finite coverage loop exponential in the digit width of M.
+
+Paper source-count argument: the actual generated graph has 22/53/40/32/19/37 distinct written sites in modRec/row/all/has/cover/main. No same-node repeated-child feature is used here. Each body execution pays at most one event per reached priced occurrence (branch structural visits do not add a paid operation), with ordinary call charged in its caller and entry charged once. Use a loose 256 per body execution. There is one main, at most L+1 all invocations, L row invocations, at most two modular recurrences per row of lengths at most M+1 body invocations each, M+1 cover visits, and M(L+1) has visits. The row guards precede recurrence: if M>0 and s>0 and M mod s=0 then s≤M, and r<s. A typed mathematical rejection executes only a prefix of this bound; no successful evidence premise. Thus body invocations ≤1+(L+1)+L+2L(M+1)+(M+1)+M(L+1)≤4(L+1)(M+1). Multiply by 256, add one entry, yielding E. A simple tighter paper envelope uses 64 sites per body instead of 256, but the frozen runs retain the stated 1024 factor.
+
+Operand widths: in every actual typed modular recurrence the first two supplied operands have width≤B, new second-coordinate residue <p after each step; an old first/second-coordinate operand is at most the max of its originals and p−1. Sums are at most B+1 bits; quotient/remainder no larger than the sum. Countdown and index widths never exceed B+2, including small constants. All gets are inside: the input has exactly four fields, each typed row exactly three, and each array lookup uses k−1 for 0<k≤L. The divmod result is a pair and only index1 is read. No new tuple/case construction except the divmod result; truth cases are read as literals. No wrong-kind/get-outside quote enters the typed path.
+
+Exact tariff references: reference/lean/E4/LoomE4/Price.lean divmodQuote, plus its borrowed E3 price rows in reference/lean/E3/LoomE3/Price.lean (addQuote, subQuote, compareQuote, getEvent, lengthEvent, callQuote, localQuote, literalQuote, entryQuote). On natural operands of widths≤H, pw≤bits(4H+4). Funded division uses B'=b+1≤H+1 and K=a−b+1≤H+1. Therefore K(B'+1)≤(H+1)(H+2); expanding the funded quote gives W≤H²+11H+8pwidth+13≤QW and C≤2H+3≤QC. Short and zero divisor rows are cheaper than the chosen cap. Add/sub W≤5H+4pwidth+3, C≤H+1; compare W≤4H+4pwidth+4, C≤2; get inside W≤H+2,C0; len W≤H+1,C≤H; literal/local/call/entry W1,C0. All fit QW,QC. Multiplying by E is a sufficient two-coordinate paper envelope under the typed source path and reference charging rules.
+
+The proof of exact source value/Returns is separate from the numeric event accounting. Even if individual tariff inequalities check in Lean, this whole event count and the connection to the charged source trace are still a paper proof, not a kernel-established numeric Returns-price theorem. Not a physical RAM/time guarantee and not a claim on untyped inputs.
+
+Optional sharper paper formula, same conservative invocation count but separate the six classes (read/call,add/sub,compare,get,length,divmod). SHARPER-PAPER-BILL.json gives exact static counts per definition, counted independently from the emitted graph and grouped by priced syntax; use row price vector (1,5H+4pwidth+3,4H+4pwidth+4,H+2,H+1,QW) and construction vector (0,H+1,2,0,H,QC). Dot-product per-body vector with each, multiply by the six body-count bounds above, sum and add (1,0). This improves the uniform envelope without changing path premises; it is a paper tightening only, not the grants used for the native runs.
