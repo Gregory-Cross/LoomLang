@@ -9,6 +9,8 @@
 
 **It stands on main `e4a12b5d42c3ba3f624e17a7b81fc308b78a1b55`**, which already held the whole list, the eight patches and the five lines on digests, in its own words; behind-list's 33 is left out. Each of A, B and C goes in alone or with the others, in any order. The tree with all three is `5b61745ffa5f52234dce1105a1cbdddc16573924`. Unknown digests: **0**.
 
+Main got one commit more while I worked, `453d10ca`, in `contrib/evaluator-rust` alone. A, B and C each go in there too with `fit.py`; the checks were not repeated on it but for the digests, with A.
+
 ## Still open
 
 1. **For the owner: B, yes or no; C, yes or no.** They are two questions. The half pages for them are the OWNER.md of behind-list and of text-folder-read. For B the sentence is now the one in [2-READ.md](2-READ.md).
