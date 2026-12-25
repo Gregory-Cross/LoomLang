@@ -2,19 +2,19 @@
 """Do the proofs of this folder hold, and do the theorems say what they said?
 
     python3 -B checks/check.py             the theorem and four short texts
-    python3 -B checks/check.py --texts     also the fourteen other texts, and the audit
+    python3 -B checks/check.py --texts     also the fourteen other texts, the audit, and textcheck4
     python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder; with --texts too
 
 One step after another, on one processor, so that the memory stays small (README.md has time and memory). Needs Lean 4.34.0, and ../E4 and ../E3.
 The steps: the texts are the compiler's (texts.py); no file has the words `sorry`, `axiom` or `native_decide`, and none is left out; the build, without a warning;
-the audit (Audit.lean); Lean's kernel again, from nothing, and the fingerprints (fingerprints.py). Exit 1 if one of them fails."""
+the audit (Audit.lean); the program textcheck4 (tool.py); Lean's kernel again, from nothing, and the fingerprints (fingerprints.py). Exit 1 if one of them fails."""
 import re, shutil, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE / "checks"), str(HERE.parent / "E3/checks")]
-import fingerprints, texts
+import fingerprints, texts, tool
 from build import memory, run               # that of E3: one thread, one processor, and the largest memory
 
 
@@ -53,6 +53,8 @@ def check(place=HERE, more=False, look=True):
     if not step("build", ["lake", "build", "Text"], place)[0]:
         return False
     if more:
+        if not tool.check(place):       # first, since a text that isn't accepted costs Lean's `decide` more than 11 GB below, and seconds here
+            return False
         if not step("build of the other texts", ["lake", "build", "Texts", "LoomE4.Decode"], place)[0]:
             return False
         good, out = step("audit", ["lake", "env", "lean", "checks/Audit.lean"], place)

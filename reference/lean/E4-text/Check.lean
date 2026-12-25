@@ -3,7 +3,7 @@ import Text.Digest
 import LoomE4.Decode
 /-
 `textcheck4 LIST`: each line of LIST names a start document and a C text. Says for each whether `belongs` takes the text for the
-document: its program, and the digest of its record. `textcheck4 --begins LIST`: for offers and texts, whether a run or a report is due (Begins.lean). `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
+document: its program, and the digest of its record; and whether edition 4's own reader admits the document and finds the same program (`objection`). Exit 1 unless all are taken. `textcheck4 --begins LIST`: for offers and texts, whether a run or a report is due (Begins.lean). `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
 out, doubled, or exchanged with the next, and each character replaced by another.
 Compiled Lean, not the kernel: a tool for trials, no part of a proof. The way from the document to the `Source` isn't proved.
 -/
@@ -147,21 +147,54 @@ def writtenOf (doc : String) : Except String Written := do
   let descriptors ← pairs "descriptors" (← (← get "context" context "descriptors").members "descriptors")
   return ⟨entry, defs, declared, pool, admissions, ← word "program", ← word "build", ← word "admission", ← word "admission_map", descriptors⟩
 
-/-- `belongs` in its parts, so that one sees which of them says no. (`accepts` on the program of `sourceOf`, which is compared with `Written.source`.) -/
-def verdict (doc text : String) : String :=
-  match sourceOf doc, writtenOf doc with
-  | .error e, _ | _, .error e => "not of this kind: " ++ e
-  | .ok p, .ok w =>
-    if ¬ (w.source.any fun q => accepts text q == accepts text p) then "THE TWO READERS DIFFER"
-    else if belongs text w then "accepted" else if accepts text p then "another start's digest"
-    else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
-
 /-- The values of the document's pool. -/
 def poolOf (doc : String) : Option (String → Option Value) := (do
   let top ← (← Decode.read doc).members "the document"
   let entries ← (← (← get "the document" top "pool").members "pool").mapM fun (l, e) => return (l, ← entry e)
   let (_, l) ← (entries.forM fun (r, _) => discard (build entries [] r)).run []
   return fun s => l.lookup s : Except String _).toOption
+
+/-- The definitions' numbers in the calls, by `π`. -/
+partial def renumbered (π : Nat → Nat) : Expr → Expr
+  | .call s f es => .call s (π f) (es.map (renumbered π))
+  | .letIn s a b => .letIn s (renumbered π a) (renumbered π b)
+  | .tup s es => .tup s (es.map (renumbered π))
+  | .cas s c j e => .cas s c j (renumbered π e)
+  | .caseOf s e c arms els => .caseOf s (renumbered π e) c (arms.map fun (j, e) => (j, renumbered π e)) (els.map (renumbered π))
+  | .prim s o a b => .prim s o (renumbered π a) (renumbered π b)
+  | .len s t => .len s (renumbered π t)
+  | .get s t i => .get s (renumbered π t) (renumbered π i)
+  | e => e
+
+/-- The same program with its definitions in the order of these names. -/
+def inOrder (names : List String) (P : Program) : Program :=
+  let own := P.defs.map (·.name)
+  let e := renumbered fun f => names.idxOf (own.getD f "")
+  let body : Body → Body := fun | .plain b => .plain (e b) | .ruled rs => .ruled (rs.map fun r => { r with body := e r.body })
+  ⟨P.declared, (names.filterMap fun n => P.defs.find? (·.name == n)).map fun d => { d with body := body d.body }, names.idxOf (own.getD P.entry "")⟩
+
+/-- What the readers of this file don't ask, or nothing: that the language admits the start (its own reader says so, that of `LoomE4/Decode.lean`) and the program p with
+the start's literals (the premise of `start_right`), and that p is the program which that reader finds. -/
+def objection (doc : String) (p : Source) : Option String :=
+  match documentOfBytes doc.toUTF8 with
+  | .error e => some s!"the language refuses the document: {e}"
+  | .ok d => if !d.grounds.isEmpty then some s!"the language gives no run, but a report: {d.grounds}" else match d.start, poolOf doc with
+    | .error e, _ => some s!"the language refuses the start: {e}"
+    | _, none => some "no pool"
+    | .ok s, some pool =>
+      let P := p.program pool
+      if !(P.admitted && P.screened) then some "the language doesn't admit the program"
+      else if s.program.defs.length ≠ P.defs.length || (repr (inOrder (P.defs.map (·.name)) s.program)).pretty ≠ (repr P).pretty then some "ANOTHER PROGRAM THAN EDITION 4'S READER FINDS"
+      else none
+
+/-- `belongs` in its parts, so that one sees which of them says no, and then `objection`. (`accepts` on the program of `sourceOf`, which is compared with `Written.source`.) -/
+def verdict (doc text : String) : String :=
+  match sourceOf doc, writtenOf doc with
+  | .error e, _ | _, .error e => "not of this kind: " ++ e
+  | .ok p, .ok w =>
+    if ¬ (w.source.any fun q => accepts text q == accepts text p) then "THE TWO READERS DIFFER"
+    else if belongs text w then ((w.source.bind (objection doc)).map ("refused: " ++ ·)).getD "accepted" else if accepts text p then "another start's digest"
+    else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
 
 /-- The start in an offer, that is in the document that an image reads: `Start` of Begins.lean, for trials beside the runtime. -/
 def startOf (offer : String) : Except String LoomText4.Start := do
@@ -269,11 +302,12 @@ def main : List String → IO UInt32
     for (text, r) in tasks do IO.println s!"{r.get} {text}"
     return 0
   | [list] => do
-    let mut all := 0
+    let mut (all, lines) := (0, 0)
     for line in ← IO.FS.lines list do
       let [doc, text] := (line.splitOn " ") | IO.eprintln "two files in each line"; return 1
+      lines := lines + 1
       let v := verdict (← IO.FS.readFile doc) (← IO.FS.readFile text)
       IO.println s!"{v} {text}"; if v = "accepted" then all := all + 1
-    IO.println s!"accepted: {all}"
-    return 0
+    IO.println s!"accepted: {all} of {lines}"
+    return if all == lines && 0 < lines then 0 else 1
   | _ => do IO.eprintln "textcheck4 LIST | textcheck4 --machine LIST | textcheck4 --changes DOC TEXT"; return 2
