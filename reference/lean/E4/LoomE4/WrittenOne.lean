@@ -27,9 +27,9 @@ theorem Stands.one {pool r x} (h : Stands pool r x) : ∀ y, Stands pool r y →
     intro y h'; cases h' with
     | number h2 => cases h.one h2; rfl
     | digits h2 | tuple h2 | case h2 => cases h.one h2
-  | digits h hs =>
+  | digits h _ hs =>
     intro y h'; cases h' with
-    | digits h2 hs2 =>
+    | digits h2 _ hs2 =>
       cases h.one h2
       rw [toDigits_inj (by decide) (by decide) (List.reverse_inj.1 (hs.symm.trans hs2))]
     | number h2 => cases h.one h2

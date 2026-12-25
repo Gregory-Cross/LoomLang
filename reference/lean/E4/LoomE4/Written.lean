@@ -4,8 +4,19 @@ What a start document says, in rules that don't mention the reader. Four steps: 
 goes through the document in an order: each rule says "if this stands there, it means that". WrittenRight.lean proves that a start which the reader
 (Decode.lean) hands over is one that the file says by these rules, and that no file says two.
 
-Left out, since no run depends on it: the labels (batch, start, build, …), the selection, `builtin_pool`, and the names that a record gives to values. The
-conditions under which the reader refuses a document aren't here either.
+Left out, since no run depends on it: the labels (batch, start, build, …), the selection, `builtin_pool`, and the names that a record gives to values.
+
+**These rules say what a document means, not whether it is allowed.** They give a start to documents that the page of edition 4 forbids (E4-a, "What the reader takes") or
+that have grounds against them (E3-d). Such a document has no run: the reader refuses it. The rules don't ask
+- of the file: at most 8,000,000 bytes. **Here the reader doesn't ask either**, the evaluator does;
+- of the members: that all are there, and no others, such as `guard_mode` or, beside a root, `rules`; the fixed words of `export`, `scope`, `canonical` and `hash`; that the
+  profile is a known one, and that it has a row for an analysis and for rules;
+- of names: that they aren't empty, have no dot and aren't `entry` where that is forbidden, and that a declared choice has none of the marks;
+- of the pool: that no two labels hold one content, and that what nobody uses is right too;
+- of sites: that each stands at one place, and that each is on a path from a root;
+- of calls: as many arguments as parameters, and at least one. Of the entry: a root and one parameter. Of a rule: one pattern for each parameter;
+- of numbers of cases: that they are below the count, that none is written twice, and that all are covered. Of a planned interruption: that its place is there and has an event;
+- that no choice is declared twice, unless a site or a pattern uses it.
 -/
 namespace LoomE4.Written
 open Decode (J)
@@ -54,7 +65,8 @@ def Has (t : J) (k : String) (v : J) : Prop := ∃ l, t = .obj l ∧ l.lookup k 
 inductive Stands (pool : J) : String → Value → Prop
   | number {r n} (h : Has pool r (.num n)) : Stands pool r (.nat n)
   /-- the binary digits, the lowest first, and how many there are -/
-  | digits {r w s n} (h : Has pool r (.arr [.str "natural", .num w, .str s])) (hs : s.toList = (Nat.toDigits 2 n).reverse) : Stands pool r (.nat n)
+  | digits {r w s n} (h : Has pool r (.arr [.str "natural", .num w, .str s])) (hw : s.toList.length = w)
+      (hs : s.toList = (Nat.toDigits 2 n).reverse) : Stands pool r (.nat n)
   | tuple {r} {part : List (String × Value)} (h : Has pool r (.arr [.str "tuple", .arr (part.map fun p => .str p.1)])) (each : ∀ p ∈ part, Stands pool p.1 p.2) :
       Stands pool r (.tuple (part.map (·.2)))
   | case {r name count j r' x} (h : Has pool r (.arr [.str "case", .str name, .num count, .num j, .str r'])) (hx : Stands pool r' x) :

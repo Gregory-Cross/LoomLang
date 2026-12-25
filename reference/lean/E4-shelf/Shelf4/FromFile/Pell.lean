@@ -13,20 +13,23 @@ open Written Written.Coded BothEditions
 coded_program p10 "../../../examples/10-pell-least-solution/program.json"
 coded_file f10 "starts/10-pell-least-solution.json"
 
-theorem program10 : program p10.program p10.declarations p10.pool false = some LoomE3.Shelf10.shelf.on4 := by kernel
+/-- What the kernel reads out of the shelf's file. It is the same program whether the document asks for the profile of edition 4 (`later`) or for one of edition 3. -/
+theorem program10 : ∀ later, program p10.program p10.declarations p10.pool later = some LoomE3.Shelf10.shelf.on4
+  | false => by kernel
+  | true => by kernel
 
 /-- For every file that carries program 10: if a run of it returns `pell.0(⟨⟩)`, the file's input has d, x and y, and x, y is the least solution for d. -/
-theorem pell_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) (c : Carries t p10.program p10.declarations p10.pool false) {o : Outcome} (h : FileRuns bytes o)
+theorem pell_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p10.program p10.declarations p10.pool later) {o : Outcome} (h : FileRuns bytes o)
     (yes : o.result = .returned (.case ⟨"pell", 3⟩ 0 (.tuple []))) :
     ∃ s d a0 x y rs, FileSays bytes s ∧ lower s.input = LoomE3.Shelf10.inputV d a0 x y rs ∧
       0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := by
-  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c program10 h
+  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program10 later) h
   obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
   obtain ⟨d, a0, x, y, rs, e, _, _, claim⟩ := LoomE3.ShelfPell.everyRun _ hr hy
   exact ⟨s, d, a0, x, y, rs, hs, e, claim⟩
 
 theorem says10 : FileSays f10.bytes ⟨LoomE3.Shelf10.shelf.on4, f10.input, f10.allowance, none⟩ :=
-  file_said (k := f10.tree) (docPool := f10.docPool) program10 (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
+  file_said (k := f10.tree) (docPool := f10.docPool) (program10 false) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
 
 /-- d, x and y at the front of a question. -/
 def front : LoomE3.Value → Nat × Nat × Nat

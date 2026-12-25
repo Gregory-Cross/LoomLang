@@ -26,6 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
          "05-first-rule": ("pick", None),        # the same file for both editions; 05 has no such site: its two rules
          "09-shortest-walk": ("edgesFinite", "s001"), "11-planar-triangle": ("countF", "s001"), "12-irreducible-polynomial": ("mixed", "s1"),
          "14-changing-table": ("zeros", "test")}
+FILES = (*PROGRAMS,)      # of these Shelf4/FromFile speaks
 DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
 SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
 
@@ -62,13 +63,6 @@ def check(place, say=print, write=()):
         return 1
     say(f"build: passed in {time.time() - began:.0f} s")
     starts = sorted((place / "starts").glob("*.json"))
-    with tempfile.TemporaryDirectory() as made:                         # the documents of Shelf4/FromFile are those that the shelf's runner makes
-        for f in starts:
-            code, out = run([sys.executable, "-B", str(place.parents[2] / "examples/run.py"), f.stem, "--prepare", "--records", str(Path(made) / f.stem)], place)
-            if code or (Path(made) / f.stem / f"{f.stem}-input-1.start.json").read_bytes() != f.read_bytes():
-                say(f"starts: examples/run.py makes another document than starts/{f.name} {out[-300:] if code else ''}")
-                return 1
-    say(f"starts: {len(starts)} documents, as examples/run.py makes them")
     code, out = run(["lake", "build", "Shelf4.Network.Pins"], place)      # the statements on 18 once more
     say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
     if code or "warning:" in out:
@@ -76,8 +70,15 @@ def check(place, say=print, write=()):
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out or any(f"file: starts/{f.name} is that of the theorems" not in out for f in starts) or out.count("examples/") < 1 or not starts:
+    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out or any(f"file: starts/{f.name} is that of the theorems" not in out for f in starts) or any(f"program: ../../../examples/{n}/program.json is that of the theorems" not in out for n in FILES) or not starts:
         return 1
+    with tempfile.TemporaryDirectory() as made:                         # the documents of Shelf4/FromFile are those that the shelf's runner makes
+        for f in starts:
+            code, out = run([sys.executable, "-B", str(place.parents[2] / "examples/run.py"), f.stem, "--prepare", "--records", str(Path(made) / f.stem)], place)
+            if code or (Path(made) / f.stem / f"{f.stem}-input-1.start.json").read_bytes() != f.read_bytes():
+                say(f"starts: examples/run.py makes another document than starts/{f.name} {out[-300:] if code else ''}")
+                return 1
+    say(f"starts: {len(starts)} documents, as examples/run.py makes them")
     if sources() != given:
         say("sources: a proof file changed a file while it was built or audited")
         return 1
@@ -90,7 +91,8 @@ def copy(tmp, built):
     skip = shutil.ignore_patterns("__pycache__", *([] if built else [".lake"]))
     for d in (HERE, *(HERE.parent / n for n in ("E3", "E3-shelf", "E4"))):
         shutil.copytree(d, tmp / d.relative_to(ROOT), ignore=skip)
-    for f in [*SHELF, *(f for f in SAME.values() if (ROOT / f).exists())]:
+    shutil.copytree(ROOT / "examples", tmp / "examples", ignore=skip)              # with run.py, which makes the documents of starts/
+    for f in [f for f in SAME.values() if (ROOT / f).exists()]:
         (tmp / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, tmp / f)
     return tmp / HERE.relative_to(ROOT)
@@ -102,7 +104,9 @@ theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k 
     (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
   let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
 """
-FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+FAULTS = [
+    ("a file: the start document of 08 asks about 11", "starts/08-prime-proof-tree.json", ":7,", ":11,"),
+                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
                                                  # a list as old text: other files too, each (file, text, instead)
                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
                                                  # and the pins must object too, when somebody writes the fingerprints anew without reading
@@ -117,7 +121,8 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
 """),
     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
-        ("Shelf4/Older.lean", "returned_back", "returned_back0")], """
+        ("Shelf4/Older.lean", "returned_back", "returned_back0"),
+        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
 theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩

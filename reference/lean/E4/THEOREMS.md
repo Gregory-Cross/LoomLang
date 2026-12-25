@@ -153,7 +153,8 @@ Eight programs are written for edition 4 alone:
     - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
     - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
 
-    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so.
+    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so. It has to refuse many: the rules say what a document
+    means and not whether it is allowed, so they give a start also to documents that the page forbids. The head of `LoomE4/Written.lean` lists what they don't ask.
 
 ## What isn't proved
 

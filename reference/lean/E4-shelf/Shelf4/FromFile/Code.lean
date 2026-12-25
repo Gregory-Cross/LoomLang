@@ -13,19 +13,22 @@ open Written Written.Coded BothEditions
 coded_program p13 "../../../examples/13-code-distance/program.json"
 coded_file f13 "starts/13-code-distance.json"
 
-theorem program13 : program p13.program p13.declarations p13.pool false = some LoomE3.ShelfCode.program.on4 := by kernel
+/-- What the kernel reads out of the shelf's file. It is the same program whether the document asks for the profile of edition 4 (`later`) or for one of edition 3. -/
+theorem program13 : ∀ later, program p13.program p13.declarations p13.pool later = some LoomE3.ShelfCode.program.on4
+  | false => by kernel
+  | true => by kernel
 
 /-- For every file that carries program 13: if a run of it returns `code.0(⟨⟩)`, the file's input has n, G and d, and d is the least distance of the code with the rows G. -/
-theorem code_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) (c : Carries t p13.program p13.declarations p13.pool false) {o : Outcome} (h : FileRuns bytes o)
+theorem code_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p13.program p13.declarations p13.pool later) {o : Outcome} (h : FileRuns bytes o)
     (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) :
     ∃ s n G d w l, FileSays bytes s ∧ lower s.input = LoomE3.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := by
-  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c program13 h
+  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program13 later) h
   obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
   obtain ⟨n, G, d, w, l, e, claim⟩ := LoomE3.ShelfCode.distanceRun _ _ _ _ hr hy
   exact ⟨s, n, G, d, w, l, hs, e, claim⟩
 
 theorem says13 : FileSays f13.bytes ⟨LoomE3.ShelfCode.program.on4, f13.input, f13.allowance, none⟩ :=
-  file_said (k := f13.tree) (docPool := f13.docPool) program13 (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
+  file_said (k := f13.tree) (docPool := f13.docPool) (program13 false) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
 
 def digit : LoomE3.Value → Nat
   | .nat b => b

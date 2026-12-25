@@ -1055,3 +1055,16 @@ run_cmd do
   sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
   sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
   sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
+
+-- The theorems for any file, in full: with every profile that the reader takes, and without a condition on the schedule.
+open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p08.program p08.declarations p08.pool later) (o : Outcome) (h : FileRuns bytes o)
+    (yes : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) : ∃ s n c, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfPrime.question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n := prime_any ht c h yes
+open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p10.program p10.declarations p10.pool later) (o : Outcome) (h : FileRuns bytes o)
+    (yes : o.result = .returned (.case ⟨"pell", 3⟩ 0 (.tuple []))) : ∃ s d a0 x y rs, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.Shelf10.inputV d a0 x y rs ∧
+      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := pell_any ht c h yes
+open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
+    (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
+      (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes

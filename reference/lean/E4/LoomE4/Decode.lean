@@ -11,7 +11,7 @@ borrow "E3/LoomE3/Decode.lean" until skip
   reading "deriving Inhabited, BEq" as "deriving Inhabited"
 
 /-! The comparison of two trees that Lean derives for edition 3 is hidden from its kernel (J contains lists of J): nothing can be proved of it, not even
-that `null` is `null`. So it stands here in full. -/
+that `null` is `null`. So it stands here in full. That the two agree can't be proved for the same reason: checks/Trees.lean tries them on nine million pairs. -/
 
 mutual
 def J.same : J → J → Bool
@@ -212,8 +212,11 @@ def exprIn : Nat → Ctx → DefDoc → List String → J → M Expr
 /-- Each round enters one more site of the definition. -/
 def expr (cx : Ctx) (d : DefDoc) : List String → J → M Expr := exprIn (d.sites.length + 2) cx d
 
+/-- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can. So "has a dot" is asked of that list below, and it
+is the same question. -/
+theorem dot_same (s : String) : s.toList.contains '.' = s.contains '.' := by rw [String.contains_char_eq, List.contains_eq_mem]
+
 namespace Round
--- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can.
 borrow "E3/LoomE3/Decode.lean" from pattern until rule
   reading "x.contains '.'" as "x.toList.contains '.'"
   reading "partial def pattern (" as "@[inline] def pattern (pattern : Ctx → J → M (Pattern × List String)) ("

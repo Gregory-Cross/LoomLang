@@ -208,7 +208,7 @@ theorem findIdx_names {α β : Type} {l : List α} {m : List β} {f : α → Str
 /-! ## The pool -/
 
 theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
-    | .nat n => t = .num n ∨ ∃ w s, t = .arr [.str "natural", .num w, .str s] ∧ s.toList = (Nat.toDigits 2 n).reverse
+    | .nat n => t = .num n ∨ ∃ w s, t = .arr [.str "natural", .num w, .str s] ∧ s.toList.length = w ∧ s.toList = (Nat.toDigits 2 n).reverse
     | .tuple rs => t = .arr [.str "tuple", .arr (rs.map .str)]
     | .case c j r => t = .arr [.str "case", .str c.name, .num c.count, .num j, .str r] := by
   unfold entry at h
@@ -220,7 +220,6 @@ theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
     · cases h
     · rename_i hd
       cases h
-      refine .inr ⟨w, s, rfl, ?_⟩
       have h01 : ∀ c ∈ s.toList, c = '0' ∨ c = '1' := by
         intro c hc
         rcases Classical.em (c = '0' ∨ c = '1') with h | h
@@ -228,6 +227,7 @@ theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
         · refine absurd (.inr (.inr (.inl ?_))) hd
           exact List.any_eq_true.2 ⟨c, hc, by simpa [not_or] using h⟩
       have hw : s.toList.length = w := Classical.byContradiction fun h => hd (.inl h)
+      refine .inr ⟨w, s, rfl, hw, ?_⟩
       have hw0 : w ≠ 0 := fun h => hd (.inr (.inl h))
       have hlast : s.toList.length > 1 → s.toList.getLast? = some '1' := fun h1 =>
         Classical.byContradiction fun h => hd (.inr (.inr (.inr ⟨by omega, h⟩)))
@@ -325,9 +325,9 @@ theorem build_right {pool : Pool} {ts : List (String × J)} (hp : ∀ r e, pool.
         dsimp only at ent
         cases h
         have : Stands (.obj ts) r (.nat k) := by
-          rcases ent with rfl | ⟨w, s, rfl, hd⟩
+          rcases ent with rfl | ⟨w, s, rfl, hw, hd⟩
           · exact .number ht
-          · exact .digits ht hd
+          · exact .digits ht hw hd
         exact ⟨put _ _ hs this, this⟩
       · dsimp only at ent
         replace h := state_ok h; obtain ⟨ys, s1, h1, h⟩ := h
