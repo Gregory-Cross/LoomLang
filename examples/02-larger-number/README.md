@@ -4,7 +4,7 @@ For a number x the answer is the larger of x and 6.
 
 `compare` gives a case of `order`. Only `order.0`, less, takes the branch with the 6; the other branch reads x. The branch that isn't chosen isn't run and costs nothing.
 
-Try 6. The answer is still 6, but the price is another one: comparing two numbers with the same number of binary digits costs more.
+Try 6. The answer is still 6, for 40 work. Of these, 6 are extra, because comparing two numbers costs more if both have the same number of binary digits.
 
 | Input | Ending | Paid |
 |---|---|---|

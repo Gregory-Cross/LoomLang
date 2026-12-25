@@ -98,7 +98,7 @@ Other messages: [what the messages say](MESSAGES.md).
 
 So carry what you have so far as a parameter. Give each value a parameter of its own, too: if `i` and `sum` go together in one tuple, the record of the first loop has 15 million bytes, and the loop costs 43,195 work.
 
-**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. The sum of 4 entries costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. So try 10 entries, then 100, before you choose the grant for 10,000.
+**What a round costs** grows with the binary digits of the numbers in it: here the position, the entry and the sum so far. With entries as small as here, the sum of 4 costs about 100 work for each, of 40 about 145, of 200 about 180, of 2000 about 225. With entries of 40 decimal digits, which are about 130 binary ones, it is about 740 and more. So try 10 entries, then 100, before you choose the grant for 10,000.
 
 **The record** is often longer than the 64 million bytes that the `run` command allows. You then get `No answer`, however large the grant. A line for one step takes some 2,500 bytes in loops like these, so that is after about 25,000 lines, and one round of the loops on this page writes 16 to 21. This command counts the record in place of keeping it:
 

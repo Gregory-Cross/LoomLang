@@ -24,6 +24,8 @@ The browser shows the steps, and under **Alive** how much the run holds at each 
 
 A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
 
+**You have a solution already?** [Check a solution of your own](docs/start/YOUR-OWN.md): for a cheapest walk, one small file and one command.
+
 ## Read on
 
 Nine short pages, in this order:

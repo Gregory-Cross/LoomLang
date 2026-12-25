@@ -120,6 +120,8 @@ Programs to compare with, some of these among them, are on [the shelf](../../exa
 
 You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no texts, input during a run or imports. Negative numbers and fractions aren't built in, but small definitions that you copy compute with them: [ten](NEGATIVE.md), and [nine more](FRACTIONS.md) for fractions.
 
+If your program checks something, mind values of the wrong kind: an operation on them gives none, `option.0(⟨⟩)`, which is no clear no. Hand the answer to a definition by [rules](SHEET.md#choosing) that passes on your yes and turns everything else into no.
+
 If a start is refused, see [what the messages say](MESSAGES.md). [How a run can end](ENDINGS.md) shows each ending with an example. To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
 
 When you want to know that every returned answer is right, [prove your program](PROVE.md).

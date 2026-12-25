@@ -48,6 +48,8 @@ The prices of these programs can't be read off their pages. Run one on something
 
 ## Try your own input
 
+For a cheapest walk, [check a solution of your own](../docs/start/YOUR-OWN.md) goes through it step by step.
+
 Copy an input, for example `examples/01-add-and-budget/input-1.json`, to `my-input.json` in the folder `LoomLang`. Change `data`, or the allowances `W` and `C` under `grant`. Say the ending before you run it:
 
 ```sh

@@ -15,7 +15,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = 'a9ea5c45d351147a524c3088f4557d063c87beec538aa46150218c31ed88965e'
+CAT_SHA = '4d9bd8b5c989e1a6cb1122168fc52d864d5918564395dfd94ba0e19ff39fa990'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -188,6 +188,11 @@ def adapt(kind, data):
                 obj(r, 'prime factors')
                 return nat(r['prime']),linked(vec(r['factors'],lambda a:linked(vec(a))))
             c=linked(vec(e['rows'],rr)); j=2
+        elif q['claim']=='product':
+            obj(e, 'factors')
+            c=mat(e['factors'],integer); j=0
+            require(len(c)==2, 'two factors')
+            c=tuple(linked(tuple(map(signed,a))) for a in c)
         else:
             raise ValueError('unsupported polynomial certificate')
         return (linked(tuple(map(signed,f))),tag('claim',j,c)),f'answer.{j}(⟨⟩)'

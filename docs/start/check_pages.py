@@ -83,6 +83,17 @@ with tempfile.TemporaryDirectory() as tmp:
             said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
         for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
+        if page.endswith("/LONG-LOOPS.md"):   # what an entry costs, small and of 40 digits
+            for many, digits, low, high in ((4, 1, 95, 110), (40, 1, 135, 155), (4, 40, 750, 1000), (40, 40, 750, 1000)):
+                d = json.loads((here / "docs/start/sum-4.json").read_text(encoding="utf-8")); entries = [10 ** (digits - 1) * 7 + i for i in range(4)] if digits > 1 else [0, 1, 2, 3]
+                if digits > 1: d["pool"].update({f"e{i}": v for i, v in enumerate(entries)})
+                d["pool"]["list"] = ["tuple", [(f"e{i % 4}" if digits > 1 else ("zero", "one", "two", "three")[i % 4]) for i in range(many)]]; d["grant"] = {"W": 10 ** 6, "C": 10 ** 5}
+                (here / "my.json").write_text(json.dumps(d), encoding="utf-8"); out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json")
+                each = int(re.search(r"(\d+) work", out)[1]) / many; check(low <= each <= high, page, f"{many} entries of {digits} digits: {low} to {high} work for each", f"{each} {out}")
+        if page.endswith("02-larger-number/README.md"):   # the extra price for equally many digits, by the price list
+            for x, y in ((6, 6), (4, 6), (9, 6)):
+                (here / "my-input.json").write_text('{"data":%d,"grant":{"W":1000,"C":200}}' % x, encoding="utf-8"); mine = type_in("python3 examples/run.py 02-larger-number --input my-input.json")
+                a = x.bit_length(); want = 4 + a + 3 + 4 + 4 * (2 * (a + 3 + 2)).bit_length() + (6 if a == 3 else 0); said("40 work. Of these, 6 are extra", mine, f"{want} work")
         if page.endswith("/PATTERNS.md"):   # its table: each file with two inputs; the first must be the one in the file. And each line of JSON must stand in its file
             seen, paid, folder = {}, {}, here / "docs/start/patterns"
             def pooled(pool, v):   # the name of a value in the pool, put there if it is missing
