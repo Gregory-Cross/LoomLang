@@ -120,10 +120,11 @@ def definition(d,x,defs,vals,prof):
     for s in list(sites): name(s)
     if len(set(ps))!=len(ps) or b'entry' in ps or b'entry' in sites or set(ps)&set(sites): bad('P3')
     seen=set()
-    def go(s,scope,twin=False):
+    def go(s,scope):        # (form, its site, the rest)
+        t=node(s,scope); return (t[0],d+b'.'+s)+t[1:]
+    def node(s,scope):
         s=st(s,'P4')
-        if s not in sites: bad('P6')
-        if s in seen and not twin: bad('P6')
+        if s not in sites or s in seen: bad('P6')
         seen.add(s); e=lst(sites[s],'P4')
         if not e or type(e[0]) is not Str: bad('P4')
         f=bytes(e[0]).decode('latin1')
@@ -135,12 +136,12 @@ def definition(d,x,defs,vals,prof):
             return ('local',hit[0])
         if f=='literal':
             if st(e[1],'P4') not in vals: bad('P4')
-            return ('value',vals[bytes(e[1])])
+            return ('literal',vals[bytes(e[1])])
         if f=='call':
             c=st(e[1],'P9'); a=lst(e[2],'P9')
             if c not in defs or not a or len(a)!=len(lst(rec(defs[c],'parameters sites','P2','root rules')['parameters'],'P2')): bad('P9')
             return ('call',c)+tuple(go(q,scope) for q in a)
-        if f=='let': i=go(e[1],scope); return ('let',s,i,go(e[2],scope+[(d+b'.'+s,('let',s))]))
+        if f=='let': i=go(e[1],scope); return ('let',i,go(e[2],scope+[(d+b'.'+s,('let',s))]))
         if f=='tuple': return ('tuple',)+tuple(go(q,scope) for q in lst(e[1],'P4'))
         if f=='case': return ('case',st(e[1],'P4'),nat(e[2],'P4'),go(e[3],scope))
         if f=='case_of':
@@ -148,7 +149,7 @@ def definition(d,x,defs,vals,prof):
             for i,b in enumerate(lst(e[3],'P4')):
                 lst(b,'P4',2)
                 bs.append((nat(b[0],'P4'),go(b[1],scope+[(d+b'.'+s+b'.b%d'%i,('branch',s,i))])))
-            return ('case_of',s,u,c,tuple(bs),None if e[4] is None else go(e[4],scope))
+            return ('case_of',u,c,tuple(bs),None if e[4] is None else go(e[4],scope))
         if f=='prim':
             op=st(e[1],'P5').decode('latin1'); a=lst(e[2],'P5',2)
             if op not in OPS or prof!=b'a4-pair' and op not in ('add','sub','compare'): bad('P5')
