@@ -20,7 +20,7 @@ For the owner: [OWNER.md](OWNER.md), half a page and one question. How: [INSTALL
 
 1. **The owner's answer.**
 2. **Windows: NOT RUN**, all of it.
-3. **Nobody but me has read patches 02 to 06**, some 200 lines. The two clauses in `Text/Source.lean` are the ones to read.
+3. **Nobody but me has read patches 02 to 06**, some 200 new lines without the list of fingerprints and the lines that go. The two clauses in `Text/Source.lean` are the ones to read.
 4. **I looked for texts like the two, and that is no proof that there are no more.** The suppositions speak of every text that `laid` takes, the author's trials only of texts from the compiler. Looked at: every number and name that a text prints (READ), four sizes in 57 texts (RAN).
 5. A text that isn't accepted costs up to 14 GB if somebody builds `Texts` by hand. `check.py` now asks first. A better tactic is in [later/kernel-says.lean](later/kernel-says.lean), PROPOSED.
 6. That the reader of documents is right is compared, not proved. No theorem says that a good run ends with exit 0.
