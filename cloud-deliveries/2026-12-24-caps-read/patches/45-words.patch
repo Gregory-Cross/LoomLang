@@ -1,0 +1,161 @@
+diff --git a/docs/start/ENDINGS.md b/docs/start/ENDINGS.md
+index b25cf2e776847c2c176a917e2bce2d1e67ce963c..8b0e68384fbacc44bd6a739bfb40b59ed1327596 100644
+--- a/docs/start/ENDINGS.md
++++ b/docs/start/ENDINGS.md
+@@ -33,6 +33,8 @@ The 3 work are for entering `main` and for the two reads. Nothing is taken for a
+ 
+ A loop that never ends stops too, because each call costs work. With a very large allowance you may meet `No answer:` first.
+ 
++**A proved cap** tells you before the run how much is always enough. A time limit can't do that: if it runs out, you don't know whether one more second would have done, and on another day or computer it may end elsewhere. With a cap you know that your question gets an answer, right evidence or wrong, and the same price everywhere; if you allow that much and the run stops all the same, something is broken. A cap doesn't promise seconds, nor memory, nor how long the record gets: `run.py` may still end with `No answer:` at its own limits. It speaks of the written rules; that the evaluator follows them is tested, not proved. And it says nothing about whether the answer will be yes. Five programs of the shelf have one: `python3 examples/run.py 23-refutation --cap` prints it.
++
+ ## No rule fits
+ 
+ [unmatched.json](unmatched.json) calls a definition whose only rule takes `option.1(…)`, and gives it the number 5:
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 335e1d704b52f1494d2a580f35706ad4d2bc3afd..de8baddf94152ba90fea5ca0b3411abccf8be0a5 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -43,7 +43,8 @@ with tempfile.TemporaryDirectory() as tmp:
+         blocks = re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M)
+         if re.match(r"examples/\d", page): blocks.sort(key=lambda b: b[0] != "sh")   # there the command stands last
+         for kind, block in blocks:
+-            if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
++            if kind == "sh" and all(x.endswith(" --cap") for x in block.splitlines()): [type_in(x) for x in block.splitlines()]      # runs nothing: compared below
++            elif kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
+             elif kind == "json" and '"batch"' in block:
+                 (here / "my.json").write_text(block, encoding="utf-8"); said("Result: 6" if page.endswith("LONG-LOOPS.md") else "⟨0,3⟩", type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"))
+             elif re.match(r"(Result|Stopped|No rule fits|Ended):|line  step|\d\d-|\{", block):
+@@ -56,6 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
+             for more, says in ((0, "Result: 1"), (1 << 4000, "Stopped: construction ran out")):
+                 d = json.loads((here / "examples/21-colours/input-1.json").read_text(encoding="utf-8")); d["data"][2][0] |= more; d["grant"] = {"W": 56013, "C": 3797}
+                 (here / "my-input.json").write_text(json.dumps(d), encoding="utf-8"); said("| 10, 4 | 56013 | 3797 |", type_in("python3 examples/run.py 21-colours --input my-input.json"), says)
++        for name, prices in (("10-pell-least-solution/edition-4", ((None, 5735, 396), ("examples/10-pell-least-solution/d-109.json", 107563, 7678))), ("23-refutation", (("block", 5354, 366),)), ("25-never-negative", (("block", 11884, 1030),))):
++            if page != f"examples/{name[:2]}{page[11:]}" or "How much to allow" not in text[page]: continue      # the caps that the page works out
++            for inp, w, c in prices:
++                if inp == "block": inp = "my-input.json"; (here / inp).write_text(re.search(r"^~~~json\n(.*?)^~~~$", text[page], re.S | re.M)[1], encoding="utf-8")
++                cap = type_in(f"python3 examples/run.py {name} --cap" + (f" --input {inp}" if inp else ""))
++                check(f"at most {w} work and {c} construction" in cap and str(w) in text[page] and str(c) in text[page], page, f"a cap of {w} and {c}", cap)
+         if page.endswith("/RUN.md"):
+             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
+             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
+diff --git a/examples/10-pell-least-solution/README.md b/examples/10-pell-least-solution/README.md
+index d84bdb6531291ba1bae8dd9f5e55d228d69f50ce..4814c828c8e5a1951d5eae188804ad9f0885a931 100644
+--- a/examples/10-pell-least-solution/README.md
++++ b/examples/10-pell-least-solution/README.md
+@@ -28,4 +28,26 @@ python3 examples/run.py 10-pell-least-solution/edition-3-faster
+ python3 examples/run.py 10-pell-least-solution/edition-4
+ ```
+ 
++## How much to allow
++
++This is for the program of edition 4 only. The script works it out before the run:
++
++```sh
++python3 examples/run.py 10-pell-least-solution/edition-4 --cap
++```
++
++By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
++
++| | s | w | Work | Construction |
++|---|---|---|---|---|
++| the start, once | B + 1 | the larger of 2B + 2 and the digits of the larger of x and y | 2sw + 10s + 105w + 100q + 195 | 2s + 6w + 42 |
++| each row, with its own M | B | the larger of 2B + 2 and the digits of M | 7sw + 35s + 167w + 172q + 227 | 7s + 18w + 50 |
++| the end, once | the digits of the last M | the larger of 2s + 2, with the s of this line, and the w of the start | 4sw + 20s + 64w + 72q + 79 | 4s + 7w + 19 |
++
++Add the lines up, and 1 work for entering. That much is always enough, and no run pays more.
++
++It holds for right evidence and for wrong, if every row has three numbers. That is [proved](../../reference/lean/E4-shelf/README.md) (`PellCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. If a row has more or fewer than three numbers, nothing is proved about the price.
++
++For d = 2 there is one row, B = 3 and M₁ = 2. The start has the widths 4 and 8, the row 3 and 8, the end 2 and 8, and q = 6 each time. The three lines give 1739, 2868 and 1127 work, with the 1 for entering 5735, and 98, 215 and 83 construction, 396 in all. The run pays 2355 and 140. For d = 109 the cap is 107563 and 7678, about three times what the run pays.
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/23-refutation/README.md b/examples/23-refutation/README.md
+index b7aed0e75af6f7622f9d43f3d377ad46abf2a49c..b3e686c2f1159d79cc9e4fd1bc35d2a70c51863a 100644
+--- a/examples/23-refutation/README.md
++++ b/examples/23-refutation/README.md
+@@ -68,6 +68,23 @@ With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-s
+ python3 examples/run.py 23-refutation
+ ```
+ 
+-**Your own:** copy `input-1.json` to `my-input.json`, change it, and run it in the folder `LoomLang` with `python3 examples/run.py 23-refutation --input my-input.json`. Variables are numbered from 1, conditions from 0. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`.
++**Your own:** copy `input-1.json` to `my-input.json`, change it, and run it in the folder `LoomLang` with `python3 examples/run.py 23-refutation --input my-input.json`. Variables are numbered from 1, conditions from 0. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`; how far at most, the next section says.
++
++## How much to allow
++
++The script works it out before the run:
++
++```sh
++python3 examples/run.py 23-refutation --cap
++```
++
++By hand: *digits* are binary digits. Let there be m conditions, not counting the steps, and s steps. Behind each step stands a list of numbers; let r be the lengths of these lists added up. Let B be the largest of: 2; the highest variable, 7 if x₇ is the last that you use; the digits of m + s; the digits of the greatest number in a list; the digits of (the length of the longest list + 2). Let p be the digits of 4B + 4. No run pays more than this, and this much is always enough:
++
++- work: (m + 1) · (25B + 20p + 38) + (r + s + 1) · (54B + 48p + 68) + (s + 1) · (17B + 12p + 40) + 9B + 4p + 29
++- construction: (m + 1) · (3B + 6) + (r + s + 1) · (8B + 8) + (s + 1) · (2B + 4) + B + 2
++
++It holds for right steps and for wrong ones, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`RefuteCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, which `run.py` never makes, nothing is proved about the price.
++
++For the small example above m = 4, s = 2 and r = 5, so B = 3 and p = 5: 5354 work and 366 construction. The map pays about a third of its cap. The greatest variable counts most: if you use 1, 2 and 1000, number them 1, 2 and 3.
+ 
+ Back to [the shelf](../README.md).
+diff --git a/examples/25-never-negative/README.md b/examples/25-never-negative/README.md
+index 5dc8b98d80a3fefa2d294544f87390237eca4cab..46e95f00def25874fd6a5e6660d702b4bb5322e0 100644
+--- a/examples/25-never-negative/README.md
++++ b/examples/25-never-negative/README.md
+@@ -60,6 +60,36 @@ Is x² + x + 1 ever negative? No: it is (x + ½)² + ¾. The program takes whole
+ 
+ and run `python3 examples/run.py 25-never-negative --input my-input.json`. The answer is `1`. Don't round: with 0.33 for ⅓ the two sides aren't the same.
+ 
+-`grant` is the allowance, *W* for work and *C* for construction, the two things that a run pays with. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`. The price grows with the number of terms, and much faster with the number of variables: in degree 2, five variables take a second and seven between 3 and 20.
++`grant` is the allowance, *W* for work and *C* for construction, the two things that a run pays with. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`; how far at most, the next section says. The price grows with the number of terms, and much faster with the number of variables: in degree 2, five variables take a second and seven between 3 and 20.
++
++## How much to allow
++
++The script works it out before the run:
++
++```sh
++python3 examples/run.py 25-never-negative --cap
++```
++
++By hand it takes a few minutes. *Digits* are binary digits, and 0 has one; signs are left off everywhere.
++
++1. Let g be the larger of two numbers: the greatest exponent inside a square, as written, and half the greatest exponent in the polynomial, rounded up. Then h = g + 1 and t = 2h − 1. Let n be the number of variables.
++2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z.
++3. E = z · (tⁿ − 1), and S is half of E, rounded down.
++4. Let N be the digits of the largest of: 4, 2h, z, E, tⁿ − 1, n, Z, size² for each square, each weight, the number of squares, and the number of terms in the polynomial and in each square.
++5. For a number R, let U(R) = 2^k − 1, where k is the digits of R, let F(R) = 3N + 2k + 2U(R) + 4 · (the digits of 2(N + U(R) + 2)), and let q(R) be the digits of 4R + 4. Write a = N + S and e = N + E.
++
++| | Work | Construction |
++|---|---|---|
++| each exponent written, in the polynomial and in the squares, zeros too | N² + 29N + 24q(N) + 31 | 3N + 4 |
++| each term of the polynomial | N² + 44N + 32q(N) + 77 + 2F(E) + 10e + 8q(e) | 6N + 4e + 6 |
++| each term of a square | N² + 44N + 32q(N) + 77 + 2F(S) + 10a + 8q(a) | 6N + 4a + 6 |
++| each square | 2N² + 66N + 40q(N) + 112 + 3a² + 33a + 24q(a) + 2Ne + 30e + 32q(e) | 6N + 9e + 12 |
++| once | 7e + 4q(e) + 47N + 32q(N) + 104 | 6N + 16 |
++
++Add the lines up, each as often as it says. No run pays more, and this much is always enough.
++
++It holds for right sums and for wrong ones, also with a weight below 0, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`SquaresCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, or with smaller bounds for exponents and coefficients than those that `run.py` adds, nothing is proved about the price.
++
++For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program multiplies three times two numbers of about a digits. And a grows with tⁿ: one variable more makes it t times as long.
+ 
+ Back to [the shelf](../README.md).
+diff --git a/examples/README.md b/examples/README.md
+index 3eed0ea247d1baecac3aa4713f9a7b893fe9a746..1b767345ae87f5efee603f003cdaf41de64618ac 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -44,7 +44,13 @@ Programs 16 to 20, and all with a higher number, say on their pages what each an
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+-For 09 and 13 their pages say how much is always enough. For the others, run one on something small first: with larger numbers the prices grow fast.
++For 09, 13, 23, 25 and the program of 10 for edition 4 it is proved how much is always enough. `--cap` works that out for your question, runs nothing, and names the theorem; for the other programs it says that it has none:
++
++```sh
++python3 examples/run.py 23-refutation --cap
++```
++
++For the others, run one on something small first: with larger numbers the prices grow fast.
+ 
+ ## Try your own input
+ 

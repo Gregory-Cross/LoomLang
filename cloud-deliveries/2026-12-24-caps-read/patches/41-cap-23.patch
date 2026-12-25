@@ -1,0 +1,1105 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 8dd143207b4133c069f0ddfb2be0648fbf09cfc3..1dd715048244cf7379b5dc45e51e5aa0bde1e108 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -43,7 +43,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
+ | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
+-| 23 | `refutationRun`, `accepted` | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean) |
++| 23 | `refutationRun`, `accepted`; `capped`, how much is always enough | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean), [Cap/Whole.lean](Shelf4/Refute/Cap/Whole.lean) |
+ | 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
+ | 25 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
+ | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
+@@ -137,6 +137,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
+ 
+ - If a run returns 1, then the input has this form, and no choice makes all m clauses hold (`Refute.refutationRun`). This holds for every input, allowance and schedule; about the steps nothing is assumed.
+ - If the steps are right, the program returns 1 at some price, without a schedule (`accepted`; `Right` in `Shelf4/Refute/Proved.lean` says what right steps are). The edition lets every input of this form in (`enters`).
++- *A cap.* `RefuteCap.cap` is a formula in the numbers of clauses, steps and references and in the digits of the largest number ([on the program's page](../../../examples/23-refutation/README.md#how-much-to-allow)). For every input of this form, its steps right or not, no run without a schedule pays more, whatever its allowance; and with that much or more every run returns, and always the same value (`RefuteCap.capped`). For inputs of another form nothing is proved about the price.
+ 
+ **Program 24.** The input is ⟨n, rows, signs, evidence⟩: m rows, each a tuple of n whole numbers and a right side, and for each row its sign, ≤, < or =. *Solution* means: n fractions with which every row holds.
+ 
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index 3abca4f2a6862a194459da1e215169c699e02948..e37bf89f0287a9d00de88da930ee832735a52f51 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -15,6 +15,7 @@ import Shelf4.Colours.Proved
+ import Shelf4.Colours.Allowance
+ import Shelf4.Circuits.Answered
+ import Shelf4.Refute.Proved
++import Shelf4.Refute.Cap.Whole
+ import Shelf4.Squares.Proved
+ import Shelf4.Signed.Example
+ import Shelf4.Inequalities.Exists
+diff --git a/reference/lean/E4-shelf/Shelf4/Cap/Body.lean b/reference/lean/E4-shelf/Shelf4/Cap/Body.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..73d2983f202c9a4be519d3bce0fa46393c4879a1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cap/Body.lean
+@@ -0,0 +1,218 @@
++import LoomE4.Rules
++namespace LoomE4.ExactBody
++set_option linter.unusedVariables false
++open Classical
++noncomputable section
++abbrev Oracle:=Nat→List Value→Option (Value×Pair)
++def Call (P:Program)(f:Nat)(vs:List Value)(v:Value)(q:Pair):Prop:=
++ (∃ d e, P.defs[f]?=some d ∧ d.body=.plain e ∧ Computes P vs e v q) ∨
++ (∃ d rs bs e, P.defs[f]?=some d ∧ d.body=.ruled rs ∧ firstMatch rs vs=some (bs,e) ∧ Computes P bs e v q)
++def OracleOK (P:Program)(o:Oracle):Prop:=∀ f vs v q,o f vs=some (v,q)→Call P f vs v q
++mutual
++def eval (o:Oracle)(env:List Value):Nat→Expr→Option (Value×Pair)
++ | 0,_=>none
++ | k+1,.loc _ i => (env[i]?).map fun v=>(v,localQuote.price)
++ | k+1,.lit _ v => some (v,literalQuote.price)
++ | k+1,.letIn _ a b => do
++   let (v,p)←eval o env k a
++   let (w,q)←eval o (v::env) k b
++   pure (w,p+q)
++ | k+1,.prim _ op a b=>do
++   let (v,p)←eval o env k a
++   let (w,q)←eval o env k b
++   let (r,u):=primEvent op v w
++   pure (u,p+q+r.price)
++ | k+1,.get _ a b=>do
++   let (v,p)←eval o env k a
++   let (w,q)←eval o env k b
++   let (r,u):=getEvent v w
++   pure (u,p+q+r.price)
++ | k+1,.len _ a=>do
++   let (v,p)←eval o env k a
++   let (r,u):=lengthEvent v
++   pure (u,p+r.price)
++ | k+1,.cas _ c j a=>do
++   let (v,p)←eval o env k a
++   pure (.case c j v,p+(caseQuote v).price)
++ | k+1,.tup _ es=>do
++   let (vs,p)←args o env k es
++   pure (.tuple vs,p+(tupleQuote vs).price)
++ | k+1,.call _ f es=>do
++   let (vs,p)←args o env k es
++   let (v,q)←o f vs
++   pure (v,p+callQuote.price+q)
++ | k+1,.caseOf _ a c arms els=>do
++   let (v,p)←eval o env k a
++   match ← analyse env c arms els v with
++   | .ret w=>pure (w,p)
++   | .eval env' b=>do let (w,q)←eval o env' k b;pure (w,p+q)
++   | _=>none
++def args (o:Oracle)(env:List Value):Nat→List Expr→Option (List Value×Pair)
++ | 0,_=>none
++ | _+1,[]=>some ([],⟨0,0⟩)
++ | k+1,e::es=>do
++   let (v,p)←eval o env k e
++   let (vs,q)←args o env k es
++   pure (v::vs,p+q)
++end
++
++private theorem ret_none {env c arms els x y}(hh:analyse env c arms els x=some (.ret y)):y=Value.none:=by
++ cases x with
++ | nat a=>simpa [analyse] using hh.symm
++ | tuple vs=>simpa [analyse] using hh.symm
++ | case c' j v=>
++   by_cases h:c'=c
++   · simp [analyse,h] at hh
++     split at hh <;> simp at hh
++   · simpa [analyse,h] using hh.symm
++
++set_option maxHeartbeats 20000000
++set_option maxRecDepth 30000
++mutual
++theorem eval_sound {P:Program}{o:Oracle}(ho:OracleOK P o)(env:List Value)(fuel:Nat)(e:Expr)(v:Value)(p:Pair)
++ (h:eval o env fuel e=some (v,p)):Computes P env e v p := by
++ cases fuel with
++ | zero => simp [eval] at h
++ | succ k =>
++   cases e with
++   | loc s i =>
++      cases hh:env[i]? with
++      | none=>simp [eval,hh] at h
++      | some w=>simp [eval,hh] at h;rcases h with ⟨rfl,rfl⟩;exact computes_loc hh
++   | lit s w=>simp [eval] at h;rcases h with ⟨rfl,rfl⟩;exact computes_lit
++   | letIn s a b =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        cases hb:eval o (x::env) k b with
++        | none=>simp [eval,ha,hb] at h
++        | some z =>
++          rcases z with ⟨y,r⟩
++          simp [eval,ha,hb] at h;rcases h with ⟨rfl,rfl⟩
++          exact computes_let (eval_sound ho env k a x q ha) (eval_sound ho (x::env) k b y r hb)
++   | prim s op a b =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        cases hb:eval o env k b with
++        | none=>simp [eval,ha,hb] at h
++        | some z =>
++          rcases z with ⟨y,r⟩
++          simp [eval,ha,hb] at h;rcases h with ⟨rfl,rfl⟩
++          exact computes_prim (eval_sound ho env k a x q ha) (eval_sound ho env k b y r hb)
++   | get s a b =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        cases hb:eval o env k b with
++        | none=>simp [eval,ha,hb] at h
++        | some z =>
++          rcases z with ⟨y,r⟩
++          simp [eval,ha,hb] at h;rcases h with ⟨rfl,rfl⟩
++          exact computes_get (eval_sound ho env k a x q ha) (eval_sound ho env k b y r hb)
++   | len s a =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        simp [eval,ha] at h;rcases h with ⟨rfl,rfl⟩
++        exact computes_len (eval_sound ho env k a x q ha)
++   | cas s c j a =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        simp [eval,ha] at h;rcases h with ⟨rfl,rfl⟩
++        exact computes_cas (eval_sound ho env k a x q ha)
++   | tup s es =>
++      cases ha:args o env k es with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨xs,q⟩
++        simp [eval,ha] at h;rcases h with ⟨rfl,rfl⟩
++        exact computes_tup (args_sound ho env k es xs q ha)
++   | call s f es =>
++      cases ha:args o env k es with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨xs,q⟩
++        cases hc:o f xs with
++        | none=>simp [eval,ha,hc] at h
++        | some z =>
++          rcases z with ⟨w,r⟩
++          simp [eval,ha,hc] at h;rcases h with ⟨rfl,rfl⟩
++          rcases ho f xs w r hc with ⟨d,b,hd,he,hb⟩ | ⟨d,rs,bs,b,hd,he,hm,hb⟩
++          · exact computes_call (args_sound ho env k es xs q ha) hd he hb
++          · exact computes_call_ruled (args_sound ho env k es xs q ha) hd he hm hb
++   | caseOf s a c arms els =>
++      cases ha:eval o env k a with
++      | none=>simp [eval,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        have hc:=eval_sound ho env k a x q ha
++        cases hb:analyse env c arms els x with
++        | none=>simp [eval,ha,hb] at h
++        | some ctrl =>
++          cases ctrl with
++          | ret y =>
++            simp [eval,ha,hb] at h;rcases h with ⟨rfl,rfl⟩
++            have hn:=ret_none hb
++            subst y
++            exact computes_caseOf_outside hc hb
++          | eval env' b =>
++            cases ht:eval o env' k b with
++            | none=>simp [eval,ha,hb,ht] at h
++            | some z =>
++              rcases z with ⟨y,r⟩
++              simp [eval,ha,hb,ht] at h;rcases h with ⟨rfl,rfl⟩
++              exact computes_caseOf hc hb (eval_sound ho env' k b y r ht)
++          | enter _=>simp [eval,ha,hb] at h
++          | obtain _ _ _ _ _=>simp [eval,ha,hb] at h
++          | transfer _ _=>simp [eval,ha,hb] at h
++termination_by fuel
++theorem args_sound {P:Program}{o:Oracle}(ho:OracleOK P o)(env:List Value)(fuel:Nat)(es:List Expr)(vs:List Value)(p:Pair)
++ (h:args o env fuel es=some (vs,p)):Obtains P env es vs p:=by
++ cases fuel with
++ | zero=>simp [args] at h
++ | succ k =>
++   cases es with
++   | nil=>simp [args] at h;rcases h with ⟨rfl,rfl⟩;exact obtains_nil
++   | cons a as =>
++      cases ha:eval o env k a with
++      | none=>simp [args,ha] at h
++      | some z =>
++        rcases z with ⟨x,q⟩
++        cases hb:args o env k as with
++        | none=>simp [args,ha,hb] at h
++        | some z =>
++          rcases z with ⟨xs,r⟩
++          simp [args,ha,hb] at h;rcases h with ⟨rfl,rfl⟩
++          exact obtains_cons (eval_sound ho env k a x q ha) (args_sound ho env k as xs r hb)
++termination_by fuel
++end
++
++def NoCalls : Oracle := fun _ _=>none
++theorem noCalls_ok {P:Program}:OracleOK P NoCalls:=by intro f vs v q h;simp [NoCalls] at h
++
++def extendO (o:Oracle)(f:Nat)(vs:List Value)(v:Value)(p:Pair):Oracle:=
++ fun g ws=>if g=f ∧ ws=vs then some (v,p) else o g ws
++theorem extendO_hit (o:Oracle)(f:Nat)(vs:List Value)(v:Value)(p:Pair):
++ extendO o f vs v p f vs=some (v,p):=by simp [extendO]
++theorem extendO_miss (o:Oracle)(f g:Nat)(vs ws:List Value)(v:Value)(p:Pair)(h:g≠f):
++ extendO o f vs v p g ws=o g ws:=by simp [extendO,h]
++theorem extendO_ok {P:Program}{o:Oracle}{f:Nat}{vs:List Value}{v:Value}{p:Pair}
++ (ho:OracleOK P o)(hc:Call P f vs v p):OracleOK P (extendO o f vs v p):=by
++ intro g ws w q h
++ unfold extendO at h
++ split at h
++ · rename_i he
++   obtain ⟨rfl,rfl⟩:=he
++   simp at h
++   obtain ⟨rfl,rfl⟩:=h
++   exact hc
++ · exact ho g ws w q h
++end
++end LoomE4.ExactBody
+diff --git a/reference/lean/E4-shelf/Shelf4/Cap/Runs.lean b/reference/lean/E4-shelf/Shelf4/Cap/Runs.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..56cb3d7910c0691cc70011f83bea2b1d9e6e029a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cap/Runs.lean
+@@ -0,0 +1,38 @@
++import LoomE4.Rules
++/-
++A cap for a price, and what follows from it for runs that nobody interrupts.
++-/
++namespace LoomE4.Caps
++
++/-- `c` caps the price of the program on x: no run pays more, whatever its allowance; and from c on every run returns, always the same value. -/
++def Capped (P : Program) (x : Value) (c : Pair) : Prop :=
++  (∀ k o, Runs P none x k o → total o.trace ≤ c) ∧ ∃ v, ∀ k, c ≤ k → (∃ o, Runs P none x k o) ∧ ∀ o, Runs P none x k o → o.result = .returned v
++
++theorem capped_of_returns {P : Program} {x v : Value} {p c : Pair} (hr : Returns P x v p) (hc : p ≤ c) : Capped P x c := by
++  refine ⟨fun k o ho => ?_, v, fun k hk => ?_⟩
++  · obtain ⟨o', _, hu, hyes, hno⟩ := hr k
++    cases hu o ho
++    by_cases hk : p ≤ k
++    · rw [(hyes hk).2.1]; exact hc
++    · obtain ⟨r, he, _⟩ := hno hk
++      have hb := (refused_below_price ho he hr.price).1
++      exact ⟨Nat.le_trans hb.1 hc.1, Nat.le_trans hb.2 hc.2⟩
++  · obtain ⟨o', ho', hu, hyes, _⟩ := hr k
++    have h := (hyes ⟨Nat.le_trans hc.1 hk.1, Nat.le_trans hc.2 hk.2⟩).1
++    exact ⟨⟨o', ho'⟩, fun o ho => by cases hu o ho; exact h⟩
++
++/-- The largest of some numbers, 0 if there are none. -/
++def maxOf (l : List Nat) : Nat := l.foldr max 0
++theorem le_maxOf {l : List Nat} {x : Nat} (h : x ∈ l) : x ≤ maxOf l := by
++  induction l with
++  | nil => cases h
++  | cons a l ih =>
++    simp only [maxOf, List.foldr_cons]
++    rcases List.mem_cons.1 h with rfl | h
++    · exact Nat.le_max_left _ _
++    · exact Nat.le_trans (ih h) (Nat.le_max_right _ _)
++theorem maxOf_le {l : List Nat} {b : Nat} (h : ∀ x ∈ l, x ≤ b) : maxOf l ≤ b := by
++  induction l with
++  | nil => exact Nat.zero_le _
++  | cons a l ih => exact Nat.max_le.2 ⟨h a (by simp), ih fun x hx => h x (by simp [hx])⟩
++end LoomE4.Caps
+diff --git a/reference/lean/E4-shelf/Shelf4/Cap/Tariff.lean b/reference/lean/E4-shelf/Shelf4/Cap/Tariff.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa20771fa2c42fb91f1f927e39ade616ed85bb51
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Cap/Tariff.lean
+@@ -0,0 +1,75 @@
++import LoomE4.Rules
++import LoomE4.Width
++namespace LoomE4.Caps
++set_option linter.unusedVariables false
++def scale (n:Nat)(p:Pair):Pair:=⟨n*p.W,n*p.C⟩
++def qAdd (B:Nat):Pair:=⟨5*B+4*bits (4*B+4)+3,B⟩
++def qSub (B:Nat):Pair:=⟨5*B+4*bits (4*B+4)+2,B⟩
++def qCmp (B:Nat):Pair:=⟨4*B+4*bits (4*B+4)+4,2⟩
++def qBit (B:Nat):Pair:=⟨4*B+4*bits (4*B+4)+1,B⟩
++def qGet (B:Nat):Pair:=⟨B+2,0⟩
++def qLen (B:Nat):Pair:=⟨B+1,B⟩
++def qTuple (B:Nat):Pair:=⟨B+2,2⟩
++def clauseBill (B:Nat):Pair:=⟨38+25*B+20*bits (4*B+4),3*B+6⟩
++def followBill (B:Nat):Pair:=⟨68+54*B+48*bits (4*B+4),8*B+8⟩
++def stepsBill (B:Nat):Pair:=⟨25+7*B+4*bits (4*B+4),B⟩
++def nextBill (B:Nat):Pair:=⟨15+10*B+8*bits (4*B+4),B+4⟩
++def frontBill (B:Nat):Pair:=⟨29+9*B+4*bits (4*B+4),B+2⟩
++def wholeCap (B m s h:Nat):Pair:=
++ scale (m+1) (clauseBill B)+scale (h+s+1) (followBill B)+scale (s+1) (stepsBill B+nextBill B)+frontBill B
++
++theorem pbound {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):pw (bits x) (bits y)≤bits (4*B+4):=bits_mono (by omega)
++theorem add_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B)(hz:bits (x+y)≤B):
++ (addQuote x y).price≤qAdd B:=by
++ have hp:=pbound hx hy
++ have hm:max (bits x) (bits y)≤B:=by omega
++ simp [addQuote,Quote.price,qAdd,Pair.le_def];omega
++theorem sub_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (subQuote x y).price≤qSub B:=by
++ have hp:=pbound hx hy
++ have hm:max (bits x) (bits y)≤B:=by omega
++ have hz:=bits_mono (Nat.sub_le x y)
++ simp [subQuote,Quote.price,qSub,Pair.le_def];omega
++theorem cmp_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (compareQuote x y).price≤qCmp B:=by
++ have hp:=pbound hx hy
++ have hm:max (bits x) (bits y)≤B:=by omega
++ simp only [compareQuote]
++ split <;> simp [Quote.known,Quote.price,qCmp,Pair.le_def] <;> omega
++theorem and_width {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):bits (x&&&y)≤B:=by
++ have hh:bits (x&&&y)≤min (bits x) (bits y):=(and_range x y).2
++ omega
++theorem or_width_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):bits (x|||y)≤B:=by rw [or_width];omega
++theorem xor_width_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):bits (x^^^y)≤B:=by
++ have ht:bits (x^^^y)≤xorHi (bits x) (bits y):=(xor_range x y).2
++ have hpos:=bits_pos x
++ unfold xorHi at ht
++ split at ht <;> omega
++theorem and_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (andQuote x y).price≤qBit B:=by
++ have hp:=pbound hx hy
++ have hw:=and_width hx hy
++ simp [andQuote,Quote.price,qBit,Pair.le_def,bitSteps];omega
++theorem or_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (orQuote x y).price≤qBit B:=by
++ have hp:=pbound hx hy
++ have hw:=or_width_cap hx hy
++ simp [orQuote,Quote.price,qBit,Pair.le_def,bitSteps];omega
++theorem xor_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
++ (xorQuote x y).price≤qBit B:=by
++ have hp:=pbound hx hy
++ have hw:=xor_width_cap hx hy
++ simp [xorQuote,Quote.price,qBit,Pair.le_def,bitSteps];omega
++def pickPrice (i:Nat):Pair:=⟨2+bits i,0⟩
++def lenPrice (n:Nat):Pair:=⟨1+bits n,bits n⟩
++def formPrice (i:Nat):Pair:=⟨bits i+2,2⟩
++theorem pick_cap {B i:Nat}(hi:bits i≤B):pickPrice i≤qGet B:=by simp [pickPrice,qGet,Pair.le_def];omega
++theorem len_cap {B i:Nat}(hi:bits i≤B):lenPrice i≤qLen B:=by simp [lenPrice,qLen,Pair.le_def];omega
++theorem form_cap {B i:Nat}(hi:bits i≤B):formPrice i≤qTuple B:=by simp [formPrice,qTuple,Pair.le_def];omega
++theorem scale_succ (n:Nat)(p:Pair):scale (n+1) p=scale n p+p:=by
++ apply Pair.ext' <;> simp [scale,Nat.add_mul,Pair.add_W,Pair.add_C]
++theorem scale_add (n m:Nat)(p:Pair):scale (n+m) p=scale n p+scale m p:=by
++ apply Pair.ext' <;> simp [scale,Nat.add_mul,Pair.add_W,Pair.add_C]
++theorem scale_mono {n m:Nat}{p:Pair}(h:n≤m):scale n p≤scale m p:=by
++ simp [scale,Pair.le_def];exact ⟨Nat.mul_le_mul_right p.W h,Nat.mul_le_mul_right p.C h⟩
++end LoomE4.Caps
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Clauses.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Clauses.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..53e24eca0a0b1f35baaffd14cde644b51b2efe2c
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Clauses.lean
+@@ -0,0 +1,68 @@
++import Shelf4.Refute.Cap.Rows
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def clauseZeroPrice : Pair:=⟨3,0⟩+(compareQuote 0 0).price
++def clauseStepPrice (i p q:Nat)(r:Pair):Pair:=
++ ⟨16,0⟩+(compareQuote (i+1) 0).price+(subQuote (i+1) 1).price+pickPrice i+
++ lenPrice 2+(compareQuote 2 2).price+pickPrice 0+pickPrice 1+
++ (orQuote p q).price+(compareQuote (p|||q) 0).price+r
++theorem clauses_zero (T:List (List Nat)):
++ Call program 0 [tableV T,.nat 0] yesV clauseZeroPrice:=by
++ exact Or.inl ⟨def_clauses,body_clauses,rfl,rfl,eval_sound noCalls_ok _ 100 _ _ _ (by rfl)⟩
++theorem clauses_step (T:List (List Nat))(i p q:Nat)(r:Pair)
++ (h:T[i]?=some [p,q])
++ (hc:Call program 0 [tableV T,.nat i] yesV r):
++ Call program 0 [tableV T,.nat (i+1)] yesV (clauseStepPrice i p q r):=by
++ let o:=extendO NoCalls 0 [tableV T,.nat i] yesV r
++ have ho:=extendO_ok noCalls_ok hc
++ have hsub:i+1-1=i:=by omega
++ have hg:=table_get_hit T i [p,q] h
++ have hl:=row_len [p,q]
++ have h0:=row_get_hit [p,q] 0 p (by rfl)
++ have h1:=row_get_hit [p,q] 1 q (by rfl)
++ refine Or.inl ⟨def_clauses,body_clauses,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ by_cases hz:p|||q=0
++ · simp [eval,args,body_clauses,primEvent,analyse,findArm,orderOf,order,hsub,hg,h0,h1,hl,option,yesV,o,extendO_hit,clauseStepPrice,pickPrice,lenPrice,pickQuote,Nat.add_comm 1 i,hz] <;>
++   apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++ · simp [eval,args,body_clauses,primEvent,analyse,findArm,orderOf,order,hsub,hg,h0,h1,hl,option,yesV,o,extendO_hit,clauseStepPrice,pickPrice,lenPrice,pickQuote,Nat.add_comm 1 i,hz] <;>
++   apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++
++theorem clause_zero_cap (B:Nat)(hB:2≤B):clauseZeroPrice≤clauseBill B:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have hh:=cmp_cap h0 h0
++ simp [clauseZeroPrice,clauseBill,qCmp,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem clause_step_cap (B i p q:Nat)(r:Pair)(hB:2≤B)
++ (hi:bits (i+1)≤B)(hp:bits p≤B)(hq:bits q≤B):
++ clauseStepPrice i p q r≤clauseBill B+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have h2:bits 2≤B:=Nat.le_trans (by decide:bits 2≤2) hB
++ have hI:bits i≤B:=Nat.le_trans (bits_mono (Nat.le_succ i)) hi
++ have c0:=cmp_cap hi h0
++ have c1:=cmp_cap h2 h2
++ have c2:=cmp_cap (or_width_cap hp hq) h0
++ have sub:=sub_cap hi h1
++ have orc:=or_cap hp hq
++ have g0:=pick_cap hI
++ have g1:=pick_cap h0
++ have g2:=pick_cap h1
++ have len:=len_cap h2
++ simp [clauseStepPrice,clauseBill,qCmp,qSub,qBit,qGet,qLen,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem clauses_budget (T:List (List Nat))(i B:Nat)(hB:2≤B)(hi:bits i≤B)
++ (hrows:∀ j,j<i→∃ p q,T[j]?=some [p,q] ∧ bits p≤B ∧ bits q≤B):
++ ∃ r,Call program 0 [tableV T,.nat i] yesV r ∧ r≤scale (i+1) (clauseBill B):=by
++ induction i with
++ | zero=>exact ⟨clauseZeroPrice,clauses_zero T,by simpa [scale] using clause_zero_cap B hB⟩
++ | succ i ih=>
++   obtain ⟨p,q,h,pw,qw⟩:=hrows i (by omega)
++   have hi0:bits i≤B:=Nat.le_trans (bits_mono (Nat.le_succ i)) hi
++   obtain ⟨r,hr,hbr⟩:=ih hi0 (by intro j hj;exact hrows j (by omega))
++   refine ⟨clauseStepPrice i p q r,clauses_step T i p q r h hr,?_⟩
++   have hcap:=clause_step_cap B i p q r hB hi pw qw
++   rw [scale_succ]
++   simp [Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Follows.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Follows.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..631905ec06f8c64cc34a14ef95d45b18ae2e6b8f
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Follows.lean
+@@ -0,0 +1,79 @@
++import Shelf4.Refute.Cap.Rows
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++def fEnv (T:List (List Nat))(k:Nat)(c:Value)(j:Nat)(p q:Value):List Value:=
++ [tableV T,.nat k,c,.nat j,p,q]
++def missingPrice (j k:Nat):Pair:=⟨4,0⟩+pickPrice j+⟨bits k+2,0⟩
++def latePrice (j i k:Nat):Pair:=⟨5,0⟩+pickPrice j+(compareQuote i k).price
++def diffMask (a p:Nat):Nat:=a^^^(a&&&p)
++def pNext (D E p:Nat):Nat:=if D=0 then p|||E else p
++def qNext (D _E q:Nat):Nat:=if D=0 then q else q|||D
++def single (D:Nat):Prop:=D&&&(D-1)=0
++instance (D:Nat):Decidable (single D):=inferInstanceAs (Decidable (D&&&(D-1)=0))
++def fResult (D E:Nat)(v:Value):Value:=
++ if D=0 then if E=0 then yesV else if single E then v else noV
++ else if E=0 then if single D then v else noV else noV
++def fPrefix (j i k a b p q:Nat):Pair:=
++ pickPrice j+(compareQuote i k).price+pickPrice i+pickPrice 0+pickPrice 1+
++ (andQuote a p).price+(xorQuote a (a&&&p)).price+
++ (andQuote b q).price+(xorQuote b (b&&&q)).price+
++ (compareQuote (diffMask a p) 0).price+(compareQuote (diffMask b q) 0).price
++def fSinglePrice (j D mask:Nat)(r:Pair):Pair:=
++ (subQuote D 1).price+(andQuote D (D-1)).price+(compareQuote (D&&&(D-1)) 0).price+
++ if single D then ⟨33,0⟩+(addQuote j 1).price+(orQuote mask D).price+r else ⟨25,0⟩
++def fValidPrice (j i k a b p q:Nat)(r:Pair):Pair:=
++ let D:=diffMask a p;let E:=diffMask b q
++ fPrefix j i k a b p q+
++ if D=0 then if E=0 then ⟨21,0⟩ else fSinglePrice j E p r
++ else if E=0 then fSinglePrice j D q r else ⟨21,0⟩
++
++theorem follows_missing (T:List (List Nat))(k j:Nat)(c:List Nat)(p q:Value)(h:c[j]?=none):
++ Call program 1 (fEnv T k (rowV c) j p q) Value.none (missingPrice j k):=by
++ have hg:=row_get_miss c j h
++ refine Or.inl ⟨def_follows,body_follows,rfl,rfl,eval_sound noCalls_ok _ 140 _ _ _ ?_⟩
++ simp [eval,args,body_follows,fEnv,hg,primEvent,analyse,option,order,Value.none,missingPrice,pickPrice,outsideQuote,wrongQuote,Value.h,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++theorem follows_absent (T:List (List Nat))(k j:Nat)(p q:Value):
++ Call program 1 (fEnv T k Value.none j p q) Value.none (missingPrice j k):=by
++ refine Or.inl ⟨def_follows,body_follows,rfl,rfl,eval_sound noCalls_ok _ 140 _ _ _ ?_⟩
++ simp [eval,args,body_follows,fEnv,absent_get,getEvent,primEvent,analyse,option,order,Value.none,missingPrice,pickPrice,wrongPickQuote,wrongQuote,Value.h,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++theorem follows_late (T:List (List Nat))(k j i:Nat)(c:List Nat)(p q:Value)(h:c[j]?=some i)(hi:k≤i):
++ Call program 1 (fEnv T k (rowV c) j p q) noV (latePrice j i k):=by
++ have hg:=row_get_hit c j i h
++ refine Or.inl ⟨def_follows,body_follows,rfl,rfl,eval_sound noCalls_ok _ 140 _ _ _ ?_⟩
++ have hni:¬i<k:=by omega
++ by_cases he:i=k
++ · simp [eval,args,body_follows,fEnv,hg,primEvent,analyse,findArm,orderOf,order,option,hni,he,noV,latePrice,pickPrice,pickQuote,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++ · simp [eval,args,body_follows,fEnv,hg,primEvent,analyse,findArm,orderOf,order,option,hni,he,noV,latePrice,pickPrice,pickQuote,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++theorem follows_valid (T:List (List Nat))(k j i a b p q:Nat)(c t:List Nat)(v:Value)(r:Pair)
++ (hi:i<k)(hc:c[j]?=some i)(ht:T[i]?=some (a::b::t))
++ (hr:Call program 1 (fEnv T k (rowV c) (j+1) (.nat (pNext (diffMask a p) (diffMask b q) p)) (.nat (qNext (diffMask a p) (diffMask b q) q))) v r):
++ Call program 1 (fEnv T k (rowV c) j (.nat p) (.nat q)) (fResult (diffMask a p) (diffMask b q) v) (fValidPrice j i k a b p q r):=by
++ let o:=extendO NoCalls 1 (fEnv T k (rowV c) (j+1) (.nat (pNext (diffMask a p) (diffMask b q) p)) (.nat (qNext (diffMask a p) (diffMask b q) q))) v r
++ have ho:=extendO_ok noCalls_ok hr
++ have h1:=row_get_hit c j i hc
++ have h2:=table_get_hit T i (a::b::t) ht
++ have h3:=row_get_hit (a::b::t) 0 a (by rfl)
++ have h4:=row_get_hit (a::b::t) 1 b (by rfl)
++ refine Or.inl ⟨def_follows,body_follows,rfl,rfl,eval_sound ho _ 140 _ _ _ ?_⟩
++ by_cases hd:a^^^(a&&&p)=0
++ · by_cases he:b^^^(b&&&q)=0
++   · simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++   · by_cases hs:single (b^^^(b&&&q))
++     · simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,single] at hs
++       simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,hs,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++     · simp [single] at hs
++       simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,hs,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++ · by_cases he:b^^^(b&&&q)=0
++   · by_cases hs:single (a^^^(a&&&p))
++     · simp [single] at hs
++       simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,hs,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++     · simp [single] at hs
++       simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,hs,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++   · simp [eval,args,body_follows,fEnv,h1,h2,h3,h4,primEvent,analyse,findArm,orderOf,order,option,hi,diffMask,hd,he,yesV,noV,o,extendO_hit,pNext,qNext,fResult,fValidPrice,fPrefix,fSinglePrice,pickQuote,pickPrice,single,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/FollowsBudget.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/FollowsBudget.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..0998526dacebd31090014ff776a5af7380bbcd70
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/FollowsBudget.lean
+@@ -0,0 +1,107 @@
++import Shelf4.Refute.Cap.Follows
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++set_option linter.unusedSimpArgs false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++theorem diff_width {B a p:Nat}(ha:bits a≤B)(hp:bits p≤B):bits (diffMask a p)≤B:=by
++ exact xor_width_cap ha (and_width ha hp)
++theorem pnext_width {B a b p q:Nat}(ha:bits a≤B)(hb:bits b≤B)(hp:bits p≤B)(hq:bits q≤B):
++ bits (pNext (diffMask a p) (diffMask b q) p)≤B:=by
++ unfold pNext
++ split
++ · exact or_width_cap hp (diff_width hb hq)
++ · exact hp
++theorem qnext_width {B a b p q:Nat}(ha:bits a≤B)(hb:bits b≤B)(hp:bits p≤B)(hq:bits q≤B):
++ bits (qNext (diffMask a p) (diffMask b q) q)≤B:=by
++ unfold qNext
++ split
++ · exact hq
++ · exact or_width_cap hq (diff_width ha hp)
++theorem missing_cap {B j k:Nat}(hB:2≤B)(hj:bits j≤B)(hk:bits k≤B):
++ missingPrice j k≤followBill B:=by
++ simp [missingPrice,followBill,pickPrice,Pair.le_def,Pair.add_W,Pair.add_C];omega
++theorem late_cap {B j i k:Nat}(hB:2≤B)(hj:bits j≤B)(hi:bits i≤B)(hk:bits k≤B):
++ latePrice j i k≤followBill B:=by
++ have c:=cmp_cap hi hk
++ simp [latePrice,followBill,pickPrice,qCmp,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem valid_cap (B j i k a b p q:Nat)(r:Pair)(hB:2≤B)
++ (hj:bits j≤B)(hj1:bits (j+1)≤B)(hi:bits i≤B)(hk:bits k≤B)
++ (ha:bits a≤B)(hb:bits b≤B)(hp:bits p≤B)(hq:bits q≤B):
++ fValidPrice j i k a b p q r≤followBill B+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have Da:=diff_width ha hp
++ have Eb:=diff_width hb hq
++ have Dsub:=bits_mono (Nat.sub_le (diffMask a p) 1)
++ have Esub:=bits_mono (Nat.sub_le (diffMask b q) 1)
++ have hdsub:bits (diffMask a p-1)≤B:=by omega
++ have hesub:bits (diffMask b q-1)≤B:=by omega
++ have c0:=cmp_cap hi hk
++ have cD:=cmp_cap Da h0
++ have cE:=cmp_cap Eb h0
++ have a1:=and_cap ha hp
++ have a2:=and_cap hb hq
++ have x1:=xor_cap ha (and_width ha hp)
++ have x2:=xor_cap hb (and_width hb hq)
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ have gi:=pick_cap hi
++ have gj:=pick_cap hj
++ have ad:=add_cap hj h1 hj1
++ have sd:=sub_cap Da h1
++ have se:=sub_cap Eb h1
++ have andD:=and_cap Da hdsub
++ have andE:=and_cap Eb hesub
++ have cDd:=cmp_cap (and_width Da hdsub) h0
++ have cEe:=cmp_cap (and_width Eb hesub) h0
++ have od:=or_cap hq Da
++ have oe:=or_cap hp Eb
++ unfold fValidPrice
++ dsimp only
++ split
++ · split
++   · simp [fPrefix,followBill,qCmp,qBit,qGet,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++   · unfold fSinglePrice
++     split <;> simp [fPrefix,followBill,qCmp,qBit,qGet,qAdd,qSub,Pair.le_def,Pair.add_W,Pair.add_C] at * <;> omega
++ · split
++   · unfold fSinglePrice
++     split <;> simp [fPrefix,followBill,qCmp,qBit,qGet,qAdd,qSub,Pair.le_def,Pair.add_W,Pair.add_C] at * <;> omega
++   · simp [fPrefix,followBill,qCmp,qBit,qGet,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++def rowsOK (T:List (List Nat))(B:Nat):Prop:=
++ ∀ i,i<T.length→∃ a b t,T[i]?=some (a::b::t) ∧ bits a≤B ∧ bits b≤B
++
++theorem follows_budget (T:List (List Nat))(c:List Nat)(k j n p q B:Nat)
++ (hB:2≤B)(hk:k≤T.length)(hkb:bits k≤B)
++ (hjn:j+n=c.length)(hcl:bits c.length≤B)
++ (hp:bits p≤B)(hq:bits q≤B)(hwidth:∀ x∈c,bits x≤B)(hrows:rowsOK T B):
++ ∃ v r,Call program 1 (fEnv T k (rowV c) j (.nat p) (.nat q)) v r ∧ r≤scale (n+1) (followBill B):=by
++ induction n generalizing j p q with
++ | zero=>
++   have hj:bits j≤B:=by have h:=bits_mono (show j≤c.length by omega);omega
++   have hm:c[j]?=none:=List.getElem?_eq_none (by omega)
++   exact ⟨Value.none,missingPrice j k,follows_missing T k j c (.nat p) (.nat q) hm,by simpa [scale] using missing_cap hB hj hkb⟩
++ | succ n ih=>
++   have hj:j<c.length:=by omega
++   let i:=c[j]'hj
++   have he:c[j]?=some i:=by rw [List.getElem?_eq_getElem hj]
++   have hi:bits i≤B:=hwidth i (List.getElem_mem hj)
++   have hjb:bits j≤B:=Nat.le_trans (bits_mono (by omega:j≤c.length)) hcl
++   have hj1:bits (j+1)≤B:=Nat.le_trans (bits_mono (by omega:j+1≤c.length)) hcl
++   by_cases hik:i<k
++   · obtain ⟨a,b,t,ht,ha,hb⟩:=hrows i (by omega)
++     have hp' :=pnext_width ha hb hp hq
++     have hq' :=qnext_width ha hb hp hq
++     obtain ⟨v,r,hr,hprice⟩:=ih (j+1) (pNext (diffMask a p) (diffMask b q) p) (qNext (diffMask a p) (diffMask b q) q)
++       (by omega) hp' hq'
++     refine ⟨fResult (diffMask a p) (diffMask b q) v,fValidPrice j i k a b p q r,follows_valid T k j i a b p q c t v r hik he ht hr,?_⟩
++     have hcap:=valid_cap B j i k a b p q r hB hjb hj1 hi hkb ha hb hp hq
++     rw [scale_succ]
++     simp [Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++   · have hc:=late_cap hB hjb hi hkb
++     refine ⟨noV,latePrice j i k,follows_late T k j i c (.nat p) (.nat q) he (by omega),?_⟩
++     have hscale:scale 1 (followBill B)≤scale (n+1+1) (followBill B):=scale_mono (by omega)
++     simp [scale,Pair.le_def] at *;omega
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Outer.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Outer.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7b308cf449b3573b22788bde0974bc36e1246f6
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Outer.lean
+@@ -0,0 +1,99 @@
++import Shelf4.Refute.Cap.Rows
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++def nextBodyYes : Expr:=(rules_next[0]'(by decide)).body
++def nextBodyNo : Expr:=(rules_next[1]'(by decide)).body
++def beginBodyYes : Expr:=(rules_begin[0]'(by decide)).body
++theorem fit_no {v:Value}(h:v≠yesV):(Pattern.con0 ⟨"truth",2⟩ 1).fit v=none:=by
++ cases v with
++ | nat _=>rfl
++ | tuple _=>rfl
++ | case c j v=>
++   cases v with
++   | nat _=>rfl
++   | case _ _ _=>rfl
++   | tuple vs=>
++     cases vs with
++     | cons _ _=>rfl
++     | nil=>
++       simp only [Pattern.fit]
++       rw [ite_eq_right]
++       rintro ⟨rfl,rfl⟩
++       exact h rfl
++def nextNoPrice (k:Nat):Pair:=⟨1,0⟩+formPrice k
++def nextEndPrice :Pair:=⟨3,0⟩+(compareQuote 0 0).price
++def nextMorePrice (k c:Nat)(r:Pair):Pair:=⟨6,0⟩+(compareQuote c 0).price+(addQuote k 1).price+r
++theorem next_no (T:List (List Nat))(k:Nat)(said c:Value)(hn:said≠yesV):
++ Call program 3 [said,tableV T,.nat k,c] (.tuple [.nat k]) (nextNoPrice k):=by
++ refine Or.inr ⟨def_next,rules_next,[said,tableV T,.nat k,c],nextBodyNo,rfl,rfl,?_,?_⟩
++ · simp only [rules_next,firstMatch,fitHead,fit_no hn]
++   rfl
++ · exact eval_sound noCalls_ok _ 100 _ _ _ (by rfl)
++theorem next_end (T:List (List Nat))(k:Nat):
++ Call program 3 [yesV,tableV T,.nat k,.nat 0] (.nat 1) nextEndPrice:=by
++ refine Or.inr ⟨def_next,rules_next,[tableV T,.nat k,.nat 0],nextBodyYes,rfl,rfl,rfl,?_⟩
++ exact eval_sound noCalls_ok _ 100 _ _ _ (by rfl)
++theorem next_more (T:List (List Nat))(k c:Nat)(v:Value)(r:Pair)(hc:c≠0)
++ (hr:Call program 2 [tableV T,.nat (k+1)] v r):
++ Call program 3 [yesV,tableV T,.nat k,.nat c] v (nextMorePrice k c r):=by
++ let o:=extendO NoCalls 2 [tableV T,.nat (k+1)] v r
++ have ho:=extendO_ok noCalls_ok hr
++ refine Or.inr ⟨def_next,rules_next,[tableV T,.nat k,.nat c],nextBodyYes,rfl,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ simp [nextBodyYes,rules_next,eval,args,primEvent,analyse,findArm,orderOf,order,hc,o,extendO_hit,nextMorePrice,Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem next_no_cap (B k:Nat)(hk:bits k≤B):nextNoPrice k≤nextBill B:=by
++ have h:=form_cap hk
++ simp [nextNoPrice,nextBill,qTuple,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem next_end_cap (B:Nat)(hB:2≤B):nextEndPrice≤nextBill B:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h:=cmp_cap h0 h0
++ simp [nextEndPrice,nextBill,qCmp,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem next_more_cap (B k c:Nat)(r:Pair)(hB:2≤B)(hk:bits k≤B)(hk1:bits (k+1)≤B)(hc:bits c≤B):
++ nextMorePrice k c r≤nextBill B+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have hcmp:=cmp_cap hc h0
++ have hadd:=add_cap hk h1 hk1
++ simp [nextMorePrice,nextBill,qCmp,qAdd,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++def beginPrice (r:Pair):Pair:=⟨3,0⟩+r
++theorem begin_yes (T:List (List Nat))(m:Nat)(v:Value)(r:Pair)
++ (hr:Call program 2 [tableV T,.nat m] v r):
++ Call program 4 [yesV,tableV T,.nat m] v (beginPrice r):=by
++ let o:=extendO NoCalls 2 [tableV T,.nat m] v r
++ have ho:=extendO_ok noCalls_ok hr
++ refine Or.inr ⟨def_begin,rules_begin,[tableV T,.nat m],beginBodyYes,rfl,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ simp [beginBodyYes,rules_begin,eval,args,o,extendO_hit,beginPrice,localQuote,callQuote,Quote.price,Quote.known] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++def mainPrice (p r:Pair):Pair:=⟨12,0⟩+lenPrice 2+(compareQuote 2 2).price+
++ scale 2 (pickPrice 0)+scale 2 (pickPrice 1)+p+r
++theorem main_yes (T:List (List Nat))(m:Nat)(v:Value)(p r:Pair)
++ (hc:Call program 0 [tableV T,.nat m] yesV p)
++ (hb:Call program 4 [yesV,tableV T,.nat m] v r):
++ Returns program (inputV T m) v (entryQuote.price+mainPrice p r):=by
++ let a:=extendO NoCalls 0 [tableV T,.nat m] yesV p
++ let o:=extendO a 4 [yesV,tableV T,.nat m] v r
++ have ho:=extendO_ok (extendO_ok noCalls_ok hc) hb
++ apply program_returns_whole (d:=def_main) (e:=body_main) rfl rfl
++ apply eval_sound ho _ 100 _ _ _
++ simp [inputV,eval,args,body_main,primEvent,analyse,findArm,orderOf,order,lengthEvent,getEvent,Value.h,o,a,extendO_hit,extendO_miss,mainPrice,pickPrice,lenPrice,scale] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;> omega
++
++theorem main_cap (B:Nat)(p r:Pair)(hB:2≤B):
++ entryQuote.price+mainPrice p (beginPrice r)≤frontBill B+p+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have h2:bits 2≤B:=Nat.le_trans (by decide:bits 2≤2) hB
++ have c:=cmp_cap h2 h2
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ have len:=len_cap h2
++ simp [mainPrice,beginPrice,frontBill,scale,entryQuote,Quote.known,Quote.price,qCmp,qGet,qLen,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Rows.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Rows.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..da292289c405062a319aad15d1b42d5549f26115
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Rows.lean
+@@ -0,0 +1,33 @@
++import Shelf4.Refute.Program
++import Shelf4.Cap.Body
++import Shelf4.Cap.Tariff
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++set_option linter.unusedSimpArgs false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++def rowV (r:List Nat):Value:=.tuple (r.map Value.nat)
++def tableV (T:List (List Nat)):Value:=.tuple (T.map rowV)
++def yesV : Value:=.case ⟨"truth",2⟩ 1 (.tuple [])
++def noV : Value:=.case ⟨"truth",2⟩ 0 (.tuple [])
++def inputV (T:List (List Nat))(m:Nat):Value:=.tuple [.nat m,tableV T]
++def pickQuote (i:Nat):Quote:=.known .getInside (2+bits i) 0
++def outsideQuote (i:Nat):Quote:=.known .getOutside (2+bits i) 0
++def wrongPickQuote (i:Nat):Quote:=.known .getWrongKind (2+bits i) 0
++theorem table_get_hit (T:List (List Nat))(i:Nat)(row:List Nat)(h:T[i]?=some row):
++ getEvent (tableV T) (.nat i)=(pickQuote i,rowV row):=by simp [tableV,getEvent,pickQuote,List.getElem?_map,h]
++theorem table_get_miss (T:List (List Nat))(i:Nat)(h:T[i]?=none):
++ getEvent (tableV T) (.nat i)=(outsideQuote i,Value.none):=by simp [tableV,getEvent,outsideQuote,List.getElem?_map,h,Value.h]; congr 1 <;> omega
++theorem row_get_hit (r:List Nat)(i x:Nat)(h:r[i]?=some x):
++ getEvent (rowV r) (.nat i)=(pickQuote i,.nat x):=by simp [rowV,getEvent,pickQuote,List.getElem?_map,h]
++theorem row_get_miss (r:List Nat)(i:Nat)(h:r[i]?=none):
++ getEvent (rowV r) (.nat i)=(outsideQuote i,Value.none):=by simp [rowV,getEvent,outsideQuote,List.getElem?_map,h,Value.h]; congr 1 <;> omega
++theorem row_len (r:List Nat):
++ lengthEvent (rowV r)=(.known .lengthTuple (1+bits r.length) (bits r.length),.nat r.length):=by simp [rowV,lengthEvent]
++theorem pick_quote_price (i:Nat):(pickQuote i).price=pickPrice i:=rfl
++theorem outside_quote_price (i:Nat):(outsideQuote i).price=pickPrice i:=rfl
++theorem wrong_pick_price (i:Nat):(wrongPickQuote i).price=pickPrice i:=rfl
++theorem absent_get (i:Nat):getEvent Value.none (.nat i)=(wrongPickQuote i,Value.none):=by
++ simp [getEvent,wrongPickQuote,Value.none,Value.h,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc]
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Steps.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Steps.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bba33e0a1f89cf44a7305a8af7f59304c4c5bd5
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Steps.lean
+@@ -0,0 +1,130 @@
++import Shelf4.Refute.Cap.Outer
++import Shelf4.Refute.Cap.FollowsBudget
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++open ExactBody Caps Refute
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def stepPrice (k p q:Nat)(r t:Pair):Pair:=
++ ⟨18,0⟩+pickPrice k+pickPrice 0+pickPrice 1+(orQuote p q).price+r+t
++def absentStepPrice (k:Nat)(r t:Pair):Pair:=
++ ⟨18,0⟩+pickPrice k+pickPrice 0+pickPrice 1+⟨3,0⟩+r+t
++theorem step_actual (T:List (List Nat))(k p q:Nat)(hints:List Nat)(said v:Value)(r t:Pair)
++ (h:T[k]?=some (p::q::hints))
++ (hf:Call program 1 (fEnv T k (rowV (p::q::hints)) 2 (.nat p) (.nat q)) said r)
++ (hn:Call program 3 [said,tableV T,.nat k,.nat (p|||q)] v t):
++ Call program 2 [tableV T,.nat k] v (stepPrice k p q r t):=by
++ let a:=extendO NoCalls 1 (fEnv T k (rowV (p::q::hints)) 2 (.nat p) (.nat q)) said r
++ let o:=extendO a 3 [said,tableV T,.nat k,.nat (p|||q)] v t
++ have ho:=extendO_ok (extendO_ok noCalls_ok hf) hn
++ have h0:=table_get_hit T k (p::q::hints) h
++ have h1:=row_get_hit (p::q::hints) 0 p (by rfl)
++ have h2:=row_get_hit (p::q::hints) 1 q (by rfl)
++ refine Or.inl ⟨def_steps,body_steps,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ simp [eval,args,body_steps,fEnv,h0,h1,h2,primEvent,o,a,extendO_hit,extendO_miss,stepPrice,pickQuote,pickPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem step_absent (T:List (List Nat))(k:Nat)(said v:Value)(r t:Pair)
++ (h:T[k]?=none)
++ (hf:Call program 1 (fEnv T k Value.none 2 Value.none Value.none) said r)
++ (hn:Call program 3 [said,tableV T,.nat k,Value.none] v t):
++ Call program 2 [tableV T,.nat k] v (absentStepPrice k r t):=by
++ let a:=extendO NoCalls 1 (fEnv T k Value.none 2 Value.none Value.none) said r
++ let o:=extendO a 3 [said,tableV T,.nat k,Value.none] v t
++ have ho:=extendO_ok (extendO_ok noCalls_ok hf) hn
++ have h0:=table_get_miss T k h
++ have h1:=absent_get 0
++ have h2:=absent_get 1
++ have hbor:primEvent .bor Value.none Value.none=(.known .orWrongKind 3 0,Value.none):=rfl
++ refine Or.inl ⟨def_steps,body_steps,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ simp [eval,args,body_steps,fEnv,h0,h1,h2,hbor,o,a,extendO_hit,extendO_miss,absentStepPrice,pickQuote,outsideQuote,wrongPickQuote,pickPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem step_cap (B k p q:Nat)(r t:Pair)(hB:2≤B)(hk:bits k≤B)(hp:bits p≤B)(hq:bits q≤B):
++ stepPrice k p q r t≤stepsBill B+r+t:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have c:=or_cap hp hq
++ have gk:=pick_cap hk
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ simp [stepPrice,stepsBill,qBit,qGet,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem absent_step_cap (B k:Nat)(r t:Pair)(hB:2≤B)(hk:bits k≤B):
++ absentStepPrice k r t≤stepsBill B+r+t:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤2) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤2) hB
++ have gk:=pick_cap hk
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ simp [absentStepPrice,stepsBill,qGet,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++def tailHints (T:List (List Nat))(k:Nat):Nat:=((T.drop k).map (fun r=>r.length-2)).sum
++def stepUnit (B:Nat):Pair:=stepsBill B+nextBill B
++def tailCap (T:List (List Nat))(B k n:Nat):Pair:=
++ scale (n+1) (stepUnit B)+scale (tailHints T k+n+1) (followBill B)
++theorem tail_hints_cons (T:List (List Nat))(k a b:Nat)(hs:List Nat)(h:T[k]?=some (a::b::hs))(hk:k<T.length):
++ tailHints T k=hs.length+tailHints T (k+1):=by
++ have he:T[k]=a::b::hs:=by rw [List.getElem?_eq_getElem hk] at h;exact Option.some.inj h
++ unfold tailHints
++ rw [List.drop_eq_getElem_cons hk,he]
++ simp
++theorem tail_hints_end (T:List (List Nat))(k:Nat)(hk:T.length≤k):tailHints T k=0:=by
++ simp [tailHints,List.drop_eq_nil_of_le hk]
++def followCallback (T:List (List Nat))(B:Nat):Prop:=
++ ∀ k a b hs, T[k]?=some (a::b::hs) → k<T.length→
++ ∃ v r,Call program 1 (fEnv T k (rowV (a::b::hs)) 2 (.nat a) (.nat b)) v r ∧ r≤scale (hs.length+1) (followBill B)
++
++theorem steps_budget_join (T:List (List Nat))(B k n:Nat)(hB:2≤B)(hkn:k+n=T.length)
++ (hN:bits T.length≤B)(hrows:rowsOK T B)(hf:followCallback T B):
++ ∃ v r,Call program 2 [tableV T,.nat k] v r ∧ r≤tailCap T B k n:=by
++ have hk:bits k≤B:=Nat.le_trans (bits_mono (by omega:k≤T.length)) hN
++ induction n generalizing k with
++ | zero=>
++   have hm:T[k]?=none:=List.getElem?_eq_none (by omega)
++   let r:=missingPrice 2 k
++   let t:=nextNoPrice k
++   have hfc:=follows_absent T k 2 Value.none Value.none
++   have hnc:=next_no T k Value.none Value.none (by simp [Value.none,yesV,option])
++   have h2:bits 2≤B:=Nat.le_trans (by decide:bits 2≤2) hB
++   have hrc:=missing_cap hB h2 hk
++   have htc:=next_no_cap B k hk
++   have hlocal:=absent_step_cap B k r t hB hk
++   refine ⟨.tuple [.nat k],absentStepPrice k r t,step_absent T k _ _ r t hm hfc hnc,?_⟩
++   simp [tailCap,tail_hints_end T k (by omega),scale,stepUnit,r,t,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++ | succ n ih=>
++   have hkt:k<T.length:=by omega
++   have hk1:bits (k+1)≤B:=Nat.le_trans (bits_mono (by omega:k+1≤T.length)) hN
++   obtain ⟨a,b,hs,hrow,ha,hb⟩:=hrows k hkt
++   obtain ⟨said,p,hcall,hprice⟩:=hf k a b hs hrow hkt
++   have he:=tail_hints_cons T k a b hs hrow hkt
++   have hshort:
++       ∀ t, t≤nextBill B → stepPrice k a b p t≤tailCap T B k (n+1):=by
++     intro t ht
++     have hloc:=step_cap B k a b p t hB hk ha hb
++     have hsmon:scale 1 (stepUnit B)≤scale (n+1+1) (stepUnit B):=scale_mono (by omega)
++     have hfmon:scale (hs.length+1) (followBill B)≤scale (tailHints T k+(n+1)+1) (followBill B):=scale_mono (by omega)
++     simp [tailCap,stepUnit,scale,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++   by_cases hyes:said=yesV
++   · subst said
++     by_cases hz:a|||b=0
++     · have hn:=next_end T k
++       rw [←hz] at hn
++       exact ⟨.nat 1,stepPrice k a b p nextEndPrice,step_actual T k a b hs yesV (.nat 1) p nextEndPrice hrow hcall hn,hshort _ (next_end_cap B hB)⟩
++     · obtain ⟨v,r,hr,hbr⟩:=ih (k+1) (by omega) hk1
++       let t:=nextMorePrice k (a|||b) r
++       have hnc:=next_more T k (a|||b) v r hz hr
++       have htc:=next_more_cap B k (a|||b) r hB hk hk1 (or_width_cap ha hb)
++       have hloc:=step_cap B k a b p t hB hk ha hb
++       refine ⟨v,stepPrice k a b p t,step_actual T k a b hs yesV v p t hrow hcall hnc,?_⟩
++       have hEq:tailHints T k+(n+1)+1=(hs.length+1)+(tailHints T (k+1)+n+1):=by omega
++       have hcapEq:tailCap T B k (n+1)=stepUnit B+scale (hs.length+1) (followBill B)+tailCap T B (k+1) n:=by
++         unfold tailCap
++         rw [scale_succ (n+1),hEq,scale_add (hs.length+1) (tailHints T (k+1)+n+1)]
++         apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++       rw [hcapEq]
++       simp [stepUnit,t,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++   · let t:=nextNoPrice k
++     have hnc:=next_no T k said (.nat (a|||b)) hyes
++     exact ⟨.tuple [.nat k],stepPrice k a b p t,step_actual T k a b hs said (.tuple [.nat k]) p t hrow hcall hnc,hshort t (next_no_cap B k hk)⟩
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Refute/Cap/Whole.lean b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Whole.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6712390d2d4ae13ec242d94777d6c9bbeee8d767
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Refute/Cap/Whole.lean
+@@ -0,0 +1,100 @@
++import Shelf4.Refute.Cap.Clauses
++import Shelf4.Refute.Cap.Steps
++import Shelf4.Cap.Runs
++namespace LoomE4.RefuteCap
++set_option linter.unusedVariables false
++set_option linter.unusedSimpArgs false
++open ExactBody Caps Refute
++set_option maxRecDepth 20000
++set_option maxHeartbeats 30000000
++
++/-- Every row is natural-valued and has at least two masks. Initial clauses
++are exactly two fields. Actual lengths and every offered hint contribute to B.
++No premise says the purported proof is mathematically valid. -/
++theorem whole_budget (T:List (List Nat))(m B:Nat)(hB:2≤B)(hm:m≤T.length)
++ (hN:bits T.length≤B)
++ (hClauses:∀ j,j<m→∃ p q,T[j]?=some [p,q] ∧ bits p≤B ∧ bits q≤B)
++ (hrows:rowsOK T B)(hwidth:∀ row∈T,∀ x∈row,bits x≤B)
++ (hClen:∀ row∈T,bits row.length≤B):
++ ∃ v p,Returns program (inputV T m) v p ∧ p≤wholeCap B m (T.length-m) (tailHints T m):=by
++ have hmB:bits m≤B:=Nat.le_trans (bits_mono hm) hN
++ have hc:followCallback T B:=by
++   intro k a b hs hrow hk
++   let c:=a::b::hs
++   have hmem:c∈T:=List.mem_of_getElem? hrow
++   have hl:=hClen c hmem
++   have hcw:=hwidth c hmem
++   have hka:bits k≤B:=Nat.le_trans (bits_mono (by omega:k≤T.length)) hN
++   have ha:bits a≤B:=hcw a (by simp [c])
++   have hb:bits b≤B:=hcw b (by simp [c])
++   exact follows_budget T c k 2 hs.length a b B hB (by omega) hka (by simp [c];omega) hl ha hb hcw hrows
++ obtain ⟨p,hp,hbp⟩:=clauses_budget T m B hB hmB hClauses
++ obtain ⟨v,r,hr,hbr⟩:=steps_budget_join T B m (T.length-m) hB (by omega) hN hrows hc
++ have hcall:=main_yes T m v p (beginPrice r) hp (begin_yes T m v r hr)
++ have hcap:=main_cap B p r hB
++ refine ⟨v,entryQuote.price+mainPrice p (beginPrice r),hcall,?_⟩
++ simp [wholeCap,tailCap,stepUnit,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++abbrev Clause := Nat × Nat
++abbrev Step := (Nat × Nat) × List Nat
++/-- The conditions as pairs of numbers, and after them each step with the numbers behind it. -/
++def table (F : List Clause) (S : List Step) : List (List Nat) := F.map (fun c => [c.1, c.2]) ++ S.map fun s => s.1.1 :: s.1.2 :: s.2
++/-- The input that run.py hands over. -/
++def input (F : List Clause) (S : List Step) : Value :=
++  .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ S.map fun s => .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat))]
++theorem input_eq (F : List Clause) (S : List Step) : input F S = inputV (table F S) F.length := by
++  simp [input, inputV, tableV, table, rowV, Function.comp_def]
++
++/-- How many references stand in the steps, over all. -/
++def references (S : List Step) : Nat := (S.map fun s => s.2.length).sum
++/-- The most digits of a clause number (the greatest variable that stands in one), of a reference, of the number of entries and of a step's fields. -/
++def digits (F : List Clause) (S : List Step) : Nat :=
++  maxOf ([2, bits (F.length + S.length)] ++ F.flatMap (fun c => [bits c.1, bits c.2]) ++ S.flatMap fun s => bits (s.2.length + 2) :: (s.1.1 :: s.1.2 :: s.2).map bits)
++def cap (F : List Clause) (S : List Step) : Pair := wholeCap (digits F S) F.length S.length (references S)
++
++/-- The cap in numbers: B the digits, r the references, p the digits of 4B + 4. -/
++theorem cap_page (F : List Clause) (S : List Step) : let B := digits F S; let r := references S; let p := bits (4 * B + 4)
++    cap F S = ⟨(F.length + 1) * (38 + 25 * B + 20 * p) + (r + S.length + 1) * (68 + 54 * B + 48 * p) + (S.length + 1) * (40 + 17 * B + 12 * p) + 29 + 9 * B + 4 * p,
++      (F.length + 1) * (3 * B + 6) + (r + S.length + 1) * (8 * B + 8) + (S.length + 1) * (2 * B + 4) + B + 2⟩ := by
++  intro B r p
++  have h : stepsBill B + nextBill B = ⟨40 + 17 * B + 12 * p, 2 * B + 4⟩ := by
++    apply Pair.ext' <;> simp only [stepsBill, nextBill, Pair.add_W, Pair.add_C, p] <;> omega
++  show wholeCap B F.length S.length r = _
++  unfold wholeCap
++  rw [h]
++  apply Pair.ext' <;> simp only [scale, clauseBill, followBill, frontBill, Pair.add_W, Pair.add_C, p] <;> omega
++
++/-- Every question of this form, whether its steps follow or not: no run pays more than the cap, and with as much there is an answer. -/
++theorem capped (F : List Clause) (S : List Step) : Capped program (input F S) (cap F S) := by
++  have le (x : Nat) (h : x ∈ [2, bits (F.length + S.length)] ++ F.flatMap (fun c => [bits c.1, bits c.2]) ++ S.flatMap fun s => bits (s.2.length + 2) :: (s.1.1 :: s.1.2 :: s.2).map bits) :
++      x ≤ digits F S := le_maxOf h
++  have hlen : (table F S).length = F.length + S.length := by simp [table]
++  have hF : ∀ c ∈ F, bits c.1 ≤ digits F S ∧ bits c.2 ≤ digits F S := fun c hc =>
++    ⟨le _ (List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.2 ⟨c, hc, by simp⟩))),
++      le _ (List.mem_append_left _ (List.mem_append_right _ (List.mem_flatMap.2 ⟨c, hc, by simp⟩)))⟩
++  have hS : ∀ s ∈ S, bits (s.2.length + 2) ≤ digits F S ∧ ∀ x ∈ s.1.1 :: s.1.2 :: s.2, bits x ≤ digits F S := fun s hs =>
++    ⟨le _ (List.mem_append_right _ (List.mem_flatMap.2 ⟨s, hs, by simp⟩)),
++      fun x hx => le _ (List.mem_append_right _ (List.mem_flatMap.2 ⟨s, hs, List.mem_cons_of_mem _ (List.mem_map_of_mem hx)⟩))⟩
++  have h2 : 2 ≤ digits F S := le 2 (by simp)
++  have hrow : ∀ r ∈ table F S, (∃ a b t, r = a :: b :: t) ∧ (∀ x ∈ r, bits x ≤ digits F S) ∧ bits r.length ≤ digits F S := by
++    intro r hr
++    rcases List.mem_append.1 hr with hr | hr
++    · obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hr
++      refine ⟨⟨_, _, _, rfl⟩, ?_, Nat.le_trans (show bits 2 ≤ 2 by decide) h2⟩
++      simp only [List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true, and_true]
++      exact hF c hc
++    · obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hr
++      exact ⟨⟨_, _, _, rfl⟩, (hS s hs).2, (hS s hs).1⟩
++  have hrows : rowsOK (table F S) (digits F S) := by
++    intro i hi
++    obtain ⟨⟨a, b, t, e⟩, hx, _⟩ := hrow _ (List.getElem_mem hi)
++    exact ⟨a, b, t, by rw [List.getElem?_eq_getElem hi, e], hx a (by simp [e]), hx b (by simp [e])⟩
++  obtain ⟨v, p, hr, hp⟩ := whole_budget (table F S) F.length (digits F S) h2 (by omega) (by rw [hlen]; exact le _ (by simp))
++    (fun j hj => ⟨F[j].1, F[j].2, by simp [table, List.getElem?_append_left, hj], hF _ (List.getElem_mem hj)⟩) hrows (fun r hr => (hrow r hr).2.1) (fun r hr => (hrow r hr).2.2)
++  rw [← input_eq] at hr
++  refine capped_of_returns hr ?_
++  have h1 : (table F S).length - F.length = S.length := by omega
++  have h3 : tailHints (table F S) F.length = references S := by
++    simp [tailHints, table, references, List.drop_append_of_le_length, Function.comp_def]
++  rwa [h1, h3] at hp
++end LoomE4.RefuteCap
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 589c526a2e8935aa9a81d6043c0b44bb71a4e496..81266ccd4100e27a22056324a4c02242060e2ea4 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -39,7 +39,7 @@ def named : List Name := [
+   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
+   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+     `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
+-  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters,
++  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters, `LoomE4.RefuteCap.capped, `LoomE4.RefuteCap.cap_page,
+   /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
+@@ -908,6 +908,20 @@ def refuteInput (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) :
+   .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ S.map fun s => .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat))]
+ example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (h : Right F S) : ∃ p, Returns LoomE4.Refute.program (refuteInput F S) (.nat 1) p := accepted h
+ example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : LoomE4.Refute.program.enters none (refuteInput F S) = true := enters F S
++/-- What it costs at most, whether the steps are right or not. First: no run without a schedule pays more, whatever its allowance. -/
++example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (k : Pair) (o : Outcome) (h : Runs LoomE4.Refute.program none (refuteInput F S) k o) :
++    total o.trace ≤ LoomE4.RefuteCap.cap F S := (LoomE4.RefuteCap.capped F S).1 k o h
++/-- Then: with that much or more there is a run, and every run returns, always the same value. -/
++example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : ∃ v, ∀ k, LoomE4.RefuteCap.cap F S ≤ k →
++    (∃ o, Runs LoomE4.Refute.program none (refuteInput F S) k o) ∧ ∀ o, Runs LoomE4.Refute.program none (refuteInput F S) k o → o.result = .returned v := (LoomE4.RefuteCap.capped F S).2
++/-- The cap in numbers: m clauses, s steps, r references in them, and B the most digits of a clause number, of a reference, of m + s and of a step's fields, at least 2. -/
++example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (m s r B p : Nat) (hm : m = F.length) (hs : s = S.length) (hr : r = (S.map fun c => c.2.length).sum)
++    (hB : B = ([2, bits (F.length + S.length)] ++ F.flatMap (fun c => [bits c.1, bits c.2]) ++ S.flatMap fun c => bits (c.2.length + 2) :: bits c.1.1 :: bits c.1.2 :: c.2.map bits).foldr max 0)
++    (hp : p = bits (4 * B + 4)) : LoomE4.RefuteCap.cap F S =
++      ⟨(m + 1) * (38 + 25 * B + 20 * p) + (r + s + 1) * (68 + 54 * B + 48 * p) + (s + 1) * (40 + 17 * B + 12 * p) + 29 + 9 * B + 4 * p,
++       (m + 1) * (3 * B + 6) + (r + s + 1) * (8 * B + 8) + (s + 1) * (2 * B + 4) + B + 2⟩ := by subst hm hs hr hp hB; exact LoomE4.RefuteCap.cap_page F S
++/-- The example on the page: four conditions in two variables, and two steps. -/
++example : LoomE4.RefuteCap.cap [(3, 0), (2, 1), (1, 2), (0, 3)] [((2, 0), [0, 1]), ((0, 0), [4, 2, 3])] = ⟨5354, 366⟩ := by decide
+ end
+ 
+ /-! 25. A polynomial is a list of terms (a, b, e): a − b times the product of the variables i, each to the power eᵢ. -/
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 88edbf513a021976b38a2a3a2ddc379360d31944..d77999fa5dccbaa7468502c4361f2eadce062136 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -247,6 +247,13 @@ theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g
+     ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
+         ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
+         ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
++    ("the cap of 23 is too small by one read", "Shelf4/Cap/Tariff.lean", "⟨68+54*B", "⟨67+54*B"),
++    ("the cap of 23 holds only for evidence without a step, all proofs mended", "Shelf4/Refute/Cap/Whole.lean", "theorem capped", "theorem capped0", """
++theorem LoomE4.RefuteCap.capped (F : List LoomE4.RefuteCap.Clause) (S : List LoomE4.RefuteCap.Step) (_ : S = []) :
++    LoomE4.Caps.Capped LoomE4.Refute.program (LoomE4.RefuteCap.input F S) (LoomE4.RefuteCap.cap F S) := LoomE4.RefuteCap.capped0 F S
++"""),
++    ("a cap speaks only of runs with exactly that much, all proofs mended", "Shelf4/Cap/Runs.lean", [("Shelf4/Cap/Runs.lean", "∃ v, ∀ k, c ≤ k →", "∃ v, ∀ k, c = k →"),
++        ("Shelf4/Cap/Runs.lean", "(hyes ⟨Nat.le_trans hc.1 hk.1, Nat.le_trans hc.2 hk.2⟩).1", "(hyes (hk ▸ hc)).1")]),
+     ("the program of 25 in Lean shifts the wrong way", "Shelf4/Squares/Program.lean", ".shl", ".shr", ""),
+     ("25 speaks of whole numbers only, all proofs mended", "Shelf4/Squares/Proved.lean", "neverNegative", "neverNegative0", """
+ theorem LoomE4.Squares.neverNegative {σ : LoomE4.Schedule} {h s : Nat} {P : Poly} {W : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome}
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index a6ad126e6b93e5a6bdc4dd946f9d25d4e518b04f..a5da96252ea6b206c958116863f6521571dcf947 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -98,6 +98,8 @@ LoomE4.ProthShelf.yes_iff_good e57ad95507b5e2fa0d3d1cb705e6e41780bf28c3065b0282a
+ LoomE4.Refute.accepted 71af5906081391e10ab30c44281c7af614efde948d78316c383f5a04765e6b07
+ LoomE4.Refute.enters 96e405723f721f87b79fc94a3ce48fc7224e9446744a14944d7e33c950e25b3f
+ LoomE4.Refute.refutationRun 0ae24cb3b544d58fca414af05e4a4ca16f49ec1ffc6b3d6efae5ffe2ed7426bc
++LoomE4.RefuteCap.cap_page 8dc61e9acfe406eb700a6b9ff2f83f60a74101db6d954769989e51d88f68a598
++LoomE4.RefuteCap.capped 73535cffbe022c472ff88a2377f532417d227ffec144faa8bb28b3719cab3ed4
+ LoomE4.ShelfCode.distanceRun ac26991d598f2ab3ebfdbc93eb170338e867ef5510c0edfd00b0198a0af27a4e
+ LoomE4.ShelfCode.enters_code ba77ba98baad90a49274cac5e3883346ff5c750b5ff1fe4550513ba41c40e228
+ LoomE4.ShelfCode.newXorBits_compute 50a56eef64ed64e36c7dbab40cb51dd0a77d0b631bb05ee28bbf5fb726066755
