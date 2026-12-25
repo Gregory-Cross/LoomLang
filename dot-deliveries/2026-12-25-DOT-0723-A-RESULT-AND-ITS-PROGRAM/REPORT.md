@@ -1,0 +1,47 @@
+# 0723 — A result and its program
+
+**PARTIAL — practical positive evidence recording trial completed, 13 primary documentary examples, two published mathematical search/count errors with unknown historical code causes, and two documented development mistakes.** The short answer to what would have been enough is: keep the precise claim, artifact, source/version/inputs, actual exit and result; independently check a found object's certificate. For nonexistence, require coverage or a checkable proof of absence, not a mere record that a particular program ran. Ordinary recording of our fixed five-cycle experiment cost 212,945 ns (~0.00000355 min) on one very small run; not a representative estimate of research labor or disk durability. No need to close every possible behavior of Python for this stated mathematical claim. Adversarial changed-result or provenance-evasion exercise intentionally NOT RUN; independent reader asked to assess explicitly distinct mathematical instance and scope only. No forged records, no hidden I/O probe, no operational exploit. No historical proof, code, container or tool rerun, and no inference that all past published searches were unsound.
+
+## Bindings
+
+SOURCE: parent supplied public exact source blobs at base 453d10caa73a59fa16b893730e28b30c877635e7 and named prior public output manifests and their outputs. 165/165 named hashes and 297/297 supplied byte/hash records match. INPUT_BINDINGS.json binds sub-90k shards with exact paths, commit, bytes and SHA. 0708 inherited primary reading register; 0721 inherited primary report/table for recent cases. New public searches were limited to historical mathematical errors, recording practices and source checks. EXAMPLES.md cites 13 primary publications or project documents, including archival reference. WRONG-SEARCHES.md describes actual errors with limitations. FROZEN.md precedes actual trial and binds expected two outcomes. No private data, no unrelated repository or general solver research.
+
+## The two evidential situations
+
+INFERENCE: Claim E = a particular object x in a specified domain D satisfies predicate P(x). A trusted independent mathematical checker of x, D and P establishes E without any account of how x was obtained. Record the object and exact claim (including convention/parameter values); separately retain producer code/inputs and versions/command, observed start/end status and output for reproducibility or attribution. The proof of E does not depend on number of candidates examined, order, heuristic or machine. If code is missing, attribution is weaker but the mathematical statement may still be independently verified. If x is asserted to be first, unique, optimal, or example of a specified algorithmic process, that stronger claim requires further evidence.
+
+Claim N = for all x∈D, not P(x). A search that never returned an example is not a proof: it may have covered only a subset, stopped early, or tested the wrong predicate. Record an explicit finite domain or finite reduction with mathematical coverage premise, the enumeration/partition rule (symmetry reduction must preserve coverage), all processed branches or a compact exhaustion certificate, terminal state with absence and completion, and the predicate or its independently checked encoding. For enormous runs, independently check the certificate rather than duplicate every search step, but also validate that initial formula faithfully expresses N. If a separate proof of absence is available (as in odd-cycle parity), test the theorem, not the computational history. If an independent replay uses different method, exact same output is sufficient evidence only given those shared scope assumptions, not automatic trust in all implementations. A small checker may validate a large negative proof; while often expensive, checked absence need not require recording the whole search trajectory. 
+
+Separate **three independent promises**: mathematical truth (object/proof checked), reproducibility (another party can produce expected result from a stated source/environment), and historical attribution (observed run corresponds to that exact producer). Source digest identifies bytes, version ID helps reconstruct, observed command/metadata is a claim about a run, not proof of untrusted past execution. Reproducible-build/container/experiments/archive tools help the latter promises but do not themselves establish mathematical correctness. For normal honest exploration keep a bounded provenance record, not an attempt to seal all interpreter behavior. For higher-stakes executable provenance one needs separately designed independent observation/attestation and explicit threat model; not part of this task.
+
+## Literature
+
+SOURCE: EXAMPLES.md 13 rows across combinatorics, certificate math, build reproduction, executable environments, experiment trackers, journal artifact review and versioned archives. Particular retrieval practice yielded concrete benefit: Lam's alternative census uncovered discrepancies; Golay independent count agreement and public code made future analysis easier, actual length11 witness previously refuted absence; Coq formalization of Pythagorean threshold verifies both mathematical encoding and checker. In some rows only purpose/use is documented rather than a quantified time saving, and that limitation is explicit. 
+INFERENCE: WRONG-SEARCHES.md demonstrates why code retention by itself is insufficient and sometimes previous code absence prevents diagnosing the fault. No attempt to simulate a malicious producer; the highlighted issues are mathematical coverage, meaning and numerical validity.
+
+## Recipe and actual small run
+
+PROPOSED: ONE-PAGE.md is the bounded practical protocol and complete 20-line Python example, no dependency beyond standard library, no speculation of attacks. The code records the fixed mathematical instance, candidate domain and order, Python version, source hash and results, completion and count. Store the exact source beside output (TRIAL/search.py beside record.json), no mutable replacement. The program finds a proper 3-colouring of C5, not claiming exhaustive search under 3 colours. For 2 colours it visits all tuples and returns completed absence. Independent checks use explicitly written edge set and enumeration of subsets by size, not the producer's tuple generator. The code's recorded completion flag is an author observation, not proof of history; parity is a mathematical proof and independent enumeration corroborates.
+
+SOURCE actual trial in TRIAL/: Python 3.12.16, sequential under default Linux sandbox with 1 GiB virtual-memory cap, no cap reached. Frozen source SHA before run. Observed:
+- 3-colour first witness [0,1,0,1,2], 33 lexicographic visits, complete=false (correct, stopped after witness).
+- 2-colour absence, 32 visits, complete=true.
+- Independent check: witness proper against explicit unordered edge set; all 32 subsets by size considered; valid_by_size [0,0,0,0,0,0]. Mathematical parity argument: assigning one colour at vertex0 forces alternating colours along path 0–1–2–3–4; vertex4 consequently same colour as vertex0, contradicting closing edge.
+- search_ns 39330 (~0.03933ms); record_write_ns 212945 (~0.212945ms, 0.0000035491 minutes). Timer includes source read/hash and JSON creation/write/close, not separate interpreter startup, independent proof time, archival upload, or forced disk persistence/fsync. Overall measured invocation under .02 seconds observed tool timing; not a benchmark of different systems. One-page figure differs from search time by ~5.4x because fixed overhead dominates a tiny search, yet negligible absolute overhead. For a week-long expensive search, record and verify completion per chunks and periodically archive relevant artifacts, not every internal event. No numeric extrapolation from this toy.
+
+Actual commands:
+```
+ulimit -v 1048576
+cd delivery/TRIAL
+python -B search.py > timing.json
+python -B check.py > independent.json
+```
+Run from clean copy of original files if reproducing; never overwrite original record. Frozen-source file and logs included. Time measurement was a single run, not distribution. Expected and observed both outcomes agree. Safety boundary: hostile exercise NOT RUN. No generated fake/altered outputs; reader will compare separate C4 theorem conceptually.
+
+## Independent reading
+
+Reader received only ONE-PAGE.md / question of independent math and provenance scope. Raw answer retained separately; scope review pending.
+
+Reader's subsequent verdict: **PASS WITH NITS (paper review only)**, retained verbatim in READER-RESPONSE.md. Independently checked the five edge inequalities, lexicographic rank 32 (predicting 33 visits), firstness by lexicographic minimisation and odd-cycle parity. For a separate explicitly labelled C4 mathematical example, the reader established exactly two proper assignments among sixteen. The reader did not run, manipulate or inspect the actual captured record, reproduce timing or test integrity.
+
+The reader's wording correction is adopted for interpretation: complete means the enumeration was exhausted, not that the program returned normally; a successful witness exit may be incomplete. The source digest identifies bytes, not execution or authorship. The preserved reader page is unchanged. This is author evidence with paper-only independent review; hostile exercise NOT RUN, no false or altered records produced, no project adoption claimed.
