@@ -38,6 +38,22 @@ The step made a new value, 7. Its name `["formed",1]` says that it is the first 
 
 The k-th value formed in a run is value k, also when it equals an earlier one. So the same name always means the same value, but two values with different names can be equal too. A step that only reads or picks out a value makes none and passes on the old name.
 
+## How much was held at once
+
+Work and construction say how much a run did in all. How much it held at one time, [alive.py](alive.py) works out from the start and its record:
+
+```sh
+python3 docs/start/alive.py docs/start/first.json ../loom-linux/record.jsonl --picture
+```
+
+```text
+Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
+```
+
+Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
+
+Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
+
 ## A run that stops
 
 Set `W` to 35 in a copy of first.json and run that. The table now ends:

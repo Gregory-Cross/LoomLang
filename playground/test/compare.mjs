@@ -18,6 +18,7 @@
  * Exit code 0: no part has a difference.
  */
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -73,8 +74,11 @@ const freeNote = ({ kind, site, arm, outside, target, rule, binder }) => {
 };
 
 function reference({ bytes }, observer) {
-  const { batch, start } = JSON.parse(bytes);
-  const key = `${batch}/${start}`;
+  let key = "x/x"; // for a text that JSON.parse can't read
+  try {
+    const { batch, start } = JSON.parse(bytes);
+    if (typeof batch === "string" && typeof start === "string") key = `${batch}/${start}`;
+  } catch {}
   const run = spawnSync(evaluator, [key, observer, "program-stdin", String(bytes.length)], { input: bytes, maxBuffer: 2 ** 30 });
   // A document that is too long is refused unread, which closes the pipe early. Windows calls that EOF.
   if (run.error && !["EPIPE", "EOF"].includes(run.error.code)) throw run.error;
@@ -111,7 +115,7 @@ function recordNames(event) {
   const phase = (name) => event.fragments.find((f) => f.phase === name);
   const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
   const names = (p) => {
-    if (!p?.reference) return null; // the entry and a call give no value
+    if (p?.reference === undefined) return null; // the entry and a call give no value; a label may be empty
     const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
     return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
   };
@@ -343,6 +347,19 @@ part("8. The starts for names of part 4 against names worked out by hand", nameC
   const events = (ours.events ?? []).slice(0, expected.length);
   return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
 });
+
+// ---- Edition 4: its own sealed set, one document on each line.
+
+const E4 = file("compiler/m2/editions/E4/tests/starts.jsonl");
+const lines = [];
+for (let from = 0, end; (end = E4.indexOf(10, from)) >= 0; from = end + 1) lines.push(E4.subarray(from, end + 1));
+const rows = file("compiler/m2/editions/E4/tests/SET.tsv").toString().trimEnd().split("\n").slice(1).map((row) => row.split("\t"));
+const nameOf = new Map(rows.map((row) => [row.at(-1), row[0]]));
+part(
+  "9. Every start in compiler/m2/editions/E4/tests",
+  lines.map((bytes) => ({ name: nameOf.get(createHash("sha256").update(bytes).digest("hex")), bytes })),
+  reference,
+);
 
 console.log("\nTotals\n------");
 let bad = 0;

@@ -1,0 +1,139 @@
+{
+ "batch": "hand",
+ "start": "sum",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "zero": 0,
+  "one": 1,
+  "two": 2
+ },
+ "admissions": {
+  "input": "two"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 5000,
+  "C": 500
+ },
+ "declarations": [],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "f",
+      [
+       "x1"
+      ]
+     ],
+     "x1": [
+      "local",
+      "main.x"
+     ]
+    }
+   },
+   "f": {
+    "parameters": [
+     "n"
+    ],
+    "root": "look",
+    "sites": {
+     "look": [
+      "case_of",
+      "test",
+      "order",
+      [
+       [
+        1,
+        "done"
+       ]
+      ],
+      "more"
+     ],
+     "test": [
+      "prim",
+      "compare",
+      [
+       "n1",
+       "z"
+      ]
+     ],
+     "n1": [
+      "local",
+      "f.n"
+     ],
+     "z": [
+      "literal",
+      "zero"
+     ],
+     "done": [
+      "literal",
+      "zero"
+     ],
+     "more": [
+      "prim",
+      "add",
+      [
+       "n2",
+       "rest"
+      ]
+     ],
+     "n2": [
+      "local",
+      "f.n"
+     ],
+     "rest": [
+      "call",
+      "f",
+      [
+       "less"
+      ]
+     ],
+     "less": [
+      "prim",
+      "sub",
+      [
+       "n3",
+       "k1"
+      ]
+     ],
+     "n3": [
+      "local",
+      "f.n"
+     ],
+     "k1": [
+      "literal",
+      "one"
+     ]
+    }
+   }
+  }
+ },
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "builtin_pool": []
+}

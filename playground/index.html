@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>Loom playground</h1>
-    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (room for new values). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
+    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (what is newly built, added up over the run). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
   </header>
 
   <main>
@@ -17,6 +17,17 @@
       <h2 id="choose">Start</h2>
       <p><label for="example">Example</label> <select id="example"></select></p>
       <p id="about"></p>
+      <p id="edition" role="status">Edition: not yet read</p>
+      <details id="operations">
+        <summary>Editions, and the operations of each</summary>
+        <p>An edition is one fixed set of rules and prices. A document chooses it by its <code>"profile"</code>: <code>"a3a-pair"</code> is edition 3, <code>"a3b-pair"</code> is edition 3 with choices between cases and definitions by rules, <code>"a4-pair"</code> is edition 4, which has all of these and seven more operations. What a program costs in edition 3 it costs in edition 4 too.</p>
+        <p>Two numbers go into each of these. In a document they are written <code>["prim","add",[…,…]]</code>, with the names of two other expressions in the inner brackets.</p>
+        <ul>
+          <li>Both editions: <code>add</code>, <code>sub</code> (never below 0), <code>compare</code>.</li>
+          <li>Edition 4 only: <code>mul</code> (product), <code>divmod</code> (quotient and remainder, as a pair), <code>shl</code> and <code>shr</code> (times or divided by a power of 2), <code>and</code>, <code>or</code>, <code>xor</code> (binary digit by binary digit).</li>
+        </ul>
+        <p>Tuples have forms of their own in both: <code>["tuple",[…]]</code>, <code>["get",tuple,position]</code> and <code>["length",tuple]</code>. Here too <code>tuple</code> and <code>position</code> are names of other expressions, not numbers; the first position is 0. A constant stands in the <code>pool</code> under a name, and an expression <code>["literal",name]</code> reads it. Examples 18 and 19 are of edition 4.</p>
+      </details>
       <details id="editor">
         <summary>Start document (JSON): view, edit or open your own</summary>
         <p>It holds the program, its input and the two allowances (<code>grant</code>: W is work, C is construction).</p>
@@ -42,10 +53,33 @@
 
       <div id="outcome" role="status" hidden></div>
 
-      <section aria-labelledby="allowances-title">
-        <h2 id="allowances-title">Allowances</h2>
-        <div id="allowances"></div>
-      </section>
+      <div class="columns">
+        <div>
+          <section aria-labelledby="allowances-title">
+            <h2 id="allowances-title">Allowances</h2>
+            <div id="allowances"></div>
+          </section>
+          <section id="alive-about" aria-labelledby="alive-words">
+            <h2 id="alive-words">What “alive” means</h2>
+            <p><b>Alive</b> is how much a run is holding at one moment: a count, not bytes, and what the input and the constants bring along is free. Four things are added up: the values that the run has made and still holds (1 for each binary digit of a number, 1 for a tuple and 1 for each of its fields, 2 for a labelled value), 1 for each call that has not finished, 1 for each name (read again or not) or finished part that a call keeps while it waits for another call, and what this step is about to add. The <b>peak</b> is the largest such count in the run. <b>No edition of Loom limits it yet</b>: the page only shows it, and all these rules of counting are a draft.</p>
+          </section>
+        </div>
+        <section aria-labelledby="alive-title">
+          <h2 id="alive-title">Alive</h2>
+          <p id="alive-now"></p>
+          <ul id="alive-parts"></ul>
+          <div id="course" hidden>
+            <div id="peak-mark" aria-hidden="true"><span>▼</span></div>
+            <svg id="curve" role="img" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
+            <input id="along" type="range" min="1" step="1" aria-label="Go to a step along the curve">
+            <p id="axis" class="note"><span>step 1</span><span id="axis-top"></span><span id="axis-end"></span></p>
+          </div>
+          <p id="peak"></p>
+          <p><button id="to-peak" type="button">Go to the peak</button></p>
+          <p><label><input id="goes" type="checkbox"> When the last thing a definition does is to call another one, count the caller as finished</label></p>
+          <p class="note"><b>An open question, not a rule.</b> Not ticked, such a caller still waits for the answer: it counts, and so do its names. Ticked, it is gone as soon as it has made that call. Nobody has decided which is right. The result and the prices are the same either way. This is about calls from one definition to another: one that calls <em>itself</em> last is gone in both.</p>
+        </section>
+      </div>
 
       <div class="columns">
         <section aria-labelledby="program-title">
@@ -63,7 +97,7 @@
         <h2 id="log-title">Steps so far</h2>
         <div class="scroll">
           <table id="log">
-            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th></tr></thead>
+            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th><th class="n">Alive</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -73,6 +107,7 @@
   </main>
 
   <script src="loom.js"></script>
+  <script src="alive.js"></script>
   <script src="examples.js"></script>
   <script src="app.js"></script>
 </body>

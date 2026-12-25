@@ -8,7 +8,7 @@ Each state is one definition: `rest0`, `rest1` and `rest2`. A state gets the wor
 
 Try `[1, 1, 0]`, which is 6: the answer is yes.
 
-The states call each other for as long as the word goes on. The program asks for edition 4 (profile `a4-pair`), so it runs on Linux and not in the browser. There a compiled program may let such a last call take the place of its caller, and then a long word needs no more places in memory for open calls than a short one. The record is the same either way.
+The states call each other for as long as the word goes on. The program asks for edition 4 (profile `a4-pair`), and it runs on Linux and in the browser. In that edition a compiled program may let such a last call take the place of its caller, and then a long word needs no more places in memory for open calls than a short one. The record is the same either way.
 
 | Input | Ending | Paid |
 |---|---|---|

@@ -1,0 +1,83 @@
+{
+ "batch": "hand",
+ "start": "twins",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P2",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "zero": 0,
+  "one": 1,
+  "two": 2
+ },
+ "admissions": {
+  "input": "two"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 100,
+  "C": 5
+ },
+ "declarations": [],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "f",
+      [
+       "y"
+      ]
+     ],
+     "y": [
+      "local",
+      "main.x"
+     ]
+    }
+   },
+   "f": {
+    "parameters": [
+     "n"
+    ],
+    "root": "again",
+    "sites": {
+     "again": [
+      "call",
+      "f",
+      [
+       "n1"
+      ]
+     ],
+     "n1": [
+      "local",
+      "f.n"
+     ]
+    }
+   }
+  }
+ },
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "builtin_pool": []
+}

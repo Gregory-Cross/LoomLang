@@ -32,7 +32,7 @@ Also unclear, without a start of their own:
 11. **The printed form of values.** E3-e points to line numbers of an OCaml file ("REF 5221–46"). The wording is in `CASES-TUPLE-CASE.md`, under Rendering, and the playground follows that.
 12. **Sources that are not in the repository.** The edition also rests on `SPEC-A3-R3.md`, `PRICE.md` and `row-audit.json`. Many lines of the first are in `descriptor.json` under `contract` (note 2). Its own text and PI were enough for outcomes and prices.
 13. **The schedule.** PI's table allows only the string `no-external-interruption`. Its section on `a3a-pair` and the edition also allow an object. The playground allows both.
-14. **Calls in last position.** The edition replaces the activation when a definition calls itself there. That changes no outcome or price, so the playground treats it as any other call, and its list of waiting calls grows where the edition's would not.
+14. **Calls in last position.** The edition replaces the activation when a definition calls itself there. That changes no outcome or price, so the playground treats it as any other call, and its list of waiting calls grows where the edition's would not. On edition 4 a call that stands last takes the place of the call that waits, also when it calls another definition, as E4-a allows a compiled program. Then the list names the first of these calls only.
 
 ## What the starts do not notice
 

@@ -1,0 +1,231 @@
+{
+ "batch": "hand",
+ "start": "pass-on",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "zero": 0,
+  "one": 1,
+  "two": 2
+ },
+ "admissions": {
+  "input": "two"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 5000,
+  "C": 500
+ },
+ "declarations": [],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "go",
+    "sites": {
+     "go": [
+      "call",
+      "down",
+      [
+       "x1",
+       "tx"
+      ]
+     ],
+     "x1": [
+      "local",
+      "main.x"
+     ],
+     "tx": [
+      "tuple",
+      [
+       "x2"
+      ]
+     ],
+     "x2": [
+      "local",
+      "main.x"
+     ]
+    }
+   },
+   "down": {
+    "parameters": [
+     "n",
+     "t"
+    ],
+    "root": "s",
+    "sites": {
+     "s": [
+      "let",
+      "less",
+      "look"
+     ],
+     "less": [
+      "prim",
+      "sub",
+      [
+       "n1",
+       "k1"
+      ]
+     ],
+     "n1": [
+      "local",
+      "down.n"
+     ],
+     "k1": [
+      "literal",
+      "one"
+     ],
+     "look": [
+      "case_of",
+      "test",
+      "order",
+      [
+       [
+        1,
+        "last"
+       ]
+      ],
+      "again"
+     ],
+     "test": [
+      "prim",
+      "compare",
+      [
+       "s1",
+       "z"
+      ]
+     ],
+     "s1": [
+      "local",
+      "down.s"
+     ],
+     "z": [
+      "literal",
+      "zero"
+     ],
+     "again": [
+      "call",
+      "down",
+      [
+       "s2",
+       "tn"
+      ]
+     ],
+     "s2": [
+      "local",
+      "down.s"
+     ],
+     "tn": [
+      "tuple",
+      [
+       "n2"
+      ]
+     ],
+     "n2": [
+      "local",
+      "down.n"
+     ],
+     "last": [
+      "call",
+      "pick",
+      [
+       "t1",
+       "o"
+      ]
+     ],
+     "t1": [
+      "local",
+      "down.t"
+     ],
+     "o": [
+      "case",
+      "option",
+      1,
+      "s3"
+     ],
+     "s3": [
+      "local",
+      "down.s"
+     ]
+    }
+   },
+   "pick": {
+    "parameters": [
+     "a",
+     "b"
+    ],
+    "rules": [
+     {
+      "patterns": [
+       [
+        "var",
+        "u"
+       ],
+       [
+        "con",
+        "option",
+        1,
+        [
+         [
+          "var",
+          "v"
+         ]
+        ]
+       ]
+      ],
+      "body": "two"
+     }
+    ],
+    "sites": {
+     "two": [
+      "tuple",
+      [
+       "v1",
+       "g"
+      ]
+     ],
+     "v1": [
+      "local",
+      "pick.r0.v"
+     ],
+     "g": [
+      "get",
+      "u1",
+      "i0"
+     ],
+     "u1": [
+      "local",
+      "pick.r0.u"
+     ],
+     "i0": [
+      "literal",
+      "zero"
+     ]
+    }
+   }
+  }
+ },
+ "selection": [
+  "main",
+  "go",
+  1
+ ],
+ "builtin_pool": []
+}

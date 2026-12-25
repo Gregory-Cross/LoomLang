@@ -1,7 +1,8 @@
 /*
- * An evaluator for edition 3 of Loom, for the browser playground.
+ * An evaluator for editions 3 and 4 of Loom, for the browser playground.
  *
  * Written from the rules: compiler/m2/editions/E3/EDITION.md and REFERENCE.md,
+ * compiler/m2/editions/E4/EDITION.md (its tags begin with "E4-"),
  * reference/ocaml/PROGRAM-INPUT.md and the pages in docs/spec/evaluator/.
  * It is not a port of the OCaml evaluator. Short tags such as "E3-b" name the
  * section of EDITION.md a piece of code follows; "PI" is PROGRAM-INPUT.md.
@@ -18,8 +19,9 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
 
-  /** The document is not a start that edition 3 accepts. Nothing runs. */
+  /** The document is not a start that its edition accepts. Nothing runs. */
   class DocumentError extends Error {}
+  let edition = 3; // of the document being read, for the messages
 
   const refuse = (where, what) => {
     throw new DocumentError(where ? `${where}: ${what}` : what);
@@ -141,7 +143,7 @@
   const aRecord = (v, where, required, optional = []) => {
     aMap(v, where);
     for (const name of v.keys()) {
-      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition 3 has no member "${name}" here`);
+      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition ${edition} has no member "${name}" here`);
     }
     for (const name of required) if (!v.has(name)) refuse(where, `the member "${name}" is missing`);
     return v;
@@ -285,13 +287,20 @@
 
   // ------------------------------------------------------------ the program
 
-  const PRIMITIVES = ["add", "sub", "compare"];
+  const OLD_PRIMITIVES = ["add", "sub", "compare"];
+  const NEW_PRIMITIVES = ["mul", "divmod", "shl", "shr", "and", "or", "xor"];
+  const PRIMITIVES = [...OLD_PRIMITIVES, ...NEW_PRIMITIVES];
+  // Limits of this page for edition 4. They are no rule of the language. All
+  // steps are kept for stepping back: some 500 MB for a million small ones.
+  const E4_BITS = 1000000n; // digits of one new value
+  const E4_KEPT = 8000000000n; // digits of all new values and of the allowances after each step, 1 GB
+  const E4_EVENTS = 1000000; // steps
   const STRUCTURAL = ["let", "case_of"]; // no event and no price of their own
 
   /** One written site: its form, the sites it names, and where it stands. */
-  function resolveSite(definition, occurrence, written) {
+  function resolveSite(definition, occurrence, written, profile) {
     const name = `${definition.name}.${occurrence}`;
-    const bad = () => refuse(name, "is not a form of edition 3");
+    const bad = () => refuse(name, `is not a form of edition ${edition}`);
     const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}" in ${definition.name}`);
     const node = definition.sites.get(occurrence);
     const [form, a, b, c, d] = written;
@@ -321,7 +330,11 @@
       });
       node.otherwise = d === null ? null : site(d);
     } else if (form === "prim" && size === 3) {
-      if (!PRIMITIVES.includes(a)) refuse(name, "the primitives of edition 3 are add, sub and compare");
+      if (profile === "a4-pair") {
+        if (!PRIMITIVES.includes(a)) refuse(name, `there is no primitive "${a}"; those of edition 4 are ${PRIMITIVES.join(", ")}`);
+      } else if (!OLD_PRIMITIVES.includes(a)) {
+        refuse(name, `the primitives of edition 3 are add, sub and compare${NEW_PRIMITIVES.includes(a) ? `; ${a} came with edition 4, which a start asks for with "profile": "a4-pair"` : `. There is no "${a}"; edition 4, "profile": "a4-pair", also has ${NEW_PRIMITIVES.join(", ")}`}`);
+      }
       if (!Array.isArray(b) || b.length !== 2) refuse(name, `${a} takes two operands`);
       node.op = a;
       node.operands = b.map(site);
@@ -352,7 +365,7 @@
     return refuse(where, 'a pattern must be ["var", name] or ["con", choice, number, […]]');
   }
 
-  function resolveProgram(raw, pool) {
+  function resolveProgram(raw, pool, profile) {
     aRecord(raw, "program", ["entry", "definitions"]);
     const definitions = new Map();
     for (const [name, written] of aMap(raw.get("definitions"), "definitions")) {
@@ -377,7 +390,7 @@
     for (const definition of definitions.values()) {
       const { name, written } = definition;
       const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}"`);
-      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`));
+      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`), profile);
       if (written.has("root")) definition.root = site(written.get("root"));
       else {
         definition.rules = aList(written.get("rules"), `${name} rules`).map((r, i) => {
@@ -462,7 +475,7 @@
 
   const MEMBERS = ["batch", "start", "context", "pool", "admissions", "offered", "grant", "declarations", "program", "selection", "builtin_pool"];
   const BUILT_IN = [["option", 2n], ["order", 3n], ["truth", 2n]];
-  const PROFILES = ["a3a-pair", "a3b-pair"];
+  const PROFILES = ["a3a-pair", "a3b-pair", "a4-pair"];
 
   function readDeclarations(raw) {
     const pairs = raw instanceof Map ? [...raw] : aList(raw, "declarations");
@@ -476,7 +489,10 @@
 
   /** Text of a start document to a resolved start. Throws DocumentError. */
   function readStart(text) {
-    const document = aRecord(read(text), "document", MEMBERS);
+    const written = read(text);
+    const member = (v, name) => (v instanceof Map ? v.get(name) : undefined);
+    edition = member(member(member(written, "context"), "descriptors"), "profile") === "a4-pair" ? 4 : 3;
+    const document = aRecord(written, "document", MEMBERS);
     const batch = aString(document.get("batch"), "batch");
     const start = aString(document.get("start"), "start");
     const context = aRecord(document.get("context"), "context", [
@@ -487,7 +503,7 @@
     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
     for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
     const profile = descriptors.get("profile");
-    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
+    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" belongs to neither edition 3 nor edition 4 (use a3a-pair, a3b-pair or a4-pair)`);
     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
     if (context.get("scope") !== "serial-root") refuse("context scope", 'must be "serial-root"');
 
@@ -501,7 +517,7 @@
     const grant = aRecord(document.get("grant"), "grant", [], ["W", "C"]);
     for (const [name, value] of grant) aNatural(value, `grant ${name}`);
     const declarations = readDeclarations(document.get("declarations"));
-    const program = resolveProgram(document.get("program"), pool);
+    const program = resolveProgram(document.get("program"), pool, profile);
     const selection = aSelection(document.get("selection"), "selection");
     const builtinPool = aList(document.get("builtin_pool"), "builtin_pool").map((l) => label(l, "builtin_pool"));
 
@@ -757,7 +773,7 @@
    * only be measured once the work is covered: construction is null, `possible`
    * bounds it from the widths alone, and `size()` measures it.
    */
-  function quote(op, operands) {
+  function quote(op, operands, remainingWork = null) {
     const price = (parts, construction, more) => ({
       parts, construction, work: parts.reduce((sum, [, n]) => sum + n, 0n), ...more,
     });
@@ -790,6 +806,52 @@
     const p = bits(2n * (a + b + 2n));
     const sizes = ["binary digits of both numbers", a + b];
     const scratch = ["working space for counters", 4n * p];
+    // E4-b numerical rows. BigInt for every allowance, width and price.
+    if (NEW_PRIMITIVES.includes(op)) {
+      const lower = () => b === 1n ? 0n : 1n << (b - 1n);
+      let R, T, gamma, c = null, possible, measure;
+      const set = (...xs) => ({ low: xs.reduce((u,v)=>u<v?u:v), high: xs.reduce(max), members: [...new Set(xs)] });
+      // No limit here: one on the length of a result comes after every refusal
+      // and after a stop at hold (E4-e). next() has it.
+      const computed = (f) => () => bits(f());
+      if (op === "mul") {
+        R=a+b; T=R+8n*p; gamma=a*b+2n*R;
+        possible=a===1n||b===1n?set(1n,m):set(a+b-1n,a+b);
+        measure=computed(()=>x.value*y.value);
+      } else if (op === "divmod") {
+        if(y.value===0n){ R=3n; T=0n; gamma=1n; c=3n; }
+        else if(a<b){ R=a+4n; T=8n*p; gamma=R; c=R; }
+        else {
+          const B=b+1n,K=max(1n,a-b+1n); R=a+4n; T=B+K+8n*p; gamma=B+K*(B+1n)+b+R;
+          possible=b===1n?range(R,R):range(max(5n,a-b+4n),R);
+          measure=()=>3n+bits(x.value/y.value)+bits(x.value%y.value);
+        }
+      } else if(op==="shl") {
+        if(x.value===0n){R=1n;T=4n*bits(2n*(R+2n));gamma=1n;c=1n;}
+        else {
+          if(remainingWork!==null && b>=bits(remainingWork)+2n) {
+            return { parts: [], work: null, construction: null, possible: { symbolic: true,
+              low: "2^"+(b-1n)+" + "+a, high:"2^"+b+" + "+a+" − 1" }, certified: true };
+          }
+          const u=(1n<<b)-1n; R=a+u;T=4n*bits(2n*(R+2n));gamma=b+R;
+          possible=range(a+lower(),a+u);measure=()=>a+y.value;
+        }
+      } else if(op==="shr") {
+        const near=b<=bits(a), l=near?lower():0n;
+        R=near?max(1n,a-l):1n;T=4n*bits(2n*(a+2n));gamma=near?b+R:1n;
+        // Far has a header-sized result; near uses the exact width.
+        possible=near?range(max(1n,a-((1n<<b)-1n)),max(1n,a-l)):range(1n,1n);
+        measure=()=>near?max(1n,a-y.value):1n;
+      } else {
+        R=op==="and"?(a<b?a:b):m; T=4n*p; gamma=R+1n;
+        if(op==="and")possible=a===b?set(a):range(1n,R);
+        else if(op==="or"||a!==b)possible=set(m);
+        else possible=range(1n,max(1n,a-1n));
+        measure=computed(()=>op==="and"?x.value&y.value:op==="or"?x.value|y.value:x.value^y.value);
+      }
+      const parts=[sizes,["room kept for the answer",R],["working space",T],["steps, digit by digit",gamma]];
+      return price(parts,c,c===null?{possible,size:measure}:undefined);
+    }
     if (op === "compare") {
       const parts = [sizes, ["set up the answer", 3n], scratch, ["compare the two sizes", 1n]];
       if (a !== b) return price(parts, 2n);
@@ -859,6 +921,8 @@
       this.construction = start.grant.get("C");
       this.events = [];
       this.outcome = null;
+      this.kept = 0n; // digits of what the steps keep, for E4_KEPT
+      this.balances = bits(this.work) + bits(this.construction); // at most this for the two allowances of one step
       this.sample = null; // linked-exact: the selected debit and what was left
       this.activations = 0n;
       this.visits = new Map();
@@ -877,6 +941,11 @@
         if (v.kind === "tuple" && v.fields.length === 0) this.empty = v;
         if (v.kind === "case" && v.choice === "option" && v.count === 2n && v.number === 0n &&
             v.payload.kind === "tuple" && v.payload.fields.length === 0) this.none = v;
+      }
+      // E4-c: standing zero exists even if not supplied in the catalogue.
+      if (start.profile === "a4-pair") {
+        this.zero = [...pool.entries.values()].find(e=>e.value.kind==="natural" && e.value.value===0n)?.value ?? natural(0n);
+        this.names.set(this.zero, ["canonical", "natural-zero"]);
       }
       if (!this.empty) {
         this.empty = tuple([]);
@@ -905,6 +974,9 @@
 
     next() {
       if (this.outcome) return null;
+      if (this.start.profile === "a4-pair" && this.events.length >= E4_EVENTS) {
+        this.finish({ kind: "incomplete", cause: "this page makes at most 1,000,000 steps of a run" }); return null;
+      }
       const { site, operands, env, activation, waiting } = this.ready;
       const visit = (this.visits.get(site) ?? 0n) + 1n;
       this.visits.set(site, visit);
@@ -926,7 +998,11 @@
       };
 
       if (interrupt === "before-quote") return stop("interrupted before-quote", { kind: "stop", cause: schedule.cause });
-      const { work, construction: known, possible, size } = quote(site.op, operands);
+      const quoted = quote(site.op, operands, this.work);
+      const { work, construction: known, possible, size, certified } = quoted;
+      if (this.start.profile === "a4-pair") { event.parts = quoted.parts; event.certified=!!certified; }
+      if (certified) { event.price=[null,null];event.possible=possible;
+        return stop("refused",{kind:"stop",axis:"work"}); }
       // The widths alone may already fix the size of the answer.
       event.price = [work, known ?? (possible.low === possible.high ? possible.low : null)];
       event.possible = possible ?? null;
@@ -936,6 +1012,13 @@
       if (this.construction < construction) return stop("refused", { kind: "stop", axis: "construction" });
       if (interrupt === "hold") return stop("interrupted hold", { kind: "stop", cause: schedule.cause });
 
+      // Result length limit is after logical work/construction refusals and hold-stop,
+      // but before committing or allocating a large result (E4-e).
+      if (this.start.profile === "a4-pair") {
+        if (NEW_PRIMITIVES.includes(site.op) && construction > E4_BITS) return stop("incomplete", { kind: "incomplete", cause: "the answer of this step has more than 1,000,000 binary digits" });
+        this.kept += construction + this.balances;
+        if (this.kept > E4_KEPT) return stop("incomplete", { kind: "incomplete", cause: "the values and allowances of this run take more than 1 GB" });
+      }
       this.work -= work;
       this.construction -= construction;
       event.debit = event.price;
@@ -972,6 +1055,19 @@
         }
         case "add": return numbers ? this.form(natural(x.value + y.value)) : plain(this.none);
         case "sub": return numbers ? this.form(natural(difference(x, y))) : plain(this.none);
+        case "mul": return numbers ? this.form(natural(x.value*y.value)) : plain(this.none);
+        case "divmod": {
+          if (!numbers) return plain(this.none);
+          if (y.value===0n) return this.form(tuple([this.zero,x]));
+          const q=this.form(natural(x.value/y.value)).value;
+          const r=this.form(natural(x.value%y.value)).value;
+          return this.form(tuple([q,r]));
+        }
+        case "shl": return numbers ? this.form(natural(x.value===0n?0n:x.value<<y.value)) : plain(this.none);
+        case "shr": return numbers ? this.form(natural(y.value>=x.width?0n:x.value>>y.value)) : plain(this.none);
+        case "and": return numbers ? this.form(natural(x.value&y.value)) : plain(this.none);
+        case "or": return numbers ? this.form(natural(x.value|y.value)) : plain(this.none);
+        case "xor": return numbers ? this.form(natural(x.value^y.value)) : plain(this.none);
         case "compare": {
           if (!numbers) return plain(this.none);
           const order = x.value < y.value ? 0n : x.value === y.value ? 1n : 2n;
@@ -985,7 +1081,11 @@
       const { site, operands } = event;
       const target = site.op === "entry" ? site.definition : site.target;
       const activation = this.activations;
-      const frame = site.op === "entry" ? null : { kind: "call", site, activation, up: waiting };
+      // Last-place call has no intervening continuation; retain the opening call
+      // frame, but the committed call always increments the logical activation.
+      const tail = this.start.profile==="a4-pair" && site.op==="call" &&
+        (waiting?.kind==="call" || (waiting===null && target===site.definition));
+      const frame = site.op === "entry" ? null : tail ? waiting : { kind: "call", site, activation, up: waiting };
       if (target.root) {
         const env = target.parameters.reduce((e, binder, i) => bind(e, binder, operands[i]), null);
         return this.go(event, target.root, env, activation, frame);
@@ -1067,8 +1167,9 @@
    */
   function admit(start, observer = "ordinary") {
     const found = grounds(start, observer);
+    edition = start.profile === "a4-pair" ? 4 : 3;
     if (found.count > 1n) {
-      const error = new DocumentError(`${found.count} independent faults; edition 3 reports a start only when it has exactly one`);
+      const error = new DocumentError(`${found.count} independent faults; edition ${edition} reports a start only when it has exactly one`);
       error.grounds = found;
       throw error;
     }

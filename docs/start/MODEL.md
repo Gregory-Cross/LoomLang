@@ -2,7 +2,7 @@
 
 *How do I get a language model to write a Loom program for me?*
 
-Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else. If the answer has `a4-pair` in it, it is a program for edition 4: run it on Linux, since the browser refuses it.
+Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else. If the answer has `a4-pair` in it, it is a program for edition 4, which the browser and the evaluator on Linux both run.
 
 Test what you get with inputs whose answer you know. A model can get this wrong, and a program that runs isn't yet a right one.
 

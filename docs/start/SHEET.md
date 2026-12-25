@@ -47,7 +47,7 @@ Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33
 
 ## Edition 4: seven more operations
 
-Write `a4-pair` in place of `a3b-pair` as `profile`, under `descriptors` in `context`. Nothing else in the file changes, and nothing above gets another price. The browser doesn't run edition 4; [the evaluator on Linux](RUN.md#the-reference-evaluator-on-linux) does.
+Write `a4-pair` in place of `a3b-pair` as `profile`, under `descriptors` in `context`. Nothing else in the file changes, and nothing above gets another price. [The browser and the evaluator on Linux](RUN.md) both run it.
 
 | Expression | Gives | Price |
 |---|---|---|

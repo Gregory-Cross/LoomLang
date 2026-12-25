@@ -306,5 +306,52 @@
         selection: ["main", "use", 1],
       }),
     },
+    {
+      id: "edition4-divmod",
+      title: "18. Edition 4: quotient and remainder",
+      text: "17 divided by 5: the answer is the pair ⟨3,2⟩, since 17 = 3 × 5 + 2. The division costs 95 work and 7 construction: 2 for the binary digits of 3, 2 for those of 2, and 3 for the pair. Now open the start document below, change the 17 after \"number\" to 23, and press \"Run this document\". 23 has as many binary digits as 17, so the division costs 95 work again. But the quotient is now 4, one digit longer than 3, and construction rises to 8. Dividing by 0 (put 0 for the 5 after \"divisor\") gives ⟨0,17⟩ for only 10 work and 3 construction, since there is nothing to divide. Otherwise the work follows from the lengths of the two numbers alone; the construction is known only when the answer is.",
+      document: start("edition4-divmod", {
+        profile: "a4-pair",
+        pool: { number: 17, divisor: 5 },
+        input: "number",
+        grant: { W: 300, C: 40 },
+        definitions: {
+          main: {
+            parameters: ["x"],
+            root: "answer",
+            sites: { answer: ["prim", "divmod", ["left", "right"]], left: ["local", "main.x"], right: ["literal", "divisor"] },
+          },
+        },
+        selection: ["main", "answer", 1],
+      }),
+    },
+    {
+      id: "edition4-others",
+      title: "19. Edition 4: the six other new operations",
+      text: "A tuple of six answers for 13 and 3: the product, 13 shifted left by 3, 13 shifted right by 3, then and, or, xor. In binary 13 is 1101 and 3 is 11, so \"and\" keeps the last digit alone, the only place where both have a 1. The steps say what each operation does. Compare the prices of the six: the product costs the most work, and the long answer of the shift to the left the most construction.",
+      document: start("edition4-others", {
+        profile: "a4-pair",
+        pool: { number: 13, other: 3 },
+        input: "number",
+        grant: { W: 1000, C: 100 },
+        definitions: {
+          main: {
+            parameters: ["x"],
+            root: "answers",
+            sites: {
+              answers: ["tuple", ["product", "left", "right", "both", "either", "one"]],
+              ...Object.fromEntries(
+                [["product", "mul"], ["left", "shl"], ["right", "shr"], ["both", "and"], ["either", "or"], ["one", "xor"]].flatMap(([site, op]) => [
+                  [site, ["prim", op, [`${site}-1`, `${site}-2`]]],
+                  [`${site}-1`, ["local", "main.x"]],
+                  [`${site}-2`, ["literal", "other"]],
+                ]),
+              ),
+            },
+          },
+        },
+        selection: ["main", "product", 1],
+      }),
+    },
   ];
 });

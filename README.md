@@ -8,7 +8,7 @@ It is a research project, not a tool for daily work. Neither the evaluator nor t
 
 ## Run something now
 
-Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**. **Begin with that one:** the browser and the Linux evaluator both run it, and all its expressions and prices stay the same in edition 4. When a program of yours needs a product or a division, [one word in its file](docs/start/SHEET.md#edition-4-seven-more-operations) asks for edition 4, which needs the Linux evaluator. Choose the example "2. Adding two numbers" and press **Forward**.
+Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs both editions, and so does the evaluator on Linux. **Begin with edition 4** for programs of your own: it has all of edition 3 at the same prices, and a product and a division besides. [One word in the file](docs/start/SHEET.md#edition-4-seven-more-operations) chooses it. Most examples here were written for edition 3; they give and cost the same in edition 4. Choose the example "2. Adding two numbers" and press **Forward**.
 
 You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
 
@@ -20,7 +20,7 @@ You see this program compute x + 2, one priced step at a time. The example sets 
 
 The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
 
-The browser shows the steps. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
+The browser shows the steps, and under **Alive** how much the run holds at each of them: a count that costs nothing and that no edition limits yet. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
 
 A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
 
@@ -49,7 +49,7 @@ Apart from the two folders named below, the folders [playground](playground/READ
 |---|---|
 | Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 4 adds products, divisions, shifts and operations on binary digits. There are no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
 | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
-| Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+| Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of editions 3 and 4 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
 | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
 | Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
 | Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). None of this says anything about the code of the evaluator or the compiler. |
