@@ -1,0 +1,27 @@
+# Source and access record
+SOURCE: 0717 base and manifest-bound source files were provided from the public immutable commits. Prior card 0708 source readers took primary passages listed in REFERENCES.md and REFERENCES-0706.md; those are inherited observations, not fresh re-reading of original publications. New public web searches on 2026-12-25 UTC were used to support key rows, as permitted by this literature task; key links themselves specify exact locations and equivalence. Search excerpts where the rendered full text was not opened are not a fresh proof audit. The matching proof or counterexample is the key, not a snippet's headline alone. A statement's open classification is source-qualified not an assertion that all literature through this date has been checked.
+
+R1 fresh primary searches:
+- “arxiv open conjecture every cubic bridgeless graph has perfect matching edge cover Berge Fulkerson cycle double cover 2025”; primary JCT B 2022 intro and 2025 Discrete Applied Mathematics Conj1.1, original exact six-matchings statement and unresolved status.
+- “open problem prime gaps Legendre conjecture infinitely many primes n squared plus 1 open 2025 paper”; Chamberland **and** Straub, February 25 2026 PDF (the compact key says Straub; coauthor credit here), Conj1.1 and introductory Landau list. Later opened p1: lines30–31 say Legendre remains unproved; lines15–19 list the other prime conjectures.
+- “site:arxiv.org Wilf conjecture numerical semigroup open 2025”, “site:arxiv.org Erdős distinct subset sums conjecture open 2025”; Eliahou p2 conjecture and p9 counterexamples to W0, 2025 partial Wilf result; Steinerberger 2022 exact problem and 2026 Hasratyan–Ruszinko best-bound update. The W0 counterexample is not a Wilf counterexample.
+- “site:arxiv.org maximum pentagons triangle free graph n divisible five theorem Grzesik n/5”; Hatami et al exact theorem, Lidický/Pfender extended non-divisible case. 
+- “site:arxiv.org graph theory matrix tree theorem spanning trees determinant laplacian complete bipartite Cayley formula primary paper”; Klee–Stamps pp6–7 and Chebotarev–Shamis abstract supply both separate formulas.
+- Alexeev–Mixon 2025 arXiv PDF was returned in distinct sum search, then opened Definition5 and Theorem9. A perfect difference set needs distinct residues; in R1-03 that is forced by cardinality v=k(k-1)+1 and the nonzero difference counts. The 5-element obstruction is for any modulus; a weaker 4-element obstruction is for prime q only.
+
+Additional open-status crosschecks after key freeze (no edits to key, reader independence intact):
+- "site:arxiv.org Goldbach conjecture remains open every even integer 2026 number theory", "site:arxiv.org 'binary Goldbach conjecture' 'open' 2025 even integer conjecture numerical verification"; Ghosh arXiv:2501.02529 expressly open as of 2025; Li–Liu arXiv:2606.05224 reports partial 1+1.9. Qazaqzeh–Rawashdeh arXiv:2611.09007 claims a proof in November 2026; its abstract's O(n/log²n) upper bound does not itself imply positivity. This is a claimed proof, not independently validated here; classification row14 is **open according to named source**, not adjudication of every recent proof claim. “Our Goldbach” arXiv:2612.38135 describes results for 1+2 and polynomials, not conventional integer two-prime theorem. If reader finds proof claim, preserve disagreement; adjudicate as uncertain rather than silently mark wrong.
+- “site:arxiv.org twin prime conjecture remains open 2026 primes difference 2”; 2025 Gensel revision explicitly open, https://arxiv.org/pdf/1909.07975#page=1 (search rendering inconsistent arXiv identifier, corroborating Li–Liu 2026 partial result).
+- “site:arxiv.org infinitely many primes form n^2+1 open conjecture 2026 polynomial primes”; Merikoski arXiv:1908.08816v3 p1 explicit open and a large-prime-factor bound, not primality. 
+
+R2 fresh primary searches before freeze:
+- “site:arxiv.org Euler partition theorem odd distinct parts bijection Glaisher source theorem”; Limit shapes via bijections p19 Thm6.1 gives Euler and explicit Glaisher's bijection.
+- “site:arxiv.org number of permutations no fixed points derangement nearest n factorial e theorem”; Efficient generation random derangements p3 equation4 recurrence, not approximation.
+- “site:arxiv.org graph theory independent sets cycle Lucas numbers Fibonacci graph polynomial”; Alexander–Hearding abstract exact count.
+- “site:arxiv.org Erdős conjecture false graph counterexample chromatic number graph product Hedetniemi Shitov 2019”; Shitov 2019, He–Wigderson proof 2020.
+- “odd perfect numbers existence still unknown arxiv odd perfect 2026 number theory abstract”; 2026 nondeficient numbers paper introduction explicitly open despite claims elsewhere. 
+- “Hall marriage theorem subfamilies distinct representatives proof arxiv theorem”; publication Hall 1935 and retrospective arXiv:2503.23159, textbook statement excerpt with >= in proof.
+- “site:arxiv.org cospectral nonisomorphic graphs example K1,4 C4 isolated vertex adjacency spectrum”; Berman et al exact example p2 fig1.
+- “site:arxiv.org graph reconstruction conjecture still open vertex deleted deck McKay 2022”; arXiv:2102.08679 p2 explicit open and McKay finite census.
+- “site:arxiv.org sorting networks depth 16 9 optimal Bundala Závodný theorem”; Bundala et al 2017 Table6 row13 (SAT depth9; UNSAT depth8), not comparator count.
+- “Alford Granville Pomerance there are infinitely many Carmichael numbers 561 source Annals PDF”; original paper intro exact counterexample, 561.
