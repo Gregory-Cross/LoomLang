@@ -2,7 +2,7 @@
 
 *How do I write a program of my own?*
 
-Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
+Loom has no written syntax of its own. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
 
 If JSON is new to you: `{ }` holds pairs of a name and a value, in any order, with a colon between the two; `[ ]` holds a list, where the order counts. Commas stand between entries, never after the last. Names and texts are in double quotes, numbers are not. It is easiest to change a file that works.
 

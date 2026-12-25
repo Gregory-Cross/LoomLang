@@ -50,7 +50,7 @@ python3 docs/start/alive.py docs/start/first.json ../loom-linux/record.jsonl --p
 Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
 ```
 
-Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
+Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
 
 Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
 
@@ -77,6 +77,6 @@ What agreement of the sums doesn't show:
 - which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md) to record the observed file fingerprints;
 - that the run took place at all: somebody could write a record by hand.
 
-If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
+If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. Then the record is the right one for this start, if the evaluator is right. Where it came from the bytes don't show. A program that checks a whole record against its start, without running it again, is not in this repository.
 
 If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).

@@ -7,7 +7,7 @@ One page for the five folders beside it: [E3](E3/README.md), [E4](E4/README.md),
 1. *Every proof, once more, from nothing.* One program writes the compiled proofs out as plain text. A second one, the judge (`E3/checks/Judge.lean`), builds each declaration anew from this text and gives it to Lean's kernel, the small part of Lean that decides whether a proof holds. What we use of Lean's own library goes the same way.
 2. *No assumption* but Lean's three usual axioms: `propext`, `Classical.choice`, `Quot.sound`. Nobody else may use a name of Lean's library.
 3. *No listed statement has changed unseen*, nor any definition under it. For each there is a fingerprint, a SHA-256.
-4. *The checks themselves*: `false.py` gives them small libraries with something false in them, `texts.py` false texts. Each must be refused for its own reason, and the honest ones must pass.
+4. *The checks themselves*, by two commands of their own in `E3/checks`, to be run when a check changes: `false.py` gives them small libraries with something false in them, `texts.py` false texts. Each must be refused for its own reason, and the honest ones must pass.
 
 **We trust**, that is, no check of ours would notice an error in:
 

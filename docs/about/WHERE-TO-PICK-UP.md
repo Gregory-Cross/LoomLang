@@ -1,6 +1,6 @@
 # Where to pick up
 
-Loom is partway through its first slice. This page is for anyone who wants to continue it, fork it, or take one part of it.
+Loom rests in this form, partway through the first slice of its design. This page is for anyone who wants to continue it, fork it, or take one part of it.
 
 ## Make it runnable for others (small, and most useful first)
 
