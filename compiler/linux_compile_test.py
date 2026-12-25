@@ -1,6 +1,6 @@
 """Tests of linux-compile.py: python3 compiler/linux_compile_test.py [EVALUATOR]
 The first are made-up children, so they need no Loom program. With an evaluator, three starts are compiled as well, and the command itself is run."""
-import importlib.util, json, pathlib, resource, shutil, subprocess, sys, tempfile, time
+import importlib.util, json, os, pathlib, resource, shutil, subprocess, sys, tempfile, time
 HERE = pathlib.Path(__file__).resolve().parent; sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("lc", HERE / "linux-compile.py"); lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
 end = lambda **x: (json.dumps({"kind": "public-projection", "projection": x}) + "\n").encode()
@@ -75,6 +75,10 @@ if len(sys.argv) > 1:
             p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(start / "first.json"), str(pathlib.Path(t, "with " + name)), "--cc", cc, "--evaluator", str(ev)], cwd=t, capture_output=True, text=True)
             report("a compiler that " + name, want, "%d %s %s" % (p.returncode, "SAME" in p.stdout, "no program" in p.stderr)); report("  in plain words", "True", str("Traceback" not in p.stderr))
         report("a compiler for another machine", "gcc 13: never tried on this kind of machine", lc.known(tool("arm", "printf '#define __GNUC__ 13\\n#define __aarch64__ 1\\n#define __LP64__ 1\\n'\n")))
+        pair = json.loads((start / "first.json").read_bytes()); pair.update(pool={"n": 5, "one": 1}, admissions={pair["offered"][0]: "n"}, grant={"W": 1000, "C": 900}, selection=["d", "s", 1],
+            program={"entry": "d", "definitions": {"d": {"parameters": ["x"], "root": "s", "sites": {"s": ["tuple", ["k", "o"]], "k": ["local", "d.x"], "o": literal}}}}); pathlib.Path(t, "pair.json").write_text(json.dumps(pair))
+        p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(pathlib.Path(t, "pair.json")), str(pathlib.Path(t, "pair")), "--evaluator", str(ev)], capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
+        report("a screen that can't show the answer's signs", "0 True", "%d %s" % (p.returncode, "SAME" in p.stdout))
         for name, program, file, want in (("true", ev, start / "first.json", "0 True"), ("false", fake, start / "first.json", "1 False"), ("true, refusing", ev, pathlib.Path(t, "no.json"), "1 False")):
             p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(file), str(pathlib.Path(t, "by " + name)), "--evaluator", str(program)], capture_output=True, text=True)
             report("the command, with a %s evaluator" % name, want, "%d %s" % (p.returncode, "SAME" in p.stdout))

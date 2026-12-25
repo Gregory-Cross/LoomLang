@@ -137,8 +137,15 @@ def evaluator(program, raw, observer):
     d = json.loads(raw); key = d.get("fixture_key") or d["batch"] + "/" + d["start"]; key += "/" + d["reading"] if "reading" in d else ""
     return Side([str(program), key, observer, "program-stdin", str(len(raw))], raw)
 
+def streams():
+    """A closed 0, 1 or 2 is /dev/null from here on. Otherwise a pipe or a file for a child could get that number, and the child would write its own words into it."""
+    for k in range(3):
+        try: os.fstat(k)
+        except OSError: os.set_inheritable(os.open(os.devnull, os.O_RDWR), True)      # it gets the lowest free number, which is k
+    for f in filter(None, (sys.stdout, sys.stderr)): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer; a closed one is None
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    streams(); p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
     p.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")

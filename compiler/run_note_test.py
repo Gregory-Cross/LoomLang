@@ -94,8 +94,20 @@ def full(*a):                                                               # th
     try: put(*a)
     finally: resource.setrlimit(resource.RLIMIT_FSIZE, room)
 rn.put = full; within("no room for the note", 3, raw, screen="claimed answer  6"); rn.put = put; signal.signal(signal.SIGXFSZ, quiet)
-x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said, (x, said))
+x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said and "can't show every sign" in said, (x, said))
 closed = lambda k: (lambda: os.close(k))
+for k in ((0, 2), (1, 2), (0, 1, 2)):
+    n = W / ("closed%d%d.note" % (k[0], len(k))); x, _ = tool("run", s, n.with_suffix(""), n, preexec_fn=lambda: [os.close(i) for i in k]); expect("closed together, %s: the note has the answer" % (k,), x == 5 and "claimed answer  6" in n.read_text(), (x, n.read_text()[600:900]))
+x, said = tool("run", s, W / "quiet", W / "quiet.note", preexec_fn=closed(2)); expect("the error output is closed: its words don't go to the output", x == 5 and said.startswith("NOT A RECORD"), (x, said))
+gone = lambda: (os.dup2(os.open("/dev/full", os.O_WRONLY), 1), os.dup2(1, 2))
+x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, preexec_fn=gone); expect("check: nobody can read the verdict, nor why", x == 3, x)
+x, _ = tool("run", s, W / "gone", W / "gone.note", preexec_fn=gone); expect("run: nobody can read anything, and the note stands", x == 5 and (W / "gone.note").exists(), x)
+(W / "deep.json").write_text("[" * 200000 + "]" * 200000); x, said = tool("check", W / "0.note", W / "deep.json", "--evaluator", o.evaluator); expect("check: a start that Python can't read is no wrong note", x == 3 and "Traceback" not in said, (x, said[-300:]))
+for what in (("run", s, W / "years", W / "years.note"), ("check", W / "0.note", s, "--evaluator", o.evaluator)):
+    x, said = tool(*what, "--seconds", 3e6); expect("%s: longer than Python can wait is refused at once" % what[0], x == (1 if what[0] == "run" else 3) and "--seconds" in said and "Traceback" not in said, (x, said[-300:]))
+(W / "3.10").mkdir(); (W / "3.10/sitecustomize.py").write_text("import hashlib\nif hasattr(hashlib, 'file_digest'): del hashlib.file_digest\n")
+x, said = tool("run", s, W / "older", W / "older.note", env={**os.environ, "PYTHONPATH": str(W / "3.10")}); expect("Python 3.10 has no hashlib.file_digest", x == 5, (x, said[-300:]))
+tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", W / "private.list", preexec_fn=lambda: os.umask(0o77)); expect("a list that only its owner may read, if the user wants that", (W / "private.list").stat().st_mode & 0o777 == 0o600, oct((W / "private.list").stat().st_mode))
 for k, stream in ((1, "output"), (2, "error output")):
     x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, preexec_fn=closed(k)); y, _ = tool("run", s, W / ("closed%d" % k), W / ("closed%d.note" % k), preexec_fn=closed(k))
     expect("the %s is closed: check gives its verdict, run its note" % stream, (x, y) == (0, 5) and (W / ("closed%d.note" % k)).exists(), (x, y))

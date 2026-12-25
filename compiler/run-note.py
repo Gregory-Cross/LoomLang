@@ -26,7 +26,15 @@ LIMITS = [("stack guard", "too many calls were open at once"), ("memory guard|st
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def digest(path):
-    with open(path, "rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
+    h = hashlib.sha256()                                                  # hashlib.file_digest needs Python 3.11
+    with open(path, "rb") as f:
+        while b := f.read(lc.BLOCK): h.update(b)
+    return h.hexdigest()
+
+def tell(words):
+    """To standard error. If nobody can read it there, the exit still has to be the right one."""
+    try: sys.stderr and print(words, file=sys.stderr, flush=True)         # for print, None is the standard output
+    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
 
 # --- the text of a note -------------------------------------------------------------------------------------------------------
 
@@ -92,7 +100,8 @@ def whole(path):
     with tempfile.NamedTemporaryFile("wb", buffering=0, dir=path.parent, prefix=path.name[:50] + ".", suffix=".part", delete=False) as f:
         try:
             yield f
-            with contextlib.suppress(OSError): os.fchmod(f.fileno(), 0o644)          # some disks know no such rights
+            mask = os.umask(0o77); os.umask(mask)
+            with contextlib.suppress(OSError): os.fchmod(f.fileno(), 0o666 & ~mask)  # as for any new file; some disks know no such rights
             os.fsync(f.fileno())
             try: os.link(f.name, path)
             except FileExistsError: raise
@@ -139,10 +148,10 @@ def run(o):
     if not o.note.absolute().parent.is_dir(): sys.exit("There is no folder for the note: %s" % o.note.absolute().parent)
     folder, cc = lc.ready(o.start, o.folder, o.cc); raw = o.start.read_bytes()
     if o.note.resolve().is_relative_to(folder): sys.exit("The note can't stand in the new folder.")
-    print("Compiler:", lc.known(cc), file=sys.stderr)
+    tell("Compiler: " + lc.known(cc))
     try: room = lc.build(raw, folder, cc, note=True); (folder / "open-calls").write_text("%d\n" % room)
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
-        print("NOT COMPILED, so there is no note: " + str(e), file=sys.stderr); return 3
+        tell("NOT COMPILED, so there is no note: " + str(e)); return 3
     return note_of(folder, raw, o.note, o.observer, o.seconds)
 
 def note_of(folder, raw, path, observer="ordinary", seconds=600):
@@ -150,7 +159,7 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
     offer = a1_emit.prepare(raw, observer)[1]; d, rows = about(raw, observer)
     ready, w = os.pipe()
     try: made = build_lines(folder); p = child([str(folder / "program")], offer, {"LOOM_M1_READY": str(w)}, (w,))
-    except (OSError, ValueError, subprocess.SubprocessError) as e: print("NOT RUN, so there is no note: " + str(e), file=sys.stderr); os.close(ready); return 3
+    except (OSError, ValueError, subprocess.SubprocessError) as e: tell("NOT RUN, so there is no note: " + str(e)); os.close(ready); return 3
     finally: os.close(w)
     try: _, said = p.communicate(timeout=seconds)
     except subprocess.TimeoutExpired: p.kill(); p.communicate(); end = {"kind": "none", "cause": "it took more than %g s and was ended" % seconds}
@@ -164,7 +173,10 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
     shown = " What stands above is only on the screen." if sys.stdout else ""
     try: print(note, end="", flush=True)
     except OSError: shown = ""; os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it, if it could be written
-    if lost: print("NO NOTE: it could not be written: %s.%s" % (lost, shown), file=sys.stderr); return 3
+    if shown:
+        try: note.encode(sys.stdout.encoding)
+        except UnicodeEncodeError: tell("This screen can't show every sign: a \\u or \\x above can stand for one. So the last line doesn't fit a copy of the screen.")
+    if lost: tell("NO NOTE: it could not be written: %s.%s" % (lost, shown)); return 3
     return {"refused": 2, "none": 3}.get(end["kind"], 5)
 
 # --- check -------------------------------------------------------------------------------------------------------------------
@@ -237,22 +249,21 @@ def check(o):
     return 0
 
 class Words(argparse.ArgumentParser):
-    def error(self, message): self.print_usage(sys.stderr); print(message, file=sys.stderr); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
+    def error(self, message): tell(self.format_usage() + message); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
 
 def main():
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):             # an ordinary end, so that no .part stays; a compiler may still write into the new folder for a moment. nohup keeps its word
         if signal.getsignal(s) != signal.SIG_IGN: signal.signal(s, lambda n, _: sys.exit(128 + n))
-    for f in filter(None, (sys.stdout, sys.stderr)): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer; a closed one is None
-    p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
+    lc.streams(); p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
     a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
     a.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
     a.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); a.add_argument("--seconds", type=float, default=600)
     b = s.add_parser("check"); b.add_argument("note", type=P); b.add_argument("start", type=P); b.add_argument("--evaluator", type=P, required=True, help="made by reference/ocaml/linux-quickstart.py")
     b.add_argument("--folder", type=P, help="also check that the program in this folder made the note"); b.add_argument("--record", type=P, metavar="NEW_FILE", help="keep the record here, the list of steps"); b.add_argument("--seconds", type=float, default=3600)
-    o = p.parse_args(); 0 < o.seconds < 1e9 or (a if o.what == "run" else b).error("--seconds: a number above 0 and below 10^9")
+    o = p.parse_args(); 0 < o.seconds <= 2e6 or (a if o.what == "run" else b).error("--seconds: a number above 0, and 2,000,000 at most, which is 23 days")      # Python waits no longer than 2^31 ms
     if o.what == "run": sys.exit(run(o))
     try: sys.exit(check(o))
-    except (OSError, ValueError, KeyError, TypeError) as e:
-        print("NOT COMPARED, or nobody can read the verdict. A file is missing, full or not what it should be: %s" % (e or type(e).__name__), file=sys.stderr)
+    except Exception as e:                                                # any: Python's own exit is 1, which means here that the note is wrong
+        tell("NOT COMPARED, or nobody can read the verdict. A file is missing, full or not what it should be: %s" % (str(e) or type(e).__name__))
         os.dup2(os.open(os.devnull, os.O_WRONLY), 1); sys.exit(3)
 if __name__ == "__main__": main()
