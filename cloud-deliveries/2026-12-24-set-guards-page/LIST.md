@@ -559,3 +559,4 @@ SOURCE: left, sentences of EDITION.md, MEMBERS.md and DIVISION-PRICE.md of editi
 | 450 | A name with no unique resolution gives no missing-name or count fault. | It counts as undeclared, or its first count is used. |
 | 451 | The admitted none is option.0(⟨⟩). | Any option.0 of the pool is taken for it. |
 | 452 | A number out of range covers nothing. | A number just at the count covers. |
+| 453 | A value of another kind (E3-a, kept), at the places that 448 leaves; the digits of a number are 0 and 1; a label stands in the pool. | A text is taken for a list of its letters, a text for a number, a missing label is seen only when read. |

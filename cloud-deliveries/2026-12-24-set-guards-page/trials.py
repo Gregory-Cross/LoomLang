@@ -22,7 +22,11 @@ def load():
 def changed(m):
     no, what, old, new = m[:4]
     if SRC.count(old) != 1: raise SystemExit(f"{no}: the old text stands {SRC.count(old)} times")
-    return SRC.replace(old, new).replace("class Refused(", mis.HELP + "\nclass Refused(", 1)
+    s = SRC.replace(old, new)
+    for a, b in mis.WITH.get(no, ()):
+        if s.count(a) != 1: raise SystemExit(f"{no}: the second text stands {s.count(a)} times")
+        s = s.replace(a, b)
+    return s.replace("class Refused(", mis.HELP + "\nclass Refused(", 1)
 def trial(m):
     space = {"__name__": "planted"}
     try: exec(compile(changed(m), "ev" + m[0], "exec"), space)

@@ -26,7 +26,9 @@ PLANTS = {
     "a stop at commit goes on": [(RT, "e.state=AFTER; e.cause=r->o->stop_cause; }", "if (s->op!=CALL) e.state=AFTER; e.cause=r->o->stop_cause; }")],
     "a refusal before a stop before the quote": [(RT, "    if (scheduled(r,i)) {\n        /* The visit counts.", "    if (scheduled(r,i) && a1_at_least(r->o->work,r->spent.w+1)) {\n        /* The visit counts.")],
 }
-TESTS = {"a4_ends": ["a4_ends.py"], "a4_storage": ["a4_storage.py"], "set open": ["a4_set.py", "--only", "open"], "set ruled": ["a4_set.py", "--only", "ruled"], "set meets-": ["a4_set.py", "--only", "meets-"], "set guard": ["a4_set.py", "--only", "guard"], **json.loads(os.environ.get("MORE", "{}"))}
+TESTS = {"a4_ends": ["a4_ends.py"], "a4_storage": ["a4_storage.py"], "set open": ["a4_set.py", "--only", "open"], "set ruled": ["a4_set.py", "--only", "ruled"], "set meets-": ["a4_set.py", "--only", "meets-"], "set guard": ["a4_set.py", "--only", "guard"], "e4_gaps": ["e4_gaps.py"],
+         "a1_analysis": ["a1_analysis.py"], "a1_rules": ["a1_rules.py"], "a1_case": ["a1_case.py"], "e3_stops": ["e3_stops.py"], "e3_gaps": ["e3_gaps.py"]}
+if "TESTS" in os.environ: TESTS = {k: TESTS[k] for k in os.environ["TESTS"].split(",")}        # some of them, by comma
 def one(job):
     name, test = job; at = OUT / re.sub("[^a-z]+", "-", name.lower()); folder = at / ("r-" + test.replace(" ", "-"))
     args = TESTS[test]
@@ -35,8 +37,10 @@ def one(job):
     said = (p.stdout.strip().split("\n") or [""])[-1]
     (at / ("said-" + test.replace(" ", "-") + ".txt")).write_text(p.stdout + p.stderr)
     shutil.rmtree(folder, ignore_errors=True)
-    try: f = json.loads(said)["failed"]; names = sorted({(x.get("case") if isinstance(x, dict) else x[0] if isinstance(x, list) else x)[:60] for x in f})
-    except (ValueError, KeyError): names = ["(broke off) " + (p.stderr.strip().split("\n") or [""])[-1][:200]]
+    try:
+        f = json.loads(said)["failed"]
+        names = sorted({str(x.get("case") if isinstance(x, dict) else x[0] if isinstance(x, list) else x)[:60] for x in f}) if isinstance(f, list) else [f"{f} failed"] if f else []
+    except (ValueError, KeyError, TypeError): names = [] if p.returncode == 0 else ["(no list) " + (said or (p.stderr.strip().split("\n") or [""])[-1])[:200]]
     return name, test, p.returncode, names
 if __name__ == "__main__":
     wanted = sys.argv[5:] or list(PLANTS)
