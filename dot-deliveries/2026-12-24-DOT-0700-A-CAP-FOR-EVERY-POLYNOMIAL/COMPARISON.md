@@ -1,0 +1,18 @@
+# Frozen cap versus previously completed ordinary payments
+
+Historical actual 0696 normal Linux returns only, NOT new formula-grant runs. All ten under the paper envelope.
+
+| Case | b | c | Frozen proposed W/C | Prior actual W/C | W ratio | C ratio | Largest cap contribution |
+|---|---:|---:|---:|---:|---:|---:|---|
+|p01|450|470|267502641/1326312|1674798/37320|159.72|35.54|subMod|
+|p02|405|701|356600018/1648680|1531521/42458|232.84|38.83|subMod|
+|p03|262|423|116000041/833109|633851/24736|183.01|33.68|subMod|
+|p04|281|481|168335243/1064483|840732/29484|200.22|36.10|subMod|
+|p05|254|422|133779939/987446|1286295/41151|104.00|24.00|subMod|
+|p06|396|822|695039505/3021139|4176621/108938|166.41|27.73|subMod|
+|p07|425|892|553864181/2156949|3005175/74368|184.30|29.00|subMod|
+|p08|580|1483|1889404514/4643502|4911481/96065|384.69|48.34|center|
+|p09|535|1337|2455039071/7051033|15683149/306459|156.54|23.01|subMod|
+|p10|617|1598|2171238145/4963907|5556666/102043|390.74|48.65|center|
+
+Model-only proposed total 8806803298 27696560 historical paid total 39300289 863022

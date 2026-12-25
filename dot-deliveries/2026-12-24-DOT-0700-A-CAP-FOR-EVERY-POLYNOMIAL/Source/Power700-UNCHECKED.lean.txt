@@ -1,0 +1,65 @@
+import ExprBudget700
+namespace LoomE4.PolyCap700
+open LoomE4.Poly692Candidate
+set_option maxRecDepth 100000
+set_option maxHeartbeats 10000000
+
+def scaleCap (r:Nat)(p:Pair):Pair:=⟨r*p.W,r*p.C⟩
+def powerBill (b:Nat):Pair:=⟨8,0⟩+qcap b+mcap b+scap b
+
+theorem scale_succ (r:Nat)(p:Pair):scaleCap (r+1) p=scaleCap r p+p:=by
+ apply Pair.ext' <;> simp [scaleCap,Nat.add_mul]
+
+/-- Actual source power helper body plus all recursive transfers. The caller fee
+is outside this CB. Width premises on base/exponent/final power ensure all paid
+intermediates fit. No host-resource claim. -/
+theorem power_budget (x e b:Nat)(hx:0<x)(hxb:bits x≤b)(heb:bits e≤b)(hpow:bits (x^e)≤b)(hb:1≤b):
+    CB program 0 [.nat x,.nat e] (.nat (x^e)) (scaleCap (e+1) (powerBill b)):=by
+ induction e with
+ | zero=>
+   have hguard:EB program [.nat x,.nat 0] (.prim ⟨"power","s1"⟩ .compare (.loc ⟨"power","s2"⟩ 1) (.lit ⟨"power","s3"⟩ (.nat 0))) (orderOf 0 0) (U+U+qcap b):=
+    prim_budget (loc_budget rfl) lit_budget (compare_cap b 0 0 (by simpa [bits_zero] using hb) (by simpa [bits_zero] using hb))
+   have hout:EB program [.nat x,.nat 0] body_power (.nat 1) (U+U+qcap b+U):=by
+     unfold body_power
+     apply case_budget hguard (env':=[.tuple [],.nat x,.nat 0]) (e':=.lit ⟨"power","s4"⟩ (.nat 1))
+     · simp [analyse,findArm,orderOf,order,Value.empty]
+     · exact lit_budget
+   apply plain_budget (d:=def_power) (e:=body_power) rfl rfl
+   simpa using weaken hout (b:=scaleCap (0+1) (powerBill b)) (by simp [Pair.le_def,scaleCap,powerBill,U,qcap,mcap,scap];omega)
+ | succ e ih=>
+   let env:=[Value.nat x,.nat (e+1)]
+   have he:bits e≤b:=Nat.le_trans (bits_mono (Nat.le_succ _)) heb
+   have hprev:x^e≤x^(e+1):=by
+     rw [Nat.pow_succ]
+     simpa using Nat.mul_le_mul_left (x^e) (show 1≤x by omega)
+   have hpb:bits (x^e)≤b:=Nat.le_trans (bits_mono hprev) hpow
+   have hc:=ih he hpb
+   have hguard:EB program env (.prim ⟨"power","s1"⟩ .compare (.loc ⟨"power","s2"⟩ 1) (.lit ⟨"power","s3"⟩ (.nat 0))) (orderOf (e+1) 0) (U+U+qcap b):=
+      prim_budget (loc_budget rfl) lit_budget (compare_cap b _ _ heb (by simpa [bits_zero] using hb))
+   have hdec:EB program env (.prim ⟨"power","s9"⟩ .sub (.loc ⟨"power","s10"⟩ 1) (.lit ⟨"power","s11"⟩ (.nat 1))) (.nat e) (U+U+scap b):=by
+     have hh:=prim_budget (P:=program) (env:=env) (s:=⟨"power","s9"⟩) (op:=.sub)
+       (e:=.loc ⟨"power","s10"⟩ 1) (f:=.lit ⟨"power","s11"⟩ (.nat 1)) (x:=.nat (e+1)) (y:=.nat 1)
+       (loc_budget rfl) lit_budget (sub_cap b _ _ heb (by simpa using hb))
+     simpa [primEvent,Nat.add_sub_cancel] using hh
+   let argCap:=U+(U+U+scap b+⟨0,0⟩)
+   have hargs:ArgsBudget program env [(.loc ⟨"power","s8"⟩ 0),(.prim ⟨"power","s9"⟩ .sub (.loc ⟨"power","s10"⟩ 1) (.lit ⟨"power","s11"⟩ (.nat 1)))] [.nat x,.nat e] argCap:=
+      ArgsBudget.cons (loc_budget rfl) (ArgsBudget.cons hdec ArgsBudget.nil)
+   have hcall:=call_budget (s:=⟨"power","s7"⟩) hargs hc
+   have hmul:bits (x*x^e)≤b:=by simpa [Nat.pow_succ,Nat.mul_comm] using hpow
+   let rhs:=.prim ⟨"power","s5"⟩ .mul (.loc ⟨"power","s6"⟩ 0)
+         (.call ⟨"power","s7"⟩ 0 [(.loc ⟨"power","s8"⟩ 0),(.prim ⟨"power","s9"⟩ .sub (.loc ⟨"power","s10"⟩ 1) (.lit ⟨"power","s11"⟩ (.nat 1)))])
+   have hr:EB program env rhs (.nat (x^(e+1))) (U+(argCap+U+scaleCap (e+1) (powerBill b))+mcap b):=by
+      have hh:=prim_budget (P:=program) (env:=env) (s:=⟨"power","s5"⟩) (op:=.mul)
+       (e:=.loc ⟨"power","s6"⟩ 0) (loc_budget rfl) hcall (mul_cap b x (x^e) hxb hpb hmul)
+      simpa [rhs,primEvent,Nat.pow_succ,Nat.mul_comm] using hh
+   have hout:EB program env body_power (.nat (x^(e+1))) (U+U+qcap b+(U+(argCap+U+scaleCap (e+1) (powerBill b))+mcap b)):=by
+      unfold body_power
+      apply case_budget hguard (env':=env) (e':=rhs)
+      · simp [analyse,findArm,orderOf,order,Value.empty,env,rhs]
+      · exact hr
+   apply plain_budget (d:=def_power) (e:=body_power) rfl rfl
+   apply weaken hout
+   rw [show e+1+1=(e+1)+1 by rfl,scale_succ]
+   simp [argCap,powerBill,U,qcap,mcap,scap,Pair.le_def,Pair.add_W,Pair.add_C];omega
+#print axioms power_budget
+end LoomE4.PolyCap700

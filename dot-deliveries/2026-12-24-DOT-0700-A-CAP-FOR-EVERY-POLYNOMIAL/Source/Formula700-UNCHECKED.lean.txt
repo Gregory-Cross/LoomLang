@@ -1,0 +1,93 @@
+import Inventory700
+import ReachBudget700
+import Tariff700
+namespace LoomE4.PolyCap700
+open LoomE4.Poly692Candidate
+set_option maxRecDepth 100000
+set_option maxHeartbeats 10000000
+
+structure Question where
+ n p a fp fm : Nat
+ fs : List (Nat×Nat)
+def inputV (q:Question):Value:=
+ .tuple [.nat q.n,.nat q.p,.nat q.a,.nat q.fp,.nat q.fm,.tuple (q.fs.map fun g=>.tuple [.nat g.1,.nat g.2])]
+def lowMax (T:Nat) : Nat→Nat→Nat→Nat→Nat
+ | 0,_,_,A=>A
+ | k+1,x,y,A=>lowMax T k (x/T) (y/T) (max A (max (x%T) (y%T)))
+def heightCode (u V:Nat):Nat→Nat
+ | 0=>V
+ | d+1=>(u+1)*heightCode (u+1) (2*V) d+V
+def eligible (n t:Nat):List (Nat×Nat)→List (Nat×Nat)
+ | []=>[]
+ | g::gs=>if n<2 ∨ g.1=0 ∨ n<t+g.1 then [] else (g.1,t+g.1)::eligible n (t+g.1) gs
+def maxRaw (q:Question):Nat:=
+ ([1,q.n,q.p,q.a,q.fp,q.fm,q.fs.length]++q.fs.flatMap (fun g=>[g.1,g.2])).foldl max 1
+def widths (q:Question):Nat×Nat:=
+ let N:=max 2 q.n
+ let P:=max 2 q.p
+ let e:=max 1 q.a
+ let m:=q.fs.length
+ let R:=maxRaw q
+ let M:=P^e
+ let T:=(N+1)*M*M+1
+ let A:=lowMax T (N+1) q.fp q.fm 1
+ let u:=2*A+1
+ let V:=2*(u+N)^N
+ let H:=heightCode u V (N/2)
+ let D:=A*(H+1)^N
+ let B:=2*D+2*H+3
+ let K:=[R+N+m+2,T^(N+2),P^(N/2)+1,(P+2)^2,2*M+2,N+3].foldl max 1
+ let L:=[K+1,H+1,V+1,u+N+1,(H+1)^N+1,B+1,(M+T+1)*(B+1)^(N+1)].foldl max 1
+ (bits K,bits L)
+
+def js (d:Nat):List Nat:=List.range' 1 (d/2)
+def ls (j d:Nat):List Nat:=List.range' j (d+1-j)
+def calls (q:Question):List Nat:=
+ let N:=max 2 q.n
+ let P:=max 2 q.p
+ let e:=max 1 q.a
+ let es:=eligible q.n 0 q.fs
+ let s:=es.length
+ let E:=if 2≤q.n ∧ s=q.fs.length ∧ (es.getLast?.getD (0,0)).2=q.n then 1 else 0
+ let inc:=E*(2^s-1)
+ let leaf:=E*2^s
+ let powRem:=(es.map fun g=>(js g.1 |>.map fun j=>P^j*((ls j g.1 |>.map fun l=>l+1+(l-j+1)).sum)).sum).sum
+ let subRem:=(es.map fun g=>(js g.1 |>.map fun j=>P^j*((ls j g.1 |>.map fun l=>l+2).sum)).sum).sum
+ let subNorm:=((List.range s).map fun i=>
+   let g:=es[i]?.getD (0,0)
+   2*(g.1+2)+(es.take i |>.map (fun h=>h.1+2)).sum+g.2+2).sum
+ let normCount:=((List.range s).map fun i=>3+i).sum
+ let distinct:=(List.range s |>.map fun i=>i+1).sum
+ let candidate:=(es.map fun g=>(js g.1 |>.map fun j=>P^j*(j+1)).sum).sum
+ let remainder:=(es.map fun g=>(js g.1 |>.map fun j=>P^j*(g.1-j+2)).sum).sum
+ let trial:=(es.map fun g=>1+(js g.1 |>.map fun j=>P^j+1).sum).sum
+ [e+1+2*(N+1)+powRem,2*(N+1)+(es.map fun g=>g.1+1).sum,2*(N+1),N+2,
+  N+2+subRem+subNorm+inc*(N+2),normCount+inc,P+1,candidate,remainder,trial,s,distinct,s+1,
+  2*(N+2),leaf*(N/2+2),leaf,E*(2^(s+1)-1),N/2+1,1]
+
+def scale (n:Nat)(p:Pair):Pair:=⟨n*p.W,n*p.C⟩
+def priceRow (b:Nat):List Pair:=
+ [⟨1,0⟩,⟨1,0⟩,⟨1,0⟩,qcap b,acap b,scap b,mcap b,dcap b,gcap b,lcap b,tcap b,⟨0,0⟩,⟨0,0⟩,⟨0,0⟩]
+def siteSum (b:Nat)(row:List Nat):Pair:=
+ (List.zipWith scale row (priceRow b)).foldl (·+·) ⟨0,0⟩
+def cap (q:Question):Pair:=
+ let (b,c):=widths q
+ let rows:=expected
+ let ns:=calls q
+ let terms:=(List.range 19).map fun i=>
+   let w:=if i=0 ∨ i=13 ∨ i=14 ∨ i=15 ∨ i=17 ∨ i=18 then c else b
+   scale (ns[i]?.getD 0) (siteSum w (rows[i]?.getD []))
+ terms.foldl (·+·) ⟨1,0⟩
+
+/-- Exact open statement. NOT an axiom; the dynamic typed loop/width
+derivation still needs to inhabit it. The generic Budget→Returns join is checked. -/
+def WholeBudgetClaim : Prop :=
+ ∀ q:Question,∃ v:Value,Budget program (.enter (inputV q)) v (cap q)
+
+theorem claimed_cap_returns (h:WholeBudgetClaim)(q:Question):
+    ∃ v p,p≤cap q ∧ Returns program (inputV q) v p:=by
+ obtain ⟨v,hv⟩:=h q
+ obtain ⟨p,hp,hr⟩:=budget_returns hv
+ exact ⟨v,p,hp,hr⟩
+#print axioms claimed_cap_returns
+end LoomE4.PolyCap700

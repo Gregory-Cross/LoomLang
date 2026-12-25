@@ -1,0 +1,6 @@
+# Status: PARTIAL
+Numerical cap and typed paper induction delivered; whole dynamic source budget not kernel established. All ten previously successful ordinary 0696 runs have both paid coordinates below the frozen cap. Generic tariff, actual logical Reach budget and source AST inventory proofs are kernel checked. Exact allowance for all typed source inputs must remain conditional until the source visit and width budget derivation is closed. No new native runs, no installation, no branch write by the author.
+Lessons: static site counts do not themselves prove dynamic call counts; an ordinary typed input envelope needs the raw natural-field width and factor list dimensions, not only the decoded mathematical coefficient height. Historical paid ratios are not a new run at the proposed cap.
+New ideas: distinctness before expensive irreducibility checks; tighten the subMod width/count envelope first, then consider an equivalent canonical representation with its own proof; use the generic source budget combinators to close a function-local bound and compose it rather than treating an interpreter estimate as a proof.
+Independent page-only reader checked the displayed sum and correctly distinguished the proposed cap from the historical paid pair. Reader did not inspect source/model or prove the allowance.
+Sealed 2026-12-25T05:12:50Z

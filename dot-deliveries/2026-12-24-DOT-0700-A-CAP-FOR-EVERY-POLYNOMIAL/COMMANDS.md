@@ -1,0 +1,9 @@
+# Replay and exact standing
+All 773 current staged public inputs verified individually. Recheck exact bound prior 0696/0699 OUTPUT_BINDINGS manifests and all nested members; current base matches prior compiled E4 source. Prior exact Graph692Candidate and core Lean objects reused from verified source chain, not fresh full stack. No new source beyond named/bound dependencies. New proof modules in Source are compiled under one blocking shared slot, 180s acquire, 150s wall, 8GiB virtual address, Lean4.34 core -j1 -s65536. Exact source module order and final successful audits in REPORT. Failed logs explicitly separate.
+
+Formula and model-only panel:
+  python -B formula.py inventory.json <bound-0696-PLAN.json>
+  python -B cost_byfun.py <bound-0696-delivery-directory>
+Both run under 4GiB address cap and60s wall, shared slot. Formula counts/widths frozen before historical score comparison; cost attribution instrumented and separately frozen, no changed formula. Compare output to exact prior NATIVE-RUNS.jsonl; no old or new raw streams. Historical actual evidence is source-bound author Linux captures. No evaluator, no formula-grant runs because full source numeric theorem unestablished, no short/hostile/fault/stress probes.
+
+Replay actual tariff and logical metering source proof independently first: Tariff700, ReachBudget700, ExprBudget700, Inventory700. Power700 and Formula700 are unchecked text drafts; Power wrapper exited 1 with empty compiler log; Formula launched and failed elaboration. Neither emitted a .olean or forms part of the checked proof chain. No retry. All checked final audits permit only standard propext, Classical.choice, Quot.sound; no sorry. The generic Budget→Returns theorem requires a proved dynamic budget predicate; do not read the named WholeBudgetClaim definition as its proof.

@@ -1,0 +1,54 @@
+ExprBudget700.lean:14:1: error: Type mismatch: After simplification, term
+  hh
+ has type
+  Budget P (Control.eval env (Expr.loc s i)) v ({ W := 1, C := 0 } + { W := 0, C := 0 })
+but is expected to have type
+  EB P env (Expr.loc s i) v { W := 1, C := 0 }
+ExprBudget700.lean:19:1: error: Type mismatch: After simplification, term
+  h
+ has type
+  Budget P (Control.eval env (Expr.lit s v)) v ({ W := 1, C := 0 } + { W := 0, C := 0 })
+but is expected to have type
+  EB P env (Expr.lit s v) v { W := 1, C := 0 }
+ExprBudget700.lean:37:10: error: Type mismatch: After simplification, term
+  h'
+ has type
+  Budget P (Control.obtain env s op done []) v B
+but is expected to have type
+  Budget P (Control.obtain env s op done []) v ({ W := 0, C := 0 } + B)
+ExprBudget700.lean:40:9: error: Type mismatch
+  done ++ [w]
+has type
+  List Value
+of sort `Type` but is expected to have type
+  Budget P (Control.obtain env s op (?m.62 ++ ws) []) v B
+of sort `Prop`
+ExprBudget700.lean:45:3: error: Type mismatch: After simplification, term
+  hy
+ has type
+  Budget P (Control.obtain env s op done (e :: es)) v (p + B + q)
+but is expected to have type
+  Budget P (Control.obtain env s op done (e :: es)) v (p + q + B)
+ExprBudget700.lean:57:3: error: Type mismatch: After simplification, term
+  hb
+ has type
+  @LE.le Pair instLEPair { W := (primEvent op x y).fst.work, C := (primEvent op x y).fst.cons } B
+but is expected to have type
+  @LE.le Pair instLEPair ({ W := (primEvent op x y).fst.work, C := (primEvent op x y).fst.cons } + { W := 0, C := 0 }) B
+ExprBudget700.lean:61:1: error: Type mismatch: After simplification, term
+  hz
+ has type
+  Budget P (Control.eval env (Expr.prim s op e f)) v (p + { W := 0, C := 0 } + q + B)
+but is expected to have type
+  EB P env (Expr.prim s op e f) (primEvent op x y).snd (p + q + B)
+ExprBudget700.lean:71:1: error: Type mismatch: After simplification, term
+  hz
+ has type
+  Budget P (Control.eval env (Expr.call s f es)) v (A + B + { W := 1, C := 0 })
+but is expected to have type
+  EB P env (Expr.call s f es) v (A + { W := 1, C := 0 } + B)
+'LoomE4.PolyCap700.loc_budget' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.PolyCap700.case_budget' depends on axioms: [propext, Quot.sound]
+'LoomE4.PolyCap700.obtain_budget' depends on axioms: [propext, sorryAx]
+'LoomE4.PolyCap700.prim_budget' depends on axioms: [propext, sorryAx]
+'LoomE4.PolyCap700.call_budget' depends on axioms: [propext, sorryAx]
