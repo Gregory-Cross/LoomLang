@@ -17,8 +17,8 @@ FAULTS = [
     ("10 a line of the record that comes in two parts loses the first", N, "left += new\n", "left = new\n"),
     ("11 the rest of construction is counted from the work; run and check share the mistake", N, 'grant["C"] - c, grant["W"]', 'grant["W"] - c, grant["W"]'),
     ("12 an unknown amount is told as 0", R+"a1_note.h", "r->end.certified=e->certified;", ""),
-    ("13 the started program has no bound on storage", N, ", preexec_fn=lc.storage)", ")"),
-    ("14 when the command is ended, its program goes on alone", N, "    except BaseException: p.kill(); p.wait(); raise                       # the command", "    except ZeroDivisionError: raise # the command"),
+    ("13 the started program has no bound on storage", N, "lc.storage(); LIBC","LIBC"),
+    ("14 when the command is ended, its program goes on alone", N, "; LIBC.prctl(1, signal.SIGKILL)", ""),
     ("15 a limit of the program is told as a stop that the start orders", R+"a1_note.h", "e->cause==r->o->stop_cause", "e->cause!=0"),
     ("16 a pair is answered without its quotes", R+"a1_records.c", "    if (b && b->kind!=A1_NATURAL) { P(\"\\\"\"); append(&r->answer,\"\\\"\",1); }\n", ""),
 ]
