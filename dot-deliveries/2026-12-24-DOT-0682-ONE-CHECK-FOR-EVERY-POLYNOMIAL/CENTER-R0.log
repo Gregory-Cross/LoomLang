@@ -1,0 +1,102 @@
+PolyCenter682.lean:15:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑x
+ b := ↑y
+PolyCenter682.lean:15:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑y
+ b := ↑x
+PolyCenter682.lean:37:14: error: unsolved goals
+case succ.isFalse.isTrue.isTrue
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+h✝ : (centerCode (P / T) T M B H k).snd.snd = 1
+⊢ (if M < 2 * (P % T) then
+      if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])
+    else
+      if H < P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (P % T + B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if M < 2 * (P % T) then
+                if H < M - P % T then (0, 0, 0)
+                else (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+              else
+                if H < P % T then (0, 0, 0)
+                else
+                  (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst, 1)).fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.snd])
+PolyCenter682.lean:54:12: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case isTrue
+P d T M H B N : Nat
+h✝ : d = 0
+⊢ some (Value.nat 1) = some (Value.nat 1)
+PolyCenter682.lean:51:43: error: unsolved goals
+case isFalse.isTrue
+P d T M H B N : Nat
+h✝¹ : ¬d = 0
+h✝ : (centerCode P T M B H (d + 1)).snd.snd = 0
+⊢ some (Value.nat 1) = some (Value.nat 1)
+
+case isFalse.isFalse
+P d T M H B N : Nat
+h✝¹ : ¬d = 0
+h✝ : ¬(centerCode P T M B H (d + 1)).snd.snd = 0
+⊢ (if (centerCode P T M B H (d + 1)).snd.fst < (centerCode P T M B H (d + 1)).fst then
+      if N % ((centerCode P T M B H (d + 1)).fst - (centerCode P T M B H (d + 1)).snd.fst) = 0 then some (Value.nat 0)
+      else some (Value.nat 1)
+    else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if (centerCode P T M B H (d + 1)).snd.fst < (centerCode P T M B H (d + 1)).fst then
+          if N % ((centerCode P T M B H (d + 1)).fst - (centerCode P T M B H (d + 1)).snd.fst) = 0 then 0 else 1
+        else 0))
+PolyCenter682.lean:63:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+PolyCenter682.lean:65:2: error: No goals to be solved
+'LoomE4.Poly682.centerValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.groupValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.groupNondiv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

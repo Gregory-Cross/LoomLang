@@ -1,0 +1,7 @@
+# Recommendation
+
+For program 12, **change the page sentence now**, not the established checker. State that the present kinds are sufficient tests, not complete evidence, and include the short stronger quartic counterexample if useful.
+
+The prime-power verifier is worth keeping as an experimental new certificate type in its own file, because both hard examples were actually accepted with small evidence and reasonable exact paid pairs, whereas the old uniform grid is enormous. Use existing Eisenstein/mod-prime checks first and the quadratic shortcut whenever applicable. A module factorization/lift is not always the cheapest check: on a degree-six mod-p-irreducible factor the exhaustive factor check itself paid 1,485,263 W/83,123 C. Better proof of finite-field irreducibility (e.g. polynomial powering and gcd), shorter digit arithmetic and exact Hensel recombination could be future refinements, but need actual source proof and measurement. No speed or optimality claim versus modern CAS.
+
+Do not adopt this as a trusted general source checker until its full main/valid/subset loop joins and classical assumptions are explicitly verified or accepted at the proper boundary. In this delivery the paper full-degree soundness/completeness and core mathematical bounds are separated from the checked source helper equations and ten concrete normal runs. A yes shown by a full proved checker and a successful measurement panel are different evidence.

@@ -1,0 +1,312 @@
+PolyCenter682.lean:43:14: error: unsolved goals
+case pos
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : (centerCode (P / T) T M B H k).snd.snd = 1
+hx : M < 2 * (P % T)
+hy : M ≤ H + P % T
+hz : H < P % T
+⊢ (if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+    else
+      some
+        (Value.tuple
+          [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+            Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if H < M - P % T then (0, 0, 0)
+              else
+                (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                  1)).fst,
+          Value.nat
+            (if H < M - P % T then (0, 0, 0)
+                else
+                  (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                    1)).snd.fst,
+          Value.nat
+            (if H < M - P % T then (0, 0, 0)
+                else
+                  (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                    1)).snd.snd])
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : (centerCode (P / T) T M B H k).snd.snd = 1
+hx : M < 2 * (P % T)
+hy : M ≤ H + P % T
+hz : P % T ≤ H
+⊢ (if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+    else
+      some
+        (Value.tuple
+          [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+            Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if H < M - P % T then (0, 0, 0)
+              else
+                (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                  1)).fst,
+          Value.nat
+            (if H < M - P % T then (0, 0, 0)
+                else
+                  (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                    1)).snd.fst,
+          Value.nat
+            (if H < M - P % T then (0, 0, 0)
+                else
+                  (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst,
+                    1)).snd.snd])
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : (centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : H < M - P % T
+hz : P % T ≤ H
+⊢ (if M < 2 * (P % T) then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+    else
+      if H < P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (P % T + B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if M < 2 * (P % T) then (0, 0, 0)
+              else
+                if H < P % T then (0, 0, 0)
+                else
+                  (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst, 1)).fst,
+          Value.nat
+            (if M < 2 * (P % T) then (0, 0, 0)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.fst,
+          Value.nat
+            (if M < 2 * (P % T) then (0, 0, 0)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.snd])
+
+case pos
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : (centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : M ≤ H + P % T
+hz : H < P % T
+⊢ (if M < 2 * (P % T) then
+      if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])
+    else some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if M < 2 * (P % T) then
+                if H < M - P % T then (0, 0, 0)
+                else (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+              else (0, 0, 0)).fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else (0, 0, 0)).snd.fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else (0, 0, 0)).snd.snd])
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : (centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : M ≤ H + P % T
+hz : P % T ≤ H
+⊢ (if M < 2 * (P % T) then
+      if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])
+    else
+      if H < P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+      else
+        some
+          (Value.tuple
+            [Value.nat (P % T + B * (centerCode (P / T) T M B H k).fst),
+              Value.nat (B * (centerCode (P / T) T M B H k).snd.fst), Value.nat 1])) =
+    some
+      (Value.tuple
+        [Value.nat
+            (if M < 2 * (P % T) then
+                if H < M - P % T then (0, 0, 0)
+                else (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+              else
+                if H < P % T then (0, 0, 0)
+                else
+                  (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst, 1)).fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.fst,
+          Value.nat
+            (if M < 2 * (P % T) then
+                  if H < M - P % T then (0, 0, 0)
+                  else
+                    (B * (centerCode (P / T) T M B H k).fst, M - P % T + B * (centerCode (P / T) T M B H k).snd.fst, 1)
+                else
+                  if H < P % T then (0, 0, 0)
+                  else
+                    (P % T + B * (centerCode (P / T) T M B H k).fst, B * (centerCode (P / T) T M B H k).snd.fst,
+                      1)).snd.snd])
+
+case pos
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : ¬(centerCode (P / T) T M B H k).snd.snd = 1
+hx : M < 2 * (P % T)
+hy : M ≤ H + P % T
+hz : H < P % T
+⊢ (1 = if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2) →
+    B * (centerCode (P / T) T M B H k).fst = 0 ∧
+      (M - P % T = 0 ∧ B * (centerCode (P / T) T M B H k).snd.fst = 0) ∧ (centerCode (P / T) T M B H k).snd.snd = 0
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : ¬(centerCode (P / T) T M B H k).snd.snd = 1
+hx : M < 2 * (P % T)
+hy : M ≤ H + P % T
+hz : P % T ≤ H
+⊢ (1 = if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2) →
+    B * (centerCode (P / T) T M B H k).fst = 0 ∧
+      (M - P % T = 0 ∧ B * (centerCode (P / T) T M B H k).snd.fst = 0) ∧ (centerCode (P / T) T M B H k).snd.snd = 0
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : ¬(centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : H < M - P % T
+hz : P % T ≤ H
+⊢ (1 = if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2) →
+    (P % T = 0 ∧ B * (centerCode (P / T) T M B H k).fst = 0) ∧
+      B * (centerCode (P / T) T M B H k).snd.fst = 0 ∧ (centerCode (P / T) T M B H k).snd.snd = 0
+
+case pos
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : ¬(centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : M ≤ H + P % T
+hz : H < P % T
+⊢ (1 = if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2) →
+    M < 2 * (P % T) →
+      B * (centerCode (P / T) T M B H k).fst = 0 ∧
+        (M - P % T = 0 ∧ B * (centerCode (P / T) T M B H k).snd.fst = 0) ∧ (centerCode (P / T) T M B H k).snd.snd = 0
+
+case neg
+T M B H k : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 14 [Value.nat P, Value.nat k, Value.nat T, Value.nat M, Value.nat B, Value.nat H] =
+      some (out (centerCode P T M B H k))
+P : Nat
+ht : ¬(centerCode (P / T) T M B H k).snd.snd = 1
+hx : 2 * (P % T) ≤ M
+hy : M ≤ H + P % T
+hz : P % T ≤ H
+⊢ (1 = if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2) →
+    (if M < 2 * (P % T) then
+        if H < M - P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+        else
+          some
+            (Value.tuple
+              [Value.nat (B * (centerCode (P / T) T M B H k).fst),
+                Value.nat (M - P % T + B * (centerCode (P / T) T M B H k).snd.fst),
+                Value.nat (if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2)])
+      else
+        if H < P % T then some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+        else
+          some
+            (Value.tuple
+              [Value.nat (P % T + B * (centerCode (P / T) T M B H k).fst),
+                Value.nat (B * (centerCode (P / T) T M B H k).snd.fst),
+                Value.nat (if (centerCode (P / T) T M B H k).snd.snd = 0 then 0 else 2)])) =
+      some (Value.tuple [Value.nat 0, Value.nat 0, Value.nat 0])
+PolyCenter682.lean:59:43: error: unsolved goals
+case neg
+P d T M H B N : Nat
+hd : ¬d = 0
+hflag : ¬(centerCode P T M B H (d + 1)).snd.snd = 0
+hpos : (centerCode P T M B H (d + 1)).fst ≤ (centerCode P T M B H (d + 1)).snd.fst
+hrem : ¬N = 0
+⊢ (if (centerCode P T M B H (d + 1)).snd.fst < (centerCode P T M B H (d + 1)).fst then some (Value.nat 1)
+    else some (Value.nat 0)) =
+    some (Value.nat (if (centerCode P T M B H (d + 1)).snd.fst < (centerCode P T M B H (d + 1)).fst then 1 else 0))
+PolyCenter682.lean:73:26: warning: `if_false` has been deprecated: Use `ite_false` instead
+'LoomE4.Poly682.centerValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.groupValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.groupNondiv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

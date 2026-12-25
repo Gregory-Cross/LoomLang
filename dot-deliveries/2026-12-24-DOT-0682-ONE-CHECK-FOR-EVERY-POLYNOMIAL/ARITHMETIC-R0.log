@@ -1,0 +1,56 @@
+PolyArithmetic682.lean:15:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑x
+ b := ↑y
+PolyArithmetic682.lean:15:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑y
+ b := ↑x
+PolyArithmetic682.lean:36:14: error: unsolved goals
+case pos
+T M z d : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 1 [Value.nat P, Value.nat d, Value.nat T, Value.nat M, Value.nat z] =
+      some (Value.nat (digitsCode P T M z d))
+P : Nat
+h : P % T < M
+⊢ M ≤ P % T → (¬0 = if P % T = M then 1 else 2) → 0 = digitsCode (P / T) T M z d
+
+case neg
+T M z d : Nat
+ih :
+  ∀ (P : Nat),
+    program.value 1 [Value.nat P, Value.nat d, Value.nat T, Value.nat M, Value.nat z] =
+      some (Value.nat (digitsCode P T M z d))
+P : Nat
+h : ¬P % T < M
+⊢ (M ≤ P % T → 0 = if P % T = M then 1 else 2) → digitsCode (P / T) T M z d = 0
+PolyArithmetic682.lean:103:4: error: unsolved goals
+case neg
+G d T p : Nat
+hd : 0 < d
+e : Nat
+ih :
+  ∀ (F : Nat),
+    program.value 8 [Value.nat F, Value.nat G, Value.nat e, Value.nat d, Value.nat T, Value.nat p] =
+      some (Value.nat (remainderCode F G d T p e))
+F : Nat
+h : ¬e + 1 < d
+⊢ (0 = if e + 1 = d then 1 else 2) →
+    F = remainderCode (subCode F (F / T ^ (e + 1) % T * G * T ^ (e + 1 - d)) T p (e + 1 + 1)) G d T p e
+'LoomE4.Poly682.Arithmetic.powerValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.digitsValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.subModValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.normValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.candidateValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.evaluateValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Arithmetic.remainderValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
