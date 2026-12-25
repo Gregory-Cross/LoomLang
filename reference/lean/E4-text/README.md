@@ -12,7 +12,7 @@
 | each payment, that is each paid step of a run, is right in itself: price, sum, product, quotient | one of the 29. What is proved is that the right steps are asked for, in the right order, on the right values |
 | the checker has read your document rightly | its reader isn't proved. `textcheck4` compares its program with the one that edition 4's reader (`../E4`) finds, and says no if they differ |
 | the run got the start that your document describes | a Python program prepares it. The compiled program compares a digest that it is given, and computes none |
-| the program is one that the language admits | the theorem has it as a premise. `accepts` doesn't ask for it, `textcheck4` does |
+| the program is one that the language admits | the theorem has it as a premise, but **only for the program as Lean holds it, without the names of its variables**. If a name is wrong, for example twice in the head of one rule, the language gives a report or refuses, and an accepted text may run all the same, with exit code 0. `accepts` asks for neither. `textcheck4` asks edition 4's reader for both, and says no |
 | the Lean text of edition 4 says what the page says | a person must compare |
 | Lean | its kernel and three axioms; for your own texts its compiler too |
 

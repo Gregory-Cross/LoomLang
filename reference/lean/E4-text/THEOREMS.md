@@ -23,6 +23,7 @@
 Theorem 3 has the words "admit" and "take". For a whole start they can be left out, since the last line tells whether a run took place.
 
 5. **How one knows a run, and what it says** (`start_right`, `Begins`). Let a text be accepted for p, let the edition admit the program p itself, with the literals of the start, and let a suitable computer run the text on any start at all. If the exit is 0, then the last line is a report, or it closes a run. In the second case the record is the one that the language prescribes for the start's own input, allowance and plan.
+   *Admit* speaks here, and in 3 and 7, of the program as Lean holds it, where variables have numbers in place of names. That the names are in order isn't asked: no rule with one variable twice in its head, no parameter twice, no name where the language forbids it. For such a document the language gives a report or refuses it, while an accepted text may run and end with exit 0. "The record that the language prescribes" is then that of the program without its names. The compiler writes no such text, and `textcheck4` refuses the document.
 6. **Beforehand** (`start_runs`, `Begins`). If the exit is 0 and nothing in the start is a ground for a report (`grounds`), it is a run, and 5 holds.
 
 ## 4. The digest
