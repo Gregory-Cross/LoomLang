@@ -15,7 +15,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = 'c0e91670f52b3aa306300c4ac07044ba338e7b4c197450cb03211681014a47ee'
+CAT_SHA = 'a9ea5c45d351147a524c3088f4557d063c87beec538aa46150218c31ed88965e'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -252,6 +252,18 @@ def adapt(kind, data):
             return clause(r[0]) + vec(r[1])
         F = vec(q['clauses'], clause)
         return (len(F), F + vec(e['steps'], step)), 1
+    if kind == 'squares':
+        # A coefficient c becomes the two numbers max(0, c) and max(0, -c), a weight too. The program checks the two sizes h and s itself.
+        obj(q, 'polynomial'); obj(e, 'squares')
+        def poly(p):
+            require(type(p) is list and all(type(t) is list and len(t) == 2 for t in p), 'a polynomial is a list of terms [coefficient, [exponents]]')
+            return tuple((*pair_sign(c), vec(x)) for c, x in p)
+        require(type(e['squares']) is list and all(type(r) is list and len(r) == 2 for r in e['squares']), 'a square is [weight, polynomial]')
+        P, W = poly(q['polynomial']), tuple((*pair_sign(w), poly(p)) for w, p in e['squares'])
+        top = lambda p: max((n for t in p for n in t[2]), default=0)
+        size = lambda p: sum(a+b for a, b, _ in p)
+        h = max(top(P)+1 >> 1, *(top(p) for _, _, p in W), 0) + 1
+        return (h, (size(P) + sum((a+b)*size(p)**2 for a, b, p in W)).bit_length(), P, W), 1
     raise ValueError('unknown example kind')
 
 

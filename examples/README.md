@@ -26,6 +26,7 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
 | Is there no cheaper way from here to there? | [09](09-shortest-walk/README.md) |
 | Can these inequalities or equations all hold? Is this meal the cheapest that has all I need? | [24](24-linear-inequalities/README.md) |
 | How many colours does this map need? | [21](21-colours/README.md) |
+| Is this expression never negative? | [25](25-never-negative/README.md) |
 | Do these two circuits always say the same? | [22](22-circuits/README.md) |
 | Can these conditions, each a choice of yes or no, all be met at once? | [23](23-refutation/README.md), also for a proof that a solver wrote |
 
