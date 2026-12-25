@@ -1,0 +1,185 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index c1107d15e1ff0592f511c04ca8ae551fe9e8407c..d5bb726c10144e8b976814c35d9e56e9cdd1dab3 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -54,6 +54,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ The theorems below speak of a program as Lean holds it. `Shelf4/FromFile` goes back to the file that you keep. A *start document* is what `examples/run.py` makes of a program and an input (`--prepare --records FOLDER` writes it). "A run of these bytes" is a run of what the reader of [edition 4's Lean text](../E4/README.md) hands over for them; that this is what the file says, and all that it says, is [proved there](../E4/THEOREMS.md) (item 54).
+ 
+ - Programs 08, 10 and 13: if a run of a start document that carries the program returns the yes, then what the page claims is true of the numbers in this document, whatever they are (`FromFile.prime_any`, `pell_any`, `code_any`). *Carries* means: the members `program` and `declarations` are those of `program.json`, with their parts in the same order, and `pool` has all its labels. All else may differ: other labels in the pool, blanks, the order of the document's own members, a planned interruption, and the profile, of edition 3 or 4. The documents of `run.py` for these three ask for the profile of edition 3, and the reader is that of edition 4's Lean text, which takes both. For program 10 it is the file `program.json` of its folder and no other version of the program. For the first input of each page the numbers are filled in: 7 is prime (`prime_file`), 3, 2 is the least solution for 2 (`pell_file`), 3 is the least distance of the code with the row 111 (`code_file`). As statements these three say no more than their claims, which are true without any file; that the numbers are those *of the file* is said by `says08`, `says10` and `says13`, and by the theorems for any file.
++- Programs 03 and 06, small ones, in the same way for any such file (`sum_any`, `double_any`): a number that 03 returns is 1 + … + n for the number n in the document, and the yes of 06 means n = 2q for its two numbers.
+ - Program 01: the document of its first input has a run, and every run of it returns 5 and pays 32 work and 3 construction (`sum_file`).
+ 
+ **Still to be believed:** that the evaluator reads the document and runs it as this text says (compared, not proved), and that `run.py` made the document of your question.
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile.lean b/reference/lean/E4-shelf/Shelf4/FromFile.lean
+index 6995b77770b939d5f69be599fcf9f9a9f2786747..0eef069c7b4f1da153b9a1da93078eb6a2df180e 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile.lean
+@@ -1,4 +1,5 @@
+ import Shelf4.FromFile.Sum
++import Shelf4.FromFile.Small
+ import Shelf4.FromFile.Prime
+ import Shelf4.FromFile.PrimeRead
+ import Shelf4.FromFile.Pell
+@@ -15,5 +16,6 @@ again and compares the bytes. `FileRuns bytes o` says: the reader of ../E4/LoomE
+                   `…_any`        the same for every file that carries the program, whatever its input, its allowance, its blanks, the order of its members and a planned
+                                  interruption are, and with the profile of edition 4 as well as with one of edition 3
+                   `says…`        what the file says by the rules of ../E4/LoomE4/Written.lean: this program, this input, this allowance
++    03, 06        `sum_any`, `double_any`, of the same kind: a number that a run returns is the sum up to the number in the file; a yes means n = 2q
+     08            `admits08`     the reader takes the file; for 10 and 13 that isn't proved, only tried
+ -/
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/Small.lean b/reference/lean/E4-shelf/Shelf4/FromFile/Small.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d86904772b60f9a617a0453c56e2a12a439de38
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/Small.lean
+@@ -0,0 +1,53 @@
++import LoomE4.CodedFile
++import Shelf4.First
++/-
++From the bytes of a file to what its page claims, for the small programs 03 and 06 of the shelf. See ../FromFile.lean.
++-/
++set_option maxRecDepth 100000
++namespace LoomE4.FromFile
++open Written Written.Coded BothEditions
++
++/-! ## 03: the sum 1 + 2 + … + n -/
++
++coded_program p03 "../../../examples/03-recursive-sum/program.json"
++
++theorem program03 : ∀ later, program p03.program p03.declarations p03.pool later = some LoomE3.First03.program.on4
++  | false => by kernel
++  | true => by kernel
++
++/-- For every file that carries program 03: if a run of it returns a number, the file's input is a number n, and the answer is n(n + 1)/2. -/
++theorem sum_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p03.program p03.declarations p03.pool later) {o : Outcome}
++    (h : FileRuns bytes o) {m : Nat} (yes : o.result = .returned (.nat m)) : ∃ s n, FileSays bytes s ∧ s.input = .nat n ∧ m = n * (n + 1) / 2 := by
++  obtain ⟨⟨P, x, k, σ⟩, hs, _, hr⟩ := run_of_carrier ht c (program03 later) h
++  dsimp only at hr
++  rcases runs_without_schedule hr with ⟨_, _, hi⟩ | hr
++  · rw [hi] at yes; cases yes
++  obtain ⟨o', _, one, paid, unpaid⟩ := First03.whole x k
++  obtain rfl := one o hr
++  by_cases hp : (LoomE3.First03.price (lower x)).on4 ≤ k
++  · have e := (paid hp).1.symm.trans yes
++    cases x with
++    | nat n => cases e; exact ⟨_, n, hs, rfl, rfl⟩
++    | tuple => cases e
++    | case => cases e
++  · obtain ⟨_, hc⟩ := unpaid hp
++    simp_all
++
++/-! ## 06: is n = 2q? -/
++
++coded_program p06 "../../../examples/06-check-a-double/program.json"
++
++theorem program06 : ∀ later, program p06.program p06.declarations p06.pool later = some LoomE3.ShelfDouble.program.on4
++  | false => by kernel
++  | true => by kernel
++
++/-- For every file that carries program 06: if a run of it returns `truth.1(⟨⟩)`, the file's input begins with two numbers n and q, and n = 2q. -/
++theorem double_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p06.program p06.declarations p06.pool later) {o : Outcome}
++    (h : FileRuns bytes o) (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) :
++    ∃ s n q more, FileSays bytes s ∧ lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := by
++  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program06 later) h
++  obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
++  obtain ⟨n, q, more, e, hn⟩ := LoomE3.ShelfDouble.doubleRun hr hy
++  exact ⟨s, n, q, more, hs, e, by omega⟩
++
++end LoomE4.FromFile
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 5c964b7aae9726127375ed1e36f9390aa5621dfc..3369c4e718817b52dec8595d054f096d068b2134 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -15,6 +15,7 @@ namespace ShelfAudit       -- so that a proof file may call something of its own
+ def named : List Name := [
+   /- from the bytes of a file -/ `LoomE4.FromFile.sum_file, `LoomE4.FromFile.prime_file, `LoomE4.FromFile.prime_any, `LoomE4.FromFile.says08, `LoomE4.FromFile.admits08,
+     `LoomE4.FromFile.run08, `LoomE4.FromFile.pell_file, `LoomE4.FromFile.pell_any, `LoomE4.FromFile.says10, `LoomE4.FromFile.code_file, `LoomE4.FromFile.code_any, `LoomE4.FromFile.says13,
++    `LoomE4.FromFile.sum_any, `LoomE4.FromFile.double_any,
+   /- 01 to 05 -/ `LoomE4.First01.whole, `LoomE4.First01.enters, `LoomE4.First02.whole, `LoomE4.First02.enters, `LoomE4.First03.whole, `LoomE4.First03.enters,
+     `LoomE4.First04.whole, `LoomE4.First04.answer_numbers, `LoomE4.First04.otherwise, `LoomE4.First04.enters, `LoomE4.First05.whole, `LoomE4.First05.enters,
+   /- 09 -/ `LoomE4.Older09.shortestRun, `LoomE4.Older09.noPathRun, `LoomE4.Older09.unboundedRun, `LoomE4.Older09.oneOfThree, `LoomE4.Older09.enters,
+@@ -1052,6 +1053,8 @@ run_cmd do
+   sameFile f08.bytes "starts/08-prime-proof-tree.json"
+   sameFile f10.bytes "starts/10-pell-least-solution.json"
+   sameFile f13.bytes "starts/13-code-distance.json"
++  sameProgram p03.program p03.declarations p03.pool "../../../examples/03-recursive-sum/program.json"
++  sameProgram p06.program p06.declarations p06.pool "../../../examples/06-check-a-double/program.json"
+   sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
+   sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
+   sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
+@@ -1068,3 +1071,10 @@ open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+ example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
+     (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
+       (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p03.program p03.declarations p03.pool later) (o : Outcome) (h : FileRuns bytes o) (m : Nat)
++    (yes : o.result = .returned (.nat m)) : ∃ s n, FileSays bytes s ∧ s.input = .nat n ∧ m = n * (n + 1) / 2 := sum_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p06.program p06.declarations p06.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) : ∃ s n q more, FileSays bytes s ∧
++      BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := double_any ht c h yes
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index f46db128cbe2dbe5a0449bca21d9bb961fa61deb..d7967bd104a526b00e1dcc5077424b0a76196f99 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -26,7 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
+          "05-first-rule": ("pick", None),        # the same file for both editions; 05 has no such site: its two rules
+          "09-shortest-walk": ("edgesFinite", "s001"), "11-planar-triangle": ("countF", "s001"), "12-irreducible-polynomial": ("mixed", "s1"),
+          "14-changing-table": ("zeros", "test")}
+-FILES = (*PROGRAMS,)      # of these Shelf4/FromFile speaks
++FILES = ("03-recursive-sum", "06-check-a-double", *PROGRAMS)      # of these Shelf4/FromFile speaks
+ DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
+ SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
+ 
+@@ -106,6 +106,14 @@ theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k
+ """
+ FAULTS = [
+     ("a file: the start document of 08 asks about 11", "starts/08-prime-proof-tree.json", ":7,", ":11,"),
++    ("a file: program 06 on the shelf reads the first field twice", "../../../examples/06-check-a-double/program.json", '"p1",\n            "idx1"', '"p1",\n            "idx0"'),
++    ("a file: the theorem for any file of 03 leaves out the half", "Shelf4/FromFile/Small.lean", "m = n * (n + 1) / 2 := by", "m = n * (n + 1) := by"),
++    ("a file: that for any file of 06 speaks of edition 3's profiles only, all proofs mended", "Shelf4/FromFile/Small.lean", "theorem double_any", "theorem double_any0", """
++theorem LoomE4.FromFile.double_any {bytes : ByteArray} {t : LoomE4.Decode.J} (ht : LoomE4.Written.File bytes t)
++    (c : LoomE4.Written.Coded.Carries t LoomE4.FromFile.p06.program LoomE4.FromFile.p06.declarations LoomE4.FromFile.p06.pool false) {o : LoomE4.Outcome}
++    (h : LoomE4.Written.FileRuns bytes o) (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) :
++    ∃ s n q more, LoomE4.Written.FileSays bytes s ∧ BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := LoomE4.FromFile.double_any0 ht c h yes
++"""),
+                                        # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+                                                  # a list as old text: other files too, each (file, text, instead)
+                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
+@@ -122,13 +130,14 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
+     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
+         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
+         ("Shelf4/Older.lean", "returned_back", "returned_back0"),
+-        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
++        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code", "Small"))], """
+ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
+     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
+ """),
+     ("the theorem on 03 for edition 4 speaks of numbers only, all proofs mended", "Shelf4/First.lean", [
+-        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03")], """
++        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03"),
++        ("Shelf4/FromFile/Small.lean", "First03.whole", "First03.whole0")], """
+ theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
+     LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
+ """),
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index c181f30a923785a70291ecd2afd49fd338905671..13b2a887b3b86f9bdf5003e53521b78f2a285f56 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -59,6 +59,7 @@ LoomE4.Fractions.wholeRest_value 2a0994e37006f78f3afc1cb23d5cf6640aa77a057db02f9
+ LoomE4.FromFile.admits08 164daec6e676279af0bb88e2364070f8a552d898a3c25a34a6ec082378bd96e2
+ LoomE4.FromFile.code_any 414fc6bf9039c0a3b4f3319e365be4438235727405bcadcc1782b9fdee5b417b
+ LoomE4.FromFile.code_file 77ace644638ba03ef2196d382ce72fc319a4636f47d26944788d86d1513d0cc6
++LoomE4.FromFile.double_any 97fda78d59f04884b619c23f82c2757aaf56888adacfe6f6f51b00572e52fcba
+ LoomE4.FromFile.pell_any 2674af90e4cf7696ec6bf0ccd06e3b1225397ea14a34418801c4d45d6e3dc631
+ LoomE4.FromFile.pell_file 04cb49ced0c6eac963d1142fcbae2265d9d6c29c135aa48bcfdb222d1063de14
+ LoomE4.FromFile.prime_any 813808850566788f3028ad95f12bf58fde1a944adab7df79ff73c194d37889ee
+@@ -67,6 +68,7 @@ LoomE4.FromFile.run08 c771d3a1c0f07731fd7efdb6071ce31382d274c6b254cd459ccd384826
+ LoomE4.FromFile.says08 2d14d5b75efb1aa385162082bb8f6abe0c8f720d99aa4f19bfeaad649285f670
+ LoomE4.FromFile.says10 6da085b2ba60c693dbeea704a063d4bd88c5351ecc38102f95a410d168a2f38b
+ LoomE4.FromFile.says13 985f0122e7a14d9b1f546ddcd80a9fe868f7829e5409d6037c3597c4ead3ed61
++LoomE4.FromFile.sum_any f0455b41a25e94fda45ea8678fedf039d1c884f012dd4c18e63487e998191ea2
+ LoomE4.FromFile.sum_file 9c069c95e9ea9ac3505453bc2c15b2a912d86ed9b63c952f051601d6012eca8b
+ LoomE4.Inequalities.accepts_largest 186b0ff5cb4f5c575d7f7912a335ab3369f86f6519c4f21953a75a983ad322c1
+ LoomE4.Inequalities.accepts_noSolution 312b756b1f8d01821817f4f219fc4ff7c1fd7c211a8d9943de40a5b4bf6a1d4a

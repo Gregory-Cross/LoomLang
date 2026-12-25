@@ -1,0 +1,16 @@
+diff --git a/examples/README.md b/examples/README.md
+index 3eed0ea247d1baecac3aa4713f9a7b893fe9a746..e81f441573a85db135725edcaf4b57ed24dfa5ad 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -40,6 +40,11 @@ Each gets a question and a certificate, and only checks. None of them searches f
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
++For programs 08, 10 and 13 [more is proved](../reference/lean/E4-shelf/README.md#from-the-bytes-of-a-file), about the very file that is run. `run.py` writes the program and your question into one file and hands it to the evaluator, the software that carries the program out. With `--records FOLDER` behind your command you keep that file; its name ends in `.start.json`.
++
++- *Proved:* if Loom's written rules, followed exactly on that file, give the answer that is shown as `shown`, then the claim is true of the numbers in that file.
++- *Not proved:* that these numbers are the ones you asked about, and that the evaluator follows the rules (that is tested). The numbers you can look up: behind `"admissions"` the file names your input, and `"pool"` says what each name stands for, a number or a group of further names.
++
+ Programs 16 to 20, and all with a higher number, say on their pages what each answer means. Some of them check a certificate too, the others answer the question themselves. What a yes means there is proved as well, for the program and the written rules, not for the evaluator.
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.

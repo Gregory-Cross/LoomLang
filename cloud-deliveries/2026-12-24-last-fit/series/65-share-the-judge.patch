@@ -1,0 +1,476 @@
+diff --git a/reference/lean/E4-text/README.md b/reference/lean/E4-text/README.md
+index 36edc3b16abd8428ce47bcd051b1edd2bda55f99..95cb1e7c8ab784b10b0a41b4c8b04949ba4eaf0c 100644
+--- a/reference/lean/E4-text/README.md
++++ b/reference/lean/E4-text/README.md
+@@ -107,7 +107,7 @@ To know what the theorem says you need not read a proof. Read `Right` at the end
+ | `Check` | the program `textcheck4`, a tool, no part of a proof |
+ | `texts/` | the texts and their documents |
+ | `checks/check.py`, `texts.py`, `fingerprints.py` | the check and its parts |
+-| `checks/Judge.lean`, `Export.lean`, `judge.py` | step 3 |
++| `../E3/checks/Judge.lean`, `Export.lean`, `judge.py` | step 3, the same for every folder of proofs |
+ | `checks/Audit.lean` | with `--texts`: the programs are those of the documents; the statement written out once more; machines with limits; texts and drivers with a fault are refused |
+ | `checks/tool.py` | with `--texts`: `textcheck4` says yes to the eighteen and no where it must; `--faults` plants four faults in it |
+ | `checks/faults.py` | the planted faults |
+diff --git a/reference/lean/E4-text/checks/Export.lean b/reference/lean/E4-text/checks/Export.lean
+deleted file mode 100644
+index 8ba8cc7e0549318103bfefca94665db18092651a..0000000000000000000000000000000000000000
+--- a/reference/lean/E4-text/checks/Export.lean
++++ /dev/null
+@@ -1,128 +0,0 @@
+-import Lean
+-/-
+-`lean --run Export.lean MODULE...` writes every declaration in these compiled files, and in all of ours under them, as plain text; Judge.lean reads it.
+-Nothing here has to be trusted. Whatever is left out, changed or made up, the judge takes nothing from this text that Lean's kernel doesn't prove.
+-
+-One line for each part, its fields between blanks; parts are numbered from 0 in each table of a file:
+-F file of ours · NS/NI name · US/UM/UI/UP level · EV ES EC EA EL EP EZ EN ET EJ term · D definition · T theorem · O opaque · A axiom · I inductive sorts · Q quotient
+--/
+-open Lean
+-
+-structure Tables where
+-  names : Std.HashMap Name Nat := {}
+-  levels : Std.HashMap Level Nat := {}
+-  terms : Std.HashMap ExprStructEq Nat := {}
+-  sent : NameSet := {}
+-abbrev X := StateT Tables IO
+-
+-def text (s : String) : String := ".".intercalate (s.toList.map fun c => toString c.toNat)
+-def out (xs : List String) : IO Unit := IO.println (" ".intercalate xs)
+-
+-partial def name (n : Name) : X Nat := do
+-  if n.isAnonymous then return 0
+-  if let some k := (← get).names[n]? then return k
+-  match n with
+-    | .str p s => let p ← name p; out ["NS", toString p, text s]
+-    | .num p i => let p ← name p; out ["NI", toString p, toString i]
+-    | .anonymous => pure ()
+-  modifyGet fun t => (t.names.size + 1, { t with names := t.names.insert n (t.names.size + 1) })
+-
+-partial def level (u : Level) : X Nat := do
+-  if let some k := (← get).levels[u]? then return k
+-  match u with
+-    | .zero => out ["UZ"]
+-    | .succ a => let a ← level a; out ["US", toString a]
+-    | .max a b => let a ← level a; let b ← level b; out ["UM", toString a, toString b]
+-    | .imax a b => let a ← level a; let b ← level b; out ["UI", toString a, toString b]
+-    | .param n => let n ← name n; out ["UP", toString n]
+-    | .mvar _ => throw (IO.userError "universe metavariable")
+-  modifyGet fun t => (t.levels.size, { t with levels := t.levels.insert u t.levels.size })
+-
+-def binder : BinderInfo → String
+-  | .default => "d" | .implicit => "i" | .strictImplicit => "s" | .instImplicit => "c"
+-
+-partial def term (e : Expr) : X Nat := do
+-  if let .mdata _ e := e then return ← term e
+-  if let some k := (← get).terms[(⟨e⟩ : ExprStructEq)]? then return k
+-  match e with
+-    | .bvar k => out ["EV", toString k]
+-    | .sort u => let u ← level u; out ["ES", toString u]
+-    | .const n us => let n ← name n; let us ← us.mapM level; out ("EC" :: toString n :: us.map toString)
+-    | .app f a => let f ← term f; let a ← term a; out ["EA", toString f, toString a]
+-    | .lam n t b i => let n ← name n; let t ← term t; let b ← term b; out ["EL", binder i, toString n, toString t, toString b]
+-    | .forallE n t b i => let n ← name n; let t ← term t; let b ← term b; out ["EP", binder i, toString n, toString t, toString b]
+-    | .letE n t v b nd => let n ← name n; let t ← term t; let v ← term v; let b ← term b; out ["EZ", toString nd, toString n, toString t, toString v, toString b]
+-    | .lit (.natVal n) => out ["EN", toString n]
+-    | .lit (.strVal s) => out ["ET", text s]
+-    | .proj n i e => let n ← name n; let e ← term e; out ["EJ", toString n, toString i, toString e]
+-    | .fvar _ | .mvar _ | .mdata .. => throw (IO.userError "a term with a hole")
+-  -- a term that was only wrapped in notes of the elaborator got no line, so the number is that of the lines
+-  modifyGet fun t => (t.terms.size, { t with terms := t.terms.insert ⟨e⟩ t.terms.size })
+-
+-def list (xs : List Name) : X String := return ",".intercalate ((← xs.mapM name).map toString)
+-
+-/-- What a declaration names goes before it. Unsafe and partial ones aren't sent: no proof may use them, and the judge would say that nobody has defined them. -/
+-partial def send (all : Std.HashMap Name ConstantInfo) (n : Name) : X Unit := do
+-  let some i := all[n]? | return
+-  if (← get).sent.contains n || i.isUnsafe || i.isPartial then return
+-  match i with                                   -- the kernel makes these two itself, out of the sort
+-  | .ctorInfo d => send all d.induct
+-  | .recInfo d => d.all.forM (send all)
+-  | _ =>
+-    let block := match i with | .inductInfo d => d.all | _ => [n]
+-    modify fun t => { t with sent := block.foldl .insert t.sent }
+-    let sorts := block.filterMap (all[·]?)
+-    for s in sorts do
+-      for m in s.getUsedConstantsAsSet do send all m
+-      if let .inductInfo d := s then for c in d.ctors do if let some c := all[c]? then for m in c.type.getUsedConstantsAsSet do send all m
+-    let head (tag : String) (rest : List String) : X Unit := do
+-      let k ← name n; let ps ← list i.levelParams; let t ← term i.type
+-      out (tag :: toString k :: ps :: toString t :: rest)
+-    match i with
+-      | .defnInfo d =>
+-        let v ← term d.value; let a ← list d.all
+-        head "D" [toString v, a, match d.hints with | .opaque => "o" | .abbrev => "a" | .regular h => toString h]
+-      | .thmInfo d => let v ← term d.value; let a ← list d.all; head "T" [toString v, a]
+-      | .opaqueInfo d => let v ← term d.value; let a ← list d.all; head "O" [toString v, a]
+-      | .axiomInfo _ => head "A" []
+-      | .quotInfo _ => out ["Q"]
+-      | .inductInfo d =>
+-        let mut row := []
+-        for s in sorts do if let .inductInfo d := s then
+-          let mut own := []
+-          for c in d.ctors do if let some c := all[c]? then own := own ++ [s!"{← name c.name}:{← term c.type}"]
+-          row := row ++ [s!"{← name d.name}:{← term d.type}={",".intercalate own}"]
+-        let ps ← list d.levelParams
+-        out ("I" :: ps :: toString d.numParams :: row)
+-      | _ => pure ()
+-
+-unsafe def main (args : List String) : IO Unit := do
+-  let root ← findSysroot
+-  initSearchPath root
+-  let lean ← IO.FS.realPath (root / "lib" / "lean")
+-  let mut stack : List (Name × Bool) := args.map (·.toName, false)
+-  let mut seen : NameSet := {}
+-  let mut order : Array Name := #[]
+-  let mut files : Std.HashMap Name (Array ConstantInfo) := {}
+-  while true do
+-    let (m, done) :: rest := stack | break
+-    stack := rest
+-    if done then order := order.push m
+-    else if !seen.contains m then
+-      seen := seen.insert m
+-      let file ← findOLean m
+-      unless ← file.pathExists do throw (IO.userError s!"no compiled file {m}")
+-      unless (← IO.FS.realPath file).toString.startsWith lean.toString do       -- Lean's own: the judge has them
+-        let mut parts := #[file]
+-        for l in [OLeanLevel.server, .private] do
+-          if ← (l.adjustFileName file).pathExists then parts := parts.push (l.adjustFileName file)
+-        let some (data, _) := (← readModuleDataParts parts).back? | throw (IO.userError s!"nothing in {file}")      -- the last part holds all of the others
+-        files := files.insert m data.constants
+-        stack := (← readModuleData file).1.imports.toList.map (·.module, false) ++ (m, true) :: stack
+-  for m in order do
+-    out ["F", text m.toString]
+-    let own := files[m]!
+-    let all : Std.HashMap Name ConstantInfo := own.foldl (fun a i => a.insert i.name i) {}
+-    if all.size != own.size then throw (IO.userError s!"the file {m} has a name twice")      -- the later one would hide the first
+-    discard <| (own.forM fun i => send all i.name).run {}
+-  out ["END"]
+diff --git a/reference/lean/E4-text/checks/Judge.lean b/reference/lean/E4-text/checks/Judge.lean
+deleted file mode 100644
+index 39ded8ad2a4b114fa83926ecdfe32d99b372235a..0000000000000000000000000000000000000000
+--- a/reference/lean/E4-text/checks/Judge.lean
++++ /dev/null
+@@ -1,254 +0,0 @@
+-import Lean
+-/-
+-The judge. judge.py runs it with the text that Export.lean makes of the compiled files. It loads Lean's own library and nothing else, and gives Lean's kernel each declaration of the text, one after the other. `put` is the only place where a declaration comes in, and
+-it comes in only if the kernel has checked it on top of those before. So a theorem that stands here at the end follows from Lean's rules and the axioms under it,
+-whatever the text said and whoever wrote it. The axioms are looked for in what the kernel holds, at once: only Lean's three may be there.
+-
+-Then, for each theorem asked for, one line for each declaration under its statement, down to Lean's core, as the kernel holds it: its code, its name,
+-whether it is this repository's, its text, and the codes of what it names. Of a theorem only the statement counts, not the proof. Left out: names of bound
+-variables and the heights of definitions, which mean nothing. The last line is the number of theorems that the kernel took.
+--/
+-open Lean
+-
+-/-- Each part with its length in front, so that no two lists read alike. -/
+-def seq (tag : String) (xs : List String) : String :=
+-  tag ++ toString xs.length ++ ":" ++ String.join (xs.map fun s => toString s.utf8ByteSize ++ ":" ++ s)
+-partial def nameCode : Name → String
+-  | .anonymous => "A"
+-  | .str p s => seq "S" [nameCode p, s]
+-  | .num p n => seq "N" [nameCode p, toString n]
+-def names (xs : List Name) := seq "names" (xs.map nameCode)
+-def ns (xs : List Nat) := seq "nats" (xs.map toString)
+-def bs (xs : List Bool) := seq "bools" (xs.map toString)
+-def binder : BinderInfo → String
+-  | .default => "explicit" | .implicit => "implicit"
+-  | .strictImplicit => "strict" | .instImplicit => "instance"
+-partial def lvl (params : List Name) : Level → Except String String
+-  | .zero => pure "0"
+-  | .succ a => do pure (seq "succ" [← lvl params a])
+-  | .max a b => do pure (seq "max" [← lvl params a, ← lvl params b])
+-  | .imax a b => do pure (seq "imax" [← lvl params a, ← lvl params b])
+-  | .param p => if params.contains p then pure (seq "param" [toString (params.idxOf p)]) else throw "unbound universe"
+-  | .mvar _ => throw "universe metavariable"
+-
+-partial def expr (ps : List Name) : Expr → Except String String
+-  | .bvar k => pure (seq "bound" [toString k])
+-  | .fvar _ => throw "free variable"
+-  | .mvar _ => throw "expression metavariable"
+-  | .sort u => do pure (seq "sort" [← lvl ps u])
+-  | .const n us => do pure (seq "constant" (nameCode n :: (← us.mapM (lvl ps))))
+-  | .app f a => do pure (seq "app" [← expr ps f, ← expr ps a])
+-  | .lam _ t b i => do pure (seq "lambda" [binder i, ← expr ps t, ← expr ps b])
+-  | .forallE _ t b i => do pure (seq "forall" [binder i, ← expr ps t, ← expr ps b])
+-  | .letE _ t v b nd => do pure (seq "let" [toString nd, ← expr ps t, ← expr ps v, ← expr ps b])
+-  | .lit (.natVal n) => pure (seq "nat" [toString n])
+-  | .lit (.strVal s) => pure (seq "str" [s])
+-  | .mdata _ e => expr ps e
+-  | .proj n i e => do pure (seq "proj" [nameCode n, toString i, ← expr ps e])
+-
+-partial def refs (e : Expr) (a : Std.HashSet Name) : Std.HashSet Name :=
+-  match e with
+-  | .const n _ => a.insert n
+-  | .proj n _ x => refs x (a.insert n)
+-  | .app f x => refs x (refs f a)
+-  | .lam _ t x _ | .forallE _ t x _ => refs x (refs t a)
+-  | .letE _ t v x _ => refs x (refs v (refs t a))
+-  | .mdata _ x => refs x a
+-  | _ => a
+-
+-def hint : ReducibilityHints → String
+-  | .opaque => "opaque" | .abbrev => "abbrev" | .regular _ => "regular"
+-def safety : DefinitionSafety → String
+-  | .safe => "safe" | .unsafe => "unsafe" | .partial => "partial"
+-def quotKind : QuotKind → String
+-  | .type => "type" | .ctor => "ctor" | .lift => "lift" | .ind => "ind"
+-
+-def record (i : ConstantInfo) : Except String (String × List Name) := do
+-  let ps := i.levelParams
+-  let mut es := [i.type]
+-  let mut more := []
+-  let k ← match i with
+-    | .axiomInfo d => pure (seq "axiom" [toString d.isUnsafe])
+-    | .thmInfo _ => pure "theorem"
+-    | .defnInfo d =>
+-      es := es ++ [d.value]; more := d.all
+-      pure (seq "definition" [hint d.hints, safety d.safety, names d.all])
+-    | .opaqueInfo d =>
+-      es := es ++ [d.value]; more := d.all
+-      pure (seq "opaque" [toString d.isUnsafe, names d.all])
+-    | .inductInfo d =>
+-      more := d.all ++ d.ctors
+-      pure (seq "inductive" [ns [d.numParams,d.numIndices,d.numNested],
+-        bs [d.isRec,d.isUnsafe,d.isReflexive], names d.all,names d.ctors])
+-    | .ctorInfo d =>
+-      more := [d.induct]
+-      pure (seq "constructor" [nameCode d.induct, ns [d.cidx,d.numParams,d.numFields],toString d.isUnsafe])
+-    | .recInfo d =>
+-      more := d.all ++ d.rules.map (·.ctor); es := es ++ d.rules.map (·.rhs)
+-      pure (seq "recursor" [names d.all,ns [d.numParams,d.numIndices,d.numMotives,d.numMinors],
+-        bs [d.k,d.isUnsafe],seq "rules" (d.rules.map fun r => seq "rule" [nameCode r.ctor,toString r.nfields])])
+-    | .quotInfo d => pure (seq "quotient" [quotKind d.kind])
+-  let body ← es.mapM (expr ps)
+-  let rs := (es.foldl (fun a e => refs e a) ({} : Std.HashSet Name)).toList ++ more
+-  pure (seq "decl" ([nameCode i.name,toString ps.length,k] ++ body), rs)
+-
+-structure State where
+-  env : Kernel.Environment
+-  library : Std.HashMap Name ConstantInfo        -- Lean's own, read but not yet believed
+-  names : Array Name := #[.anonymous]
+-  levels : Array Level := #[]
+-  terms : Array Expr := #[]
+-  clean : Std.HashSet Name := {}
+-  theorems : Nat := 0
+-abbrev J := StateRefT State IO
+-
+-def stop {α : Type} (s : String) : IO α := throw (IO.userError s)
+-def three := [``propext, ``Classical.choice, ``Quot.sound]
+-
+-/-- These declarations of Lean's library and all under them, through the kernel like ours, unless they are there already. -/
+-def fetch (wanted : List Name) : J Unit := do
+-  let s ← get
+-  let mut new : Std.HashMap Name ConstantInfo := {}
+-  let mut below := wanted
+-  while true do
+-    let m :: rest := below | break
+-    below := rest
+-    if new.contains m || (s.env.find? m).isSome then continue
+-    let some i := s.library[m]? | continue
+-    new := new.insert m i
+-    below := (match i with | .inductInfo d => d.all ++ d.ctors ++ d.all.map (·.str "rec") | .ctorInfo d => [d.induct] | .quotInfo _ => [``Eq] | _ => []) ++ i.getUsedConstantsAsSet.toList ++ below
+-  unless new.isEmpty do
+-    let env ← s.env.replay new
+-    modify fun s => { s with env }
+-
+-def named : Declaration → List Name
+-  | .inductDecl _ _ ts _ => ts.flatMap fun t => t.name :: t.ctors.map (·.name)
+-  | d => d.getNames
+-def parts : Declaration → List Expr
+-  | .defnDecl d => [d.type, d.value] | .thmDecl d => [d.type, d.value] | .opaqueDecl d => [d.type, d.value]
+-  | .inductDecl _ _ ts _ => ts.flatMap fun t => t.type :: t.ctors.map (·.type)
+-  | _ => []
+-
+-/-- The kernel's yes to one declaration, and no axiom beyond Lean's three under it. -/
+-def put (d : Declaration) : J Unit := do
+-  let new := named d
+-  let some n := new.head? | stop "a declaration without a name"
+-  for m in new do if (← get).library.contains m then stop s!"{m} is the name of something in Lean's own library"
+-  fetch ((parts d).flatMap fun e => e.getUsedConstants.toList)
+-  match (← get).env.addDeclCore 0 0 d none with
+-    | .ok env => modify fun s => { s with env }
+-    | .error (.alreadyDeclared _ m) => stop s!"{m} is declared twice"
+-    | .error (.unknownConstant _ m) => stop s!"{n}: the kernel refuses it: nobody has proved or defined {m} before it"
+-    | .error e => stop s!"{n}: the kernel refuses it: {(← (e.toMessageData {}).toString).take 600}"
+-  let env := (← get).env
+-  let mut below := new
+-  while true do
+-    let m :: rest := below | break
+-    below := rest
+-    if (← get).clean.contains m then continue
+-    modify fun s => { s with clean := s.clean.insert m }
+-    let some i := env.find? m | stop s!"{n} names {m}, which isn't there"
+-    if i matches .axiomInfo _ && !three.contains m then stop s!"{n} rests on the axiom {m}"
+-    below := i.getUsedConstantsAsSet.toList ++ below
+-
+-/-- A string, sent as the numbers of its letters. -/
+-def words (x : String) : IO String := do
+-  if x.isEmpty then return ""
+-  return String.ofList (← (x.splitOn ".").mapM fun k => match k.toNat? with | some k => pure (Char.ofNat k) | none => stop s!"no letter: {k}")
+-
+-def nat (x : String) : IO Nat := match x.toNat? with | some k => pure k | none => stop s!"no number: {x}"
+-def part {α : Type} (what : String) (x : Option α) : IO α := match x with | some a => pure a | none => stop s!"the text names a {what} that it hasn't written yet"
+-def name (x : String) : J Name := do part "name" (← get).names[← nat x]?
+-def level (x : String) : J Level := do part "level" (← get).levels[← nat x]?
+-def term (x : String) : J Expr := do part "term" (← get).terms[← nat x]?
+-def list {α : Type} (f : String → J α) (x : String) : J (List α) := if x.isEmpty then pure [] else (x.splitOn ",").mapM f
+-def binderOf (x : String) : BinderInfo := match x with | "i" => .implicit | "s" => .strictImplicit | "c" => .instImplicit | _ => .default
+-def newName (n : Name) : J Unit := modify fun s => { s with names := s.names.push n }
+-def newLevel (u : Level) : J Unit := modify fun s => { s with levels := s.levels.push u }
+-/-- Lean notes in each term whether it has open variables and the like, and its kernel believes the note. Here the notes are always made anew. -/
+-def newTerm (e : Expr) : J Unit := modify fun s => { s with terms := s.terms.push e }
+-
+-def line (l : String) : J Unit := do
+-  let split (c x : String) : IO (String × String) := match x.splitOn c with | [a, b] => pure (a, b) | _ => stop s!"no line of ours: {l.take 200}"
+-  match l.splitOn " " with
+-  | ["NS", p, x] => newName (.str (← name p) (← words x))
+-  | ["NI", p, i] => newName (.num (← name p) (← nat i))
+-  | ["UZ"] => newLevel .zero
+-  | ["US", a] => newLevel (.succ (← level a))
+-  | ["UM", a, b] => newLevel (.max (← level a) (← level b))
+-  | ["UI", a, b] => newLevel (.imax (← level a) (← level b))
+-  | ["UP", n] => newLevel (.param (← name n))
+-  | ["EV", k] => newTerm (.bvar (← nat k))
+-  | ["ES", u] => newTerm (.sort (← level u))
+-  | "EC" :: n :: us => newTerm (.const (← name n) (← us.mapM level))
+-  | ["EA", f, a] => newTerm (.app (← term f) (← term a))
+-  | ["EL", i, n, t, b] => newTerm (.lam (← name n) (← term t) (← term b) (binderOf i))
+-  | ["EP", i, n, t, b] => newTerm (.forallE (← name n) (← term t) (← term b) (binderOf i))
+-  | ["EZ", nd, n, t, v, b] => newTerm (.letE (← name n) (← term t) (← term v) (← term b) (nd == "true"))
+-  | ["EN", k] => newTerm (.lit (.natVal (← nat k)))
+-  | ["ET", x] => newTerm (.lit (.strVal (← words x)))
+-  | ["EJ", n, i, e] => newTerm (.proj (← name n) (← nat i) (← term e))
+-  | ["D", n, ps, t, v, a, h] =>
+-    let hints ← match h with | "o" => pure .opaque | "a" => pure .abbrev | h => pure (.regular (← nat h).toUInt32)
+-    let n ← name n
+-    put (.defnDecl { name := n, levelParams := ← list name ps, type := ← term t, value := ← term v, hints, safety := .safe, all := ← list name a })
+-  | ["T", n, ps, t, v, a] =>
+-    let d : TheoremVal := { name := ← name n, levelParams := ← list name ps, type := ← term t, value := ← term v, all := ← list name a }
+-    -- Two files may bring one theorem with two proofs: Lean writes some itself wherever they are needed. The kernel reads the second proof too.
+-    let k := (← get).theorems
+-    -- That may also be one that a file of Lean's library has.
+-    let again := match (← get).env.find? d.name <|> (← get).library[d.name]? with | some (.thmInfo e) => e.type == d.type && e.levelParams == d.levelParams | _ => false
+-    let d := if again then { d with name := .num (.str d.name "again") k } else d
+-    put (.thmDecl d)
+-    modify fun s => { s with theorems := k + 1 }
+-  | ["O", n, ps, t, v, a] =>
+-    let n ← name n
+-    put (.opaqueDecl { name := n, levelParams := ← list name ps, type := ← term t, value := ← term v, isUnsafe := false, all := ← list name a })
+-  | "I" :: ps :: k :: row =>
+-    let pair (x : String) : J (Name × Expr) := do let (a, b) ← split ":" x; return (← name a, ← term b)
+-    let sorts ← row.mapM fun x => do
+-      let (a, b) ← split "=" x
+-      let (n, t) ← pair a
+-      return { name := n, type := t, ctors := (← list pair b).map fun (n, t) => { name := n, type := t } : InductiveType }
+-    put (.inductDecl (← list name ps) (← nat k) sorts false)
+-  | ["A", n, _, _] => stop s!"the axiom {← name n} is none of Lean's three"
+-  | ["Q"] => stop "a second quotient: Lean's library has it"
+-  | ["F", _] => modify fun s => { s with names := #[.anonymous], levels := #[], terms := #[] }
+-  | _ => stop s!"no line of ours: {l.take 200}"
+-
+-partial def judge (library : Std.HashMap Name ConstantInfo) (file answer : String) : IO Unit := do
+-  let input ← IO.FS.Handle.mk file .read
+-  let rec next : IO String := do
+-    let l ← input.getLine
+-    if l.endsWith "\n" then return (l.dropEnd 1).toString else stop "the text breaks off"
+-  let rec wanted (l : String) (found : List Name) : IO (String × List Name) := do
+-    if l.startsWith "W " then wanted (← next) ((l.drop 2).toString.toName :: found) else return (l, found)
+-  let rec all (l : String) : J Unit := do
+-    if l != "END" then line l; all (← next)
+-  let (l, roots) ← wanted (← next) []
+-  let first := [``Nat, ``Nat.add, ``Nat.sub, ``Nat.mul, ``Nat.div, ``Nat.mod, ``Nat.gcd, ``Nat.beq, ``Nat.ble, ``Nat.land, ``Nat.lor, ``Nat.xor, ``Nat.shiftLeft,
+-    ``Nat.shiftRight, ``Nat.pow, ``Nat.log2, ``String.ofList, ``Char.ofNat, ``List.cons, ``Quot.lift, ``Quot.ind, ``Quot.sound]      -- what the kernel knows by name
+-  let empty ← mkEmptyEnvironment
+-  let (_, s) ← (do fetch first; all l).run { env := empty.toKernelEnv, library }
+-  let own (n : Name) := !library.contains n
+-  for n in roots do
+-    let some (ConstantInfo.thmInfo _) := s.env.find? n | stop s!"no theorem {n}"
+-    unless own n do stop s!"{n} is Lean's own"
+-  let mut out ← IO.FS.Handle.mk answer .write
+-  let mut todo := roots
+-  let mut seen : Std.HashSet Name := {}
+-  while true do
+-    let n :: rest := todo | break
+-    todo := rest
+-    if seen.contains n then continue
+-    seen := seen.insert n
+-    let some i := s.env.find? n | stop s!"missing: {n}"
+-    let (text, under) ← IO.ofExcept ((record i).mapError fun e => s!"{n}: {e}")
+-    out.putStrLn (Json.arr #[nameCode n, n.toString, own n, text, toJson (under.map nameCode)]).compress
+-    todo := under ++ todo
+-  out.putStrLn (toString s.theorems)
+-
+-run_cmd do
+-  let some text ← IO.getEnv "JUDGE_TEXT" | throwError "JUDGE_TEXT names the text, JUDGE_OUT the answer"
+-  let some out ← IO.getEnv "JUDGE_OUT" | throwError "JUDGE_TEXT names the text, JUDGE_OUT the answer"
+-  judge (← getEnv).constants.map₁ text out           -- the library is what `import Lean` brought; this file's own definitions aren't in it
+diff --git a/reference/lean/E4-text/checks/fingerprints.py b/reference/lean/E4-text/checks/fingerprints.py
+index a8a879b6242c4a5e08067a1b1286bf6256f1c882..d43ab9d08142b3cd21eab0a2051ffc6a5d3584ca 100644
+--- a/reference/lean/E4-text/checks/fingerprints.py
++++ b/reference/lean/E4-text/checks/fingerprints.py
+@@ -6,14 +6,14 @@
+     python3 -B checks/fingerprints.py [--texts] --write            writes the list anew, after somebody has read what moved
+     python3 -B checks/fingerprints.py --under THEOREM              names our definitions under a statement: what one must read to know what it says
+ 
+-Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (judge.py); what the kernel refuses ends the
++Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (../E3/checks/judge.py); what the kernel refuses ends the
+ check, and so does an axiom that isn't one of Lean's three. A fingerprint is a SHA-256 over a statement and every definition under it, down to Lean's core, as that kernel
+ holds them. A weakened supposition moves it, another proof doesn't. It says "as on the day when the list was written", not "right"."""
+ import hashlib, json, re, sys
+ from pathlib import Path
+ 
+ sys.dont_write_bytecode = True
+-sys.path.insert(0, str(Path(__file__).resolve().parent))
++sys.path.append(str(Path(__file__).resolve().parents[2] / "E3/checks"))      # the judge is that of ../E3, for all folders of proofs
+ from judge import Refused, judged
+ 
+ HERE = Path(__file__).resolve().parent.parent
+diff --git a/reference/lean/E4-text/checks/judge.py b/reference/lean/E4-text/checks/judge.py
+deleted file mode 100644
+index a00dfd0528d63e61d69f0e7f62feef17861c0499..0000000000000000000000000000000000000000
+--- a/reference/lean/E4-text/checks/judge.py
++++ /dev/null
+@@ -1,42 +0,0 @@
+-"""What the kernel says of compiled files, for fingerprints.py and build.py: `judged`.
+-
+-Export.lean writes the declarations of the files, and of all of ours under them, as text; Judge.lean builds them anew from it and gives each to Lean's kernel. The
+-second program sees no compiled file but Lean's own, runs in an empty folder and gets none of the variables of the first. Nothing of the files' code runs in either."""
+-import functools, os, subprocess, tempfile
+-from pathlib import Path
+-
+-HERE = Path(__file__).resolve().parent
+-
+-
+-class Refused(Exception):
+-    pass
+-
+-
+-def quiet():
+-    """The variables of this process without those that tell Lean and lake where to look."""
+-    return {**{k: v for k, v in os.environ.items() if not k.upper().startswith(("LEAN", "LAKE", "ELAN_TOOLCHAIN"))}, "LEAN_NUM_THREADS": "1"}
+-
+-
+-@functools.cache
+-def lean_folder():
+-    """Where the Lean is that ../lean-toolchain names. Asked in this folder, where no lakefile of another has a say."""
+-    return Path(subprocess.run(["lean", "--print-prefix"], cwd=HERE, env=quiet(), stdout=subprocess.PIPE, check=True, text=True, encoding="utf-8").stdout.strip())
+-
+-
+-def judged(modules, names, place, more=None):
+-    """The answer of Judge.lean, line by line, and the number of files. `more` are the variables with which compiled files are found, by default those of `lake env`."""
+-    lean = [str(lean_folder() / "bin/lean"), "-s65536"]
+-    with tempfile.TemporaryDirectory() as tmp:
+-        text, out = Path(tmp) / "text", Path(tmp) / "out"
+-        with open(text, "wb") as f:
+-            f.write("".join(f"W {n}\n" for n in names).encode("utf-8"))
+-            f.flush()
+-            p = subprocess.run([*([] if more else ["lake", "env"]), *lean, "--run", str(HERE / "Export.lean"), *modules], cwd=place, env={**quiet(), **(more or {})}, stdout=f, stderr=subprocess.PIPE)
+-        if p.returncode:
+-            raise Refused(p.stderr.decode("utf-8", "replace").strip()[-1500:] or "Export.lean ended without a word")
+-        p = subprocess.run([*lean, str(HERE / "Judge.lean")], cwd=tmp, env={**quiet(), "JUDGE_TEXT": str(text), "JUDGE_OUT": str(out)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+-        if p.returncode or not out.exists():
+-            raise Refused(p.stdout.decode("utf-8", "replace").strip()[-1500:] or "Judge.lean ended without a word")
+-        with open(text, "rb") as f:
+-            files = sum(line.startswith(b"F ") for line in f)
+-        return out.read_text(encoding="utf-8").split("\n")[:-1], files
