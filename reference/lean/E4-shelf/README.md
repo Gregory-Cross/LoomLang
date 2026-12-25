@@ -195,7 +195,7 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
 ~~~
 python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
 python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
-python3 -B checks/check.py --faults    after a build: plants seventy-six faults in copies, and eight more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+python3 -B checks/check.py --faults    after a build: plants some ninety faults in copies, a few of them only if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
 ~~~
 
 Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 22 of the shelf.
