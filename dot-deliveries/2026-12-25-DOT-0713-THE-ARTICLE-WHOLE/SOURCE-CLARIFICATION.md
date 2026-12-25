@@ -1,0 +1,3 @@
+# Post-reader source clarification
+
+After R1 review, both readers independently identified the nontechnical ambiguity of “finishes”. A narrow source-terminology correction (not a new substantive editorial revision): say exactly the two outcome classes from E4/THEOREMS.md line11, and exclude an allowance refusal. Preserve read R1 verbatim as ARTICLE-R1.md with its frozen hash, original freeze path in ARTICLE-R1-ORIGINAL.sha256; renamed manifest verifies original content. No other R1 wording changed; no third reader panel claimed. Final frozen in ARTICLE-FINAL.sha256. First page still byte identical. This is a precise clarification of an existing universal theorem's premise, not a new or stronger claim.

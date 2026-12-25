@@ -1,0 +1,11 @@
+# Inspection and arithmetic commands
+
+No executable evaluator, Lean theorem build, compiled C, platform tool trial, new web request or repository write was started for this editorial card. Reader reports are text-only, never interpreted as executable instructions. The exact staged input list came from the parent coordinator's immutable public Git retrieval and expanded only explicitly named OUTPUT_BINDINGS payload members. We independently checked the resulting paths and bytes, not a new network checkout.
+
+1. Freeze editorial scope (FREEZE.md + SHA) and independently hash all 911 files in public-inputs.json before using their content for article claims. Bounded command: shell `ulimit -v 262144; timeout 30s python -B`. For each file, read bytes once; compare len(bytes) and hashlib.sha256(bytes).hexdigest() against the manifest. Save the verified rows to 200-row INPUT shards; hash each shard and the staged manifest. INPUT-CHECK.log.
+2. Read the bound editions, theorem modules, READMEs and earlier delivered reports referenced in CLAIMS.md using ordinary file inspection (cat, nl -ba, grep); no code execution. Copy exact earlier PAGE-A-R1.md as article prefix, write body and PLAN. Hash freeze with sha256sum.
+3. Under the same 256MiB and 30s command bounds, recheck article begins with exact previous page bytes, split whitespace to count words and require <=1800. Calculate in Python, using exact ints and max(1,n.bit_length()), m=max(a,2), p=(2*(a+2+2)).bit_length(), work=3+a+2+3*(m+1)+4*p and construction=(n+2).bit_length(). This is a direct arithmetic substitution not a theorem prover or Loom run.
+4. Receive two initial independent reader responses on frozen ARTICLE-R0.md. Make at most one substantive revision after both, then verify final prefix unchanged, formula examples and word count again, save new freeze. Receive reader follow-up comments on that final version, if available. Retain all raw textual responses.
+5. Seal all delivered files except OUTPUT_BINDINGS.json with SHA256 and sizes; OUTPUT_BINDINGS.json last. Parent verifies exact member set and publication separately.
+
+Read-only small textual inspection and hashing sequential, no native heavy build. All costs quoted from previous evidence are historical observations, not reruns.
