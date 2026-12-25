@@ -10,7 +10,7 @@ Written 2026-12-25T02:01:28Z. SOURCE, proved or run here, unless marked. Its rep
 |---|---|
 | `joined` | for **every** document and every accepted text: if the image is given what the document says (`same`), then exit 0 means a report, or a last line that closes a run whose record is that of **the one run that these bytes have** |
 | `joined_reordered` | the same if the document has its definitions in another order than the text. Then only a failure names a definition by another number |
-| `Doc.joined` | for the shelf's first program nothing stands between: 758 bytes, accepted text, whole start, with every observer and selection. The kernel does it all |
+| `Doc.joined` | for the shelf's first program nothing stands between: 579 bytes, accepted text, whole start, with every observer and selection. The kernel does it all |
 
 Its own `Doc.right` (patch 22) spoke of `taken`, a word without a meaning for the user. `Doc.joined` has exit and last line in its place, and the document's allowance and handle.
 
