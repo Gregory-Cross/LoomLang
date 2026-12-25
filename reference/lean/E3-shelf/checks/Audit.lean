@@ -1,7 +1,7 @@
 import Lean.Elab.Command
 import Shelf
 /-
-Run by checks/check.py, for whoever wants to know what the theorems say: each main theorem says what is written here, and the nine programs
+Run by checks/check.py, for whoever wants to know what the theorems say: each main theorem says what is written here, and the fourteen programs
 of the theorems are those of the shelf's files, compared whole: definitions, sites, literals, choices, entry. White space in those files
 doesn't matter. This file reads its signs as the proof files leave them, so it is no guard: that is ../../E3/checks/fingerprints.py, which
 takes from here the names under `named` and looks for axioms too.
@@ -10,6 +10,8 @@ open Lean Elab Command LoomE3
 namespace ShelfAudit       -- so that a proof file may call something of its own `same`
 
 def named : List Name := [
+  /- 01 to 05 -/ `LoomE3.First01.whole, `LoomE3.First01.enters, `LoomE3.First02.whole, `LoomE3.First02.enters, `LoomE3.First03.whole, `LoomE3.First03.enters,
+    `LoomE3.First04.whole, `LoomE3.First04.answer_numbers, `LoomE3.First04.otherwise, `LoomE3.First04.enters, `LoomE3.First05.whole, `LoomE3.First05.enters,
   /- 06 -/ `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
   /- 07 -/ `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers,
     `LoomE3.ShelfDifference.answer_numbers, `LoomE3.ShelfDifference.otherwise, `LoomE3.ShelfDifference.enters_difference,
@@ -26,7 +28,8 @@ def named : List Name := [
   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
-  /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run]
+  /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
+    `LoomE3.Behaves.any_run]
 
 /-! Are the statements below read at all? This one is false, and Lean must say so. -/
 /--
@@ -38,6 +41,54 @@ is false
 example : 1 = 2 := by decide
 
 /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
+
+/-! 01 to 05. `Returns` is written out below under "any program". A number has `bits` binary digits, 0 has one. -/
+example (x : Value) : Returns First01.program x (match x with | .nat n => .nat (n + 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with
+      | .nat n => ⟨5 + bits n + 3 * (max (bits n) 2 + 1) + 4 * bits (2 * (bits n + 2 + 2)), bits (n + 2)⟩
+      | _ => ⟨7, 0⟩) := by
+  cases x with
+  | nat n => exact (First01.whole (.nat n)).cast (Pair.ext' (by simp only [First01.price, addQuote, pw, show bits 2 = 2 from rfl]; omega) rfl)
+  | _ => exact First01.whole _
+example (x : Value) : Returns First02.program x (match x with | .nat n => .nat (if n < 6 then 6 else n) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with
+      | .nat n => ⟨11 + bits n + 4 * bits (2 * (bits n + 3 + 2)) + (if bits n = 3 then 6 else 0), 2⟩
+      | _ => ⟨8, 0⟩) := by
+  cases x with
+  | nat n =>
+    show Returns _ _ (.nat (if n < 6 then 6 else n)) _
+    rw [show (if n < 6 then 6 else n) = max n 6 by split <;> omega]
+    refine (First02.whole (.nat n)).cast (Pair.ext' ?_ rfl)
+    simp only [First02.price, compareQuote, pw, show bits 6 = 3 from rfl]; split <;> simp [Quote.known] <;> omega
+  | _ => exact First02.whole _
+example (x : Value) : Returns First03.program x (match x with | .nat n => .nat (n * (n + 1) / 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with | .nat n => ⟨3, 0⟩ + First03.sumPrice n | _ => ⟨8, 0⟩) := by cases x <;> exact First03.whole _
+/-- With a the digits of n + 1 and s those of the sum so far, 1 + 2 + … + n. -/
+example (n a s : Nat) (ha : a = bits (n + 1)) (hs : s = bits (n * (n + 1) / 2)) : First03.sumPrice 0 = ⟨27, 2⟩ ∧ First03.sumPrice (n + 1) =
+    ⟨17 + 6 * a + s + 3 * max a s + 8 * bits (2 * (a + 1 + 2)) + 4 * bits (2 * (a + s + 2)) + (if a = 1 then 2 else 0),
+      2 + bits n + bits ((n + 1) * (n + 2) / 2)⟩ + First03.sumPrice n := by
+  subst ha hs
+  have := bits_pos (n + 1)
+  refine ⟨rfl, congrArg (· + _) (Pair.ext' ?_ rfl)⟩
+  simp only [compareQuote, subQuote, addQuote, pw, First03.upTo, show bits 0 = 1 from rfl, show bits 1 = 1 from rfl]
+  split <;> simp only [Quote.known] <;> omega
+example (ns : List Nat) : Returns First04.program (.tuple (ns.map .nat)) (.nat ns.sum) (First04.price (.tuple (ns.map .nat))) :=
+  First04.answer_numbers ns ▸ First04.whole _
+example (x : Value) (h : ¬ ∃ ns : List Nat, x = .tuple (ns.map .nat)) : Returns First04.program x (.case ⟨"option", 2⟩ 0 (.tuple [])) (First04.price x) :=
+  show Returns _ x .none _ from First04.otherwise x h ▸ First04.whole x
+/-- m is the number of fields; `added` says what the fields from here on give, a number or none. -/
+example (vs : List Value) (x v : Value) (m i : Nat) (hx : ∀ vs, x ≠ .tuple vs) :
+    First04.price (.tuple vs) = ⟨4, 0⟩ + First04.walkPrice vs.length 0 vs ∧ First04.price x = ⟨10 + x.h, 0⟩ ∧
+    First04.walkPrice m i [] = ⟨4 + bits m + (compareQuote i m).work, bits m + 2⟩ ∧
+    First04.walkPrice m i (v :: vs) = ⟨11 + bits m + bits i + (compareQuote i m).work + (addQuote i 1).work, bits m + 2 + bits (i + 1)⟩ +
+      (primEvent .add v (First04.added vs)).1.price + First04.walkPrice m (i + 1) vs ∧
+    First04.added [] = .nat 0 ∧ First04.added (v :: vs) = (primEvent .add v (First04.added vs)).2 :=
+  ⟨rfl, by cases x with | tuple vs => exact absurd rfl (hx vs) | _ => rfl, rfl, rfl, rfl, rfl⟩
+example (x : Value) : Returns First05.program x (match x with | .case c j v => if c = ⟨"option", 2⟩ ∧ j = 1 then v else .nat 0 | _ => .nat 0) ⟨4, 0⟩ := by
+  cases x <;> exact First05.whole _
+example (x : Value) : First01.program.enters none x = x.ok First01.program ∧ First02.program.enters none x = x.ok First02.program ∧
+    First03.program.enters none x = x.ok First03.program ∧ First04.program.enters none x = x.ok First04.program ∧
+    First05.program.enters none x = x.ok First05.program := ⟨First01.enters x, First02.enters x, First03.enters x, First04.enters x, First05.enters x⟩
 
 /-! 06 -/
 example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value) (h : Runs ShelfDouble.program σ x k o) (hv : o.result = .returned v) :
@@ -340,7 +391,14 @@ example (t a k v rest : Value) (more : List Value) : rawWrites t (.case ⟨"list
     rawReads t a (.case ⟨"list", 2⟩ 1 (.tuple (k :: rest :: more))) = (rawRead t k).bind (fun w => rawReads t (primEvent .add a w).2 rest) := ⟨rfl, rfl, rfl, rfl⟩
 end
 
-/-! The tool -/
+/-! Any program -/
+example (P : LoomE3.Program) (x v : Value) (p : Pair) : Returns P x v p ↔ ∀ k, ∃ o, Runs P none x k o ∧ (∀ o', Runs P none x k o' → o' = o) ∧
+    (p ≤ k → o.result = .returned v ∧ total o.trace = p ∧ k = p + o.bal) ∧
+    (¬ p ≤ k → ∃ r, o.result = .cut r ∧ ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) := Iff.rfl
+example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (p k : Pair) (o : Outcome) (h : Returns P x v p) (ho : Runs P σ x k o) :
+    (p ≤ k ∧ o.result = .returned v ∧ total o.trace = p ∧ k = p + o.bal) ∨
+    (¬ p ≤ k ∧ ∃ r, o.result = .cut r ∧ ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) ∨
+    ∃ i out, o.result = .interrupted i out := h.any_run ho
 example (P : LoomE3.Program) (x v : Value) : P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = .returned v := value_iff_run
 example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (h : Runs P σ x k o) (hv : o.result = .returned v) :
     P.value P.entry [x] = some v := value_of_run h hv
@@ -355,6 +413,11 @@ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
   logInfo m!"program: {file} is that of the theorems, {p.defs.length} definitions"
 
 run_cmd do
+  same "01-add-and-budget" First01.program
+  same "02-larger-number" First02.program
+  same "03-recursive-sum" First03.program
+  same "04-tuple-sum" First04.program
+  same "05-first-rule" First05.program
   same "06-check-a-double" ShelfDouble.program
   same "07-exact-difference" ShelfDifference.program
   same "08-prime-proof-tree" ShelfPrime.program

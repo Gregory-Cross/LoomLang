@@ -116,6 +116,7 @@ Each has a theorem `solves` of the form above.
 
 These are proved in a folder of their own, [../E3-shelf](../E3-shelf/README.md), which has the statements in full and its own check.
 
+- 01 to 05, five small programs: on every input, right or wrong in kind, the answer and the exact price; any smaller allowance is refused (`First01.whole` to `First05.whole`). The sum of a tuple is another program there than in `TupleSum` above, and so is that of the first numbers.
 - 06, a double: a run that returns `truth.1(⟨⟩)` had two naturals n, q with n = 2q at the head of its input (`ShelfDouble.doubleRun`).
 - 07, a difference that must exist: on every input, if the allowance covers the price and the run isn't interrupted, the ending, which is a − b or a failure, and the exact price; with any other allowance the run is refused (`ShelfDifference.everyRun`, `whole`).
 - 08, a certificate that a number is prime: if a run on any input returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime (`ShelfPrime.primeRun`). A right certificate gets this answer from every allowance that covers the price of its run, which isn't named (`ShelfPrime.accepts`).

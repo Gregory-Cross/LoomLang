@@ -12,6 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
 PROGRAMS = {                                     # and in each one comparison or subtraction, as definition and site: a fault exchanges its operands
+    "01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+    "05-first-rule": ("pick", None),             # no such site: its two rules
     "06-check-a-double": ("main", "test"), "07-exact-difference": ("main", "test"), "08-prime-proof-tree": ("rows", "s117"),
     "09-shortest-walk": ("ineq", "s000"), "10-pell-least-solution": ("pair", "s7"), "11-planar-triangle": ("euler", "s006"),
     "12-irreducible-polynomial": ("f_eisen", "s75"), "13-code-distance": ("plainPair", "s24"), "14-changing-table": ("zeros", "fewer")}
@@ -64,6 +66,23 @@ def copy(tmp, built):
     return tmp / HERE.relative_to(ROOT)
 
 
+def first(names, more):
+    """A fault in Shelf/First.lean, "01 answer whole": these names of program 01 get a 0 behind them, `more` stands for them, and the examples go."""
+    n, *names = names.split()
+
+    def change(m):
+        text = m[0][:m[0].index("/-! The ten inputs")] + "end LoomE3\n"
+        part = re.search(rf"(?s)namespace First{n}\n.*?\nend First{n}\n", text)[0]
+        return text.replace(part, re.sub(rf"(?<!\.)\b({'|'.join(names)})\b", r"\g<1>0", part))
+    return ["Shelf/First.lean"], r"(?s)\A.+\Z", change, f"\nnamespace LoomE3.First{n}\nopen Classical\n{more}\nend LoomE3.First{n}\n"
+
+
+ITSELF = """noncomputable def answer (x : Value) : Value := if h : ∃ v p, Returns program x v p then choose h else .none
+theorem answer_is (x : Value) : answer x = answer0 x := by
+  unfold answer; split
+  · next h => exact (Returns.unique (choose_spec (choose_spec h)) (whole0 x)).1
+  · next h => exact absurd ⟨_, _, whole0 x⟩ h
+"""
 PRIME = """
 theorem LoomE3.ShelfPrime.primeRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
     (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
@@ -73,6 +92,60 @@ FAULTS = [                                       # title, file, text, instead; n
                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
                                                  # and the pins must object too, when somebody writes the fingerprints anew without reading
     *((f"the shelf's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
+    ("what 01 answers is said by the program itself, all proofs mended", *first("01 answer whole", ITSELF + "theorem whole (x : Value) : Returns program x (answer x) (price x) := answer_is x ▸ whole0 x")),
+    ("the theorem on 01 speaks of numbers only, all proofs mended", *first("01 whole", """
+theorem whole (x : Value) (_ : ∃ n, x = .nat n := by exact ⟨_, rfl⟩) : Returns program x (answer x) (price x) := whole0 x""")),
+    ("the price of 02 is called whatever it costs, all proofs mended", *first("02 price whole", """
+noncomputable def price (x : Value) : Pair := if h : ∃ p, Returns program x (answer x) p then choose h else ⟨0, 0⟩
+theorem whole (x : Value) : Returns program x (answer x) (price x) := by
+  unfold price; split
+  · next h => exact choose_spec h
+  · next h => exact absurd ⟨_, whole0 x⟩ h""")),
+    ("the theorem on 02 is silent on an allowance that is too small, all proofs mended", *first("02 whole", """
+theorem whole (x : Value) (k : Pair) (hk : price x ≤ k) : ∃ o, Runs program none x k o ∧ o.result = .returned (answer x) ∧ total o.trace = price x :=
+  let ⟨o, h, _, g, _⟩ := whole0 x k; ⟨o, h, (g hk).1, (g hk).2.1⟩""")),
+    ("1 + 2 + … + n is what 03 returns, all proofs mended", *first("03 upTo answer whole", """
+noncomputable def upTo (n : Nat) : Nat := if h : ∃ m p, Returns program (.nat n) (.nat m) p then choose h else 0
+theorem upTo_is (n : Nat) : upTo n = upTo0 n := by
+  unfold upTo; split
+  · next h => exact Value.nat.inj (Returns.unique (choose_spec (choose_spec h)) (whole0 (.nat n))).1
+  · next h => exact absurd ⟨_, _, whole0 (.nat n)⟩ h
+noncomputable def answer : Value → Value
+  | .nat n => .nat (upTo n)
+  | _ => .none
+theorem whole (x : Value) : Returns program x (answer x) (price x) := by
+  cases x with
+  | nat n => rw [answer, upTo_is]; exact whole0 _
+  | _ => exact whole0 _""")),
+    ("the theorem on 03 only says that a number comes back, all proofs mended", *first("03 whole", """
+theorem whole (x : Value) : ∃ m, Returns program x (match x with | .nat _ => .nat m | _ => .none) (price x) := by
+  cases x with
+  | nat n => exact ⟨_, whole0 _⟩
+  | _ => exact ⟨0, whole0 _⟩""")),
+    ("the sum of 04 is what the program returns, all proofs mended", *first("04 added answer whole answer_numbers otherwise", """
+noncomputable def added (vs : List Value) : Value := if h : ∃ v p, Returns program (.tuple vs) v p then choose h else .none
+theorem added_is (vs : List Value) : added vs = added0 vs := by
+  unfold added; split
+  · next h => exact (Returns.unique (choose_spec (choose_spec h)) (whole0 (.tuple vs))).1
+  · next h => exact absurd ⟨_, _, whole0 (.tuple vs)⟩ h
+noncomputable def answer : Value → Value
+  | .tuple vs => added vs
+  | _ => .none
+theorem answer_is (x : Value) : answer x = answer0 x := by cases x <;> first | exact added_is _ | rfl
+theorem whole (x : Value) : Returns program x (answer x) (price x) := answer_is x ▸ whole0 x
+theorem answer_numbers (ns : List Nat) : answer (.tuple (ns.map .nat)) = .nat ns.sum := (answer_is _).trans (answer_numbers0 ns)
+theorem otherwise (x : Value) (h : ¬ ∃ ns : List Nat, x = .tuple (ns.map .nat)) : answer x = .none := (answer_is x).trans (otherwise0 x h)""")),
+    ("the theorem on 04 forgets tuples with a field that is no number, all proofs mended", *first("04 otherwise", """
+theorem otherwise (x : Value) (h : ¬ ∃ ns : List Nat, x = .tuple (ns.map .nat)) (_ : ∀ vs, x ≠ .tuple vs) : answer x = .none := otherwise0 x h""")),
+    ("what 05 answers is said by the program itself, all proofs mended", *first("05 answer whole", ITSELF + "theorem whole (x : Value) : Returns program x (answer x) ⟨4, 0⟩ := answer_is x ▸ whole0 x")),
+    ("the theorem on 05 says at most 4 work, all proofs mended", *first("05 whole", """
+theorem whole (x : Value) : ∃ p, Returns program x (answer x) p ∧ p ≤ ⟨4, 0⟩ := ⟨_, whole0 x, Nat.le_refl _, Nat.le_refl _⟩""")),
+    ("a refused run no longer says what was short, all proofs mended", "Shelf/ProofTools.lean", "Behaves.any_run", "Behaves.any_run0", """
+theorem LoomE3.Behaves.any_run {P : LoomE3.Program} {σ : LoomE3.Schedule} {x : LoomE3.Value} {e : LoomE3.End} {p k : LoomE3.Pair} {o : LoomE3.Outcome}
+    (h : LoomE3.Behaves P none x e p) (ho : LoomE3.Runs P σ x k o) :
+    (p ≤ k ∧ o.result = e ∧ LoomE3.total o.trace = p ∧ k = p + o.bal) ∨ (¬ p ≤ k ∧ ∃ r, o.result = .cut r) ∨ ∃ i out, o.result = .interrupted i out :=
+  (h.any_run0 ho).imp_right (Or.imp_left fun ⟨h, r, e, _⟩ => ⟨h, r, e⟩)
+"""),
     ("a proof is missing", "Shelf/Proved.lean", "  exact ShelfPell.smallest d a0 x y rs hr hy", "  sorry"),
     ("an axiom is added", "Shelf/Proved.lean", None, "\naxiom anything : False\n"),
     ("a false theorem goes in past the kernel", "Shelf/Walk/WalkMath.lean", "import Lean.Elab.Tactic.Omega\n",
@@ -278,7 +351,8 @@ def faults(only=""):
                 f = Path(t) / file
                 doc = json.loads(f.read_text(encoding="utf-8"))
                 d, s = SHELF[file]
-                doc["program"]["definitions"][d]["sites"][s][2].reverse()
+                d = doc["program"]["definitions"][d]
+                (d["sites"][s][2] if s else d["rules"]).reverse()
                 f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
             else:
                 f = place / file

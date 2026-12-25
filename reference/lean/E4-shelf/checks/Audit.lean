@@ -13,6 +13,9 @@ open Lean Elab Command LoomE4
 namespace ShelfAudit       -- so that a proof file may call something of its own `same3`
 
 def named : List Name := [
+  /- 01 to 05 -/ `LoomE4.First01.whole, `LoomE4.First01.enters, `LoomE4.First02.whole, `LoomE4.First02.enters, `LoomE4.First03.whole, `LoomE4.First03.enters,
+    `LoomE4.First04.whole, `LoomE4.First04.answer_numbers, `LoomE4.First04.otherwise, `LoomE4.First04.enters, `LoomE4.First05.whole, `LoomE4.First05.enters,
+  /- any program of edition 3 -/ `LoomE3.same_runs, `LoomE3.Behaves.carry, `LoomE3.Returns.carry, `LoomE3.returned_back,
   /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
     `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7, `BothEditions.same_yes,
     `LoomE4.Cost.enough, `LoomE4.Cost.enough_good, `LoomE4.Cost.bound7, `LoomE4.Cost.whole_returns,
@@ -41,6 +44,65 @@ is false
 example : 1 = 2 := by decide
 
 /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E4. -/
+
+/-! 01 to 05, in the words of edition 4. `on4` writes a program of edition 3 as one of edition 4, and it is compared at the end with what
+edition 4's reader makes of the shelf's file. Of the prices that go on from field to field or from n to n − 1 the audit of ../E3-shelf says what they are. -/
+theorem read_as {P : Program} {x v w : Value} {p q : Pair} (h : Returns P x v p) (hv : v = w) (hp : p = q) : Returns P x w q := hv ▸ hp ▸ h
+example (x : Value) : Returns LoomE3.First01.program.on4 x (match x with | .nat n => .nat (n + 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with
+      | .nat n => ⟨5 + bits n + 3 * (max (bits n) 2 + 1) + 4 * bits (2 * (bits n + 2 + 2)), bits (n + 2)⟩
+      | _ => ⟨7, 0⟩) := by
+  cases x with
+  | nat n =>
+    have e : (LoomE3.First01.price (.nat n)).on4 = ⟨5 + bits n + 3 * (max (bits n) 2 + 1) + 4 * bits (2 * (bits n + 2 + 2)), bits (n + 2)⟩ :=
+      Pair.ext' (show 3 + (addQuote n 2).work = _ by simp only [addQuote, pw, show bits 2 = 2 from rfl]; omega) rfl
+    exact read_as (First01.whole (.nat n)) rfl e
+  | _ => exact First01.whole _
+example (x : Value) : Returns LoomE3.First02.program.on4 x (match x with | .nat n => .nat (if n < 6 then 6 else n) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with
+      | .nat n => ⟨11 + bits n + 4 * bits (2 * (bits n + 3 + 2)) + (if bits n = 3 then 6 else 0), 2⟩
+      | _ => ⟨8, 0⟩) := by
+  cases x with
+  | nat n =>
+    have e : (LoomE3.First02.price (.nat n)).on4 = ⟨11 + bits n + 4 * bits (2 * (bits n + 3 + 2)) + (if bits n = 3 then 6 else 0), 2⟩ :=
+      Pair.ext' (show 4 + (LoomE3.compareQuote n 6).work = 11 + LoomE3.bits n + 4 * LoomE3.bits (2 * (LoomE3.bits n + 3 + 2)) + (if LoomE3.bits n = 3 then 6 else 0) by
+        simp only [LoomE3.compareQuote, LoomE3.pw, show LoomE3.bits 6 = 3 from rfl]; split <;> simp [LoomE3.Quote.known] <;> omega) rfl
+    exact read_as (First02.whole (.nat n)) (congrArg Value.nat (show max n 6 = if n < 6 then 6 else n by split <;> omega)) e
+  | _ => exact First02.whole _
+example (x : Value) : Returns LoomE3.First03.program.on4 x (match x with | .nat n => .nat (n * (n + 1) / 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
+    (match x with | .nat n => ⟨3 + (LoomE3.First03.sumPrice n).W, 0 + (LoomE3.First03.sumPrice n).C⟩ | _ => ⟨8, 0⟩) := by cases x <;> exact First03.whole _
+example (ns : List Nat) : Returns LoomE3.First04.program.on4 (.tuple (ns.map .nat)) (.nat ns.sum) (LoomE3.First04.price (.tuple (ns.map .nat))).on4 := by
+  have h := First04.whole (.tuple (ns.map .nat))
+  rwa [First04.answer_numbers, BothEditions.lower_tuple, List.map_map] at h
+example (x : Value) (h : ¬ ∃ ns : List Nat, x = .tuple (ns.map .nat)) :
+    Returns LoomE3.First04.program.on4 x (.case ⟨"option", 2⟩ 0 (.tuple [])) (LoomE3.First04.price (BothEditions.lower x)).on4 :=
+  show Returns _ x .none _ from First04.otherwise x h ▸ First04.whole x
+example (x : Value) : Returns LoomE3.First05.program.on4 x (match x with | .case c j v => if c = ⟨"option", 2⟩ ∧ j = 1 then v else .nat 0 | _ => .nat 0) ⟨4, 0⟩ := by
+  cases x with
+  | case c j v =>
+    have e : (BothEditions.choiceBack c = LoomE3.option ∧ j = 1) ↔ (c = ⟨"option", 2⟩ ∧ j = 1) := by cases c; simp [BothEditions.choiceBack, LoomE3.option]
+    refine read_as (First05.whole (.case c j v)) ?_ rfl
+    simp only [BothEditions.lower, LoomE3.First05.answer, e]
+    split
+    · exact BothEditions.lift_lower v
+    · rfl
+  | _ => exact First05.whole _
+example (x : Value) : LoomE3.First01.program.on4.enters none x = x.ok LoomE3.First01.program.on4 ∧ LoomE3.First02.program.on4.enters none x = x.ok LoomE3.First02.program.on4 ∧
+    LoomE3.First03.program.on4.enters none x = x.ok LoomE3.First03.program.on4 ∧ LoomE3.First04.program.on4.enters none x = x.ok LoomE3.First04.program.on4 ∧
+    LoomE3.First05.program.on4.enters none x = x.ok LoomE3.First05.program.on4 := ⟨First01.enters x, First02.enters x, First03.enters x, First04.enters x, First05.enters x⟩
+
+/-! Any program of edition 3: every run, the behaviour with every allowance, and back from a returned value. -/
+example (P : LoomE3.Program) (σ : LoomE3.Schedule) (x : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs P σ x k o) :
+    Runs P.on4 (σ.map LoomE3.Interrupt.on4) (BothEditions.lift x) ⟨k.W, k.C⟩ ⟨o.result.on4, ⟨o.bal.W, o.bal.C⟩, o.trace.map LoomE3.Event.on4⟩ := LoomE3.same_runs h
+example (e : LoomE3.Event) (v : LoomE3.Value) (f : Nat) (vs : List LoomE3.Value) (r : LoomE3.Refusal) :
+    e.on4 = ⟨⟨e.site.definition, e.site.occurrence⟩, e.visit, e.row.on4, e.work, e.cons⟩ ∧ (LoomE3.End.returned v).on4 = .returned (BothEditions.lift v) ∧
+    (LoomE3.End.failed f vs).on4 = .failed f (vs.map BothEditions.lift) ∧ (LoomE3.End.cut r).on4 = .cut r.on4 := ⟨rfl, rfl, rfl, rfl⟩
+example (P : LoomE3.Program) (x : LoomE3.Value) (e : LoomE3.End) (p : LoomE3.Pair) (h : LoomE3.Behaves P none x e p) (k : Pair) :
+    ∃ o, Runs P.on4 none (BothEditions.lift x) k o ∧ (∀ o', Runs P.on4 none (BothEditions.lift x) k o' → o' = o) ∧
+      ((⟨p.W, p.C⟩ : Pair) ≤ k → o.result = e.on4 ∧ total o.trace = ⟨p.W, p.C⟩ ∧ k = ⟨p.W, p.C⟩ + o.bal) ∧
+      (¬ (⟨p.W, p.C⟩ : Pair) ≤ k → ∃ r, o.result = .cut r ∧ ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) := h.carry k
+example (P : LoomE3.Program) (σ : Schedule) (y w : Value) (k : Pair) (o : Outcome) (h : Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+    ∃ k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned (BothEditions.lower w) := LoomE3.returned_back h hr
 
 /-! 08 -/
 section
@@ -385,7 +447,21 @@ def same3 (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
   unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram wanted).pretty) do throwError "{file} is another program than that of the theorems"
   logInfo m!"program: {file} is that of the theorems, {p.defs.length} definitions"
 
+/-- Is the shelf's file the program of edition 3, and read for edition 4 what `on4` makes of that? -/
+def sameBoth (file : String) (P : LoomE3.Program) : CommandElabM Unit := do
+  same3 file P
+  let p ← match loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with
+    | .ok p => pure p
+    | .error e => throwError "{file} can't be read for edition 4: {e}"
+  unless decide ((@repr _ LoomE4.instReprProgram p).pretty = (@repr _ LoomE4.instReprProgram P.on4).pretty) do throwError "{file} is another program on edition 4 than that of the theorems"
+  logInfo m!"program: {file} is that of the theorems on both editions"
+
 run_cmd do
+  sameBoth "01-add-and-budget" LoomE3.First01.program
+  sameBoth "02-larger-number" LoomE3.First02.program
+  sameBoth "03-recursive-sum" LoomE3.First03.program
+  sameBoth "04-tuple-sum" LoomE3.First04.program
+  sameBoth "05-first-rule" LoomE3.First05.program
   same4 "08-prime-proof-tree" LoomE4.ShelfPrime.program
   same4 "10-pell-least-solution" LoomE4.ShelfPell.program
   same4 "13-code-distance" LoomE4.ShelfCode.program

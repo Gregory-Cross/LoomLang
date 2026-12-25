@@ -17,8 +17,10 @@ PROGRAMS = {                                     # and in each one operation, as
 NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8")}     # edition 4 only
 SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
 SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+         "05-first-rule": ("pick", None)}        # the same file for both editions; 05 has no such site: its two rules
 DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
-SHELF = {f"examples/{n}/program.json": there for n, (_, there) in PROGRAMS.items()}
+SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
 
 
 def run(args, cwd):
@@ -63,7 +65,7 @@ def check(place, say=print, write=()):
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
+    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
         return 1
     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
     code, out = run(["lake", "env", "leanchecker", *modules], place)
@@ -93,7 +95,24 @@ FAULTS = [                                       # title, file, text, instead; n
                                                  # and the pins must object too, when somebody writes the fingerprints anew without reading
     *((f"the file of program {n[:2]} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in [*PROGRAMS, *NEW]),
     *((f"the shelf's file of program {n[:2]} has one blank more than that of the theorems", f"../../../{shelf}", None, " ") for n, shelf in SAME.items() if (ROOT / shelf).exists()),
-    *((f"edition 3's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
+    *((f"edition 3's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in [*PROGRAMS, *FIRST]),
+    ("on edition 4 the price is only an upper bound, all proofs mended", "Shelf4/Carry.lean", [
+        ("Shelf4/Carry.lean", "theorem Behaves.carry ", "theorem Behaves.carry0 "), ("Shelf4/Carry.lean", "Behaves.carry (h", "Behaves.carry0 (h")], """
+theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3.End} {p : LoomE3.Pair} (h : LoomE3.Behaves P none x e p) :
+    ∃ q, LoomE4.Behaves P.on4 none (BothEditions.lift x) e.on4 q ∧ q ≤ p.on4 := ⟨_, h.carry0, Nat.le_refl _, Nat.le_refl _⟩
+"""),
+    ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
+        ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0")], """
+theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
+    (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+    ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
+"""),
+    ("the theorem on 03 for edition 4 speaks of numbers only, all proofs mended", "Shelf4/First.lean", [
+        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03")], """
+theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
+    LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
+"""),
+    ("the program of 05 is written otherwise for edition 4", "Shelf4/Carry.lean", "⟨P.declared.map choice, P.defs.map Def.on4, P.entry⟩", "⟨P.declared.map choice, P.defs.map Def.on4 ++ P.defs.map Def.on4, P.entry⟩"),
     ("a yes of 16 no longer says prime, all proofs mended", "Shelf4/Proth/Proved.lean", "theorem prothRun", "theorem prothRunPrime", """
 theorem LoomE4.ProthShelf.prothRun {x : LoomE4.Value} {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs ProthGenerated.program σ x k o) (hr : o.result = .returned (.nat 1)) :
     ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a :=
@@ -310,7 +329,8 @@ def faults(only=""):
                 f = Path(t) / file
                 doc = json.loads(f.read_text(encoding="utf-8"))
                 d, s = {**DATA, **SHELF}[file]
-                doc["program"]["definitions"][d]["sites"][s][2].reverse()
+                d = doc["program"]["definitions"][d]
+                (d["sites"][s][2] if s else d["rules"]).reverse()
                 f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
                 if file in DATA and f.stem in SAME and (Path(t) / SAME[f.stem]).exists():           # the shelf's file with it, so that the audit has to notice
                     shutil.copy(f, Path(t) / SAME[f.stem])
