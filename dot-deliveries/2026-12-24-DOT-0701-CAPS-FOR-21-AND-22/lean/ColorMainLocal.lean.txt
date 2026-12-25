@@ -1,0 +1,146 @@
+import ColorCore
+import Consequence23
+namespace LoomE4.Colours
+open Refute ExactBody687
+set_option maxRecDepth 70000
+set_option maxHeartbeats 40000000
+set_option linter.unusedSimpArgs false
+
+def colorInput (n k:Nat)(G C Q:List Nat):Value:=.tuple [.nat n,.nat k,natList G,natList C,natList Q]
+def mainPrefixPrice (n k:Nat):Pair:=
+ ⟨48,0⟩+lenPrice 5+(compareQuote 5 5).price+
+ pickPrice 0+pickPrice 1+pickPrice 2+pickPrice 3+pickPrice 4+
+ scale 3 (compareQuote n n).price+scale 2 (compareQuote k k).price+
+ scale 7 (compareQuote 1 1).price+scale 2 (lenPrice n)+lenPrice k+
+ (compareQuote n k).price+(compareQuote 0 0).price
+def scanTailPrice (c z:Nat)(p r:Pair):Pair:=
+ ⟨c,0⟩+p+(compareQuote z 1).price+(compareQuote (eqNat z 1) 1).price+
+ (if z=1 then r else ⟨1,0⟩)
+def mainColorPrice (n k z1 z2 z3 z4 z5:Nat)(p1 p2 p3 p4 p5 p6:Pair):Pair:=
+ mainPrefixPrice n k+scanTailPrice 9 z1 p1 (scanTailPrice 8 z2 p2
+  (scanTailPrice 9 z3 p3 (scanTailPrice 9 z4 p4
+   (scanTailPrice 9 z5 p5 (⟨4,0⟩+p6)))))
+def mainColorResult (z1 z2 z3 z4 z5 z6:Nat):Nat:=
+ if z1=1 then if z2=1 then if z3=1 then if z4=1 then if z5=1 then z6 else z5 else z4 else z3 else z2 else z1
+
+theorem main_color_actual (n k:Nat)(G C Q:List Nat)(z1 z2 z3 z4 z5 z6:Nat)(p1 p2 p3 p4 p5 p6:Pair)
+ (hg:G.length=n)(hc:C.length=n)(hq:Q.length=k)(hk:k≤n)
+ (h1:1≤z1)(h2:1≤z2)(h3:1≤z3)(h4:1≤z4)(h5:1≤z5)
+ (r1:Call program 3 [natList G,.nat n,.nat n] (.nat z1) p1)
+ (r2:Call program 5 [natList G,.nat n] (.nat z2) p2)
+ (r3:Call program 6 [natList C,.nat k,.nat n] (.nat z3) p3)
+ (r4:Call program 8 [natList G,natList C,.nat n] (.nat z4) p4)
+ (r5:Call program 9 [natList Q,.nat n,.nat k] (.nat z5) p5)
+ (r6:Call program 11 [natList G,natList Q,.nat k] (.nat z6) p6):
+ Returns program (colorInput n k G C Q) (.nat (mainColorResult z1 z2 z3 z4 z5 z6))
+  (entryQuote.price+mainColorPrice n k z1 z2 z3 z4 z5 p1 p2 p3 p4 p5 p6):=by
+ let o1:=extendO eqOracle 3 [natList G,.nat n,.nat n] (.nat z1) p1
+ let o2:=extendO o1 5 [natList G,.nat n] (.nat z2) p2
+ let o3:=extendO o2 6 [natList C,.nat k,.nat n] (.nat z3) p3
+ let o4:=extendO o3 8 [natList G,natList C,.nat n] (.nat z4) p4
+ let o5:=extendO o4 9 [natList Q,.nat n,.nat k] (.nat z5) p5
+ let o:=extendO o5 11 [natList G,natList Q,.nat k] (.nat z6) p6
+ have ho:=extendO_ok (extendO_ok (extendO_ok (extendO_ok (extendO_ok (extendO_ok eqOracle_ok r1) r2) r3) r4) r5) r6
+ have c1:o 3 [natList G,.nat n,.nat n]=some (.nat z1,p1):=by simp [o,o1,o2,o3,o4,o5,extendO_hit,extendO_miss]
+ have c2:o 5 [natList G,.nat n]=some (.nat z2,p2):=by simp [o,o1,o2,o3,o4,o5,extendO_hit,extendO_miss]
+ have c3:o 6 [natList C,.nat k,.nat n]=some (.nat z3,p3):=by simp [o,o1,o2,o3,o4,o5,extendO_hit,extendO_miss]
+ have c4:o 8 [natList G,natList C,.nat n]=some (.nat z4,p4):=by simp [o,o1,o2,o3,o4,o5,extendO_hit,extendO_miss]
+ have c5:o 9 [natList Q,.nat n,.nat k]=some (.nat z5,p5):=by simp [o,o1,o2,o3,o4,o5,extendO_hit,extendO_miss]
+ have c6:o 11 [natList G,natList Q,.nat k]=some (.nat z6,p6):=extendO_hit _ _ _ _ _
+ simp only [natList] at c1 c2 c3 c4 c5 c6
+ have e0:o 0 [.case order 0 .empty]=some (.nat 0,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ have e1:o 0 [.case order 1 .empty]=some (.nat 1,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ have e2:o 0 [.case order 2 .empty]=some (.nat 0,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ have l0:o 1 [.case order 0 .empty]=some (.nat 1,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ have l1:o 1 [.case order 1 .empty]=some (.nat 0,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ have l2:o 1 [.case order 2 .empty]=some (.nat 0,⟨1,0⟩):=by simp [o,o1,o2,o3,o4,o5,extendO_miss]
+ simp only [order,Value.empty] at e0 e1 e2 l0 l1 l2
+ have hnk:¬n<k:=by omega
+ have hz1:¬z1<1:=by omega
+ have hz2:¬z2<1:=by omega
+ have hz3:¬z3<1:=by omega
+ have hz4:¬z4<1:=by omega
+ have hz5:¬z5<1:=by omega
+ apply program_returns_whole (d:=def_main) (e:=body_main) rfl rfl
+ apply eval_sound (o:=o) ho _ 200 _ _ _
+ by_cases hn:n=k
+ all_goals
+   by_cases he1:z1=1
+   · by_cases he2:z2=1
+     · by_cases he3:z3=1
+       · by_cases he4:z4=1
+         · by_cases he5:z5=1
+           · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+                 hz1,hz2,hz3,hz4,hz5,he1,he2,he3,he4,he5,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+                 primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+                 mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+                 localQuote,literalQuote,callQuote] <;>
+               try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+           · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+                 hz1,hz2,hz3,hz4,hz5,he1,he2,he3,he4,he5,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+                 primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+                 mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+                 localQuote,literalQuote,callQuote] <;>
+               try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+         · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+               hz1,hz2,hz3,hz4,hz5,he1,he2,he3,he4,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+               primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+               mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+               localQuote,literalQuote,callQuote] <;>
+             try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+       · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+             hz1,hz2,hz3,hz4,hz5,he1,he2,he3,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+             primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+             mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+             localQuote,literalQuote,callQuote] <;>
+           try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+     · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+           hz1,hz2,hz3,hz4,hz5,he1,he2,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+           primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+           mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+           localQuote,literalQuote,callQuote] <;>
+         try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+   · simp [eval,args,body_main,colorInput,natList,natList_len,getEvent,lengthEvent,hg,hc,hq,hnk,hn,
+         hz1,hz2,hz3,hz4,hz5,he1,e0,e1,e2,l0,l1,l2,c1,c2,c3,c4,c5,c6,
+         primEvent,analyse,findArm,orderOf,order,option,Value.empty,eqNat,ltNat,mainColorPrice,
+         mainPrefixPrice,mainColorResult,scanTailPrice,scale,pickPrice,lenPrice,Quote.price,Quote.known,
+         localQuote,literalQuote,callQuote] <;>
+       try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+theorem main_color_cap (B n k z1 z2 z3 z4 z5:Nat)(p1 p2 p3 p4 p5 p6:Pair)
+ (hB:3≤B)(hn:bits n≤B)(hk:bits k≤B)(hz1:z1≤7)(hz2:z2≤7)(hz3:z3≤7)(hz4:z4≤7)(hz5:z5≤7):
+ mainColorPrice n k z1 z2 z3 z4 z5 p1 p2 p3 p4 p5 p6≤
+ colBill B+p1+p2+p3+p4+p5+p6:=by
+ have pp:=pp_bound B
+ have h0:=lit_width B 0 hB (by omega)
+ have h1:=lit_width B 1 hB (by omega)
+ have h2:=lit_width B 2 hB (by omega)
+ have h3:=lit_width B 3 hB (by omega)
+ have h4:=lit_width B 4 hB (by omega)
+ have h5:=lit_width B 5 hB (by omega)
+ have l0:=len_cap h5
+ have ln:=len_cap hn
+ have lk:=len_cap hk
+ have g0:=pick_cap h0
+ have g1:=pick_cap h1
+ have g2:=pick_cap h2
+ have g3:=pick_cap h3
+ have g4:=pick_cap h4
+ have c55:=cmp_cap h5 h5
+ have c11:=cmp_cap h1 h1
+ have c00:=cmp_cap h0 h0
+ have cnn:=cmp_cap hn hn
+ have ckk:=cmp_cap hk hk
+ have cnk:=cmp_cap hn hk
+ have c01:=cmp_cap h0 h1
+ have c1:=cmp_cap (lit_width B z1 hB hz1) h1
+ have c2:=cmp_cap (lit_width B z2 hB hz2) h1
+ have c3:=cmp_cap (lit_width B z3 hB hz3) h1
+ have c4:=cmp_cap (lit_width B z4 hB hz4) h1
+ have c5:=cmp_cap (lit_width B z5 hB hz5) h1
+ by_cases he1:z1=1 <;> by_cases he2:z2=1 <;> by_cases he3:z3=1 <;> by_cases he4:z4=1 <;> by_cases he5:z5=1 <;>
+  simp [mainColorPrice,mainPrefixPrice,scanTailPrice,colBill,he1,he2,he3,he4,he5,eqNat,
+    qCmp,qLen,qGet,scale,Pair.le_def,Pair.add_W,Pair.add_C] at * <;> omega
+
+#print axioms main_color_actual
+#print axioms main_color_cap
+end LoomE4.Colours

@@ -1,0 +1,189 @@
+<SCRATCH>/lean/ColorPairs.lean:26:92: error: unsolved goals
+case pos
+G Q : List Nat
+I j u v a z : Nat
+r : Pair
+hu : Q[j]? = some u
+hv : Q[I]? = some v
+ha : G[u]? = some a
+hr : Call program 10 (pairEnv G Q I j) (Value.nat z) r
+o1 : Oracle := extendO eqOracle 2 [natList G, Value.nat u, Value.nat v] (Value.nat (edgeValue a v)) (edgePrice u v a)
+o : Oracle := extendO o1 10 (pairEnv G Q I j) (Value.nat z) r
+ho :
+  OracleOK program
+    (extendO (extendO eqOracle 2 [natList G, Value.nat u, Value.nat v] (Value.nat (edgeValue a v)) (edgePrice u v a)) 10
+      (pairEnv G Q I j) (Value.nat z) r)
+hh1 : getEvent (natList Q) (Value.nat j) = (pickQ j, Value.nat u)
+hh2 : getEvent (natList Q) (Value.nat I) = (pickQ I, Value.nat v)
+hs : j + 1 - 1 = j
+he : o 2 [natList G, Value.nat u, Value.nat v] = some (Value.nat (edgeValue a v), edgePrice u v a)
+hrec : o 10 (pairEnv G Q I j) = some (Value.nat z, r)
+e0 : o 0 [Value.case { name := "order", count := 3 } 0 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+e1 : o 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] = some (Value.nat 1, { W := 1, C := 0 })
+e2 : o 0 [Value.case { name := "order", count := 3 } 2 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+l0 : o 1 [Value.case { name := "order", count := 3 } 0 (Value.tuple [])] = some (Value.nat 1, { W := 1, C := 0 })
+l1 : o 1 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+l2 : o 1 [Value.case { name := "order", count := 3 } 2 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+huv : u < v
+hab : ¬u = v
+h1 : edgeValue a v = 1
+h2 : edgeValue a v < 1
+⊢ (((((((((o 10 [natList G, natList Q, Value.nat I, Value.nat j]).bind fun __x =>
+                                  some
+                                    (__x.fst,
+                                      { W := 1, C := 0 } +
+                                            ({ W := 1, C := 0 } +
+                                              ({ W := 1, C := 0 } + ({ W := 1, C := 0 } + { W := 0, C := 0 }))) +
+                                          { W := 1, C := 0 } +
+                                        __x.snd)).bind
+                              fun __x =>
+                              some
+                                (__x.fst,
+                                  { W := 1, C := 0 } +
+                                                        ({ W := 1, C := 0 } +
+                                                          ({ W := 1, C := 0 } + { W := 0, C := 0 })) +
+                                                      { W := 1, C := 0 } +
+                                                    edgePrice u v a +
+                                                  { W := 1, C := 0 } +
+                                                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                              { W := 0, C := 0 } +
+                                            { W := 1, C := 0 } +
+                                          { W := 1, C := 0 } +
+                                        { W := 1, C := 0 } +
+                                      { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                    __x.snd)).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                                            { W := (compareQuote u v).work, C := (compareQuote u v).cons } +
+                                          { W := 0, C := 0 } +
+                                        { W := 1, C := 0 } +
+                                      { W := 1, C := 0 } +
+                                    { W := 1, C := 0 } +
+                                  { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits I, C := 0 } + __x.snd)).bind
+                  fun __x =>
+                  some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits j, C := 0 } + __x.snd)).bind
+              fun __x => some (__x.fst, { W := 1, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (j + 1) 1).work, C := (subQuote (j + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (j + 1) 0).work, C := (compareQuote (j + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat z,
+        { W := 27, C := 0 } + { W := (compareQuote (j + 1) 0).work, C := (compareQuote (j + 1) 0).cons } +
+                    { W := (subQuote (j + 1) 1).work, C := (subQuote (j + 1) 1).cons } +
+                  { W := 2 + bits j, C := 0 } +
+                { W := 2 + bits I, C := 0 } +
+              { W := (compareQuote u v).work, C := (compareQuote u v).cons } +
+            { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+          (edgePrice u v a + { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+            r))
+
+case neg
+G Q : List Nat
+I j u v a z : Nat
+r : Pair
+hu : Q[j]? = some u
+hv : Q[I]? = some v
+ha : G[u]? = some a
+hr : Call program 10 (pairEnv G Q I j) (Value.nat z) r
+o1 : Oracle := extendO eqOracle 2 [natList G, Value.nat u, Value.nat v] (Value.nat (edgeValue a v)) (edgePrice u v a)
+o : Oracle := extendO o1 10 (pairEnv G Q I j) (Value.nat z) r
+ho :
+  OracleOK program
+    (extendO (extendO eqOracle 2 [natList G, Value.nat u, Value.nat v] (Value.nat (edgeValue a v)) (edgePrice u v a)) 10
+      (pairEnv G Q I j) (Value.nat z) r)
+hh1 : getEvent (natList Q) (Value.nat j) = (pickQ j, Value.nat u)
+hh2 : getEvent (natList Q) (Value.nat I) = (pickQ I, Value.nat v)
+hs : j + 1 - 1 = j
+he : o 2 [natList G, Value.nat u, Value.nat v] = some (Value.nat (edgeValue a v), edgePrice u v a)
+hrec : o 10 (pairEnv G Q I j) = some (Value.nat z, r)
+e0 : o 0 [Value.case { name := "order", count := 3 } 0 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+e1 : o 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] = some (Value.nat 1, { W := 1, C := 0 })
+e2 : o 0 [Value.case { name := "order", count := 3 } 2 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+l0 : o 1 [Value.case { name := "order", count := 3 } 0 (Value.tuple [])] = some (Value.nat 1, { W := 1, C := 0 })
+l1 : o 1 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+l2 : o 1 [Value.case { name := "order", count := 3 } 2 (Value.tuple [])] = some (Value.nat 0, { W := 1, C := 0 })
+huv : u < v
+hab : ¬u = v
+h1 : edgeValue a v = 1
+h2 : ¬edgeValue a v < 1
+⊢ (((((((((o 10 [natList G, natList Q, Value.nat I, Value.nat j]).bind fun __x =>
+                                  some
+                                    (__x.fst,
+                                      { W := 1, C := 0 } +
+                                            ({ W := 1, C := 0 } +
+                                              ({ W := 1, C := 0 } + ({ W := 1, C := 0 } + { W := 0, C := 0 }))) +
+                                          { W := 1, C := 0 } +
+                                        __x.snd)).bind
+                              fun __x =>
+                              some
+                                (__x.fst,
+                                  { W := 1, C := 0 } +
+                                                        ({ W := 1, C := 0 } +
+                                                          ({ W := 1, C := 0 } + { W := 0, C := 0 })) +
+                                                      { W := 1, C := 0 } +
+                                                    edgePrice u v a +
+                                                  { W := 1, C := 0 } +
+                                                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                              { W := 0, C := 0 } +
+                                            { W := 1, C := 0 } +
+                                          { W := 1, C := 0 } +
+                                        { W := 1, C := 0 } +
+                                      { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                    __x.snd)).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                                            { W := (compareQuote u v).work, C := (compareQuote u v).cons } +
+                                          { W := 0, C := 0 } +
+                                        { W := 1, C := 0 } +
+                                      { W := 1, C := 0 } +
+                                    { W := 1, C := 0 } +
+                                  { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits I, C := 0 } + __x.snd)).bind
+                  fun __x =>
+                  some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits j, C := 0 } + __x.snd)).bind
+              fun __x => some (__x.fst, { W := 1, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (j + 1) 1).work, C := (subQuote (j + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (j + 1) 0).work, C := (compareQuote (j + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat z,
+        { W := 27, C := 0 } + { W := (compareQuote (j + 1) 0).work, C := (compareQuote (j + 1) 0).cons } +
+                    { W := (subQuote (j + 1) 1).work, C := (subQuote (j + 1) 1).cons } +
+                  { W := 2 + bits j, C := 0 } +
+                { W := 2 + bits I, C := 0 } +
+              { W := (compareQuote u v).work, C := (compareQuote u v).cons } +
+            { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+          (edgePrice u v a + { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+            r))
+'LoomE4.Colours.cliquePairs_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

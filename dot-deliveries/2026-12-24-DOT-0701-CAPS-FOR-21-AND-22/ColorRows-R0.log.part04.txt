@@ -1,0 +1,553 @@
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y =>
+                                      (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.cons })).bind
+                  fun __x =>
+                  (match __x.fst with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          match
+                            if 1 = j then
+                              some
+                                (Expr.caseOf { definition := "cliqueMembers", occurrence := "s20" }
+                                  (Expr.prim { definition := "cliqueMembers", occurrence := "s21" } PrimOp.compare
+                                    (Expr.call { definition := "cliqueMembers", occurrence := "s22" } 1
+                                      [Expr.prim { definition := "cliqueMembers", occurrence := "s23" } PrimOp.compare
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s24" } 1)
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s25" } 4)])
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s26" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "cliqueMembers", occurrence := "s27" } 9
+                                        [Expr.loc { definition := "cliqueMembers", occurrence := "s28" } 4,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s29" } 5,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s30" } 3])]
+                                  (some
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s31" } (Value.nat 5))))
+                            else none,
+                            some (Expr.lit { definition := "cliqueMembers", occurrence := "s32" } (Value.nat 2)) with
+                          | some e, x =>
+                            some
+                              (Control.eval [v, Value.nat K, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, some e =>
+                            some (Control.eval [Value.nat K, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, none => none
+                        else some (Control.ret Value.none)
+                      | x => some (Control.ret Value.none)).bind
+                    fun __do_lift =>
+                    match __do_lift with
+                    | Control.ret w => some (w, __x.snd)
+                    | Control.eval env' b =>
+                      (eval eqOracle env' 116 b).bind fun __x_1 => some (__x_1.fst, __x.snd + __x_1.snd)
+                    | x => none).bind
+              fun __x =>
+              some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits i, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat 5,
+        { W := 17, C := 0 } + { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+                      { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                    { W := 2 + bits i, C := 0 } +
+                  { W := (compareQuote K K).work, C := (compareQuote K K).cons } +
+                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote K K).work, C := (compareQuote K K).cons } +
+            { W := (compareQuote 0 1).work, C := (compareQuote 0 1).cons } +
+          { W := 0, C := 0 })
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case pos
+G : List Nat
+K i a : Nat
+hg : G[i]? = some a
+h : ¬a < K
+hs : i + 1 - 1 = i
+hh : getEvent (natList G) (Value.nat i) = (pickQ i, Value.nat a)
+he : a = K
+⊢ (((((((eqOracle 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])]).bind fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                                      { W := (compareQuote K K).work, C := (compareQuote K K).cons } +
+                                    { W := 0, C := 0 } +
+                                  { W := 1, C := 0 } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        ((match PrimOp.compare, __x.fst, Value.nat 1 with
+                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                              (compareQuote x y,
+                                Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                                  (Value.tuple []))
+                            | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                            | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                            | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                            | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                            | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                            | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                            | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                            | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                            | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                            | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                            | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                            | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                            | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                            | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd,
+                          __x.snd + { W := 1, C := 0 } +
+                            {
+                              W :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.work,
+                              C :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y =>
+                                      (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.cons })).bind
+                  fun __x =>
+                  (match __x.fst with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          match
+                            if 1 = j then
+                              some
+                                (Expr.caseOf { definition := "cliqueMembers", occurrence := "s20" }
+                                  (Expr.prim { definition := "cliqueMembers", occurrence := "s21" } PrimOp.compare
+                                    (Expr.call { definition := "cliqueMembers", occurrence := "s22" } 1
+                                      [Expr.prim { definition := "cliqueMembers", occurrence := "s23" } PrimOp.compare
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s24" } 1)
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s25" } 4)])
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s26" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "cliqueMembers", occurrence := "s27" } 9
+                                        [Expr.loc { definition := "cliqueMembers", occurrence := "s28" } 4,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s29" } 5,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s30" } 3])]
+                                  (some
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s31" } (Value.nat 5))))
+                            else none,
+                            some (Expr.lit { definition := "cliqueMembers", occurrence := "s32" } (Value.nat 2)) with
+                          | some e, x =>
+                            some
+                              (Control.eval [v, Value.nat K, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, some e =>
+                            some (Control.eval [Value.nat K, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, none => none
+                        else some (Control.ret Value.none)
+                      | x => some (Control.ret Value.none)).bind
+                    fun __do_lift =>
+                    match __do_lift with
+                    | Control.ret w => some (w, __x.snd)
+                    | Control.eval env' b =>
+                      (eval eqOracle env' 116 b).bind fun __x_1 => some (__x_1.fst, __x.snd + __x_1.snd)
+                    | x => none).bind
+              fun __x =>
+              some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits i, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat 5,
+        { W := 17, C := 0 } + { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+                      { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                    { W := 2 + bits i, C := 0 } +
+                  { W := (compareQuote K K).work, C := (compareQuote K K).cons } +
+                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote K K).work, C := (compareQuote K K).cons } +
+            { W := (compareQuote 0 1).work, C := (compareQuote 0 1).cons } +
+          { W := 0, C := 0 })
+<SCRATCH>/lean/ColorRows.lean:177:3: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  (((((((eqOracle 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])]).bind fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                                      { W := (compareQuote a a).work, C := (compareQuote a a).cons } +
+                                    { W := 0, C := 0 } +
+                                  { W := 1, C := 0 } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        ((match PrimOp.compare, __x.fst, Value.nat 1 with
+                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                              (compareQuote x y,
+                                Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                                  (Value.tuple []))
+                            | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                            | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                            | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                            | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                            | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                            | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                            | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                            | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                            | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                            | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                            | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                            | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                            | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                            | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd,
+                          __x.snd + { W := 1, C := 0 } +
+                            {
+                              W :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.work,
+                              C :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y =>
+                                      (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.cons })).bind
+                  fun __x =>
+                  (match __x.fst with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          match
+                            if 1 = j then
+                              some
+                                (Expr.caseOf { definition := "cliqueMembers", occurrence := "s20" }
+                                  (Expr.prim { definition := "cliqueMembers", occurrence := "s21" } PrimOp.compare
+                                    (Expr.call { definition := "cliqueMembers", occurrence := "s22" } 1
+                                      [Expr.prim { definition := "cliqueMembers", occurrence := "s23" } PrimOp.compare
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s24" } 1)
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s25" } 4)])
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s26" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "cliqueMembers", occurrence := "s27" } 9
+                                        [Expr.loc { definition := "cliqueMembers", occurrence := "s28" } 4,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s29" } 5,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s30" } 3])]
+                                  (some
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s31" } (Value.nat 5))))
+                            else none,
+                            some (Expr.lit { definition := "cliqueMembers", occurrence := "s32" } (Value.nat 2)) with
+                          | some e, x =>
+                            some
+                              (Control.eval [v, Value.nat a, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, some e =>
+                            some (Control.eval [Value.nat a, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, none => none
+                        else some (Control.ret Value.none)
+                      | x => some (Control.ret Value.none)).bind
+                    fun __do_lift =>
+                    match __do_lift with
+                    | Control.ret w => some (w, __x.snd)
+                    | Control.eval env' b =>
+                      (eval eqOracle env' 116 b).bind fun __x_1 => some (__x_1.fst, __x.snd + __x_1.snd)
+                    | x => none).bind
+              fun __x =>
+              some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits i, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat 5,
+        { W := 17, C := 0 } + { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+                      { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                    { W := 2 + bits i, C := 0 } +
+                  { W := (compareQuote a a).work, C := (compareQuote a a).cons } +
+                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote a K).work, C := (compareQuote a K).cons } +
+            { W := (compareQuote 0 1).work, C := (compareQuote 0 1).cons } +
+          { W := 0, C := 0 })
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case neg
+G : List Nat
+K i a : Nat
+hg : G[i]? = some a
+h : ¬a < K
+hs : i + 1 - 1 = i
+hh : getEvent (natList G) (Value.nat i) = (pickQ i, Value.nat a)
+he : ¬a = K
+⊢ (((((((eqOracle 0 [Value.case { name := "order", count := 3 } 1 (Value.tuple [])]).bind fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                                      { W := (compareQuote a a).work, C := (compareQuote a a).cons } +
+                                    { W := 0, C := 0 } +
+                                  { W := 1, C := 0 } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        ((match PrimOp.compare, __x.fst, Value.nat 1 with
+                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                              (compareQuote x y,
+                                Value.case { name := "order", count := 3 } (if x < y then 0 else if x = y then 1 else 2)
+                                  (Value.tuple []))
+                            | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                            | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                            | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                            | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                            | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                            | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                            | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                            | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                            | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                            | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                            | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                            | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                            | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                            | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd,
+                          __x.snd + { W := 1, C := 0 } +
+                            {
+                              W :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.work,
+                              C :=
+                                (match PrimOp.compare, __x.fst, Value.nat 1 with
+                                    | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                    | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                    | PrimOp.compare, Value.nat x, Value.nat y =>
+                                      (compareQuote x y,
+                                        Value.case { name := "order", count := 3 }
+                                          (if x < y then 0 else if x = y then 1 else 2) (Value.tuple []))
+                                    | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                    | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                    | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                    | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                    | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                    | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                    | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                    | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                    | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                    | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                    | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                    | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                    | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                    | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                    | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                    | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                    | PrimOp.divmod, x, y =>
+                                      (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.cons })).bind
+                  fun __x =>
+                  (match __x.fst with
+                      | Value.case c' j v =>
+                        if c' = { name := "order", count := 3 } then
+                          match
+                            if 1 = j then
+                              some
+                                (Expr.caseOf { definition := "cliqueMembers", occurrence := "s20" }
+                                  (Expr.prim { definition := "cliqueMembers", occurrence := "s21" } PrimOp.compare
+                                    (Expr.call { definition := "cliqueMembers", occurrence := "s22" } 1
+                                      [Expr.prim { definition := "cliqueMembers", occurrence := "s23" } PrimOp.compare
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s24" } 1)
+                                          (Expr.loc { definition := "cliqueMembers", occurrence := "s25" } 4)])
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s26" } (Value.nat 1)))
+                                  { name := "order", count := 3 }
+                                  [(1,
+                                      Expr.call { definition := "cliqueMembers", occurrence := "s27" } 9
+                                        [Expr.loc { definition := "cliqueMembers", occurrence := "s28" } 4,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s29" } 5,
+                                          Expr.loc { definition := "cliqueMembers", occurrence := "s30" } 3])]
+                                  (some
+                                    (Expr.lit { definition := "cliqueMembers", occurrence := "s31" } (Value.nat 5))))
+                            else none,
+                            some (Expr.lit { definition := "cliqueMembers", occurrence := "s32" } (Value.nat 2)) with
+                          | some e, x =>
+                            some
+                              (Control.eval [v, Value.nat a, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, some e =>
+                            some (Control.eval [Value.nat a, Value.nat i, natList G, Value.nat K, Value.nat (i + 1)] e)
+                          | none, none => none
+                        else some (Control.ret Value.none)
+                      | x => some (Control.ret Value.none)).bind
+                    fun __do_lift =>
+                    match __do_lift with
+                    | Control.ret w => some (w, __x.snd)
+                    | Control.eval env' b =>
+                      (eval eqOracle env' 116 b).bind fun __x_1 => some (__x_1.fst, __x.snd + __x_1.snd)
+                    | x => none).bind
+              fun __x =>
+              some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits i, C := 0 } + __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                __x.snd)).bind
+      fun __x =>
+      some
+        (__x.fst,
+          { W := 1, C := 0 } + { W := 1, C := 0 } +
+              { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+            __x.snd)) =
+    some
+      (Value.nat 5,
+        { W := 17, C := 0 } + { W := (compareQuote (i + 1) 0).work, C := (compareQuote (i + 1) 0).cons } +
+                      { W := (subQuote (i + 1) 1).work, C := (subQuote (i + 1) 1).cons } +
+                    { W := 2 + bits i, C := 0 } +
+                  { W := (compareQuote a a).work, C := (compareQuote a a).cons } +
+                { W := (compareQuote 1 1).work, C := (compareQuote 1 1).cons } +
+              { W := (compareQuote a K).work, C := (compareQuote a K).cons } +
+            { W := (compareQuote 0 1).work, C := (compareQuote 0 1).cons } +
+          { W := 0, C := 0 })
+'LoomE4.Colours.rows_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Colours.colours_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Colours.cliqueMembers_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

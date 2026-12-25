@@ -1,0 +1,79 @@
+import CircuitProgram
+import ColorCore
+namespace LoomE4.Circuits
+open Refute ExactBody687 Colours (eqNat ltNat pp_bound lit_width)
+set_option maxRecDepth 30000
+set_option maxHeartbeats 30000000
+set_option linter.unusedSimpArgs false
+
+def circuitBill (B:Nat):Pair:=⟨20000*(B+1),500*(B+1)⟩
+noncomputable def ruleOracle : Oracle:=fun f vs =>
+ if f=0 then do
+   let (bs,e)←firstMatch Network.rules_eqResult vs
+   eval NoCalls bs 3 e
+ else if f=1 then do
+   let (bs,e)←firstMatch Network.rules_ltResult vs
+   eval NoCalls bs 3 e
+ else none
+
+theorem ruleOracle_ok : OracleOK program ruleOracle:=by
+ intro f vs v p ho
+ by_cases h0:f=0
+ · subst f
+   cases h:firstMatch Network.rules_eqResult vs with
+   | none=>simp [ruleOracle,h] at ho
+   | some bs=>rcases bs with ⟨bs,e⟩
+              simp [ruleOracle,h] at ho
+              exact Or.inr ⟨Network.def_eqResult,Network.rules_eqResult,bs,e,rfl,rfl,h,eval_sound noCalls_ok bs 3 e v p ho⟩
+ · by_cases h1:f=1
+   · subst f
+     cases h:firstMatch Network.rules_ltResult vs with
+     | none=>simp [ruleOracle,h] at ho
+     | some bs=>rcases bs with ⟨bs,e⟩
+                simp [ruleOracle,h] at ho
+                exact Or.inr ⟨Network.def_ltResult,Network.rules_ltResult,bs,e,rfl,rfl,h,eval_sound noCalls_ok bs 3 e v p ho⟩
+   · simp [ruleOracle,h0,h1] at ho
+theorem ruleOracle_l0 : ruleOracle 1 [.case order 0 .empty]=some (.nat 1,⟨1,0⟩):=rfl
+theorem ruleOracle_l1 : ruleOracle 1 [.case order 1 .empty]=some (.nat 0,⟨1,0⟩):=rfl
+theorem ruleOracle_l2 : ruleOracle 1 [.case order 2 .empty]=some (.nat 0,⟨1,0⟩):=rfl
+def ltPrice (a b:Nat):Pair:=⟨4,0⟩+(compareQuote a b).price
+theorem circuit_lt (a b:Nat): Call program 3 [.nat a,.nat b] (.nat (ltNat a b)) (ltPrice a b):=by
+ have l0:=ruleOracle_l0;have l1:=ruleOracle_l1;have l2:=ruleOracle_l2
+ simp only [order,Value.empty] at l0 l1 l2
+ refine Or.inl ⟨Network.def_lt,Network.body_lt,rfl,rfl,eval_sound ruleOracle_ok _ 30 _ _ _ ?_⟩
+ by_cases h:a<b <;> by_cases he:a=b <;>
+  simp [eval,args,Network.body_lt,primEvent,orderOf,order,option,Value.empty,l0,l1,l2,h,he,ltNat,
+    ltPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
+  try (apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega)
+
+def repeatEnv (v span N:Nat):List Value:=[.nat v,.nat span,.nat N]
+def repeatEndPrice (span N:Nat):Pair:=⟨5,0⟩+ltPrice span N+(compareQuote 0 1).price
+def repeatStepPrice (v span N:Nat)(r:Pair):Pair:=⟨11,0⟩+ltPrice span N+
+ (compareQuote 1 1).price+(shlQuote v span).price+(orQuote v (v<<<span)).price+(addQuote span span).price+r
+
+theorem repeat_end (v span N:Nat)(h:¬span<N):
+ Call program 4 (repeatEnv v span N) (.nat v) (repeatEndPrice span N):=by
+ let o:=extendO ruleOracle 3 [.nat span,.nat N] (.nat (ltNat span N)) (ltPrice span N)
+ have ho:=extendO_ok ruleOracle_ok (circuit_lt span N)
+ have hit:o 3 [.nat span,.nat N]=some (.nat (ltNat span N),ltPrice span N):=extendO_hit _ _ _ _ _
+ refine Or.inl ⟨Network.def_repeat,Network.body_repeat,rfl,rfl,eval_sound (o:=o) ho _ 100 _ _ _ ?_⟩
+ simp [eval,args,Network.body_repeat,repeatEnv,hit,primEvent,analyse,findArm,orderOf,order,option,Value.empty,
+  ltNat,h,repeatEndPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
+theorem repeat_step (v span N z:Nat)(r:Pair)(h:span<N)
+ (hr:Call program 4 (repeatEnv (v|||v<<<span) (span+span) N) (.nat z) r):
+ Call program 4 (repeatEnv v span N) (.nat z) (repeatStepPrice v span N r):=by
+ let o1:=extendO ruleOracle 3 [.nat span,.nat N] (.nat (ltNat span N)) (ltPrice span N)
+ let o:=extendO o1 4 (repeatEnv (v|||v<<<span) (span+span) N) (.nat z) r
+ have ho:=extendO_ok (extendO_ok ruleOracle_ok (circuit_lt span N)) hr
+ have hit:o 3 [.nat span,.nat N]=some (.nat (ltNat span N),ltPrice span N):=by simp [o,o1,extendO_hit,extendO_miss]
+ have hrec:o 4 (repeatEnv (v|||v<<<span) (span+span) N)=some (.nat z,r):=extendO_hit _ _ _ _ _
+ simp only [repeatEnv] at hrec
+ refine Or.inl ⟨Network.def_repeat,Network.body_repeat,rfl,rfl,eval_sound (o:=o) ho _ 100 _ _ _ ?_⟩
+ simp [eval,args,Network.body_repeat,repeatEnv,hit,hrec,primEvent,analyse,findArm,orderOf,order,option,Value.empty,
+  ltNat,h,repeatStepPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
+#print axioms circuit_lt
+#print axioms repeat_end
+#print axioms repeat_step
+end LoomE4.Circuits

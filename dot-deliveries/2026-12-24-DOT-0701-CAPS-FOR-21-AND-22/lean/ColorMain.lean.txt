@@ -1,0 +1,47 @@
+import ColorMainLocal
+import ColorRows
+import ColorPairs
+import ColorGraphScans
+import ColorEdgeScans
+import CliqueGraphLocal
+import Consequence23
+namespace LoomE4.Colours
+open Refute ExactBody687
+set_option maxRecDepth 70000
+set_option maxHeartbeats 40000000
+
+def colorTurns (n k:Nat):Nat:=1+2*(n+1)+2*(n+1)^2+(k+1)+(k+1)^2
+def colorCap (n k B:Nat):Pair:=scale (colorTurns n k) (colBill B)+entryQuote.price
+
+theorem color_whole_budget (n k B:Nat)(G C Q:List Nat)(hg:G.length=n)(hc:C.length=n)(hq:Q.length=k)
+ (hk:k≤n)(hB:3≤B)(hn:bits n≤B)(hkw:bits k≤B)
+ (hG:∀ x∈G,bits x≤B)(hC:∀ x∈C,bits x≤B)(hQ:∀ x∈Q,bits x≤B)(hqIn:∀ x∈Q,x<n):
+ ∃ z p,Returns program (colorInput n k G C Q) (.nat z) p ∧ p≤colorCap n k B:=by
+ have hLg:bits G.length≤B:=by rwa [hg]
+ have hLc:bits C.length≤B:=by rwa [hc]
+ have hLq:bits Q.length≤B:=by rwa [hq]
+ have hQin:∀ x∈Q,x<G.length:=by simpa [hg] using hqIn
+ obtain ⟨z1,p1,r1,h1,h17,hp1⟩:=rows_budget G n n B (by omega) hB hG hLg hn
+ obtain ⟨z2,p2,r2,h2,h27,hp2⟩:=graph_budget G n B (by omega) hB hG hLg
+ obtain ⟨z3,p3,r3,h3,h37,hp3⟩:=colours_budget C k n B (by omega) hB hC hLc hkw
+ obtain ⟨z4,p4,r4,h4,h47,hp4⟩:=colourGraph_budget G C n B (by omega) hB hG hC hLg (by omega)
+ obtain ⟨z5,p5,r5,h5,h57,hp5⟩:=cliqueMembers_budget Q n k B (by omega) hB hQ hLq hn
+ obtain ⟨z6,p6,r6,h6,h67,hp6⟩:=cliqueGraph_budget_from cliquePairs_budget G Q k B (by omega) hB hG hQ hLg hLq hQin
+ have hr:=main_color_actual n k G C Q z1 z2 z3 z4 z5 z6 p1 p2 p3 p4 p5 p6 hg hc hq hk h1 h2 h3 h4 h5 r1 r2 r3 r4 r5 r6
+ have hp:=main_color_cap B n k z1 z2 z3 z4 z5 p1 p2 p3 p4 p5 p6 hB hn hkw h17 h27 h37 h47 h57
+ refine ⟨_,_,hr,?_⟩
+ unfold colorCap colorTurns
+ simp only [scale,Pair.le_def,Pair.add_W,Pair.add_C,Nat.two_mul,Nat.add_mul] at *
+ omega
+
+theorem color_typed (n k B:Nat)(G C Q:List Nat)(hg:G.length=n)(hc:C.length=n)(hq:Q.length=k)
+ (hk:k≤n)(hB:3≤B)(hn:bits n≤B)(hkw:bits k≤B)
+ (hG:∀ x∈G,bits x≤B)(hC:∀ x∈C,bits x≤B)(hQ:∀ x∈Q,bits x≤B)(hqIn:∀ x∈Q,x<n):
+ (∀ a o,Runs program none (colorInput n k G C Q) a o→total o.trace≤colorCap n k B) ∧
+ (∃ z o,Runs program none (colorInput n k G C Q) (colorCap n k B) o ∧ o.result=.returned (.nat z)):=by
+ obtain ⟨z,p,hr,hp⟩:=color_whole_budget n k B G C Q hg hc hq hk hB hn hkw hG hC hQ hqIn
+ have h1:=Refute.every_price_of_Returns hr hp
+ obtain ⟨o,ho,hv,_⟩:=Refute.enough_of_Returns hr hp
+ exact ⟨h1,z,o,ho,hv⟩
+#print axioms color_typed
+end LoomE4.Colours

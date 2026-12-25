@@ -1,0 +1,241 @@
+import LoomE4.Rules
+/-
+The program of `examples/18-sorting-network`, as the audit compares it with that file. Definitions are numbered by place, and a
+variable by its distance to the innermost binder. What each one returns, for a network of n wires, with N = 2^n:
+
+ 0 eqResult  1 if an order is "equal", else 0          9 step    one comparator: and, or of two columns
+ 1 ltResult  1 if an order is "less", else 0          10 valid   1 if all comparators from the k-th on are (i, j) with i < j < n
+ 2 eq        1 if two numbers are equal, else 0       11 apply   all comparators from the k-th on
+ 3 lt        1 if one is less than the other, else 0  12 bad     the mask of the inputs with a wrong neighbour pair
+ 4 repeat    a pattern of digits, repeated up to N    13 find    the place of a digit 1
+ 5 column    the N values of one wire as one number   14 answer  yes, or no with a place of the mask
+ 6 build     the columns of all wires                 15 run     the whole calculation for a valid network
+ 7 at        the i-th column                          16 check   the entry: looks at the shape, then valid, then run
+ 8 put       the columns with the i-th one replaced
+-/
+namespace LoomE4.Network
+
+def rules_eqResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 1)], (.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"eqResult",
+  "no"⟩ (.nat 0))⟩]
+def def_eqResult : Def := ⟨"eqResult", 1, .ruled rules_eqResult⟩
+def rules_ltResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 0)], (.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩, ⟨[.var], (.lit ⟨"ltResult",
+  "no"⟩ (.nat 0))⟩]
+def def_ltResult : Def := ⟨"ltResult", 1, .ruled rules_ltResult⟩
+def body_eq : Expr := (.call ⟨"eq", "s0"⟩ 0 [(.prim ⟨"eq", "s1"⟩ .compare (.loc ⟨"eq", "s2"⟩ 0) (.loc ⟨"eq", "s3"⟩ 1))])
+def def_eq : Def := ⟨"eq", 2, .plain body_eq⟩
+def body_lt : Expr := (.call ⟨"lt", "s0"⟩ 1 [(.prim ⟨"lt", "s1"⟩ .compare (.loc ⟨"lt", "s2"⟩ 0) (.loc ⟨"lt", "s3"⟩ 1))])
+def def_lt : Def := ⟨"lt", 2, .plain body_lt⟩
+def body_repeat : Expr := (.caseOf ⟨"repeat", "s0"⟩ (.prim ⟨"repeat", "s1"⟩ .compare (.call ⟨"repeat", "s2"⟩ 3 [(.loc ⟨"repeat",
+  "s3"⟩ 1), (.loc ⟨"repeat", "s4"⟩ 2)]) (.lit ⟨"repeat", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"repeat", "s6"⟩ 4 [(.prim
+  ⟨"repeat", "s7"⟩ .bor (.loc ⟨"repeat", "s8"⟩ 1) (.prim ⟨"repeat", "s9"⟩ .shl (.loc ⟨"repeat", "s10"⟩ 1) (.loc ⟨"repeat",
+  "s11"⟩ 2))), (.prim ⟨"repeat", "s12"⟩ .add (.loc ⟨"repeat", "s13"⟩ 2) (.loc ⟨"repeat", "s14"⟩ 2)), (.loc ⟨"repeat", "s15"⟩
+  3)]))] (some (.loc ⟨"repeat", "s16"⟩ 0)))
+def def_repeat : Def := ⟨"repeat", 3, .plain body_repeat⟩
+def body_column : Expr := (.call ⟨"column", "s0"⟩ 4 [(.prim ⟨"column", "s1"⟩ .shl (.prim ⟨"column", "s2"⟩ .sub (.prim ⟨"column",
+  "s3"⟩ .shl (.lit ⟨"column", "s4"⟩ (.nat 1)) (.loc ⟨"column", "s5"⟩ 0)) (.lit ⟨"column", "s6"⟩ (.nat 1))) (.loc ⟨"column",
+  "s7"⟩ 0)), (.prim ⟨"column", "s8"⟩ .add (.loc ⟨"column", "s9"⟩ 0) (.loc ⟨"column", "s10"⟩ 0)), (.loc ⟨"column", "s11"⟩ 1)])
+def def_column : Def := ⟨"column", 2, .plain body_column⟩
+def body_build : Expr := (.caseOf ⟨"build", "s0"⟩ (.prim ⟨"build", "s1"⟩ .compare (.call ⟨"build", "s2"⟩ 2 [(.loc ⟨"build",
+  "s3"⟩ 0), (.lit ⟨"build", "s4"⟩ (.nat 0))]) (.lit ⟨"build", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"build", "s6"⟩ 3))]
+  (some (.letIn ⟨"build", "s7"⟩ (.prim ⟨"build", "s8"⟩ .sub (.loc ⟨"build", "s9"⟩ 0) (.lit ⟨"build", "s10"⟩ (.nat 1))) (.call
+  ⟨"build", "s11"⟩ 6 [(.loc ⟨"build", "s12"⟩ 0), (.loc ⟨"build", "s13"⟩ 2), (.tup ⟨"build", "s14"⟩ [(.call ⟨"build", "s15"⟩ 5
+  [(.prim ⟨"build", "s16"⟩ .shl (.lit ⟨"build", "s17"⟩ (.nat 1)) (.loc ⟨"build", "s18"⟩ 0)), (.loc ⟨"build", "s19"⟩ 2)]), (.loc
+  ⟨"build", "s20"⟩ 3)])]))))
+def def_build : Def := ⟨"build", 3, .plain body_build⟩
+def body_at : Expr := (.caseOf ⟨"at", "s0"⟩ (.prim ⟨"at", "s1"⟩ .compare (.call ⟨"at", "s2"⟩ 2 [(.loc ⟨"at", "s3"⟩ 1), (.lit
+  ⟨"at", "s4"⟩ (.nat 0))]) (.lit ⟨"at", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.get ⟨"at", "s6"⟩ (.loc ⟨"at", "s7"⟩ 1) (.lit ⟨"at",
+  "s8"⟩ (.nat 0))))] (some (.call ⟨"at", "s9"⟩ 7 [(.get ⟨"at", "s10"⟩ (.loc ⟨"at", "s11"⟩ 0) (.lit ⟨"at", "s12"⟩ (.nat 1))),
+  (.prim ⟨"at", "s13"⟩ .sub (.loc ⟨"at", "s14"⟩ 1) (.lit ⟨"at", "s15"⟩ (.nat 1)))])))
+def def_at : Def := ⟨"at", 2, .plain body_at⟩
+def body_put : Expr := (.caseOf ⟨"put", "s0"⟩ (.prim ⟨"put", "s1"⟩ .compare (.call ⟨"put", "s2"⟩ 2 [(.loc ⟨"put", "s3"⟩ 1),
+  (.lit ⟨"put", "s4"⟩ (.nat 0))]) (.lit ⟨"put", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.tup ⟨"put", "s6"⟩ [(.loc ⟨"put", "s7"⟩ 3),
+  (.get ⟨"put", "s8"⟩ (.loc ⟨"put", "s9"⟩ 1) (.lit ⟨"put", "s10"⟩ (.nat 1)))]))] (some (.tup ⟨"put", "s11"⟩ [(.get ⟨"put",
+  "s12"⟩ (.loc ⟨"put", "s13"⟩ 0) (.lit ⟨"put", "s14"⟩ (.nat 0))), (.call ⟨"put", "s15"⟩ 8 [(.get ⟨"put", "s16"⟩ (.loc ⟨"put",
+  "s17"⟩ 0) (.lit ⟨"put", "s18"⟩ (.nat 1))), (.prim ⟨"put", "s19"⟩ .sub (.loc ⟨"put", "s20"⟩ 1) (.lit ⟨"put", "s21"⟩ (.nat 1))),
+  (.loc ⟨"put", "s22"⟩ 2)])])))
+def def_put : Def := ⟨"put", 3, .plain body_put⟩
+def body_step : Expr := (.letIn ⟨"step", "s0"⟩ (.call ⟨"step", "s1"⟩ 7 [(.loc ⟨"step", "s2"⟩ 0), (.loc ⟨"step", "s3"⟩ 1)])
+  (.letIn ⟨"step", "s4"⟩ (.call ⟨"step", "s5"⟩ 7 [(.loc ⟨"step", "s6"⟩ 1), (.loc ⟨"step", "s7"⟩ 3)]) (.call ⟨"step", "s8"⟩ 8
+  [(.call ⟨"step", "s9"⟩ 8 [(.loc ⟨"step", "s10"⟩ 2), (.loc ⟨"step", "s11"⟩ 3), (.prim ⟨"step", "s12"⟩ .band (.loc ⟨"step",
+  "s13"⟩ 1) (.loc ⟨"step", "s14"⟩ 0))]), (.loc ⟨"step", "s15"⟩ 4), (.prim ⟨"step", "s16"⟩ .bor (.loc ⟨"step", "s17"⟩ 1) (.loc
+  ⟨"step", "s18"⟩ 0))])))
+def def_step : Def := ⟨"step", 3, .plain body_step⟩
+def body_valid : Expr := (.caseOf ⟨"valid", "s0"⟩ (.prim ⟨"valid", "s1"⟩ .compare (.call ⟨"valid", "s2"⟩ 2 [(.loc ⟨"valid",
+  "s3"⟩ 3), (.loc ⟨"valid", "s4"⟩ 2)]) (.lit ⟨"valid", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.lit ⟨"valid", "s6"⟩ (.nat 1)))]
+  (some (.letIn ⟨"valid", "s7"⟩ (.get ⟨"valid", "s8"⟩ (.loc ⟨"valid", "s9"⟩ 1) (.loc ⟨"valid", "s10"⟩ 3)) (.caseOf ⟨"valid",
+  "s11"⟩ (.prim ⟨"valid", "s12"⟩ .compare (.call ⟨"valid", "s13"⟩ 2 [(.len ⟨"valid", "s14"⟩ (.loc ⟨"valid", "s15"⟩ 0)), (.lit
+  ⟨"valid", "s16"⟩ (.nat 2))]) (.lit ⟨"valid", "s17"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.letIn ⟨"valid", "s18"⟩ (.get ⟨"valid",
+  "s19"⟩ (.loc ⟨"valid", "s20"⟩ 1) (.lit ⟨"valid", "s21"⟩ (.nat 0))) (.letIn ⟨"valid", "s22"⟩ (.get ⟨"valid", "s23"⟩ (.loc
+  ⟨"valid", "s24"⟩ 2) (.lit ⟨"valid", "s25"⟩ (.nat 1))) (.caseOf ⟨"valid", "s26"⟩ (.prim ⟨"valid", "s27"⟩ .compare (.call
+  ⟨"valid", "s28"⟩ 3 [(.loc ⟨"valid", "s29"⟩ 1), (.loc ⟨"valid", "s30"⟩ 0)]) (.lit ⟨"valid", "s31"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,
+  (.caseOf ⟨"valid", "s32"⟩ (.prim ⟨"valid", "s33"⟩ .compare (.call ⟨"valid", "s34"⟩ 3 [(.loc ⟨"valid", "s35"⟩ 1), (.loc
+  ⟨"valid", "s36"⟩ 5)]) (.lit ⟨"valid", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"valid", "s38"⟩ 10 [(.loc ⟨"valid", "s39"⟩
+  6), (.loc ⟨"valid", "s40"⟩ 7), (.loc ⟨"valid", "s41"⟩ 8), (.prim ⟨"valid", "s42"⟩ .add (.loc ⟨"valid", "s43"⟩ 9) (.lit
+  ⟨"valid", "s44"⟩ (.nat 1)))]))] (some (.lit ⟨"valid", "s45"⟩ (.nat 0)))))] (some (.lit ⟨"valid", "s46"⟩ (.nat 0)))))))] (some
+  (.lit ⟨"valid", "s47"⟩ (.nat 0)))))))
+def def_valid : Def := ⟨"valid", 4, .plain body_valid⟩
+def body_apply : Expr := (.caseOf ⟨"apply", "s0"⟩ (.prim ⟨"apply", "s1"⟩ .compare (.call ⟨"apply", "s2"⟩ 2 [(.loc ⟨"apply",
+  "s3"⟩ 3), (.loc ⟨"apply", "s4"⟩ 2)]) (.lit ⟨"apply", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"apply", "s6"⟩ 1))] (some
+  (.letIn ⟨"apply", "s7"⟩ (.get ⟨"apply", "s8"⟩ (.loc ⟨"apply", "s9"⟩ 1) (.loc ⟨"apply", "s10"⟩ 3)) (.call ⟨"apply", "s11"⟩ 11
+  [(.call ⟨"apply", "s12"⟩ 9 [(.loc ⟨"apply", "s13"⟩ 1), (.get ⟨"apply", "s14"⟩ (.loc ⟨"apply", "s15"⟩ 0) (.lit ⟨"apply", "s16"⟩
+  (.nat 0))), (.get ⟨"apply", "s17"⟩ (.loc ⟨"apply", "s18"⟩ 0) (.lit ⟨"apply", "s19"⟩ (.nat 1)))]), (.loc ⟨"apply", "s20"⟩ 2),
+  (.loc ⟨"apply", "s21"⟩ 3), (.prim ⟨"apply", "s22"⟩ .add (.loc ⟨"apply", "s23"⟩ 4) (.lit ⟨"apply", "s24"⟩ (.nat 1)))]))))
+def def_apply : Def := ⟨"apply", 4, .plain body_apply⟩
+def body_bad : Expr := (.caseOf ⟨"bad", "s0"⟩ (.prim ⟨"bad", "s1"⟩ .compare (.call ⟨"bad", "s2"⟩ 3 [(.loc ⟨"bad", "s3"⟩ 1),
+  (.lit ⟨"bad", "s4"⟩ (.nat 2))]) (.lit ⟨"bad", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"bad", "s6"⟩ 4))] (some (.letIn
+  ⟨"bad", "s7"⟩ (.get ⟨"bad", "s8"⟩ (.loc ⟨"bad", "s9"⟩ 0) (.lit ⟨"bad", "s10"⟩ (.nat 0))) (.letIn ⟨"bad", "s11"⟩ (.get ⟨"bad",
+  "s12"⟩ (.get ⟨"bad", "s13"⟩ (.loc ⟨"bad", "s14"⟩ 1) (.lit ⟨"bad", "s15"⟩ (.nat 1))) (.lit ⟨"bad", "s16"⟩ (.nat 0))) (.call
+  ⟨"bad", "s17"⟩ 12 [(.get ⟨"bad", "s18"⟩ (.loc ⟨"bad", "s19"⟩ 2) (.lit ⟨"bad", "s20"⟩ (.nat 1))), (.prim ⟨"bad", "s21"⟩ .sub
+  (.loc ⟨"bad", "s22"⟩ 3) (.lit ⟨"bad", "s23"⟩ (.nat 1))), (.loc ⟨"bad", "s24"⟩ 4), (.prim ⟨"bad", "s25"⟩ .bor (.loc ⟨"bad",
+  "s26"⟩ 5) (.prim ⟨"bad", "s27"⟩ .band (.loc ⟨"bad", "s28"⟩ 1) (.prim ⟨"bad", "s29"⟩ .bxor (.loc ⟨"bad", "s30"⟩ 4) (.loc
+  ⟨"bad", "s31"⟩ 0))))])))))
+def def_bad : Def := ⟨"bad", 4, .plain body_bad⟩
+def body_find : Expr := (.caseOf ⟨"find", "s0"⟩ (.prim ⟨"find", "s1"⟩ .compare (.call ⟨"find", "s2"⟩ 2 [(.loc ⟨"find", "s3"⟩ 1),
+  (.lit ⟨"find", "s4"⟩ (.nat 1))]) (.lit ⟨"find", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.loc ⟨"find", "s6"⟩ 3))] (some (.letIn
+  ⟨"find", "s7"⟩ (.prim ⟨"find", "s8"⟩ .shr (.loc ⟨"find", "s9"⟩ 1) (.lit ⟨"find", "s10"⟩ (.nat 1))) (.letIn ⟨"find", "s11"⟩
+  (.prim ⟨"find", "s12"⟩ .band (.loc ⟨"find", "s13"⟩ 1) (.prim ⟨"find", "s14"⟩ .sub (.prim ⟨"find", "s15"⟩ .shl (.lit ⟨"find",
+  "s16"⟩ (.nat 1)) (.loc ⟨"find", "s17"⟩ 0)) (.lit ⟨"find", "s18"⟩ (.nat 1)))) (.caseOf ⟨"find", "s19"⟩ (.prim ⟨"find", "s20"⟩
+  .compare (.call ⟨"find", "s21"⟩ 2 [(.loc ⟨"find", "s22"⟩ 0), (.lit ⟨"find", "s23"⟩ (.nat 0))]) (.lit ⟨"find", "s24"⟩ (.nat
+  1))) ⟨"order", 3⟩ [(1, (.call ⟨"find", "s25"⟩ 13 [(.prim ⟨"find", "s26"⟩ .shr (.loc ⟨"find", "s27"⟩ 3) (.loc ⟨"find", "s28"⟩
+  2)), (.loc ⟨"find", "s29"⟩ 2), (.prim ⟨"find", "s30"⟩ .add (.loc ⟨"find", "s31"⟩ 5) (.loc ⟨"find", "s32"⟩ 2))]))] (some (.call
+  ⟨"find", "s33"⟩ 13 [(.loc ⟨"find", "s34"⟩ 0), (.loc ⟨"find", "s35"⟩ 1), (.loc ⟨"find", "s36"⟩ 4)])))))))
+def def_find : Def := ⟨"find", 3, .plain body_find⟩
+def body_answer : Expr := (.caseOf ⟨"answer", "s0"⟩ (.prim ⟨"answer", "s1"⟩ .compare (.call ⟨"answer", "s2"⟩ 2 [(.loc ⟨"answer",
+  "s3"⟩ 0), (.lit ⟨"answer", "s4"⟩ (.nat 0))]) (.lit ⟨"answer", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.cas ⟨"answer", "s6"⟩
+  ⟨"sorting", 2⟩ 0 (.lit ⟨"answer", "s7"⟩ (.tuple []))))] (some (.cas ⟨"answer", "s8"⟩ ⟨"sorting", 2⟩ 1 (.call ⟨"answer", "s9"⟩
+  13 [(.loc ⟨"answer", "s10"⟩ 0), (.loc ⟨"answer", "s11"⟩ 1), (.lit ⟨"answer", "s12"⟩ (.nat 0))]))))
+def def_answer : Def := ⟨"answer", 2, .plain body_answer⟩
+def body_run : Expr := (.letIn ⟨"run", "s0"⟩ (.prim ⟨"run", "s1"⟩ .shl (.lit ⟨"run", "s2"⟩ (.nat 1)) (.loc ⟨"run", "s3"⟩ 0))
+  (.letIn ⟨"run", "s4"⟩ (.call ⟨"run", "s5"⟩ 11 [(.call ⟨"run", "s6"⟩ 6 [(.loc ⟨"run", "s7"⟩ 1), (.loc ⟨"run", "s8"⟩ 0), (.lit
+  ⟨"run", "s9"⟩ (.tuple []))]), (.loc ⟨"run", "s10"⟩ 2), (.loc ⟨"run", "s11"⟩ 3), (.lit ⟨"run", "s12"⟩ (.nat 0))]) (.call
+  ⟨"run", "s13"⟩ 14 [(.call ⟨"run", "s14"⟩ 12 [(.loc ⟨"run", "s15"⟩ 0), (.loc ⟨"run", "s16"⟩ 2), (.prim ⟨"run", "s17"⟩ .sub
+  (.prim ⟨"run", "s18"⟩ .shl (.lit ⟨"run", "s19"⟩ (.nat 1)) (.loc ⟨"run", "s20"⟩ 1)) (.lit ⟨"run", "s21"⟩ (.nat 1))), (.lit
+  ⟨"run", "s22"⟩ (.nat 0))]), (.loc ⟨"run", "s23"⟩ 1)])))
+def def_run : Def := ⟨"run", 3, .plain body_run⟩
+def body_check : Expr := (.caseOf ⟨"check", "s0"⟩ (.prim ⟨"check", "s1"⟩ .compare (.call ⟨"check", "s2"⟩ 2 [(.len ⟨"check",
+  "s3"⟩ (.loc ⟨"check", "s4"⟩ 0)), (.lit ⟨"check", "s5"⟩ (.nat 2))]) (.lit ⟨"check", "s6"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.letIn
+  ⟨"check", "s7"⟩ (.get ⟨"check", "s8"⟩ (.loc ⟨"check", "s9"⟩ 1) (.lit ⟨"check", "s10"⟩ (.nat 0))) (.letIn ⟨"check", "s11"⟩
+  (.get ⟨"check", "s12"⟩ (.loc ⟨"check", "s13"⟩ 2) (.lit ⟨"check", "s14"⟩ (.nat 1))) (.letIn ⟨"check", "s15"⟩ (.len ⟨"check",
+  "s16"⟩ (.loc ⟨"check", "s17"⟩ 0)) (.caseOf ⟨"check", "s18"⟩ (.prim ⟨"check", "s19"⟩ .compare (.call ⟨"check", "s20"⟩ 2 [(.loc
+  ⟨"check", "s21"⟩ 2), (.loc ⟨"check", "s22"⟩ 2)]) (.lit ⟨"check", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"check", "s24"⟩
+  (.prim ⟨"check", "s25"⟩ .compare (.call ⟨"check", "s26"⟩ 2 [(.loc ⟨"check", "s27"⟩ 1), (.loc ⟨"check", "s28"⟩ 1)]) (.lit
+  ⟨"check", "s29"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.caseOf ⟨"check", "s30"⟩ (.prim ⟨"check", "s31"⟩ .compare (.call ⟨"check",
+  "s32"⟩ 10 [(.loc ⟨"check", "s33"⟩ 4), (.loc ⟨"check", "s34"⟩ 3), (.loc ⟨"check", "s35"⟩ 2), (.lit ⟨"check", "s36"⟩ (.nat 0))])
+  (.lit ⟨"check", "s37"⟩ (.nat 1))) ⟨"order", 3⟩ [(1, (.call ⟨"check", "s38"⟩ 15 [(.loc ⟨"check", "s39"⟩ 5), (.loc ⟨"check",
+  "s40"⟩ 4), (.loc ⟨"check", "s41"⟩ 3)]))] (some (.lit ⟨"check", "s42"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit
+  ⟨"check", "s43"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"check", "s44"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple
+  [])))))))))] (some (.lit ⟨"check", "s45"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))))
+def def_check : Def := ⟨"check", 1, .plain body_check⟩
+
+def program : Program :=
+  ⟨[⟨"sorting", 2⟩], [def_eqResult, def_ltResult, def_eq, def_lt, def_repeat, def_column, def_build, def_at, def_put, def_step,
+  def_valid, def_apply, def_bad, def_find, def_answer, def_run, def_check], 16⟩
+
+end LoomE4.Network
+
+/-
+The program of `examples/22-circuits`, as the audit compares it with that file. Its definitions 0 to 16 are those of program 18;
+  new are
+
+17 gateValid  1 if all gates from the k-th on are right      21 canswer  yes, or no with a place of the mask
+18 gateOp     one gate, on two numbers of 2^n digits         22 crun     the whole calculation for a right question
+19 inputs     the input lines, as numbers of 2^n digits      23 circuit  the entry: looks at the shape, then the gates
+20 gates      all gates from the k-th on
+-/
+namespace LoomE4.Circuits
+set_option maxRecDepth 100000
+set_option maxHeartbeats 20000000
+def body_gateValid: Expr := (.caseOf ⟨"gateValid", "s0"⟩ (.prim ⟨"gateValid", "s1"⟩ .compare (.call ⟨"gateValid", "s2"⟩ 2 [(.loc
+  ⟨"gateValid", "s3"⟩ 3), (.loc ⟨"gateValid", "s4"⟩ 2)]) (.lit ⟨"gateValid", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.lit ⟨"gateValid",
+  "s6"⟩ (.nat 1)))] (some (.letIn ⟨"gateValid", "s7"⟩ (.get ⟨"gateValid", "s8"⟩ (.loc ⟨"gateValid", "s9"⟩ 1) (.loc ⟨"gateValid",
+  "s10"⟩ 3)) (.caseOf ⟨"gateValid", "s11"⟩ (.prim ⟨"gateValid", "s12"⟩ .compare (.call ⟨"gateValid", "s13"⟩ 2 [(.len ⟨"gateValid",
+  "s14"⟩ (.loc ⟨"gateValid", "s15"⟩ 0)), (.lit ⟨"gateValid", "s16"⟩ (.nat 3))]) (.lit ⟨"gateValid", "s17"⟩ (.nat 1))) ⟨"order", 3⟩
+  [(1,(.letIn ⟨"gateValid", "s18"⟩ (.get ⟨"gateValid", "s19"⟩ (.loc ⟨"gateValid", "s20"⟩ 1) (.lit ⟨"gateValid", "s21"⟩ (.nat 0)))
+  (.letIn ⟨"gateValid", "s22"⟩ (.get ⟨"gateValid", "s23"⟩ (.loc ⟨"gateValid", "s24"⟩ 2) (.lit ⟨"gateValid", "s25"⟩ (.nat 1)))
+  (.letIn ⟨"gateValid", "s26"⟩ (.get ⟨"gateValid", "s27"⟩ (.loc ⟨"gateValid", "s28"⟩ 3) (.lit ⟨"gateValid", "s29"⟩ (.nat 2)))
+  (.caseOf ⟨"gateValid", "s30"⟩ (.prim ⟨"gateValid", "s31"⟩ .compare (.call ⟨"gateValid", "s32"⟩ 3 [(.loc ⟨"gateValid", "s33"⟩ 2),
+  (.lit ⟨"gateValid", "s34"⟩ (.nat 4))]) (.lit ⟨"gateValid", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"gateValid", "s36"⟩
+  (.prim ⟨"gateValid", "s37"⟩ .compare (.call ⟨"gateValid", "s38"⟩ 3 [(.loc ⟨"gateValid", "s39"⟩ 2), (.prim ⟨"gateValid", "s40"⟩
+  .add (.loc ⟨"gateValid", "s41"⟩ 6) (.loc ⟨"gateValid", "s42"⟩ 9))]) (.lit ⟨"gateValid", "s43"⟩ (.nat 1))) ⟨"order", 3⟩
+  [(1,(.caseOf ⟨"gateValid", "s44"⟩ (.prim ⟨"gateValid", "s45"⟩ .compare (.call ⟨"gateValid", "s46"⟩ 3 [(.loc ⟨"gateValid", "s47"⟩
+  2), (.prim ⟨"gateValid", "s48"⟩ .add (.loc ⟨"gateValid", "s49"⟩ 7) (.loc ⟨"gateValid", "s50"⟩ 10))]) (.lit ⟨"gateValid", "s51"⟩
+  (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"gateValid", "s52"⟩ (.prim ⟨"gateValid", "s53"⟩ .compare (.call ⟨"gateValid", "s54"⟩ 2
+  [(.loc ⟨"gateValid", "s55"⟩ 5), (.lit ⟨"gateValid", "s56"⟩ (.nat 3))]) (.lit ⟨"gateValid", "s57"⟩ (.nat 1))) ⟨"order", 3⟩
+  [(1,(.caseOf ⟨"gateValid", "s58"⟩ (.prim ⟨"gateValid", "s59"⟩ .compare (.call ⟨"gateValid", "s60"⟩ 2 [(.loc ⟨"gateValid", "s61"⟩
+  5), (.loc ⟨"gateValid", "s62"⟩ 4)]) (.lit ⟨"gateValid", "s63"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"gateValid", "s64"⟩ 17 [(.loc
+  ⟨"gateValid", "s65"⟩ 10), (.loc ⟨"gateValid", "s66"⟩ 11), (.loc ⟨"gateValid", "s67"⟩ 12), (.prim ⟨"gateValid", "s68"⟩ .add (.loc
+  ⟨"gateValid", "s69"⟩ 13) (.lit ⟨"gateValid", "s70"⟩ (.nat 1)))]))] (some (.lit ⟨"gateValid", "s71"⟩ (.nat 0)))))] (some (.call
+  ⟨"gateValid", "s72"⟩ 17 [(.loc ⟨"gateValid", "s73"⟩ 8), (.loc ⟨"gateValid", "s74"⟩ 9), (.loc ⟨"gateValid", "s75"⟩ 10), (.prim
+  ⟨"gateValid", "s76"⟩ .add (.loc ⟨"gateValid", "s77"⟩ 11) (.lit ⟨"gateValid", "s78"⟩ (.nat 1)))]))))] (some (.lit ⟨"gateValid",
+  "s79"⟩ (.nat 0)))))] (some (.lit ⟨"gateValid", "s80"⟩ (.nat 0)))))] (some (.lit ⟨"gateValid", "s81"⟩ (.nat 0))))))))] (some
+  (.lit ⟨"gateValid", "s82"⟩ (.nat 0)))))))
+def def_gateValid: Def := ⟨"gateValid",4,.plain body_gateValid⟩
+def body_gateOp: Expr := (.caseOf ⟨"gateOp", "s0"⟩ (.prim ⟨"gateOp", "s1"⟩ .compare (.call ⟨"gateOp", "s2"⟩ 2 [(.loc ⟨"gateOp",
+  "s3"⟩ 0), (.lit ⟨"gateOp", "s4"⟩ (.nat 0))]) (.lit ⟨"gateOp", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s6"⟩ .band
+  (.loc ⟨"gateOp", "s7"⟩ 2) (.loc ⟨"gateOp", "s8"⟩ 3)))] (some (.caseOf ⟨"gateOp", "s9"⟩ (.prim ⟨"gateOp", "s10"⟩ .compare (.call
+  ⟨"gateOp", "s11"⟩ 2 [(.loc ⟨"gateOp", "s12"⟩ 0), (.lit ⟨"gateOp", "s13"⟩ (.nat 1))]) (.lit ⟨"gateOp", "s14"⟩ (.nat 1)))
+  ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s15"⟩ .bor (.loc ⟨"gateOp", "s16"⟩ 2) (.loc ⟨"gateOp", "s17"⟩ 3)))] (some (.caseOf
+  ⟨"gateOp", "s18"⟩ (.prim ⟨"gateOp", "s19"⟩ .compare (.call ⟨"gateOp", "s20"⟩ 2 [(.loc ⟨"gateOp", "s21"⟩ 0), (.lit ⟨"gateOp",
+  "s22"⟩ (.nat 2))]) (.lit ⟨"gateOp", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s24"⟩ .bxor (.loc ⟨"gateOp", "s25"⟩ 2)
+  (.loc ⟨"gateOp", "s26"⟩ 3)))] (some (.prim ⟨"gateOp", "s27"⟩ .bxor (.loc ⟨"gateOp", "s28"⟩ 1) (.loc ⟨"gateOp", "s29"⟩ 3))))))))
+def def_gateOp: Def := ⟨"gateOp",4,.plain body_gateOp⟩
+def body_inputs: Expr := (.caseOf ⟨"inputs", "s0"⟩ (.prim ⟨"inputs", "s1"⟩ .compare (.call ⟨"inputs", "s2"⟩ 2 [(.loc ⟨"inputs",
+  "s3"⟩ 0), (.loc ⟨"inputs", "s4"⟩ 1)]) (.lit ⟨"inputs", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.loc ⟨"inputs", "s6"⟩ 4))] (some
+  (.call ⟨"inputs", "s7"⟩ 19 [(.prim ⟨"inputs", "s8"⟩ .add (.loc ⟨"inputs", "s9"⟩ 0) (.lit ⟨"inputs", "s10"⟩ (.nat 1))), (.loc
+  ⟨"inputs", "s11"⟩ 1), (.loc ⟨"inputs", "s12"⟩ 2), (.tup ⟨"inputs", "s13"⟩ [(.call ⟨"inputs", "s14"⟩ 5 [(.prim ⟨"inputs", "s15"⟩
+  .shl (.lit ⟨"inputs", "s16"⟩ (.nat 1)) (.loc ⟨"inputs", "s17"⟩ 0)), (.loc ⟨"inputs", "s18"⟩ 2)]), (.loc ⟨"inputs", "s19"⟩
+  3)])])))
+def def_inputs: Def := ⟨"inputs",4,.plain body_inputs⟩
+def body_gates: Expr := (.caseOf ⟨"gates", "s0"⟩ (.prim ⟨"gates", "s1"⟩ .compare (.call ⟨"gates", "s2"⟩ 2 [(.loc ⟨"gates", "s3"⟩
+  3), (.loc ⟨"gates", "s4"⟩ 2)]) (.lit ⟨"gates", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.loc ⟨"gates", "s6"⟩ 5))] (some (.letIn
+  ⟨"gates", "s7"⟩ (.get ⟨"gates", "s8"⟩ (.loc ⟨"gates", "s9"⟩ 1) (.loc ⟨"gates", "s10"⟩ 3)) (.letIn ⟨"gates", "s11"⟩ (.call
+  ⟨"gates", "s12"⟩ 7 [(.loc ⟨"gates", "s13"⟩ 5), (.prim ⟨"gates", "s14"⟩ .sub (.prim ⟨"gates", "s15"⟩ .sub (.prim ⟨"gates", "s16"⟩
+  .add (.loc ⟨"gates", "s17"⟩ 1) (.loc ⟨"gates", "s18"⟩ 4)) (.lit ⟨"gates", "s19"⟩ (.nat 1))) (.get ⟨"gates", "s20"⟩ (.loc
+  ⟨"gates", "s21"⟩ 0) (.lit ⟨"gates", "s22"⟩ (.nat 1))))]) (.letIn ⟨"gates", "s23"⟩ (.call ⟨"gates", "s24"⟩ 7 [(.loc ⟨"gates",
+  "s25"⟩ 6), (.prim ⟨"gates", "s26"⟩ .sub (.prim ⟨"gates", "s27"⟩ .sub (.prim ⟨"gates", "s28"⟩ .add (.loc ⟨"gates", "s29"⟩ 2)
+  (.loc ⟨"gates", "s30"⟩ 5)) (.lit ⟨"gates", "s31"⟩ (.nat 1))) (.get ⟨"gates", "s32"⟩ (.loc ⟨"gates", "s33"⟩ 1) (.lit ⟨"gates",
+  "s34"⟩ (.nat 2))))]) (.call ⟨"gates", "s35"⟩ 20 [(.loc ⟨"gates", "s36"⟩ 3), (.loc ⟨"gates", "s37"⟩ 4), (.loc ⟨"gates", "s38"⟩
+  5), (.prim ⟨"gates", "s39"⟩ .add (.loc ⟨"gates", "s40"⟩ 6) (.lit ⟨"gates", "s41"⟩ (.nat 1))), (.tup ⟨"gates", "s42"⟩ [(.call
+  ⟨"gates", "s43"⟩ 18 [(.get ⟨"gates", "s44"⟩ (.loc ⟨"gates", "s45"⟩ 2) (.lit ⟨"gates", "s46"⟩ (.nat 0))), (.loc ⟨"gates", "s47"⟩
+  1), (.loc ⟨"gates", "s48"⟩ 0), (.loc ⟨"gates", "s49"⟩ 8)]), (.loc ⟨"gates", "s50"⟩ 7)]), (.loc ⟨"gates", "s51"⟩ 8)]))))))
+def def_gates: Def := ⟨"gates",6,.plain body_gates⟩
+def body_canswer: Expr := (.caseOf ⟨"canswer", "s0"⟩ (.prim ⟨"canswer", "s1"⟩ .compare (.call ⟨"canswer", "s2"⟩ 2 [(.loc
+  ⟨"canswer", "s3"⟩ 0), (.lit ⟨"canswer", "s4"⟩ (.nat 0))]) (.lit ⟨"canswer", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.cas ⟨"canswer",
+  "s6"⟩ ⟨"circuit", 2⟩ 0 (.lit ⟨"canswer", "s7"⟩ (.tuple []))))] (some (.cas ⟨"canswer", "s8"⟩ ⟨"circuit", 2⟩ 1 (.call ⟨"canswer",
+  "s9"⟩ 13 [(.loc ⟨"canswer", "s10"⟩ 0), (.loc ⟨"canswer", "s11"⟩ 1), (.lit ⟨"canswer", "s12"⟩ (.nat 0))]))))
+def def_canswer: Def := ⟨"canswer",2,.plain body_canswer⟩
+def body_crun: Expr := (.letIn ⟨"crun", "s0"⟩ (.prim ⟨"crun", "s1"⟩ .shl (.lit ⟨"crun", "s2"⟩ (.nat 1)) (.loc ⟨"crun", "s3"⟩ 0))
+  (.letIn ⟨"crun", "s4"⟩ (.prim ⟨"crun", "s5"⟩ .sub (.prim ⟨"crun", "s6"⟩ .shl (.lit ⟨"crun", "s7"⟩ (.nat 1)) (.loc ⟨"crun", "s8"⟩
+  0)) (.lit ⟨"crun", "s9"⟩ (.nat 1))) (.letIn ⟨"crun", "s10"⟩ (.call ⟨"crun", "s11"⟩ 19 [(.lit ⟨"crun", "s12"⟩ (.nat 0)), (.loc
+  ⟨"crun", "s13"⟩ 2), (.loc ⟨"crun", "s14"⟩ 1), (.lit ⟨"crun", "s15"⟩ (.tuple []))]) (.letIn ⟨"crun", "s16"⟩ (.get ⟨"crun", "s17"⟩
+  (.call ⟨"crun", "s18"⟩ 20 [(.loc ⟨"crun", "s19"⟩ 3), (.loc ⟨"crun", "s20"⟩ 4), (.loc ⟨"crun", "s21"⟩ 6), (.lit ⟨"crun", "s22"⟩
+  (.nat 0)), (.loc ⟨"crun", "s23"⟩ 0), (.loc ⟨"crun", "s24"⟩ 1)]) (.lit ⟨"crun", "s25"⟩ (.nat 0))) (.letIn ⟨"crun", "s26"⟩ (.get
+  ⟨"crun", "s27"⟩ (.call ⟨"crun", "s28"⟩ 20 [(.loc ⟨"crun", "s29"⟩ 4), (.loc ⟨"crun", "s30"⟩ 6), (.loc ⟨"crun", "s31"⟩ 8), (.lit
+  ⟨"crun", "s32"⟩ (.nat 0)), (.loc ⟨"crun", "s33"⟩ 1), (.loc ⟨"crun", "s34"⟩ 2)]) (.lit ⟨"crun", "s35"⟩ (.nat 0))) (.call ⟨"crun",
+  "s36"⟩ 21 [(.prim ⟨"crun", "s37"⟩ .bxor (.loc ⟨"crun", "s38"⟩ 1) (.loc ⟨"crun", "s39"⟩ 0)), (.loc ⟨"crun", "s40"⟩ 4)]))))))
+def def_crun: Def := ⟨"crun",5,.plain body_crun⟩
+def body_circuit: Expr := (.caseOf ⟨"circuit", "s0"⟩ (.prim ⟨"circuit", "s1"⟩ .compare (.call ⟨"circuit", "s2"⟩ 2 [(.len
+  ⟨"circuit", "s3"⟩ (.loc ⟨"circuit", "s4"⟩ 0)), (.lit ⟨"circuit", "s5"⟩ (.nat 3))]) (.lit ⟨"circuit", "s6"⟩ (.nat 1))) ⟨"order",
+  3⟩ [(1,(.letIn ⟨"circuit", "s7"⟩ (.get ⟨"circuit", "s8"⟩ (.loc ⟨"circuit", "s9"⟩ 1) (.lit ⟨"circuit", "s10"⟩ (.nat 0))) (.letIn
+  ⟨"circuit", "s11"⟩ (.get ⟨"circuit", "s12"⟩ (.loc ⟨"circuit", "s13"⟩ 2) (.lit ⟨"circuit", "s14"⟩ (.nat 1))) (.letIn ⟨"circuit",
+  "s15"⟩ (.get ⟨"circuit", "s16"⟩ (.loc ⟨"circuit", "s17"⟩ 3) (.lit ⟨"circuit", "s18"⟩ (.nat 2))) (.letIn ⟨"circuit", "s19"⟩ (.len
+  ⟨"circuit", "s20"⟩ (.loc ⟨"circuit", "s21"⟩ 1)) (.letIn ⟨"circuit", "s22"⟩ (.len ⟨"circuit", "s23"⟩ (.loc ⟨"circuit", "s24"⟩ 1))
+  (.caseOf ⟨"circuit", "s25"⟩ (.prim ⟨"circuit", "s26"⟩ .compare (.call ⟨"circuit", "s27"⟩ 3 [(.lit ⟨"circuit", "s28"⟩ (.nat 0)),
+  (.loc ⟨"circuit", "s29"⟩ 4)]) (.lit ⟨"circuit", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s31"⟩ (.prim
+  ⟨"circuit", "s32"⟩ .compare (.call ⟨"circuit", "s33"⟩ 2 [(.loc ⟨"circuit", "s34"⟩ 2), (.loc ⟨"circuit", "s35"⟩ 2)]) (.lit
+  ⟨"circuit", "s36"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s37"⟩ (.prim ⟨"circuit", "s38"⟩ .compare (.call ⟨"circuit",
+  "s39"⟩ 2 [(.loc ⟨"circuit", "s40"⟩ 2), (.loc ⟨"circuit", "s41"⟩ 2)]) (.lit ⟨"circuit", "s42"⟩ (.nat 1))) ⟨"order", 3⟩
+  [(1,(.caseOf ⟨"circuit", "s43"⟩ (.prim ⟨"circuit", "s44"⟩ .compare (.call ⟨"circuit", "s45"⟩ 17 [(.loc ⟨"circuit", "s46"⟩ 7),
+  (.loc ⟨"circuit", "s47"⟩ 6), (.loc ⟨"circuit", "s48"⟩ 4), (.lit ⟨"circuit", "s49"⟩ (.nat 0))]) (.lit ⟨"circuit", "s50"⟩ (.nat
+  1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s51"⟩ (.prim ⟨"circuit", "s52"⟩ .compare (.call ⟨"circuit", "s53"⟩ 17 [(.loc
+  ⟨"circuit", "s54"⟩ 8), (.loc ⟨"circuit", "s55"⟩ 6), (.loc ⟨"circuit", "s56"⟩ 4), (.lit ⟨"circuit", "s57"⟩ (.nat 0))]) (.lit
+  ⟨"circuit", "s58"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"circuit", "s59"⟩ 22 [(.loc ⟨"circuit", "s60"⟩ 9), (.loc ⟨"circuit",
+  "s61"⟩ 8), (.loc ⟨"circuit", "s62"⟩ 7), (.loc ⟨"circuit", "s63"⟩ 6), (.loc ⟨"circuit", "s64"⟩ 5)]))] (some (.lit ⟨"circuit",
+  "s65"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"circuit", "s66"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some
+  (.lit ⟨"circuit", "s67"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"circuit", "s68"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple
+  []))))))] (some (.lit ⟨"circuit", "s69"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))))))))))] (some (.lit ⟨"circuit", "s70"⟩ (.case
+  ⟨"truth", 2⟩ 0 (.tuple [])))))
+def def_circuit: Def := ⟨"circuit",1,.plain body_circuit⟩
+def program : Program := ⟨[⟨"sorting",2⟩,⟨"circuit",2⟩],Network.program.defs ++
+  [def_gateValid,def_gateOp,def_inputs,def_gates,def_canswer,def_crun,def_circuit],23⟩
+end LoomE4.Circuits
