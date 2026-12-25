@@ -15,6 +15,7 @@ import Shelf4.Colours.Proved
 import Shelf4.Colours.Allowance
 import Shelf4.Circuits.Answered
 import Shelf4.Refute.Proved
+import Shelf4.Refute.Cap.Whole
 import Shelf4.Squares.Proved
 import Shelf4.Signed.Example
 import Shelf4.Inequalities.Exists

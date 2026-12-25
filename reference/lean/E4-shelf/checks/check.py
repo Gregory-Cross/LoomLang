@@ -269,6 +269,13 @@ theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g
     ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
         ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
         ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
+    ("the cap of 23 is too small by one read", "Shelf4/Cap/Tariff.lean", "⟨68+54*B", "⟨67+54*B"),
+    ("the cap of 23 holds only for evidence without a step, all proofs mended", "Shelf4/Refute/Cap/Whole.lean", "theorem capped", "theorem capped0", """
+theorem LoomE4.RefuteCap.capped (F : List LoomE4.RefuteCap.Clause) (S : List LoomE4.RefuteCap.Step) (_ : S = []) :
+    LoomE4.Caps.Capped LoomE4.Refute.program (LoomE4.RefuteCap.input F S) (LoomE4.RefuteCap.cap F S) := LoomE4.RefuteCap.capped0 F S
+"""),
+    ("a cap speaks only of runs with exactly that much, all proofs mended", "Shelf4/Cap/Runs.lean", [("Shelf4/Cap/Runs.lean", "∃ v, ∀ k, c ≤ k →", "∃ v, ∀ k, c = k →"),
+        ("Shelf4/Cap/Runs.lean", "(hyes ⟨Nat.le_trans hc.1 hk.1, Nat.le_trans hc.2 hk.2⟩).1", "(hyes (hk ▸ hc)).1")], None),
     ("the program of 25 in Lean shifts the wrong way", "Shelf4/Squares/Program.lean", ".shl", ".shr", ""),
     ("25 speaks of whole numbers only, all proofs mended", "Shelf4/Squares/Proved.lean", "neverNegative", "neverNegative0", """
 theorem LoomE4.Squares.neverNegative {σ : LoomE4.Schedule} {h s : Nat} {P : Poly} {W : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome}

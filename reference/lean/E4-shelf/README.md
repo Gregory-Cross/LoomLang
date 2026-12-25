@@ -43,7 +43,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
 | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
 | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
-| 23 | `refutationRun`, `accepted` | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean) |
+| 23 | `refutationRun`, `accepted`; `capped`, how much is always enough | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean), [Cap/Whole.lean](Shelf4/Refute/Cap/Whole.lean) |
 | 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
 | 25 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
 | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
@@ -147,6 +147,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
 
 - If a run returns 1, then the input has this form, and no choice makes all m clauses hold (`Refute.refutationRun`). This holds for every input, allowance and schedule; about the steps nothing is assumed.
 - If the steps are right, the program returns 1 at some price, without a schedule (`accepted`; `Right` in `Shelf4/Refute/Proved.lean` says what right steps are). The edition lets every input of this form in (`enters`).
+- *A cap.* `RefuteCap.cap` is a formula in the numbers of clauses, steps and references and in the digits of the largest number ([on the program's page](../../../examples/23-refutation/README.md#how-much-to-allow)). For every input of this form, its steps right or not, no run without a schedule pays more, whatever its allowance; and with that much or more every run returns, and always the same value (`RefuteCap.capped`). For inputs of another form nothing is proved about the price.
 
 **Program 24.** The input is ⟨n, rows, signs, evidence⟩: m rows, each a tuple of n whole numbers and a right side, and for each row its sign, ≤, < or =. *Solution* means: n fractions with which every row holds.
 

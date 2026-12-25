@@ -42,7 +42,7 @@ def named : List Name := [
   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
     `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
-  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters,
+  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters, `LoomE4.RefuteCap.capped, `LoomE4.RefuteCap.cap_page,
   /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
@@ -911,6 +911,20 @@ def refuteInput (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : 
   .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ S.map fun s => .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat))]
 example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (h : Right F S) : ∃ p, Returns LoomE4.Refute.program (refuteInput F S) (.nat 1) p := accepted h
 example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : LoomE4.Refute.program.enters none (refuteInput F S) = true := enters F S
+/-- What it costs at most, whether the steps are right or not. First: no run without a schedule pays more, whatever its allowance. -/
+example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (k : Pair) (o : Outcome) (h : Runs LoomE4.Refute.program none (refuteInput F S) k o) :
+    total o.trace ≤ LoomE4.RefuteCap.cap F S := (LoomE4.RefuteCap.capped F S).1 k o h
+/-- Then: with that much or more there is a run, and every run returns, always the same value. -/
+example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : ∃ v, ∀ k, LoomE4.RefuteCap.cap F S ≤ k →
+    (∃ o, Runs LoomE4.Refute.program none (refuteInput F S) k o) ∧ ∀ o, Runs LoomE4.Refute.program none (refuteInput F S) k o → o.result = .returned v := (LoomE4.RefuteCap.capped F S).2
+/-- The cap in numbers: m clauses, s steps, r references in them, and B the most digits of a clause number, of a reference, of m + s and of a step's fields, at least 2. -/
+example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (m s r B p : Nat) (hm : m = F.length) (hs : s = S.length) (hr : r = (S.map fun c => c.2.length).sum)
+    (hB : B = ([2, bits (F.length + S.length)] ++ F.flatMap (fun c => [bits c.1, bits c.2]) ++ S.flatMap fun c => bits (c.2.length + 2) :: bits c.1.1 :: bits c.1.2 :: c.2.map bits).foldr max 0)
+    (hp : p = bits (4 * B + 4)) : LoomE4.RefuteCap.cap F S =
+      ⟨(m + 1) * (38 + 25 * B + 20 * p) + (r + s + 1) * (68 + 54 * B + 48 * p) + (s + 1) * (40 + 17 * B + 12 * p) + 29 + 9 * B + 4 * p,
+       (m + 1) * (3 * B + 6) + (r + s + 1) * (8 * B + 8) + (s + 1) * (2 * B + 4) + B + 2⟩ := by subst hm hs hr hp hB; exact LoomE4.RefuteCap.cap_page F S
+/-- The example on the page: four conditions in two variables, and two steps. -/
+example : LoomE4.RefuteCap.cap [(3, 0), (2, 1), (1, 2), (0, 3)] [((2, 0), [0, 1]), ((0, 0), [4, 2, 3])] = ⟨5354, 366⟩ := by decide
 end
 
 /-! 25. A polynomial is a list of terms (a, b, e): a − b times the product of the variables i, each to the power eᵢ. -/
