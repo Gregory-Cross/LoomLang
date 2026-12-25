@@ -12,7 +12,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fingerprints import closures, fingerprint
-from judge import HERE, Refused, asked
+from judge import HERE, Refused, asked, lean_folder
 
 
 # Levels: a number, a string (a parameter), ("s", a), ("m", a, b), ("i", a, b). Terms: as the functions below make them. Names: "A.b", or a tuple of parts.
@@ -220,7 +220,7 @@ MOVES = [                                        # title, does the fingerprint o
 
 def judge(text, names=("L.wrong",)):
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "text").write_text("".join(f"W {n}\n" for n in names) + text, encoding="utf-8")
+        (Path(tmp) / "text").write_bytes(("".join(f"W {n}\n" for n in names) + text).encode("utf-8"))      # Windows would write other line ends
         return asked(Path(tmp) / "text", tmp)
 
 
@@ -271,7 +271,8 @@ def tool(case):
         (Path(tmp) / "checks").mkdir()
         for f in ("checks/judge.py", "checks/Judge.lean", "checks/Export.lean", "lean-toolchain"):
             (Path(tmp) / f).write_text(changes.get(f, str)((HERE.parent / f).read_text(encoding="utf-8")), encoding="utf-8")
-        p = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'checks'); from judge import judged; print(judged(['L'], ['L.wrong'], '.', {'LEAN_PATH': '.'})[1])"], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        path = str(lean_folder() / "bin") + os.pathsep + os.environ["PATH"]           # as without elan, which would fetch the Lean that the copy names
+        p = subprocess.run([sys.executable, "-B", "-c", "import sys; sys.path.insert(0, 'checks'); from judge import judged; print(judged(['L'], ['L.wrong'], '.', {'LEAN_PATH': '.'})[1])"], cwd=tmp, env={**os.environ, "PATH": path}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         said = "passes" if not p.returncode else p.stdout.decode("utf-8", "replace").rpartition("Refused: ")[2].strip()
     return title, said == "passes" if why is None else said != "passes" and bool(re.search(why, said)), said
 
