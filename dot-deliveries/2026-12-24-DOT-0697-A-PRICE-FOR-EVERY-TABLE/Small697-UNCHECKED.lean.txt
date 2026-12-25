@@ -1,0 +1,12 @@
+import Loops693
+namespace Cover697
+open LoomE4 Cover693
+def smallWrong : List CoverFib690.Row:=[⟨3,0,4⟩]
+theorem smallWrongCheck : generalCheck 4 6 4 smallWrong=false:=by decide +kernel
+theorem smallWrongReturns : ∃ p,Returns program (input 4 6 4 smallWrong) no p:=by
+ apply returns_of_value
+ change program.value 5 [_]=some _
+ rw [main_value,smallWrongCheck]
+ rfl
+#print axioms smallWrongReturns
+end Cover697

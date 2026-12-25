@@ -1,0 +1,119 @@
+import Units697
+namespace Cover697RowDry
+open LoomE4 Cover693 Cover697
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+variable (mod_budget : ∀ B p k x y:Nat, 1≤B→0<p→bits p≤B→bits k≤B→bits x≤B→bits y≤B→BCall (B+2) (modCount k) 0 [.nat p,.nat k,.nat x,.nat y] (.nat (modRec p k x y)))
+include mod_budget
+def testCount (K:Nat):Check→Nat
+ | .atFirst | .atStep=>7+modCount K
+ | _=>7
+
+def rowChecksCount (K:Nat)(cs:List Check):Nat:=(cs.map (testCount K)).sum+1
+
+theorem subject_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K)(hpp:0<p)
+ (pad:List Value)(c:Check)(n:String):
+ BC (B+2) (testCount K c) (pad++env6 a b M p r s) (rowSubject c pad.length n)
+  (orderOf (testL a b M p r s c) (testR a b M p r s c)):=by
+ have h0v:(pad++env6 a b M p r s)[pad.length+0]?=some (.nat a):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have h1v:(pad++env6 a b M p r s)[pad.length+1]?=some (.nat b):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have h2v:(pad++env6 a b M p r s)[pad.length+2]?=some (.nat M):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have h3v:(pad++env6 a b M p r s)[pad.length+3]?=some (.nat p):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have h4v:(pad++env6 a b M p r s)[pad.length+4]?=some (.nat r):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have h5v:(pad++env6 a b M p r s)[pad.length+5]?=some (.nat s):=by rw [List.getElem?_append_right (by omega)];simp [env6]
+ have ha':bits a≤B+2:=by omega
+ have hb':bits b≤B+2:=by omega
+ have hM':bits M≤B+2:=by omega
+ have hp':bits p≤B+2:=by omega
+ have hr':bits r≤B+2:=by omega
+ have hs':bits s≤B+2:=by omega
+ have h0:bits 0≤B:=by change 1≤B;omega
+ have h1:bits 1≤B:=by change 1≤B;omega
+ have h0':bits 0≤B+2:=by omega
+ have h1':bits 1≤B+2:=by omega
+ cases c with
+ | gt1=>
+   exact bc_mono (by decide:3≤7) (bCmp (bLoc h3v) bLit hp' h1')
+ | ltA=>
+   exact bc_mono (by decide:3≤7) (bCmp (bLoc h3v) (bLoc h0v) hp' ha')
+ | ltB=>
+   exact bc_mono (by decide:3≤7) (bCmp (bLoc h3v) (bLoc h1v) hp' hb')
+ | stepPos=>
+   exact bc_mono (by decide:3≤7) (bCmp (bLoc h5v) bLit hs' h0')
+ | firstLt=>
+   exact bc_mono (by decide:3≤7) (bCmp (bLoc h4v) (bLoc h5v) hr' hs')
+ | divides=>
+   have hrem:BC (B+2) 5 (pad++env6 a b M p r s)
+      (rem "row" (n++"r0") (loc "row" (n++"M") (pad.length+2)) (loc "row" (n++"s") (pad.length+5))) (.nat (M%s)):=
+     bRem (bLoc h2v) (bLoc h5v) hM' hs' (by omega)
+   exact bCmp hrem bLit (Nat.le_trans (bits_mono (Nat.mod_le _ _)) hM') h0'
+ | atFirst=>
+   let env:=pad++env6 a b M p r s
+   have args:BA (B+2) 4 env
+     [loc "row" (n++"p") (pad.length+3),loc "row" (n++"r") (pad.length+4),
+      loc "row" (n++"a") (pad.length+0),loc "row" (n++"b") (pad.length+1)]
+     [.nat p,.nat r,.nat a,.nat b]:=bCons (bLoc h3v) (bCons (bLoc h4v) (bCons (bLoc h0v) (bCons (bLoc h1v) bNil)))
+   have hc:=bCall (s:=at_ "row" (n++"rec")) args (mod_budget B p r a b hB hpp hp hr ha hb)
+   have hw:bits (modRec p r a b)≤B+2:=by
+     rw [modRec_correct];exact Nat.le_trans (bits_mono (Nat.le_of_lt (Nat.mod_lt _ hpp))) hp'
+   have hcmp:=bCmp (s:=at_ "row" (n++"cmp")) hc (bLit (s:=at_ "row" (n++"zero")) (v:=.nat 0)) hw h0'
+   exact bc_mono (by simp [modCount,testCount];omega) hcmp
+ | atStep=>
+   let env:=pad++env6 a b M p r s
+   have args:BA (B+2) 4 env
+     [loc "row" (n++"p") (pad.length+3),loc "row" (n++"s") (pad.length+5),nat "row" (n++"zero0") 0,nat "row" (n++"one") 1]
+     [.nat p,.nat s,.nat 0,.nat 1]:=bCons (bLoc h3v) (bCons (bLoc h5v) (bCons bLit (bCons bLit bNil)))
+   have hc:=bCall (s:=at_ "row" (n++"rec")) args (mod_budget B p s 0 1 hB hpp hp hs h0 h1)
+   have hw:bits (modRec p s 0 1)≤B+2:=by
+     rw [modRec_correct];exact Nat.le_trans (bits_mono (Nat.le_of_lt (Nat.mod_lt _ hpp))) hp'
+   have hcmp:=bCmp (s:=at_ "row" (n++"cmp")) hc (bLit (s:=at_ "row" (n++"zero")) (v:=.nat 0)) hw h0'
+   exact bc_mono (by simp [modCount,testCount];omega) hcmp
+
+theorem expr_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K)(hpp:0<p)
+ (cs:List Check)(pad:List Value)(n:Nat):
+ BC (B+2) (rowChecksCount K cs) (pad++env6 a b M p r s) (rowExpr cs pad.length n)
+   (boolV (cs.all (testB a b M p r s))):=by
+ induction cs generalizing pad n with
+ | nil=>exact bLit
+ | cons c cs ih=>
+   let sn:="c"++toString n++"_"
+   have hc:=subject_budget mod_budget B K a b M p r s hB ha hb hM hp hr hs hRK hSK hpp pad c sn
+   have htag:orderOf (testL a b M p r s c) (testR a b M p r s c)=
+        .case order (cmpTag (testL a b M p r s c) (testR a b M p r s c)) .empty:=rfl
+   rw [htag] at hc
+   by_cases ht:cmpTag (testL a b M p r s c) (testR a b M p r s c)=tagOf c
+   · rw [ht] at hc
+     have hnext:=ih (.empty::pad) (n+1)
+     have hyes:=bGateYes (f:="row") (s:=sn++"gate") (fail:=litN "row" (sn++"no")) hc hnext
+     have he:testCount K c+rowChecksCount K cs=rowChecksCount K (c::cs):=by simp [rowChecksCount];omega
+     rw [he] at hyes
+     simpa only [rowExpr,List.all_cons,testB,ht,decide_true,Bool.true_and,List.cons_append,List.length_cons,sn] using hyes
+   · have hno:=bGateNo (f:="row") (s:=sn++"gate") (succeed:=rowExpr cs (pad.length+1) (n+1)) ht hc
+          (bLit (s:=at_ "row" (sn++"no")) (v:=no))
+     have he:testCount K c+1≤rowChecksCount K (c::cs):=by simp [rowChecksCount]
+     simpa [rowExpr,List.all_cons,testB,ht,boolV,sn,litN] using bc_mono he hno
+
+theorem row_budget (B K a b M p r s:Nat)(hB:1≤B)(ha:bits a≤B)(hb:bits b≤B)(hM:bits M≤B)
+ (hp:bits p≤B)(hr:bits r≤B)(hs:bits s≤B)(hRK:r≤K)(hSK:s≤K):
+ BCall (B+2) (rowCount K) 1 (env6 a b M p r s) (boolV (rowB a b M ⟨p,r,s⟩)):=by
+ refine body_call (d:=⟨"row",6,.plain rowBody⟩) ?_ rfl rfl
+ by_cases h:p=0
+ · subst p
+   have h0:bits 0≤B+2:=by change 1≤B+2;omega
+   have h1:bits 1≤B+2:=by change 1≤B+2;omega
+   have hc:BC (B+2) 3 (env6 a b M 0 r s) (rowSubject .gt1 0 "c0_") (.case order 0 .empty):=
+     bCmp (bLoc rfl) bLit h0 h1
+   have hno:=bGateNo (f:="row") (s:="c0_gate") (j:=2) (j':=0)
+       (succeed:=rowExpr ([.ltA,.ltB,.stepPos,.firstLt,.divides,.atFirst,.atStep]) 1 1) (by decide:0≠2) hc
+       (bLit (s:=at_ "row" "c0_no") (v:=no))
+   have hh:3+1≤rowCount K:=by simp [rowCount];omega
+   simpa [rowBody,rowExpr,checks,rowB,boolV,tagOf,litN] using bc_mono hh hno
+ · have hc:=expr_budget mod_budget B K a b M p r s hB ha hb hM hp hr hs hRK hSK (by omega) checks [] 0
+   rw [checks_iff] at hc
+   have he:rowChecksCount K checks=rowCount K:=by simp [rowChecksCount,checks,testCount,modCount,rowCount];omega
+   rw [he] at hc
+   exact hc
+#print axioms row_budget
+end Cover697RowDry

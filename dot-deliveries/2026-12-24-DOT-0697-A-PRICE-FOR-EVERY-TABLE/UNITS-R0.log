@@ -1,0 +1,47 @@
+Units697.lean:31:46: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑{ W := 1, C := 0 }.W
+ b := ↑{ W := H * H + 20 * H + 8 * bits (4 * H + 4) + 32, C := 2 * H + 4 }.W
+Units697.lean:68:4: error: unknown tactic
+Units697.lean:67:23: error: unsolved goals
+H n m : Nat
+env : List Value
+s : Site
+l i : Expr
+vs : List Value
+j : Nat
+v : Value
+hj : bits j ≤ H
+hv : vs[j]? = some v
+p : Pair
+hp : Computes program env l (Value.tuple vs) p
+hpc : p ≤ cap H n
+q : Pair
+hq : Computes program env i (Value.nat j) q
+hqc : q ≤ cap H m
+⊢ j < vs.length
+Units697.lean:65:34: error: unsolved goals
+H n m : Nat
+env : List Value
+s : Site
+l i : Expr
+vs : List Value
+j : Nat
+v : Value
+hj : bits j ≤ H
+hv : vs[j]? = some v
+p : Pair
+hp : Computes program env l (Value.tuple vs) p
+hpc : p ≤ cap H n
+q : Pair
+hq : Computes program env i (Value.nat j) q
+hqc : q ≤ cap H m
+hlt : j < vs.length
+⊢ BC H (n + m + 1) env (Expr.get s l i) v
+'Cover697.bGateYes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover697.bCall' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Cover697.bitsSum' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,33 @@
+import Units697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+
+theorem cmp_zero_pos (k:Nat):orderOf (k+1) 0=.case order 2 .empty:=by
+ simp [orderOf,Nat.not_lt_zero,Value.empty]
+theorem cmp_zero_eq:orderOf 0 0=.case order 1 .empty:=rfl
+
+theorem bDec {H env f s j x}(hx:bits (x+1)≤H)(h1:1≤H)
+ (h:env[j]?=some (.nat (x+1))):
+ BC H 3 env (minusOne f s (loc f (s++"loc") j)) (.nat x):=by
+ have hz:=bSub (s:=at_ f (s++"sub")) (bLoc (s:=at_ f (s++"loc")) h)
+   (bLit (s:=at_ f (s++"one")) (v:=.nat 1)) hx (show bits 1≤H from h1)
+ simpa only [Nat.add_sub_cancel] using hz
+
+theorem field_budget {H ri ki k:Nat}{env:List Value}{f s:String}{rs:List CoverFib690.Row}{r:CoverFib690.Row}{v:Value}{j:Nat}
+ (h1:1≤H)(hk:bits k≤H)(hk1:bits (k+1)≤H)(hj:bits j≤H)
+ (hR:env[ri]?=some (rowsV rs))(hK:env[ki]?=some (.nat (k+1)))
+ (hr:rs[k]?=some r)(hv:[Value.nat r.p,Value.nat r.r,Value.nat r.s][j]?=some v):
+ BC H 7 env (field f s ri ki j) v:=by
+ have hrow:(rs.map rowV)[k]?=some (rowV r):=by simp [List.getElem?_map,hr]
+ -- The authored field uses index as the name of the countdown location.
+ have hdec':BC H 3 env (minusOne f (s++"k") (loc f (s++"index") ki)) (.nat k):=by
+   have hz:=bSub (s:=at_ f (s++"k"++"sub")) (bLoc (s:=at_ f (s++"index")) hK)
+      (bLit (s:=at_ f (s++"k"++"one")) (v:=.nat 1)) hk1 (show bits 1≤H from h1)
+   simpa only [Nat.add_sub_cancel] using hz
+ have hIn:=bGet (s:=at_ f (s++"row")) (bLoc (s:=at_ f (s++"rows")) hR) hdec' hk hrow
+ exact bGet (s:=at_ f (s++"field")) hIn (bLit (s:=at_ f (s++"fieldIndex")) (v:=.nat j)) hj hv
+
+#print axioms field_budget
+end Cover697

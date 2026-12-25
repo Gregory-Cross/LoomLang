@@ -1,0 +1,111 @@
+import Field697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+
+theorem has_budget (H:Nat)(rs:List CoverFib690.Row)(i k:Nat)
+ (hH:3≤H)(hk:k≤rs.length)(hL:bits rs.length≤H)(hi:bits i≤H)
+ (hrows:∀ r∈rs,bits r.r≤H ∧ bits r.s≤H):
+ BCall H (hasCount k) 3 [rowsV rs,.nat i,.nat k] (boolV (hasRest rs i k)):=by
+ induction k with
+ | zero=>
+   refine body_call (d:=⟨"has",3,.plain hasBody⟩) ?_ rfl rfl
+   have h1:bits 0≤H:=by change 1≤H;omega
+   have hc:BC H 3 [rowsV rs,.nat i,.nat 0] (prim "has" "cmp" .compare (loc "has" "k" 2) (nat "has" "zero" 0)) (.case order 1 .empty):=
+     bCmp (bLoc rfl) bLit h1 h1
+   exact bGateYes hc bLit
+ | succ k ih=>
+   have hlt:k<rs.length:=by omega
+   let r:=rs[k]
+   have hr:rs[k]?=some r:=List.getElem?_eq_getElem hlt
+   have h1:1≤H:=by omega
+   have h2:bits 2≤H:=by change 2≤H;omega
+   have hkb:bits k≤H:=Nat.le_trans (bits_mono (by omega :k≤rs.length)) hL
+   have hkb1:bits (k+1)≤H:=Nat.le_trans (bits_mono hk) hL
+   obtain ⟨hR,hS⟩:=hrows r (List.getElem_mem hlt)
+   let env:List Value:=[rowsV rs,.nat i,.nat (k+1)]
+   have hc0:BC H 3 env (prim "has" "cmp" .compare (loc "has" "k" 2) (nat "has" "zero" 0)) (.case order 2 .empty):=by
+     rw [←cmp_zero_pos k]
+     exact bCmp (bLoc rfl) bLit hkb1 (show bits 0≤H from h1)
+   have hsr:BC H 7 env (field "has" "s" 0 2 2) (.nat r.s):=
+     field_budget h1 hkb hkb1 h2 rfl rfl hr rfl
+   have hrr:BC H 7 env (field "has" "r" 0 2 1) (.nat r.r):=
+     field_budget h1 hkb hkb1 (show bits 1≤H from h1) rfl rfl hr rfl
+   have hRem:BC H 11 env (rem "has" "rem" (loc "has" "i" 1) (field "has" "s" 0 2 2)) (.nat (i%r.s)):=
+     bRem (bLoc rfl) hsr hi hS h1
+   have hmod:bits (i%r.s)≤H:=Nat.le_trans (bits_mono (Nat.mod_le _ _)) hi
+   have hcmp:BC H 19 env (prim "has" "cmpR" .compare (rem "has" "rem" (loc "has" "i" 1) (field "has" "s" 0 2 2)) (field "has" "r" 0 2 1)) (.case order (cmpTag (i%r.s) r.r) .empty):=
+     bCmp hRem hrr hmod hR
+   have hrec:=ih (by omega)
+   refine body_call (d:=⟨"has",3,.plain hasBody⟩) ?_ rfl rfl
+   by_cases h:i%r.s=r.r
+   · have ht:cmpTag (i%r.s) r.r=1:=tag1.mpr h
+     rw [ht] at hcmp
+     have hgate:=bGateYes (f:="has") (s:="test") (fail:=call "has" "again" 3 [loc "has" "rs" 0,loc "has" "i1" 1,minusOne "has" "dec" (loc "has" "k1" 2)]) hcmp (bLit (s:=at_ "has" "yes") (v:=yes))
+     have hbody:=bGateNo (f:="has") (s:="base") (succeed:=litN "has" "no") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(19+1)≤hasCount (k+1):=by unfold hasCount;omega
+     simpa only [hasRest,hr,h,beq_self_eq_true,Bool.true_or,boolV,ite_true] using bc_mono hc hbody
+   · have hne:cmpTag (i%r.s) r.r≠1:=fun he=>h (tag1.mp he)
+     have hdec:BC H 3 env (minusOne "has" "dec" (loc "has" "k1" 2)) (.nat k):=by
+       have hz:=bSub (s:=at_ "has" "decsub") (bLoc (s:=at_ "has" "k1") (show env[2]?=some (.nat (k+1)) from rfl))
+         (bLit (s:=at_ "has" "decone") (v:=.nat 1)) hkb1 (show bits 1≤H from h1)
+       simpa only [Nat.add_sub_cancel] using hz
+     have hra:BA H 5 env [loc "has" "rs" 0,loc "has" "i1" 1,minusOne "has" "dec" (loc "has" "k1" 2)] [rowsV rs,.nat i,.nat k]:=
+       bCons (bLoc rfl) (bCons (bLoc rfl) (bCons hdec bNil))
+     have hnext:=bCall (s:=at_ "has" "again") hra hrec
+     have hgate:=bGateNo (f:="has") (s:="test") (succeed:=litY "has" "yes") hne hcmp hnext
+     have hbody:=bGateNo (f:="has") (s:="base") (succeed:=litN "has" "no") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(19+(6+hasCount k))≤hasCount (k+1):=by unfold hasCount;omega
+     have hbeq:(i%r.s==r.r)=false:=by simp [h]
+     simpa only [hasRest,hr,hbeq,Bool.false_or] using bc_mono hc hbody
+
+theorem cover_budget (H:Nat)(rs:List CoverFib690.Row)(L k:Nat)
+ (hH:3≤H)(hL:L≤rs.length)(hLb:bits rs.length≤H)(hk:bits k≤H)
+ (hrows:∀ r∈rs,bits r.r≤H ∧ bits r.s≤H):
+ BCall H (coverCount L k) 4 [rowsV rs,.nat L,.nat k] (boolV (cover rs L k)):=by
+ induction k with
+ | zero=>
+   refine body_call (d:=⟨"cover",3,.plain coverBody⟩) ?_ rfl rfl
+   have h1:bits 0≤H:=by change 1≤H;omega
+   have hc:BC H 3 [rowsV rs,.nat L,.nat 0] (prim "cover" "cmp" .compare (loc "cover" "k" 2) (nat "cover" "zero" 0)) (.case order 1 .empty):=
+     bCmp (bLoc rfl) bLit h1 h1
+   exact bGateYes hc bLit
+ | succ k ih=>
+   have h1:1≤H:=by omega
+   have hkb:bits k≤H:=Nat.le_trans (bits_mono (by omega : k≤k+1)) hk
+   let env:List Value:=[rowsV rs,.nat L,.nat (k+1)]
+   have hc0:BC H 3 env (prim "cover" "cmp" .compare (loc "cover" "k" 2) (nat "cover" "zero" 0)) (.case order 2 .empty):=by
+     rw [←cmp_zero_pos k]
+     exact bCmp (bLoc rfl) bLit hk (show bits 0≤H from h1)
+   have hdec:BC H 3 env (minusOne "cover" "dec0" (loc "cover" "k1" 2)) (.nat k):=by
+     have hz:=bSub (s:=at_ "cover" "dec0sub") (bLoc (s:=at_ "cover" "k1") (show env[2]?=some (.nat (k+1)) from rfl))
+       (bLit (s:=at_ "cover" "dec0one") (v:=.nat 1)) hk (show bits 1≤H from h1)
+     simpa only [Nat.add_sub_cancel] using hz
+   have ha:BA H 5 env [loc "cover" "rs" 0,minusOne "cover" "dec0" (loc "cover" "k1" 2),loc "cover" "L" 1] [rowsV rs,.nat k,.nat L]:=
+     bCons (bLoc rfl) (bCons hdec (bCons (bLoc rfl) bNil))
+   have hhas:=bCall (s:=at_ "cover" "hasCall") ha (has_budget H rs k L hH hL hLb hkb hrows)
+   have hrec:=ih hkb
+   refine body_call (d:=⟨"cover",3,.plain coverBody⟩) ?_ rfl rfl
+   by_cases h:hasRest rs k L=true
+   · have hHasYes:BC H (6+hasCount L) env (call "cover" "hasCall" 3 [loc "cover" "rs" 0,minusOne "cover" "dec0" (loc "cover" "k1" 2),loc "cover" "L" 1]) yes:=by simpa only [h,boolV,ite_true] using hhas
+     have hdec':BC H 3 (.empty::env) (minusOne "cover" "dec1" (loc "cover" "k2" 3)) (.nat k):=by
+       have hz:=bSub (s:=at_ "cover" "dec1sub") (bLoc (s:=at_ "cover" "k2") (show (.empty::env)[3]?=some (.nat (k+1)) from rfl))
+         (bLit (s:=at_ "cover" "dec1one") (v:=.nat 1)) hk (show bits 1≤H from h1)
+       simpa only [Nat.add_sub_cancel] using hz
+     have hra:BA H 5 (.empty::env) [loc "cover" "rs1" 1,loc "cover" "L1" 2,minusOne "cover" "dec1" (loc "cover" "k2" 3)] [rowsV rs,.nat L,.nat k]:=
+       bCons (bLoc rfl) (bCons (bLoc rfl) (bCons hdec' bNil))
+     have hnext:=bCall (s:=at_ "cover" "again") hra hrec
+     have hgate:=bGateYes (f:="cover") (s:="test") (fail:=litN "cover" "no") hHasYes hnext
+     have hbody:=bGateNo (f:="cover") (s:="base") (succeed:=litY "cover" "yes") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(6+hasCount L+(6+coverCount L k))≤coverCount L (k+1):=by simp [coverCount,Nat.mul_add];omega
+     simpa only [cover,h,Bool.true_and] using bc_mono hc hbody
+   · have hf:hasRest rs k L=false:=Bool.eq_false_iff.mpr h
+     have hHasNo:BC H (6+hasCount L) env (call "cover" "hasCall" 3 [loc "cover" "rs" 0,minusOne "cover" "dec0" (loc "cover" "k1" 2),loc "cover" "L" 1]) no:=by simpa only [hf,boolV,ite_false,Bool.false_eq_true] using hhas
+     have hgate:=bGateNo (f:="cover") (s:="test") (j:=1) (j':=0) (succeed:=call "cover" "again" 4 [loc "cover" "rs1" 1,loc "cover" "L1" 2,minusOne "cover" "dec1" (loc "cover" "k2" 3)]) (by decide:0≠1) hHasNo (bLit (s:=at_ "cover" "no") (v:=no))
+     have hbody:=bGateNo (f:="cover") (s:="base") (succeed:=litY "cover" "yes") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(6+hasCount L+1)≤coverCount L (k+1):=by simp [coverCount,Nat.mul_add];omega
+     simpa only [cover,hf,Bool.false_and,boolV,ite_false,Bool.false_eq_true] using bc_mono hc hbody
+#print axioms has_budget
+#print axioms cover_budget
+end Cover697

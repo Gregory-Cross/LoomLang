@@ -1,0 +1,57 @@
+import Field697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+theorem all_budget (H K a b M:Nat)(rs:List CoverFib690.Row)(k:Nat)
+ (hH:3≤H)(hk:k≤rs.length)(hL:bits rs.length≤H)
+ (hrow:∀ r∈rs,BCall H (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r))):
+ BCall H (allCount K k) 2 [.nat a,.nat b,.nat M,rowsV rs,.nat k] (boolV (scanRows a b M rs k)):=by
+ induction k with
+ | zero=>
+   refine body_call (d:=⟨"all",5,.plain allBody⟩) ?_ rfl rfl
+   have hc:BC H 3 [Value.nat a,.nat b,.nat M,rowsV rs,.nat 0] (prim "all" "cmp" .compare (loc "all" "k" 4) (nat "all" "zero" 0)) (.case order 1 .empty):=
+     bCmp (bLoc rfl) bLit (show bits 0≤H from by change 1≤H;omega) (show bits 0≤H from by change 1≤H;omega)
+   exact bGateYes hc bLit
+ | succ k ih=>
+   have hlt:k<rs.length:=by omega
+   let r:=rs[k]
+   have hr:rs[k]?=some r:=List.getElem?_eq_getElem hlt
+   have h1:1≤H:=by omega
+   have h2:bits 2≤H:=by change 2≤H;omega
+   have hkb:bits k≤H:=Nat.le_trans (bits_mono (by omega :k≤rs.length)) hL
+   have hkb1:bits (k+1)≤H:=Nat.le_trans (bits_mono hk) hL
+   let env:List Value:=[.nat a,.nat b,.nat M,rowsV rs,.nat (k+1)]
+   have hc0:BC H 3 env (prim "all" "cmp" .compare (loc "all" "k" 4) (nat "all" "zero" 0)) (.case order 2 .empty):=by
+     rw [←cmp_zero_pos k]
+     exact bCmp (bLoc rfl) bLit hkb1 (show bits 0≤H from h1)
+   have hP:BC H 7 env (field "all" "p" 3 4 0) (.nat r.p):=field_budget h1 hkb hkb1 (show bits 0≤H from h1) rfl rfl hr rfl
+   have hR:BC H 7 env (field "all" "r" 3 4 1) (.nat r.r):=field_budget h1 hkb hkb1 (show bits 1≤H from h1) rfl rfl hr rfl
+   have hS:BC H 7 env (field "all" "s" 3 4 2) (.nat r.s):=field_budget h1 hkb hkb1 h2 rfl rfl hr rfl
+   have ha:BA H 24 env [loc "all" "a" 0,loc "all" "b" 1,loc "all" "M" 2,field "all" "p" 3 4 0,field "all" "r" 3 4 1,field "all" "s" 3 4 2] (env6 a b M r.p r.r r.s):=
+     bCons (bLoc rfl) (bCons (bLoc rfl) (bCons (bLoc rfl) (bCons hP (bCons hR (bCons hS bNil)))))
+   have hcall:=bCall (s:=at_ "all" "rowCall") ha (hrow r (List.getElem_mem hlt))
+   have hrec:=ih (by omega)
+   refine body_call (d:=⟨"all",5,.plain allBody⟩) ?_ rfl rfl
+   by_cases h:rowB a b M r=true
+   · have hCallYes:BC H (25+rowCount K) env (call "all" "rowCall" 1 [loc "all" "a" 0,loc "all" "b" 1,loc "all" "M" 2,field "all" "p" 3 4 0,field "all" "r" 3 4 1,field "all" "s" 3 4 2]) yes:=by simpa only [h,boolV,ite_true] using hcall
+     have hdec:BC H 3 (.empty::env) (minusOne "all" "dec" (loc "all" "k1" 5)) (.nat k):=by
+       have hz:=bSub (s:=at_ "all" "decsub") (bLoc (s:=at_ "all" "k1") (show (.empty::env)[5]?=some (.nat (k+1)) from rfl))
+         (bLit (s:=at_ "all" "decone") (v:=.nat 1)) hkb1 (show bits 1≤H from h1)
+       simpa only [Nat.add_sub_cancel] using hz
+     have hra:BA H 7 (.empty::env) [loc "all" "a1" 1,loc "all" "b1" 2,loc "all" "M1" 3,loc "all" "rs" 4,minusOne "all" "dec" (loc "all" "k1" 5)] [.nat a,.nat b,.nat M,rowsV rs,.nat k]:=
+       bCons (bLoc rfl) (bCons (bLoc rfl) (bCons (bLoc rfl) (bCons (bLoc rfl) (bCons hdec bNil))))
+     have hnext:=bCall (s:=at_ "all" "again") hra hrec
+     have hgate:=bGateYes (f:="all") (s:="test") (fail:=litN "all" "no") hCallYes hnext
+     have hbody:=bGateNo (f:="all") (s:="base") (succeed:=litY "all" "yes") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(25+rowCount K+(8+allCount K k))≤allCount K (k+1):=by simp [allCount,Nat.mul_add];omega
+     simpa only [scanRows,hr,h,Bool.true_and] using bc_mono hc hbody
+   · have hf:rowB a b M r=false:=Bool.eq_false_iff.mpr h
+     have hCallNo:BC H (25+rowCount K) env (call "all" "rowCall" 1 [loc "all" "a" 0,loc "all" "b" 1,loc "all" "M" 2,field "all" "p" 3 4 0,field "all" "r" 3 4 1,field "all" "s" 3 4 2]) no:=by simpa only [hf,boolV,ite_false,Bool.false_eq_true] using hcall
+     have hgate:=bGateNo (f:="all") (s:="test") (j:=1) (j':=0) (succeed:=call "all" "again" 2 [loc "all" "a1" 1,loc "all" "b1" 2,loc "all" "M1" 3,loc "all" "rs" 4,minusOne "all" "dec" (loc "all" "k1" 5)]) (by decide:0≠1) hCallNo (bLit (s:=at_ "all" "no") (v:=no))
+     have hbody:=bGateNo (f:="all") (s:="base") (succeed:=litY "all" "yes") (j:=1) (by decide:2≠1) hc0 hgate
+     have hc:3+(25+rowCount K+1)≤allCount K (k+1):=by simp [allCount,Nat.mul_add];omega
+     simpa only [scanRows,hr,hf,Bool.false_and,boolV,ite_false,Bool.false_eq_true] using bc_mono hc hbody
+
+#print axioms all_budget
+end Cover697

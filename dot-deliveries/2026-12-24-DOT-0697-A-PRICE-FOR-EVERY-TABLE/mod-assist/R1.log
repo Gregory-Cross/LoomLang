@@ -1,0 +1,34 @@
+ModBudget697.lean:39:3: error: Type mismatch: After simplification, term
+  bSub hK hL hk hOne
+ has type
+  BC H (1 + 1 + 1) env (Expr.prim (at_ "modRec" "decsub") PrimOp.sub (loc "modRec" "k1" 1) (nat "modRec" "decone" 1))
+    (Value.nat k)
+but is expected to have type
+  BC H 3 env (minusOne "modRec" "dec" (loc "modRec" "k1" 1)) (Value.nat k)
+ModBudget697.lean:62:3: error: Type mismatch: After simplification, term
+  h
+ has type
+  BC H 3 env (Expr.prim (at_ "modRec" "cmp") PrimOp.compare (loc "modRec" "k" 1) (nat "modRec" "zero" 0))
+    (Value.case order 2 Value.empty)
+but is expected to have type
+  BC H 3 env (prim "modRec" "cmp" PrimOp.compare (loc "modRec" "k" 1) (nat "modRec" "zero" 0))
+    (Value.case order 2 Value.empty)
+ModBudget697.lean:68:1: error: Type mismatch: After simplification, term
+  hG
+ has type
+  BC H (3 + (12 + (1 + modCount k))) env modBody (Value.nat (modRec p k y ((x + y) % p)))
+but is expected to have type
+  BC H (16 + modCount k) (modEnv p (k + 1) x y) modBody (Value.nat (modRec p k y ((x + y) % p)))
+ModBudget697.lean:77:45: error: Ambiguous term
+  bits_mono
+Possible interpretations:
+  Cover693.bits_mono (Nat.le_of_lt (Nat.mod_lt (x + y) hp)) : bits ((x + y) % p) ≤ bits p
+  
+  LoomE4.bits_mono (Nat.le_of_lt (Nat.mod_lt (x + y) hp)) : bits ((x + y) % p) ≤ bits p
+ModBudget697.lean:78:37: error: Ambiguous term
+  bits_mono
+Possible interpretations:
+  Cover693.bits_mono (Nat.le_succ k) : bits k ≤ bits k.succ
+  
+  LoomE4.bits_mono (Nat.le_succ k) : bits k ≤ bits k.succ
+'Cover697.mod_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

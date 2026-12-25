@@ -1,0 +1,71 @@
+import HasCover697
+namespace Cover697
+open LoomE4 Cover693
+set_option maxRecDepth 100000
+set_option maxHeartbeats 12000000
+
+theorem inp_budget {H env s i j a b M rs v}
+ (hj:bits j≤H)(he:env[i]?=some (input a b M rs))
+ (hv:[Value.nat a,.nat b,.nat M,rowsV rs][j]?=some v):
+ BC H 3 env (inp s i j) v:=
+ bGet (bLoc he) bLit hj hv
+
+theorem main_budget (H K a b M:Nat)(rs:List CoverFib690.Row)
+ (hH:3≤H)(hL:bits rs.length≤H)(hM:bits M≤H)
+ (hrows:∀ r∈rs,bits r.r≤H ∧ bits r.s≤H)
+ (hrow:∀ r∈rs,BCall H (rowCount K) 1 (env6 a b M r.p r.r r.s) (boolV (rowB a b M r))):
+ BC H (mainCount K rs.length M) [input a b M rs] mainBody (boolV (generalCheck a b M rs)):=by
+ have h1:1≤H:=by omega
+ have h2:bits 2≤H:=by change 2≤H;omega
+ have h3:bits 3≤H:=by change 2≤H;omega
+ let env:List Value:=[input a b M rs]
+ have hM0:BC H 3 env (inp "M0" 0 2) (.nat M):=inp_budget h2 rfl rfl
+ have hc0:BC H 5 env (prim "main" "cmpM" .compare (inp "M0" 0 2) (nat "main" "zero" 0)) (orderOf M 0):=
+   bCmp hM0 bLit hM (show bits 0≤H from h1)
+ by_cases hpos:0<M
+ · have hn:M≠0:=by omega
+   have hv:orderOf M 0=.case order 2 .empty:=by simp [orderOf,Nat.not_lt_zero,hn,Value.empty]
+   rw [hv] at hc0
+   have hA:BC H 3 (.empty::env) (inp "a" 1 0) (.nat a):=inp_budget (show bits 0≤H from h1) rfl rfl
+   have hB:BC H 3 (.empty::env) (inp "b" 1 1) (.nat b):=inp_budget (show bits 1≤H from h1) rfl rfl
+   have hMp:BC H 3 (.empty::env) (inp "M1" 1 2) (.nat M):=inp_budget h2 rfl rfl
+   have hRs:BC H 3 (.empty::env) (inp "rows" 1 3) (rowsV rs):=inp_budget h3 rfl rfl
+   have hRs2:BC H 3 (.empty::env) (inp "rows2" 1 3) (rowsV rs):=inp_budget h3 rfl rfl
+   have hLen:BC H 4 (.empty::env) (len "main" "len" (inp "rows2" 1 3)) (.nat rs.length):=by
+     have hw:bits (rs.map rowV).length≤H:=by simpa using hL
+     simpa only [List.length_map] using bLen (s:=at_ "main" "len") hRs2 hw
+   have ha:BA H 16 (.empty::env) [inp "a" 1 0,inp "b" 1 1,inp "M1" 1 2,inp "rows" 1 3,len "main" "len" (inp "rows2" 1 3)] [.nat a,.nat b,.nat M,rowsV rs,.nat rs.length]:=
+     bCons hA (bCons hB (bCons hMp (bCons hRs (bCons hLen bNil))))
+   have hAll:=bCall (s:=at_ "main" "allCall") ha (all_budget H K a b M rs rs.length hH (Nat.le_refl _) hL hrow)
+   by_cases h:scanRows a b M rs rs.length=true
+   · have hAllYes:BC H (17+allCount K rs.length) (.empty::env) (call "main" "allCall" 2 [inp "a" 1 0,inp "b" 1 1,inp "M1" 1 2,inp "rows" 1 3,len "main" "len" (inp "rows2" 1 3)]) yes:=by
+       simpa only [h,boolV,ite_true] using hAll
+     have hRs3:BC H 3 (.empty::.empty::env) (inp "rows3" 2 3) (rowsV rs):=inp_budget h3 rfl rfl
+     have hRs4:BC H 3 (.empty::.empty::env) (inp "rows4" 2 3) (rowsV rs):=inp_budget h3 rfl rfl
+     have hLen1:BC H 4 (.empty::.empty::env) (len "main" "len1" (inp "rows4" 2 3)) (.nat rs.length):=by
+       have hw:bits (rs.map rowV).length≤H:=by simpa using hL
+       simpa only [List.length_map] using bLen (s:=at_ "main" "len1") hRs4 hw
+     have hM2:BC H 3 (.empty::.empty::env) (inp "M2" 2 2) (.nat M):=inp_budget h2 rfl rfl
+     have hra:BA H 10 (.empty::.empty::env) [inp "rows3" 2 3,len "main" "len1" (inp "rows4" 2 3),inp "M2" 2 2] [rowsV rs,.nat rs.length,.nat M]:=
+       bCons hRs3 (bCons hLen1 (bCons hM2 bNil))
+     have hCov:=bCall (s:=at_ "main" "coverCall") hra (cover_budget H rs rs.length M hH (Nat.le_refl _) hL hM hrows)
+     have hgate:=bGateYes (f:="main") (s:="all") (fail:=litN "main" "noAll") hAllYes hCov
+     have hbody:=bGateYes (f:="main") (s:="Mpos") (fail:=litN "main" "noM") hc0 hgate
+     have hcnt:5+(17+allCount K rs.length+(11+coverCount rs.length M))≤mainCount K rs.length M:=by unfold mainCount;omega
+     simpa only [generalCheck,hpos,decide_true,Bool.true_and,h] using bc_mono hcnt hbody
+   · have hf:scanRows a b M rs rs.length=false:=Bool.eq_false_iff.mpr h
+     have hAllNo:BC H (17+allCount K rs.length) (.empty::env) (call "main" "allCall" 2 [inp "a" 1 0,inp "b" 1 1,inp "M1" 1 2,inp "rows" 1 3,len "main" "len" (inp "rows2" 1 3)]) no:=by
+       simpa only [hf,boolV,ite_false,Bool.false_eq_true] using hAll
+     have hgate:=bGateNo (f:="main") (s:="all") (j:=1) (j':=0) (succeed:=call "main" "coverCall" 4 [inp "rows3" 2 3,len "main" "len1" (inp "rows4" 2 3),inp "M2" 2 2]) (by decide:0≠1) hAllNo (bLit (s:=at_ "main" "noAll") (v:=no))
+     have hbody:=bGateYes (f:="main") (s:="Mpos") (fail:=litN "main" "noM") hc0 hgate
+     have hc:5+(17+allCount K rs.length+1)≤mainCount K rs.length M:=by unfold mainCount;omega
+     simpa only [generalCheck,hpos,decide_true,Bool.true_and,hf,Bool.false_and,boolV,ite_false,Bool.false_eq_true] using bc_mono hc hbody
+ · have hz:M=0:=by omega
+   subst M
+   have hc:BC H 5 env (prim "main" "cmpM" .compare (inp "M0" 0 2) (nat "main" "zero" 0)) (.case order 1 .empty):=hc0
+   have hbody:=bGateNo (f:="main") (s:="Mpos") (j:=2) (succeed:=gate "main" "all" truth 1 (call "main" "allCall" 2 [inp "a" 1 0,inp "b" 1 1,inp "M1" 1 2,inp "rows" 1 3,len "main" "len" (inp "rows2" 1 3)]) (call "main" "coverCall" 4 [inp "rows3" 2 3,len "main" "len1" (inp "rows4" 2 3),inp "M2" 2 2]) (litN "main" "noAll")) (by decide:1≠2) hc (bLit (s:=at_ "main" "noM") (v:=no))
+   have hcnt:6≤mainCount K rs.length 0:=by unfold mainCount;omega
+   simpa only [generalCheck,decide_false,Nat.lt_irrefl,Bool.false_and,boolV,ite_false,Bool.false_eq_true] using bc_mono hcnt hbody
+
+#print axioms main_budget
+end Cover697
