@@ -52,6 +52,10 @@ with tempfile.TemporaryDirectory() as tmp:
             elif re.match(r" +\d+  add", block):
                 start("docs/start/first.json", W=35); out = type_in("python3 docs/start/read_record.py ../loom-linux/record.jsonl"); check(block in out, page, block, out)
             elif kind not in ("text", "json") or "Paid in all:" in block: check(False, page, "nobody compares this block: " + block)
+        if page.endswith("21-colours/README.md") and "How much to allow" in text[page]:   # enough for the evidence of the page, not for a row that is far too long
+            for more, says in ((0, "Result: 1"), (1 << 4000, "Stopped: construction ran out")):
+                d = json.loads((here / "examples/21-colours/input-1.json").read_text(encoding="utf-8")); d["data"][2][0] |= more; d["grant"] = {"W": 56013, "C": 3797}
+                (here / "my-input.json").write_text(json.dumps(d), encoding="utf-8"); said("| 10, 4 | 56013 | 3797 |", type_in("python3 examples/run.py 21-colours --input my-input.json"), says)
         if page.endswith("/RUN.md"):
             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")

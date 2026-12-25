@@ -10,6 +10,15 @@ An edge [u, v, w] leads from u to v and costs w, which may be negative. Points a
 
 In the first input there is one edge, from 1 to 2, with cost 2. `P` is [0, 2] and the path is [1], so the distance is 2. The second input claims 3 with `P` = [0, 3]. There the number grows by more than the cost, so it is rejected.
 
+**How much to allow.** For a graph with n points and m edges and a `path` of p edges, let M be the largest number in question and certificate, signs left off. Let B be the number of binary digits of the largest of 6, m and (p + 3) · M, let q be the number of binary digits of 4B + 4, and let k = 9m + 3n + 2p + 10. This is always enough:
+
+- work: k · (25B + 18q + 55)
+- construction: k · (2B + 6)
+
+It holds for a right certificate and for a wrong one, also if the path names an edge that isn't there, as long as `S`, `T` and `P` have n numbers each. That is [proved](../../reference/lean/E3-shelf/README.md). It says that the run ends with an answer, not that the answer is yes, and nothing about seconds, memory or the length of the record.
+
+For the first input n = 2, m = 1, p = 1 and M = 2, so B = 4 (the largest number is 8), q = 5 and k = 27. That gives 6615 and 378, less than twice what the run pays.
+
 Try the first input with the distance 3 in the question and the certificate as it is. The certificate still proves 2, so the line says `nothing shown`.
 
 | Input | Ending | Paid |

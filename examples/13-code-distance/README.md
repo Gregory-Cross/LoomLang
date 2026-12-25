@@ -11,6 +11,15 @@ The certificate has two parts:
 
 The second input claims d = 4 and is rejected.
 
+**How much to allow.** For m rows of n places, let B be the number of binary digits of the largest of 6, n, m, 2^m and d, let q be the number of binary digits of 4B + 4, and let k = (n + 2) · (2^m + 2m + 4). This is always enough:
+
+- work: k · (25B + 20q + 62)
+- construction: k · (2B + 7)
+
+It holds for a right certificate and for a wrong one, if all rows have the right length and hold only 0 and 1, with 2^m rows in `lower`. That is [proved](../../reference/lean/E3-shelf/README.md). It says that the run ends with an answer, not that the answer is yes, and nothing about seconds, memory or the length of the record.
+
+For the first input m = 1, n = 3 and d = 3, so B = 3, q = 5 and k = 40. That gives 9480 and 520, a little more than twice what the run pays.
+
 Try 0 in place of the first 1 in G and leave the certificate as it is: not shown.
 
 | Input | Ending | Paid |

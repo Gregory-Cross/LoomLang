@@ -34,6 +34,17 @@ The second input is Nevada with the five states around it: California, Oregon, I
 
 With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there: if a run answers `1`, then k is the least number of colours, whatever the input and the allowance. Every input with right evidence gets `1`, if the allowance is large enough, and every other that the edition lets in gets `2`, `3`, `4` or `5`. Which of these four stands for what, as in the table above, has been tested, not proved. That Nevada's map needs four colours and has no such evidence is proved too. That the evaluator follows the rules has been tested, not proved; that the borders above are those on the map you can check yourself.
 
+**How much to allow.** For n points and k colours there is a proved number that is enough if the evidence is right:
+
+| Points, colours | Work | Construction |
+|---|---|---|
+| 6, 4 | 22951 | 1379 |
+| 10, 4 | 56013 | 3797 |
+| 20, 4 | 231702 | 19800 |
+| 50, 5 | 1899811 | 233531 |
+
+With fewer points or colours, less is enough too. So if a run is allowed that much and says anything but `1`, also that it was stopped, the evidence isn't right. For wrong evidence it need not be enough: with a first row of four thousand binary digits the ten countries run out of it. The formula is `allowance` in [Allowance.lean](../../reference/lean/E4-shelf/Shelf4/Colours/Allowance.lean).
+
 | Input | Ending | Paid |
 |---|---|---|
 | [input-1.json](input-1.json), ten countries | `Result: 1` | 35008 work and 2332 construction |
