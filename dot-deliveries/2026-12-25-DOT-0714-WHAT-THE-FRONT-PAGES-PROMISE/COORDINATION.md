@@ -1,0 +1,1 @@
+Independent changed-front-page reader (no repository) understood exact logical resource accounting and inspection records, would try browser and small checkers, not production. See READER.md. Input manifest sharded for text transport, identical rows. No qualification or adoption implied.

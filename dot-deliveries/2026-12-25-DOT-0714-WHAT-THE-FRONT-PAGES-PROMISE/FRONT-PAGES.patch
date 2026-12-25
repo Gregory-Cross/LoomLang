@@ -1,0 +1,201 @@
+--- a/README.md
++++ b/README.md
+@@ -1,10 +1,10 @@
+ # Loom
+ 
+-Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
++Loom is a small research language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. Others can check parts of a run from its record; the record alone does not prove the result or its origin.
+ 
+-Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. It says nothing about seconds, memory or the size of what a run writes: a run for 132 work can write 128 MB. And whoever gets a result also gets a list of what was done for it.
++Why prices? Under the written rules, a run with finite allowances cannot keep calling forever. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so the specified cost is independent of the computer. It says nothing about seconds, memory or the size of what a run writes: a run for 132 work can write 128 MB. The reference evaluator records the steps of a completed run.
+ 
+-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. An *edition* is one fixed set of rules and prices. [Edition 3](compiler/m2/editions/E3/FREEZE.md) and [edition 4](compiler/m2/editions/E4/FREEZE.md) are frozen: any change to their rules or prices makes a new edition. Edition 4 is edition 3 with seven more operations, among them a product and a division; what was there before keeps its price. Everything outside a frozen edition may still change.
++It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. An *edition* is one fixed set of rules and prices. [Edition 3](compiler/m2/editions/E3/FREEZE.md) and [edition 4](compiler/m2/editions/E4/FREEZE.md) are frozen: any change to their rules or prices makes a new edition. Edition 4 is edition 3 with seven more operations, among them a product and a division; what was there before keeps its price. The other specification material remains draft.
+ 
+ ## Run something now
+ 
+@@ -22,7 +22,7 @@
+ 
+ The browser shows the steps, and under **Alive** how much the run holds at each of them: a count that costs nothing and that no edition limits yet. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
+ 
+-A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
++A certificate-checking program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence independently of whoever found it, subject to the correctness of the checker, the input and the evaluator.
+ 
+ **You have a solution already?** [Check a solution of your own](docs/start/YOUR-OWN.md): for a cheapest walk, one small file and one command.
+ 
+@@ -53,17 +53,19 @@
+ | Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 4 adds products, divisions, shifts and operations on binary digits. There are no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. The Windows build can't be made from a clone of this repository. **On Linux, as a trial with ordinary GCC,** [you can compile a program yourself](docs/start/COMPILE.md) and compare its record with the evaluator's. Of the 895 test starts of edition 4, 699 gave the same record byte for byte, 66 were refused before the run by both, 3 broke off at a limit of the build, and 127 the compiler doesn't take. In a trial of ours a certificate for a 200-digit prime was checked in under a second; the evaluator takes about a minute. With small numbers the compiled programs were only three to four times as fast, and compiling takes a second first. This is a test and no proof. A program with a definition by rules that may fit no rule can't be compiled yet, such as [07](examples/07-exact-difference/README.md) and [14](examples/14-changing-table/README.md) of the shelf, and the trial build has room for a limited number of calls open at once, between 64 and some thousands in our trials, and breaks off beyond it. [a4_real.py](compiler/m2/development/a4_real.py) compiles three larger programs and compares their records. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of editions 3 and 4 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+-| Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
++| Written syntax | No separate textual syntax is implemented. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+ | Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
+ | Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+ 
+-## Where it wants to go
++## What remains of the design
+ 
+-The design is much larger than what runs. Programs, theorems and compiled output are to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views take their place: meaning, effects, usage, representation and evidence. A faster way to run a program is to be allowed only with evidence that it gives the same answers. A compiled program must agree with the evaluator; it may stop earlier only for a resource that it declares, such as memory.
++Loom is being finished in this form: the runnable language, written rules, proofs, examples and design are kept for others to inspect and reuse. The research trials found no mathematical task requiring Loom; questions about the work are welcome.
+ 
+-The longer-term aim is called **SkeinLab**: to use the same machinery to describe hard problems in other mathematical structures, such as a geometry, and to look for the connections that such a description reveals.
++The design is much larger than what runs. It describes a proposed store for programs, theorems and compiled output, with evidence-bearing claims; five views of meaning, effects, usage, representation and evidence in place of types; and checked licenses for optimizations. Agreement with the evaluator, allowing declared resource stops, is a design requirement, not a proved property of the compiler.
++
++The design also explored **SkeinLab**: describing hard problems in other mathematical structures and looking for connections.
+ 
+ - [Ideas worth taking](docs/about/IDEAS.md): ten ideas of the design in plain language, with a glossary.
+ - [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour.
+--- a/docs/start/COMPILE.md
++++ b/docs/start/COMPILE.md
+@@ -25,4 +25,4 @@
+ 
+ For a program of [the shelf](../../examples/README.md), let `python3 examples/run.py NAME --prepare --records ../starts` write the start documents.
+ 
+-Compiling takes one to two seconds. It pays for long runs: a record of 6.5 GB took the evaluator about 150 seconds and the compiled program about 35.
++In the reported trials compiling took one to two seconds. One long-run comparison: a record of 6.5 GB took the evaluator about 150 seconds and the compiled program about 35.
+--- a/docs/start/EDITION-4.md
++++ b/docs/start/EDITION-4.md
+@@ -2,7 +2,7 @@
+ 
+ *Why seven more operations, and what do they change?*
+ 
+-In Loom every step has a price given by an exact rule: longer numbers cost more. Every run writes a **record**, a file with about one line for each step and what was paid. *Work* pays for effort, *construction* for new values. An *edition* is one set of operations and prices. Edition 3 can add, subtract and compare whole numbers, and its rules can take a labelled value apart for nothing. Edition 4 also has the product, the division with remainder, two shifts, and `and`, `or`, `xor` on binary digits. The old operations keep their prices, so every program for edition 3 runs on edition 4 for the same price.
++In Loom every step has a price given by an exact rule: longer numbers cost more. Every run writes a **record**, a file with about one line for each step and what was paid. *Work* pays for effort, *construction* for new values. An *edition* is one set of operations and prices. Edition 3 can add, subtract and compare whole numbers, and its rules can take a labelled value apart for nothing. Edition 4 also has the product, the division with remainder, two shifts, and `and`, `or`, `xor` on binary digits. The old operations keep their prices, so the shared operations retain their specified prices.
+ 
+ Any new program looks good beside a slow old one. So each sentence here stands against the best program for edition 3 that we could write.
+ 
+@@ -10,7 +10,7 @@
+ 2. **A power modulo a number of 24 binary digits leaves a record 67 times shorter than our best program for edition 3, for about the same work.**
+ 3. **To show that a sorting network sorts every input, edition 4 writes a shorter record than our best program for edition 3: 3 times shorter at 8 wires, 11 times at 12.** It pays more work for that.
+ 
+-The files of parts 1 and 2 also run [in the browser](RUN.md#in-the-browser-on-any-system), which shows the same results and prices but writes no record. To type the commands here you need Linux and the evaluator, the program that runs Loom: [page 1](RUN.md#the-reference-evaluator-on-linux) builds it in the folder `loom-linux` beside `LoomLang`. Type everything in `LoomLang`. Each check takes less than a minute.
++The files of parts 1 and 2 also run [in the browser](RUN.md#in-the-browser-on-any-system), which shows the same results and prices but writes no record. To type the commands here you need Linux and the evaluator, the program that runs Loom: [page 1](RUN.md#the-reference-evaluator-on-linux) builds it in the folder `loom-linux` beside `LoomLang`. Type everything in `LoomLang`. In the reported trials each check took less than a minute.
+ 
+ ## 1. A product
+ 
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -93,7 +93,7 @@
+ 
+ ## After a change of names
+ 
+-You give sites, parameters or definitions other names, put the definitions in another order, or add new ones. The proof needn't be done again. [again.json](prove/again.json) is `square` under other names, behind a new definition `next`:
++You give sites, parameters or definitions other names, put the definitions in another order, or add new ones. The proof can be carried across a checked correspondence, as below. [again.json](prove/again.json) is `square` under other names, behind a new definition `next`:
+ 
+ ```sh
+ python3 prepare.py again Again
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -50,7 +50,7 @@
+ Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
+ ```
+ 
+-Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
++Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. Neither frozen edition limits it, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
+ 
+ Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
+ 
+@@ -77,6 +77,6 @@
+ - which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md) to record the observed file fingerprints;
+ - that the run took place at all: somebody could write a record by hand.
+ 
+-If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
++If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. Matching bytes establish agreement with that replay, not the origin of the record or the correctness of the evaluator. The guide to checking E3 records describes further checks; the sum checker here is not a full independent record checker.
+ 
+ If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
+--- a/docs/start/RUN-SHEET.md
++++ b/docs/start/RUN-SHEET.md
+@@ -18,7 +18,7 @@
+ 
+ Two more lines give the fingerprints of the `program` and of the `sheet`. Name a folder that isn't there yet, in a place where nobody else writes. The folder above it must be there already. Yours is made after the run. For the record of the observer `linked-exact`, which says more, write that word at the end of the command (not when you check: the sheet knows it). On Windows, write `py -3` for `python3`, and name your `evaluator.exe`.
+ 
+-If you send somebody the folder, send the fingerprint of the sheet by another way. If they check the folder and see the same one, none of its four files was changed since.
++If you send somebody the folder, send the fingerprint of the sheet by another way. If they check the folder and see the same one, the four files agree with the fingerprints in that sheet.
+ 
+ ## Check one
+ 
+@@ -44,4 +44,4 @@
+ 
+ **What a check without a `No:` doesn't mean.** That the result or any line is right. Without a second run, a line that pays nothing can be missing or stand twice, any number of the last paid steps can be missing, the lines can come from another start with the same names, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts. A program can jump to the end of the input file without reading it; this tool cannot tell. A program that lies, or a file exchanged during the run and put back before its end, isn't noticed either: the tool finds mishaps, not deceit.
+ 
+-It works for the start documents of every edition, and for any program that is called like the reference evaluator (`program-stdin`). The evaluator's older test inputs that are called in another way (graphs, admissions, certificates), scripts and compiled Loom programs can't have a sheet yet.
++It works for the start documents of every edition, and for any program that is called like the reference evaluator (`program-stdin`). The evaluator's older test inputs that are called in another way (graphs, admissions, certificates), scripts and compiled Loom programs are not covered by this tool.
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -2,7 +2,7 @@
+ 
+ *How do I get something to run?*
+ 
+-There are two ways. The first takes a minute and needs only a browser. The second builds the reference evaluator, which decides together with the edition's rules what a program means. It needs Linux.
++There are two ways. The first needs only a browser. The second builds the reference evaluator, which decides together with the edition's rules what a program means. It needs Linux.
+ 
+ ## In the browser, on any system
+ 
+@@ -51,7 +51,7 @@
+ python3 reference/ocaml/linux-quickstart.py ../loom-linux suites
+ ```
+ 
+-Expect 13 lines that end in `PASS`. Each gives the name of a set, its number of runs (936 in all), the size and fingerprint (SHA-256) of the records, and the time. Ten of the runs must be refused, and the script checks that they are. It takes a few seconds.
++Expect 13 lines that end in `PASS`. Each gives the name of a set, its number of runs (936 in all), the size and fingerprint (SHA-256) of the records, and the time. Ten of the runs must be refused, and the script checks that they are. In the reported Linux trial it took a few seconds.
+ 
+ Tried on Ubuntu 24.04 only, from an empty system. On Windows and macOS, use the browser. On Windows the script can't start. For macOS it was only read, never run: `brew install git python ocaml` should bring the tools, but macOS may refuse the memory limit that the script sets.
+ 
+@@ -65,7 +65,7 @@
+ 7x + 8y + 9z = 2
+ ```
+ 
+-Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. Each unknown disappears on the left, and the right side is 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. Any other number than 0 on the right would do as well. The three numbers are a *certificate*. You can find such numbers by elimination whenever a system has no solution. To check them takes only a few products and sums, and you needn't trust whoever found them.
++Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. Each unknown disappears on the left, and the right side is 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. Any other number than 0 on the right would do as well. The three numbers are a *certificate*. You can find such numbers by elimination whenever a system has no solution. To check them takes only a few products and sums, independently of whoever found them.
+ 
+ [no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
+ 
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -2,7 +2,7 @@
+ 
+ *How do I write a program of my own?*
+ 
+-Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
++Loom has no separate textual syntax. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
+ 
+ If JSON is new to you: `{ }` holds pairs of a name and a value, in any order, with a colon between the two; `[ ]` holds a list, where the order counts. Commas stand between entries, never after the last. Names and texts are in double quotes, numbers are not. It is easiest to change a file that works.
+ 
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -2,7 +2,7 @@
+ 
+ *What do Loom programs look like, and what is one good for?*
+ 
+-Any computer algebra system answers these small questions at once. The point here is the record: every run leaves a list of its steps and what each cost, and somebody else can check that list, today [in part](../docs/start/RECORD.md#what-you-can-check).
++These mathematical tasks are not presented as requiring Loom. The point here is the record: a completed reference run leaves a list of its steps and what each cost, and somebody else can check that list, today [in part](../docs/start/RECORD.md#what-you-can-check).
+ 
+ You need the evaluator from [page 1](../docs/start/RUN.md#the-reference-evaluator-on-linux). In the folder `LoomLang`, name a program:
+ 
+@@ -15,7 +15,7 @@
+ 01-add-and-budget input-2.json | Stopped: work ran out | 3 work and 0 construction | MATCH
+ ```
+ 
+-Every program has two inputs or more. A run pays *work* for effort and *construction* for each new value, out of an allowance that the input sets. `MATCH` means that how the run ended, and what it paid, are those in the folder's `answers.json`. `all` in place of the name runs the whole shelf.
++Every program has two inputs or more. A run pays *work* for rule-defined operations and *construction* for newly formed logical cells, out of an allowance that the input sets. `MATCH` means that how the run ended, and what it paid, are those in the folder's `answers.json`. `all` in place of the name runs the whole shelf.
+ 
+ **Begin with three:** [01](01-add-and-budget/README.md), an addition, and the same one with too little to pay for it. [19](19-primes-below/README.md), how many primes are below N. [08](08-prime-proof-tree/README.md), a certificate that a number is prime. Then by your question:
+ 
+@@ -40,7 +40,7 @@
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
+-Programs 16 to 20, and all with a higher number, say on their pages what each answer means. Some of them check a certificate too, the others answer the question themselves. What a yes means there is proved as well, for the program and the written rules, not for the evaluator.
++Programs 16 to 20, and all with a higher number, say on their pages what each answer means. Some of them check a certificate too, the others answer the question themselves. See each page for the proved statement and its scope: these proofs concern the program and the written rules, not the evaluator.
+ 
+ Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
+ 
+@@ -70,6 +70,6 @@
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 and those with a number above 22 are shorter forms that other AI sessions made of programs of that model. Other AI sessions wrote the second programs for comparison and read all of them. You needn't take our word for them: `run.py` repeats the runs of this page, and that a yes is right is proved for each program that checks a certificate, except 11 (above). No person has read the programs.
++An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 and those with a number above 22 are shorter forms that other AI sessions made of programs of that model. Other AI sessions wrote the second programs for comparison and read all of them. To examine the evidence: `run.py` repeats the runs of this page, and that a yes is right is proved for each program that checks a certificate, except 11 (above). No person has read the programs.
+ 
+ Next: [what edition 4 is good for](../docs/start/EDITION-4.md), or [a page for a language model](../docs/start/MODEL.md).
