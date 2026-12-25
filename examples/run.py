@@ -272,6 +272,82 @@ def adapt(kind, data):
     raise ValueError('unknown example kind')
 
 
+# The proved caps: how much work and construction a question can cost at most, and what is always enough for an answer.
+# run_test.py compares them with the numbers that Lean's kernel works out, and with the paid prices of the shelf.
+
+def bits(n):return n.bit_length() or 1
+
+def total(*rows):return sum(n*w for n,w,_ in rows),sum(n*c for n,_,c in rows)
+
+
+def cap_walk(v):
+    n,_,_,edges,(_,S,T,P,path)=v
+    if n<1 or any(len(x)!=n for x in (S,T,P)):return None
+    M=max(n,*S,*T,*path,*(a for p in P for a in p),*(a for e in edges for a in e[2]),0)
+    B=bits(max(6,len(edges),(len(path)+3)*M));q=bits(4*B+4);k=9*len(edges)+3*n+2*len(path)+10
+    return k*(25*B+18*q+55),k*(2*B+6)
+
+
+def cap_code(v):
+    n,G,d,_,witness,lower=v;m=len(G);rows=lambda x,count,size:type(x) is tuple and len(x)==count and all(type(r) is tuple and len(r)==size and all(b in (0,1) for b in r) for r in x)
+    if m>64 or type(witness) is not tuple or len(witness)!=2 or not (rows(witness[:1],1,m) and rows(witness[1:],1,n) and rows(lower,2**m,n)):return None
+    B=bits(max(6,n,m,2**m,d));q=bits(4*B+4);k=(n+2)*(2**m+2*m+4)
+    return k*(25*B+20*q+62),k*(2*B+7)
+
+
+def cap_pell(v):
+    d,x,y,mode,a0,rows=v
+    if any(len(r)!=3 for r in rows):return None
+    q=lambda w:bits(4*w+4)
+    B=bits(max(4,d,a0,len(rows),*(a for r in rows for a in r)));X=max(2*B+2,bits(max(x,y,mode)));s=B+1
+    parts=[(1,1,0),(1,2*s*X+10*s+105*X+100*q(X)+195,2*s+6*X+42)];M=1
+    for a in [a0,*(r[2] for r in rows[:-1])][:len(rows)]:
+        M*=a+1;w=max(2*B+2,bits(M));parts.append((1,7*B*w+35*B+167*w+172*q(w)+227,7*B+18*w+50))
+    Z=bits(M);w=max(X,2*Z+2)
+    return total(*parts,(1,4*Z*w+20*Z+64*w+72*q(w)+79,4*Z+7*w+19))
+
+
+def cap_refutation(v):
+    m,rows=v;s=len(rows)-m;r=sum(len(c)-2 for c in rows[m:])
+    B=max(2,bits(len(rows)),*(bits(a) for c in rows for a in c),*(bits(len(c)) for c in rows));p=bits(4*B+4)
+    return total((m+1,25*B+20*p+38,3*B+6),(r+s+1,54*B+48*p+68,8*B+8),(s+1,17*B+12*p+40,2*B+4),(1,9*B+4*p+29,B+2))
+
+
+def cap_squares(v):
+    h,s,P,squares=v;t=2*h-1;Q=[u for r in squares for u in r[2]];size=lambda p:sum(a+b for a,b,_ in p);q=lambda w:bits(4*w+4)
+    n=max((len(u[2]) for u in (*P,*Q)),default=0);E=s*(t**n-1);S=E//2;k=len(squares)
+    K=max(size(P)+sum((a+b)*size(p)**2 for a,b,p in squares),*(size(p)**2 for _,_,p in squares),*(a+b for a,b,_ in squares),0)
+    N=bits(max(4,2*h,s,E,t**n-1,n,K,len(P),k,*(len(p) for _,_,p in squares)));a,e=N+S,N+E
+    def term(R):w,U=N+R,2**bits(R)-1;return N*N+44*N+32*q(N)+77+2*(3*N+2*bits(R)+2*U+4*bits(2*(N+U+2)))+10*w+8*q(w),6*N+4*w+6
+    return total((sum(len(u[2]) for u in (*P,*Q)),N*N+29*N+24*q(N)+31,3*N+4),(len(P),*term(E)),(len(Q),*term(S)),
+                 (k,2*N*N+66*N+40*q(N)+112+3*a*a+33*a+24*q(a)+2*N*e+30*e+32*q(e),6*N+9*e+12),(1,7*e+4*q(e)+47*N+32*q(N)+104,6*N+16))
+
+
+CAPS={'09-shortest-walk':(cap_walk,'LoomE3.WalkAllowance.enough','E3-shelf','S, T and P need one entry for each point'),
+      '10-pell-least-solution/edition-4':(cap_pell,'LoomE4.PellCap.capped','E4-shelf','each row of the period needs three numbers'),
+      '13-code-distance':(cap_code,'LoomE3.CodeAllowance.enough','E3-shelf','every row needs its full length and only 0 and 1, and lower one row for each word'),
+      '23-refutation':(cap_refutation,'LoomE4.RefuteCap.capped','E4-shelf',''),
+      '25-never-negative':(cap_squares,'LoomE4.SquaresCap.capped','E4-shelf','')}
+# Something is proved about how much is enough for these too, but not worked out here.
+ELSEWHERE={'16-proth-prime':'E4-shelf','17-binary-equations':'E4-shelf','21-colours':'E4-shelf','14-changing-table':'E3-shelf',
+           **{n:'E3-shelf' for n in ('01-add-and-budget','02-larger-number','03-recursive-sum','04-tuple-sum','05-first-rule','06-check-a-double','07-exact-difference')}}
+
+
+def cap(name,value):return CAPS[name][0](value) if name in CAPS else None
+
+
+def cap_line(name,kind,x,shown):
+    said=name+' '+shown+' | '
+    if name not in CAPS:
+        return said+'no cap is worked out here'+('; what is proved about its price: reference/lean/'+ELSEWHERE[name]+'/README.md' if name in ELSEWHERE else ': none is proved for this program')
+    _,theorem,folder,form=CAPS[name];c=cap(name,adapt(kind,x['data'])[0])
+    if c is None:return said+'no cap is proved for this question: '+form
+    W,C=x['grant']['W'],x['grant']['C'];enough=W>=c[0] and C>=c[1]
+    if max(c)>MAX_GRANT:tail='more than run.py allows'
+    else:tail='the file allows '+('that much' if enough else 'less, {} and {}'.format(W,C))
+    return said+'at most {} work and {} construction, and that much is always enough for an answer | {} | proved: {} in reference/lean/{}'.format(*c,tail,theorem,folder)
+
+
 def make_start(t, kind, x, profile='a3b-pair'):
     obj(x, 'data grant'); g=obj(x['grant'],'W C')
     require(all(nat(v)<=MAX_GRANT for v in g.values()),'grant exceeds shelf limit')
@@ -481,6 +557,7 @@ def main():
     p.add_argument('example',help='all or a shelf directory name')
     p.add_argument('--evaluator',type=Path,default=ROOT.parent.parent/'loom-linux'/'evaluator',help='default: ../loom-linux/evaluator, beside the clone')
     p.add_argument('--prepare',action='store_true',help='run nothing; with --records, only write the start documents')
+    p.add_argument('--cap',action='store_true',help='run nothing; print how much the question can cost at most and which theorem says so, if one does')
     p.add_argument('--sha256',help='refuse an evaluator with any other SHA-256')
     p.add_argument('--lock',type=Path,default=Path(tempfile.gettempdir())/'loom-examples.lock')
     p.add_argument('--input',type=Path,help='one edited input; no frozen comparison')
@@ -493,6 +570,14 @@ def main():
         chosen=[r for r in rows if a.example=='all' or r['name']==a.example]
         require(chosen,'unknown example')
         require(not a.input or len(chosen)==1,'practice requires one example')
+        if a.cap:
+            for row in chosen:
+                folder=ROOT/row['name'];t,_=read(folder/'program.json',row['program_sha256']);ans,_=read(folder/'answers.json',row['answers_sha256'])
+                for answer in ([None] if a.input else ans):
+                    inp=a.input if a.input else folder/answer['input'];x,_=read(inp,None if a.input else answer['sha256'])
+                    make_start(t,row['kind'],x,row.get('profile','a3b-pair'))       # what run.py refuses to run gets no cap either
+                    print(cap_line(row['name'],row['kind'],x,inp.name),flush=True)
+            return 0
         if a.prepare:
             require(not a.records or not a.records.exists(),'the folder '+str(a.records)+' is there already: name a new one')
             if a.records:a.records.mkdir()
