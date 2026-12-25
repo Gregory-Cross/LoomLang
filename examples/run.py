@@ -13,12 +13,12 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = '4bc99cd9fb4eac5ea995352e4bbc1feb59c3cc382821943e0d9bc1141b5ab785'
+CAT_SHA = 'a88f903448d8163c76aa796efdbd6d2816ea476e6c4be548155c360b5e0f3a2a'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
 TIME = 30
-MAX_GRANT = 10_000_000
+MAX_GRANT = 1_000_000_000
 
 
 def require(ok, why):
@@ -194,6 +194,16 @@ def adapt(kind, data):
         n,d=nat(q['n']),nat(q['d']); G=mat(q['G'])
         require(q['claim']=='plain' and d>0 and all(len(r)==n and all(b in (0,1) for b in r) for r in G), 'plain binary code required')
         return (n,G,d,0,nest(e['witness']),nest(e['lower'])), 'code.0(⟨⟩)'
+    if kind == 'bits':
+        # '110=1' is x + y = 1 for three unknowns: digit i, from the left, becomes digit i of a number, from its low end.
+        obj(q, 'unknowns equations claim'); obj(e, 'digits')
+        n, rows, digits = nat(q['unknowns']), q['equations'], e['digits']
+        require(type(rows) is list and all(type(r) is str and re.fullmatch('[01]{%d}=[01]' % n, r) for r in rows), 'an equation has one digit for each unknown, = and a digit')
+        require(q['claim'] in ('solution', 'no solution'), 'claim: solution or no solution')
+        j = int(q['claim'] == 'no solution')
+        require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
+        number = lambda s: int('0'+s[::-1], 2)
+        return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
     raise ValueError('unknown example kind')
 
 
@@ -362,12 +372,12 @@ def run_one(row,arg,records,answer=None,custom=None):
     x,xx=read(custom if custom else folder/answer['input'],None if custom else answer['sha256'])
     doc,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
     out,err,rc,caps,seconds=acquire(arg.evaluator,arg.sha256,arg.lock,doc,b)
-    summary={'example':name,'input':custom.name if custom else answer['input'],
+    summary={'example':name,'input':custom.name if custom else Path(answer['input']).name,
              'input_sha256':xx,'start_sha256':sha(b),'image_sha256':arg.sha256,
              'exit':rc,'caps':caps,'stdout_sha256':sha(out),'stdout_bytes':len(out),
              'stderr_sha256':sha(err),'stderr_bytes':len(err),'child_seconds':round(seconds,6)}
     if records:
-        label=name+'-'+('practice' if custom else answer['input'].split('.')[0])
+        label=name.replace('/','-')+'-'+('practice' if custom else Path(answer['input']).stem)
         for suffix,blob in (('.start.json',b),('.stdout.jsonl',out),('.stderr',err)):
             with (records/(label+suffix)).open('xb') as f:f.write(blob)
     if rc or caps or err:
@@ -428,7 +438,7 @@ def main():
                     inp=a.input if a.input else folder/answer['input']
                     x,_=read(inp,None if a.input else answer['sha256'])
                     _,b,claim=make_start(t,row['kind'],x,row.get('profile','a3b-pair'))
-                    if a.records:(a.records/(row['name']+'-'+inp.stem+'.start.json')).write_bytes(b)
+                    if a.records:(a.records/(row['name'].replace('/','-')+'-'+inp.stem+'.start.json')).write_bytes(b)
                     if a.json:print(json.dumps({'example':row['name'],'input':inp.name,'status':'PREPARED_NOT_RUN','start_sha256':sha(b),'expected_not_observed':None if a.input else answer['ending'],'paid_not_observed':None if a.input else answer['paid'],'claim':claim},ensure_ascii=True),flush=True)
                     else:print(row['name'],inp.name,'| not run')
             return 0

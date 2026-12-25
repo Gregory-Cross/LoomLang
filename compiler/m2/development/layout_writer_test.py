@@ -33,7 +33,7 @@ DEPTHS = 64, 130
 # What there must be at least, for each number of open calls. More is no fault.
 LEAST = {
     "texts of edition 3's set": 233, "texts of edition 4's set": 703, "texts of the hand-over starts": 101,
-    "texts of the shelf": 25, "texts of the kept programs": 5,
+    "texts of the shelf": 35, "texts of the kept programs": 5,
     "programs that only report, not asked": 54, "documents without a text, not asked": 270,
     "with a jump": 40, "with a call that is handed over": 100, "with a group of three": 1,
     "with the entry printed twice": 4, "where only definition_0 hands over": 1,

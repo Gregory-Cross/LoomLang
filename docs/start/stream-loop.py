@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run a start whose record is too long to keep: count the record and print the ending. Linux only.
-usage: python3 docs/start/stream-loop.py BUILD START.json   (BUILD: the folder made by linux-quickstart.py)"""
+usage: python3 docs/start/stream-loop.py BUILD START.json [SECONDS]   (BUILD: the folder made by linux-quickstart.py; it ends a run after 120 s, or SECONDS)"""
 import json, pathlib, resource, subprocess, sys, tempfile, threading
 SECONDS, MEMORY = 120, 4 << 30
 if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)   # numbers of any size
+if len(sys.argv) == 4 and sys.argv[3].isdecimal() and 0 < int(sys.argv[3]) < 10**6: SECONDS = int(sys.argv.pop())
 if len(sys.argv) != 3: raise SystemExit(__doc__)
 data = pathlib.Path(sys.argv[2]).read_bytes()
 try: doc = json.loads(data); key = doc["batch"] + "/" + doc["start"]
