@@ -299,6 +299,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
 }
 #ifndef LOOM_A4 /* E4 shows the digits as ranges */
 void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
+    A1_NO_LINE();
     event *e=data; line *l=&e->reads;
 #ifdef LOOM_A2
     l->limit=A1_RECORD_BYTES; /* the event's record holds this text whole, so a longer one ends the run at that record anyway */
@@ -677,6 +678,7 @@ static const char *axis(run *r,outcome state) {
 #define MARK(at) ((void)0)
 #endif
 void a1_record(run *r,activation *f,event *e,line *l) {
+    A1_NO_LINE();
     const m1_offer *o=r->o;
     const node *p=r->im->nodes+e->i;
     bool ok=e->state==PAID || e->state==AFTER;
@@ -906,6 +908,7 @@ static void root_report(line *l,run *r) {
 }
 #endif
 bool a1_report(run *r,const char *cause) {
+    A1_NO_LINE(true);
     line out={0},*l=&out;
     const m1_offer *o=r->o;
 #ifdef LOOM_A2
@@ -1062,6 +1065,15 @@ bool a1_project(run *r) {
     P(",\"private_projection_accesses\":[");
 #ifdef LOOM_A2
     if (b) walk_value(l,&text,r,b);
+#ifdef LOOM_NOTE
+    /* The same walk with the same limits, but only the answer is kept, in the spelling of the record. */
+    if (b && b->kind!=A1_NATURAL) { P("\""); append(&r->answer,"\"",1); }
+    append(&r->answer,text.data,text.length);
+    if (b && b->kind!=A1_NATURAL) append(&r->answer,"\"",1);
+    if (l->failed || r->answer.failed) r->resource=l->over?l->at_limit:"answer storage";
+    free(text.data); free(l->data);
+    return !r->resource;
+#endif
 #else
     if (b) access_value(l,r,b);
 #endif

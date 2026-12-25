@@ -71,6 +71,7 @@ static void tried(line *l,run *r,const activation *f,const node *s,size_t k) {
 /* The line of call i, whose arguments `caller` paid. `s` is the node of the rules and k the one that was found, in the activation f. Without
    `s` the call was refused: the arguments are still the caller's, and there is no activation. */
 static bool search_line(run *r,const activation *caller,const activation *f,size_t i,const node *s,size_t k,unsigned kind) {
+    A1_NO_LINE(true);
     const m1_offer *o=r->o;
     const node *p=r->im->nodes+i;
     line out={0},*l=&out;

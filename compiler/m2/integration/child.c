@@ -575,6 +575,9 @@ static bool offer(wire *w)
 static int finish(m1_status status, const char *why, const m1_offer *decoded)
 {
     live_send(status, decoded);
+#ifdef LOOM_NOTE
+    if (status == M1_DONE || status == M1_REPORT) return 5; /* a whole run without its record (a1_note.h) */
+#endif
     if (status == M1_DONE || status == M1_REPORT) return 0;
     fprintf(stderr, "m1 child: %s\n", why ? why : "unexpected program status");
     if (status == M1_INCOMPLETE) return 3;

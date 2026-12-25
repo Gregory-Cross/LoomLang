@@ -13,6 +13,12 @@
 #define A1_GUARD(site,...)
 #endif
 
+/* A program made with LOOM_NOTE writes no record (a1_note.h). The functions that would make a line return here at once. */
+#ifdef LOOM_NOTE
+#define A1_NO_LINE(...) return __VA_ARGS__
+#else
+#define A1_NO_LINE(...) ((void)0)
+#endif
 #ifdef LOOM_A2
 /* The label of a pool entry, or the number of a formed content (in E3: of the formation). A constant of the edition has the address of its word in `pool`
    and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
@@ -292,6 +298,10 @@ typedef struct {
     bool transport_stop,planted_guard;
     bool controlled; /* the stop was scheduled, or up to edition 3 predicted at the depth limit */
     const char *resource,*cause;
+#ifdef LOOM_NOTE
+    line answer; /* its text, until the run has closed without a fault */
+    struct { size_t site,missing; uint64_t visit; bool before,certified,ordered; } end;
+#endif
     uint64_t accepted;
 #ifdef A1_OBSERVE
     size_t current,observation;

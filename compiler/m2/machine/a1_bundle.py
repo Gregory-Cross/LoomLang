@@ -5,12 +5,16 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4"} # no image without this flag includes it, and the reader of the build refuses an unused file
+HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","a1_note.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+NOTE="-DLOOM_NOTE" # a program that keeps no record and says at its end what it claims (runtime/a1_note.h). Only the argument `note` gives this flag
+LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4","a1_note.h":NOTE} # no image without this flag includes it, and the reader of the build refuses an unused file
 # Text that goes behind a unit's own under a flag. So an image has the same seven units in every edition.
 BEHIND={"m1_admission":("a4_nat.c","-DLOOM_A4")}
-def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH):
+def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH,note=False):
     generated,meta=emit(raw,mode,plant,keep,depth)
+    if note:
+        require(meta["profile"] in E3_PROFILES and mode=="production" and not plant,"a program without a record: editions 3 and 4, production")
+        meta["flags"].append(NOTE)
     directory=ROOT/"runtime"
     prefix=b"#define LOOM_A1 1\n"
     for flag in meta["flags"][2:]:
@@ -212,7 +216,7 @@ def stack_walk(frames,called,depth=DEPTH):
 def stack_bound(frames,called,depth=DEPTH):
     return stack_walk(frames,called,depth)[0]
 
-def finish(raw,mode,plant,frames,fill_frame,keep=None):
+def finish(raw,mode,plant,frames,fill_frame,keep=None,note=False):
     called=generated(raw)
     require(type(frames) is dict and type(fill_frame) is int,"frame measurements")
     for f in sorted(called.keys()|frames.keys()):
@@ -224,7 +228,7 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
     fill=max(frames.values()) if mode=="development" else 0
     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
     depth=deepest(frames,called) if decode(raw)["context"]["descriptors"]["profile"] in E3_PROFILES else DEPTH
-    units,meta=bundle(raw,mode,plant,fill,keep,depth)
+    units,meta=bundle(raw,mode,plant,fill,keep,depth,note)
     bound,walk=stack_walk(frames,called,depth)
     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
                 stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))

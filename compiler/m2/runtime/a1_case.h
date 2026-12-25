@@ -6,6 +6,7 @@
 /* The record of a let, between the return of its first part and the move of the value into the binder. It is no event: it has no visit and no
    price. The whole line is ready before it is sent, and it is published then. Nothing here changes an owner. */
 bool a1_extension(run *r,const activation *f,const node *s,const ticket *t) {
+    A1_NO_LINE(true);
     const m1_offer *o=r->o;
     line out={0},*l=&out;
     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";

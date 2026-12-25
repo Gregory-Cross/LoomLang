@@ -14,6 +14,7 @@ static void place(line *l,const node *p) { P("{"); loc(l,p); P("}"); }
    and its member `stop` is written here again, byte for byte. */
 static bool subject_line(run *r,const activation *f,const open_subject *q,const char *transition,const ticket *t,size_t k,const ticket *next,
                          const line *stop,unsigned kind) {
+    A1_NO_LINE(true);
     const m1_offer *o=r->o;
     const node *s=r->im->nodes+q->site;
     const m1_choice *c=r->im->choices+s->choice;

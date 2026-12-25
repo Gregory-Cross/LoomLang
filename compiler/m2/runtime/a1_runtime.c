@@ -1609,6 +1609,9 @@ static bool attempt(run *r,activation *f,event *e,key **reservation) {
     return arith(r,f,e,reservation);
 }
 #endif
+#ifdef LOOM_NOTE
+#include "a1_note.h"
+#endif
 static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
 #ifdef LOOM_A3
@@ -1798,6 +1801,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
 #endif
     }
     r->stop=e.state; r->cause=e.cause;
+#ifdef LOOM_NOTE
+    a1_ended(r,&e);
+#endif
     if (!r->pending.data) ++r->published;
     line *send=r->pending.data?&r->pending:e.state==HOST?&r->fallback:&record;
 #ifdef LOOM_A3
@@ -2148,6 +2154,9 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     if (grounds) status=a1_report(&r,cause)?M1_REPORT:M1_INCOMPLETE;
     else status=a1_root(&r);
 done:
+#ifdef LOOM_NOTE
+    r.published=0; /* no line was made */
+#endif
     live_transport(r.published,r.transport_stop);
     close_run(&r); /* before the status: close can meet the first fault */
     if (r.fault) status=M1_INVALID;
@@ -2169,6 +2178,10 @@ done:
     if (r.first_limit.kind) {
         fprintf(stderr,"loom limit: %s at %s visit %llu\n",a4_limit_name(r.first_limit.kind),r.first_limit.site,(unsigned long long)r.first_limit.visit);
     }
+#endif
+#ifdef LOOM_NOTE
+    if (status==M1_DONE && r.stop==HOST && !r.end.ordered) { status=M1_INCOMPLETE; r.fault=r.cause; } /* a limit of this program, in any edition */
+    if (!a1_note(&r,status,cause) && (status==M1_DONE || status==M1_REPORT)) { status=M1_INCOMPLETE; r.fault="note transport"; }
 #endif
     *why=r.fault;
     return status;
