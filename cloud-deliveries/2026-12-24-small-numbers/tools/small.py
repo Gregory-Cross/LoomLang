@@ -58,6 +58,9 @@ class Unit:
             if W is None: W = u.new("w"); u.w("N %s=%s;" % (W, w))
             u.w('if (rare(%s>W%s)) stop(%s,%s,"%s.%s",cnt[%d]); W-=%s;%s ++steps;' % (W, "" if c == "0" else " || %s>C" % c, W, c, f.d, site, f.k, W, "" if c == "0" else " C-=%s;" % c))
         else: u.w("aw+=%s;%s ++as;" % (w, "" if c == "0" else " ac+=%s;" % c))
+    def certified(u, f, k, o, w, x, b):
+        """A left shift whose amount is hopeless for what is left ends without a price (E4-b)."""
+        if o == "shl" and u.pay == "each": u.visit(f); u.w('if (rare(%s>W) && (%s) && %s>=bits(W)+2) certified("%s.%s",cnt[%d]);' % (w, x, b, f.d, k, f.k))
     def settle(u, end=False):
         if u.pay != "each": u.w("if (rare(aw>W || ac>C)) again(); W-=aw; C-=ac; steps+=as; aw=ac=as=0;")
     def fork(u):
@@ -73,7 +76,7 @@ class Unit:
         return heads
     def params(u, d): x = u.defs[d]; return [("P", d, p) for p in x["parameters"]] if "root" in x else [("P", d, j) for j in range(len(x["rules"][0]["patterns"]))]
     def head(u, d): return "static %s%s %s_%s(%s)" % ("__attribute__((noinline)) " if not u.inline_c else "", u.form(("R", d)), u.tag, d, ",".join("%s p%d" % (u.form(p), i) for i, p in enumerate(u.params(d))))
-    inline_c = True; LARGE = 60
+    inline_c = True; LARGE = 60; lend = True                 # lend=0: every read of a variable takes a share of its own and gives it back
     def definition(u, d):
         u.w(u.head(d) + " {"); ps = u.params(d); f = Frame(d, d)
         f.args = [Val("p%d" % i, u.form(p), True, frozenset(u.b.kinds.get(p, ()))) for i, p in enumerate(ps)]
@@ -91,7 +94,7 @@ class Unit:
             if not (d, r["body"]) in u.b.reached: continue
             env, tests, pre = {}, [], []
             for p, a in zip(r["patterns"], args): u.pattern("%s.r%d." % (d, i), p, a, env, tests)
-            u.w("if (%s) {" % (" && ".join(tests) or "1")); g = f.arm(env); u.cut(f); g.seg, g.fresh = f.seg, True; u.fork()
+            u.w("if (%s) {" % (" && ".join(tests) or "1")); u.cut(f); g = f.arm(env); u.fork()
             v = u.site(g, r["body"], to); f.count = g.count
             if to is None: u.assign(res, v, []); u.w("goto %s;" % u.label(f))
             u.w("}")
@@ -226,7 +229,7 @@ class Unit:
         return u.lits.setdefault(label, "K%d" % len(u.lits))
     def plain(u, f, k, e, op, place, kinds):
         d = f.d; t = u.form(place)
-        if op == "local": u.pays(f, k, "1", "0"); v = f.env[e[1]]; return Val(v.c, v.t, False, v.kinds, v.const)
+        if op == "local": u.pays(f, k, "1", "0"); v = f.env[e[1]]; v = Val(v.c, v.t, False, v.kinds, v.const); return v if u.lend else u.own(v)
         if op == "literal":
             u.pays(f, k, "1", "0"); x = u.literal(e[1])
             if isinstance(x, int): return Val("UINT64_C(%d)" % x, "N", False, kinds, x) if u.num == "raw" else Val("UINT64_C(%d)" % (2 * x + 1), "V", False, kinds, x)
@@ -272,7 +275,7 @@ class Unit:
         fast, w_, c_ = u.fast(o, a, b); known = l.t == r.t == "N"
         if known and t == "N" and o != "divmod":                # everything is proved: no test at all
             u.w("N %s=%s,%s=%s; N %s=%s;" % (a, H(l), b, H(r), x, fast.replace("X", l.c).replace("Y", r.c).replace("OK", "1")))
-            w = u.new("w"); sub = lambda s: s.replace("X", l.c).replace("Y", r.c).replace("Z", x); u.w("N %s=%s;" % (w, sub(w_))); u.pays(f, k, w, sub(c_)); return Val(x, "N", False, kinds)
+            w = u.new("w"); sub = lambda s: s.replace("X", l.c).replace("Y", r.c).replace("Z", x); u.w("N %s=%s;" % (w, sub(w_))); u.certified(f, k, o, w, l.c, b); u.pays(f, k, w, sub(c_)); return Val(x, "N", False, kinds)
         u.visit(f); l, r = u.to(l, "V"), u.to(r, "V"); guard = {"add": "1", "sub": "1", "mul": "%s+%s<=63" % (a, b), "shl": "Y<63 && %s+Y<=63 && X" % a, "shr": "1", "divmod": "Y"}.get(o, "1")
         u.w("V %s; N w_%s,c_%s;" % (x, x, x)); X, Y = "(%s>>1)" % l.c, "(%s>>1)" % r.c; s = lambda q: q.replace("X", X).replace("Y", Y).replace("Z", "z")
         if o == "divmod":
@@ -282,7 +285,7 @@ class Unit:
         if u.pay == "each":
             if o == "shl": u.w('if (w_%s==~(N)0) certified("%s.%s",cnt[%d]);' % (x, d, k, f.k))
         else: u.w("if (w_%s>W || c_%s>C) again();" % (x, x))    # so that no sum below can run over a word
-        u.w("}"); u.pays(f, k, "w_" + x, "c_" + x); u.let_go(l); u.let_go(r)
+        u.w("}"); u.certified(f, k, o, "w_" + x, "isnat(%s) && isnat(%s) && (H(%s)>1 || small(%s))" % (l.c, r.c, l.c, l.c), "H(%s)" % r.c); u.pays(f, k, "w_" + x, "c_" + x); u.let_go(l); u.let_go(r)
         res = Val(x, "V", True, kinds)
         if t == "N": n = u.new("n"); u.w("N %s=small(%s); drop(%s);" % (n, x, x)); res = Val(n, "N", False, kinds)
         return res
@@ -308,10 +311,10 @@ def nodes(v, choice, out, at):
         kids = [] if isinstance(x, int) else x[1] if x[0] == "t" else [x[3]]; todo = [y for y in kids if id(y) not in at]
         if todo: stack += todo; continue
         out.append("N %d" % x if isinstance(x, int) else "T %d %s" % (len(kids), " ".join(str(at[id(y)]) for y in kids)) if x[0] == "t" else "C %d %d %d" % (choice[x[1]], x[2], at[id(kids[0])])); at[id(x)] = len(out) - 1; stack.pop()
-def compile_(doc, folder, num="raw", pay="pass", inline="1", cc="gcc", opt="-O2", plant=""):
+def compile_(doc, folder, num="raw", pay="pass", inline="1", lend="1", cc="gcc", opt="-O2", plant=""):
     folder.mkdir(parents=True, exist_ok=True); b = bounds.Bounds(doc); g = doc["grant"]; assert g["W"] < 1 << 50 and g["C"] < 1 << 50, "allowance"
     units = [Unit(b, num, p, inline == "1", t) for p, t in ([("each", "e")] if pay == "each" else [(pay, "f"), ("each", "e")])]; heads = []
-    for u in units: u.inline_c = inline == "1"; heads += u.program()
+    for u in units: u.lend = lend == "1"; u.inline_c = inline == "1"; heads += u.program()
     lits = {}; [lits.update(u.lits) for u in units]
     for u in units[1:]: assert all(units[0].lits.get(k, v) == v for k, v in u.lits.items()) or True
     names = {}; [names.setdefault((v, k), 1) for u in units for k, v in u.lits.items()]

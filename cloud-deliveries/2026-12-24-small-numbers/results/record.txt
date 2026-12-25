@@ -1,0 +1,18 @@
+Trial that writes the whole record by templates (rec.py, rec.h). Observer ordinary, gcc 13.3 -O1. SOURCE, run here.
+Beside the evaluator, byte for byte: 20 input-1 (12,194,723 bytes) SAME, 20 input-2 (6,024,025) SAME, 15 both (155,451; 4,266,547) SAME,
+17 both (1,237,481; 848,710) SAME, 19 input-1 (1,866,252) SAME; 19 input-2 NOT COVERED (numbers of 515 digits). 7 of 7 that are covered.
+Beside today's compiled program with record: 20-42, 6,288,601,572 bytes in 2,617,678 lines, cmp: ALIKE.
+Planted: the highest place of difference 1 instead of 0 for equal numbers: noticed (first at byte 19,548 of 20 input-1).
+Times for 20-42 on one processor, seconds:
+template > null wall least 0.94 median 1.04 | processor least 0.94 median 1.04 | 5 runs 
+template > count wall least 5.87 median 6.79 | processor least 3.44 median 3.75 | 5 runs 6288601572
+copy > null wall least 0.16 median 0.17 | processor least 0.16 median 0.16 | 5 runs 
+copy > count wall least 4.48 median 4.85 | processor least 2.42 median 2.48 | 5 runs 6287662556
+rec2 > null wall least 33.13 median 35.79 | processor least 33.08 median 35.63 | 3 runs 
+once > null wall least 23.43 median 23.48 | processor least 23.33 median 23.43 | 3 runs 
+rec2 > count wall least 92.70 median 92.70 | processor least 70.50 median 70.50 | 1 runs 6288601572
+once > count wall least 75.19 median 75.19 | processor least 57.67 median 57.67 | 1 runs 6288601572
+template > sha256 wall least 13.07 median 13.07 | processor least 5.45 median 5.45 | 1 runs a62ad6be22e6df88497ff25c5076bd5bad70ad4a77cdad3080bc3d9b71444499  -
+template > gzip-1 wall least 42.12 median 42.12 | processor least 5.03 median 5.03 | 1 runs 569241037
+20-a beside today's program with short-run's patch 2: ALIKE
+paid 78964835 7627220 6449984 lines 8373524 bytes 21413353450

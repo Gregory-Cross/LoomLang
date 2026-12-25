@@ -1,10 +1,10 @@
 /* The library of the trial compiler (small.py). A value is one word: an odd word w is the number w>>1, an even one is the address of a block.
    A block has a count of its owners and is given back when the last one lets go. Numbers from 2^63 on are blocks too, worked by GMP.
    BIGS=1: every number is such a block, also 0: the form without any knowledge about size. */
+#include <stdio.h>
 #include <gmp.h>
 #include <setjmp.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/resource.h>
