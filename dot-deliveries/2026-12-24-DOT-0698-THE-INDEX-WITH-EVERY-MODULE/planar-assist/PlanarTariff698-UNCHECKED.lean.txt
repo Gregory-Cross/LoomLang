@@ -1,0 +1,79 @@
+import PlanarFirst694
+import Shelf.Code.Price.Tariff
+namespace LoomE3.ShelfPlanar
+open Bounds
+open LoomE3.CodeAllowance (u qB aB gB cmpQ_bound add_bound get_bound)
+set_option maxRecDepth 40000
+set_option maxHeartbeats 10000000
+def eqCap (B:Nat):Pair:=⟨5,0⟩+qB B
+
+theorem locB {env:List Value}{s:Site}{i:Nat}{v:Value}(h:env[i]?=some v) :
+    BExpr program env (.loc s i) v u := ⟨_,computes_loc h,leR _⟩
+theorem litB {env:List Value}{s:Site}{v:Value} : BExpr program env (.lit s v) v u :=
+    ⟨_,computes_lit,leR _⟩
+
+/-- Actual planar helper def9, using existing exact comparison width quote. -/
+theorem eqBcall {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B):
+    BCall program 9 [.nat x,.nat y] (.case truth (if x=y then 1 else 0) .empty) (eqCap B) := by
+  refine ⟨eqDef,eqBody,[.nat x,.nat y],rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
+  have h : BExpr program [.nat x,.nat y] (.prim ⟨"eq","s001"⟩ .compare (.loc ⟨"eq","s002"⟩ 0) (.loc ⟨"eq","s003"⟩ 1))
+      (orderOf x y) (u+u+qB B) := BExpr.prim (locB rfl) (locB rfl) (cmpQ_bound hx hy)
+  have hcap : (u+u+qB B)+u≤eqCap B := by simp [u,qB,eqCap,Pair.le_def];omega
+  unfold eqBody
+  by_cases hlt:x<y
+  · have hne:x≠y:=by omega
+    rw [if_neg hne]
+    apply BExpr.weaken _ hcap
+    apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
+      (e':=.lit ⟨"eq","s004"⟩ (.case truth 0 .empty))
+    · simp [orderOf,analyse,findArm,order,Value.empty,hlt,truth]
+    · exact litB
+  · by_cases heq:x=y
+    · rw [if_pos heq]
+      apply BExpr.weaken _ hcap
+      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
+        (e':=.lit ⟨"eq","s005"⟩ (.case truth 1 .empty))
+      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
+      · exact litB
+    · rw [if_neg heq]
+      apply BExpr.weaken _ hcap
+      apply BExpr.caseOf h (env':=[.tuple [],.nat x,.nat y])
+        (e':=.lit ⟨"eq","s006"⟩ (.case truth 0 .empty))
+      · simp [orderOf,analyse,findArm,order,Value.empty,hlt,heq,truth]
+      · exact litB
+
+/-- Actual obtained tuple field, arbitrary mathematical values, with valid index
+and explicit index width. -/
+theorem getInsideB {B:Nat}{env:List Value}{s:Site}{e idx:Expr}{vs:List Value}{i:Nat}{v:Value}{p q:Pair}
+    (he:BExpr program env e (.tuple vs) p)(hi:BExpr program env idx (.nat i) q)
+    (hv:vs[i]?=some v)(hB:bits i≤B):
+    BExpr program env (.get s e idx) v (p+q+gB B) := by
+  obtain ⟨hin,_⟩ := List.getElem?_eq_some_iff.mp hv
+  have hg:=BExpr.get (s:=s) he hi (get_bound hB hin)
+  simpa [getEvent,hv] using hg
+
+/-- Width premise from count_step_width694 discharges actual add quote. -/
+theorem countAddB {B l j c:Nat}(hj:j<l)(hc:c≤j)(hB:bits l≤B):
+    (addQuote j 1).price≤aB B ∧ (addQuote c 1).price≤aB B := by
+  have hw := count_step_width694 l j c B hj hc hB true
+  have h1 : bits 1≤B := Nat.le_trans (bits_mono (by omega : 1≤l)) hB
+  exact ⟨add_bound (Nat.le_trans (bits_mono (by omega : j≤l)) hB) h1 hw.2.1,
+    add_bound (Nat.le_trans (bits_mono (by omega : c≤l)) hB) h1 (by simpa using hw.2.2)⟩
+/-- Exact source end body of countE; no additional callback. -/
+theorem countE_endB (A : Value) (E : List (Nat×Nat)) (r c B:Nat)
+    (hB:bits E.length≤B) :
+    BCall program 2 [A,graph E,.nat E.length,.nat r,.nat E.length,.nat c] (.nat c) (u+u+qB B+u) := by
+  refine ⟨countEDef,countEBody,_,rfl,Or.inl ⟨rfl,rfl⟩,?_⟩
+  have h : BExpr program [A,graph E,.nat E.length,.nat r,.nat E.length,.nat c]
+    (.prim ⟨"countE","s001"⟩ .compare (.loc ⟨"countE","s002"⟩ 4) (.loc ⟨"countE","s003"⟩ 2))
+    (orderOf E.length E.length) (u+u+qB B) := BExpr.prim (locB rfl) (locB rfl) (cmpQ_bound hB hB)
+  unfold countEBody
+  apply BExpr.caseOf h (env':=[.tuple [],A,graph E,.nat E.length,.nat r,.nat E.length,.nat c])
+      (e':=.loc ⟨"countE","s028"⟩ 6)
+  · simp [orderOf,analyse,findArm,order,Value.empty]
+  · exact locB rfl
+end LoomE3.ShelfPlanar
+#print axioms LoomE3.ShelfPlanar.countE_endB
+#print axioms LoomE3.ShelfPlanar.eqBcall
+#print axioms LoomE3.ShelfPlanar.getInsideB
+#print axioms LoomE3.ShelfPlanar.countAddB

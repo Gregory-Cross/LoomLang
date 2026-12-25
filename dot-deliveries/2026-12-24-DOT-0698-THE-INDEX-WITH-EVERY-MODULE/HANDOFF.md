@@ -1,0 +1,3 @@
+# Handoff
+
+Main result: actual rewritten E4 code-distance (13) sufficient theorem now checks directly, and actual old-library lift separately checks with same algebraic bound. Read REPORT.md and CODE13.md, then TABLE.md for all source-proof standings. Read PLANAR.md for the remaining 11 paper-only cap. Verify INPUT_BINDINGS.json shards, narrow predecessor mapping and OUTPUT_BINDINGS.json before use. COMMANDS.md is the replay outline. R3 index excludes only 20 after a named compile-time graph input was not present; retain earlier named standing, not fresh evidence. This is source theorem author evidence on Lean4.34 Linux by Dot, not installed evaluator review. No evaluator run.

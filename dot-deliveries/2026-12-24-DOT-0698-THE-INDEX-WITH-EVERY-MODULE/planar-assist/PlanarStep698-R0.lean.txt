@@ -1,0 +1,46 @@
+import PlanarPrefix698
+namespace LoomE3.ShelfPlanar
+open Bounds
+open LoomE3.CodeAllowance (u qB aB gB cmpQ_bound add_bound get_bound)
+set_option maxRecDepth 40000
+set_option maxHeartbeats 10000000
+def countEStepCap (B:Nat):Pair := ⟨15,0⟩+qB B+aB B+prefixCap B
+
+/-- Compose the actual source countE guard, ordered parameters, successor,
+proved increment prefix and recursive callback. The callback price is explicit. -/
+theorem countE_stepB (A G:Value) (m r j c c' B:Nat)(out:Value)(tail:Pair)
+    (hj:j<m)(hm:bits m≤B)
+    (hprefix:BExpr program [.tuple [],A,G,.nat m,.nat r,.nat j,.nat c] prefixExpr (.nat c') (prefixCap B))
+    (hcallback:BCall program 2 [A,G,.nat m,.nat r,.nat (j+1),.nat c'] out tail) :
+    BCall program 2 [A,G,.nat m,.nat r,.nat j,.nat c] out (countEStepCap B+tail) := by
+  let env := [A,G,.nat m,.nat r,.nat j,.nat c]
+  let env' := .tuple []::env
+  have hjB : bits j≤B := Nat.le_trans (bits_mono (by omega : j≤m)) hm
+  have h1 : bits 1≤B := Nat.le_trans (bits_mono (by omega : 1≤m)) hm
+  have hj1 : bits (j+1)≤B := Nat.le_trans (bits_mono (by omega : j+1≤m)) hm
+  have htest : BExpr program env (.prim ⟨"countE","s001"⟩ .compare (.loc ⟨"countE","s002"⟩ 4) (.loc ⟨"countE","s003"⟩ 2)) (orderOf j m) (u+u+qB B) :=
+    BExpr.prim (locB rfl) (locB rfl) (cmpQ_bound hjB hm)
+  have hnext : BExpr program env' (.prim ⟨"countE","s009"⟩ .add (.loc ⟨"countE","s010"⟩ 5) (.lit ⟨"countE","s011"⟩ (.nat 1))) (.nat (j+1)) (u+u+aB B) :=
+    BExpr.prim (locB rfl) litB (add_bound hjB h1 hj1)
+  let argCap := u+(u+(u+(u+((u+u+aB B)+(prefixCap B+⟨0,0⟩)))))
+  have hargs : BArgs program env' [
+      .loc ⟨"countE","s005"⟩ 1, .loc ⟨"countE","s006"⟩ 2,
+      .loc ⟨"countE","s007"⟩ 3, .loc ⟨"countE","s008"⟩ 4,
+      .prim ⟨"countE","s009"⟩ .add (.loc ⟨"countE","s010"⟩ 5) (.lit ⟨"countE","s011"⟩ (.nat 1)),
+      prefixExpr] [A,G,.nat m,.nat r,.nat (j+1),.nat c'] argCap :=
+    BArgs.cons (locB rfl) (BArgs.cons (locB rfl) (BArgs.cons (locB rfl) (BArgs.cons (locB rfl) (BArgs.cons hnext (BArgs.cons hprefix (BArgs.nil _ _))))))
+  let cb : Expr := .call ⟨"countE","s004"⟩ 2 [
+      .loc ⟨"countE","s005"⟩ 1, .loc ⟨"countE","s006"⟩ 2,
+      .loc ⟨"countE","s007"⟩ 3, .loc ⟨"countE","s008"⟩ 4,
+      .prim ⟨"countE","s009"⟩ .add (.loc ⟨"countE","s010"⟩ 5) (.lit ⟨"countE","s011"⟩ (.nat 1)),
+      prefixExpr]
+  have hb : BExpr program env' cb out (argCap+u+tail) := BExpr.call hargs (leR _) hcallback
+  have hwhole : BExpr program env countEBody out (u+u+qB B+(argCap+u+tail)) := by
+    unfold countEBody
+    apply BExpr.caseOf htest (env':=env') (e':=cb)
+    · simp [env,env',cb,prefixExpr,orderOf,analyse,findArm,order,Value.empty,hj,show j≠m by omega,truth]
+    · exact hb
+  refine ⟨countEDef,countEBody,env,rfl,Or.inl ⟨rfl,rfl⟩,hwhole.weaken ?_⟩
+  simp [argCap,countEStepCap,u,qB,aB,Pair.le_def];omega
+end LoomE3.ShelfPlanar
+#print axioms LoomE3.ShelfPlanar.countE_stepB

@@ -1,0 +1,45 @@
+import PlanarStep698
+namespace LoomE3.ShelfPlanar
+open Bounds
+open LoomE3.CodeAllowance (u qB aB gB sumB sumB_succ)
+set_option maxRecDepth 40000
+set_option maxHeartbeats 10000000
+def countEGrant (B r:Nat):Pair:=sumB r (countEStepCap B)+(u+u+qB B+u)
+
+/-- All reached countE source iterations, after actual typed index lookup
+and width premises are supplied. No mathematical planar validity premise.
+The remaining length, not the numerical root value, bounds the recursion. -/
+theorem countE_loopB (R:List (List Nat))(E:List (Nat×Nat))(r j c B:Nat)
+    (hj:j≤E.length)(hc:c≤j)(hM:bits E.length≤B)(hR:bits r≤B)(h1:1≤B)
+    (hCampos : ∀ i (hi:i<E.length), ∃ hu:E[i].1<R.length,
+      ∃ hn:0<(R[E[i].1]'hu).length, bits E[i].1≤B ∧ bits ((R[E[i].1]'hu)[0]'hn)≤B) :
+    ∃ z, z≤c+(E.length-j) ∧ BCall program 2
+        [rows R,graph E,.nat E.length,.nat r,.nat j,.nat c] (.nat z) (countEGrant B (E.length-j)) := by
+  induction hlen:E.length-j generalizing j c with
+  | zero =>
+    have heq:j=E.length:=by omega
+    subst j
+    refine ⟨c,by omega,?_⟩
+    simpa [countEGrant,sumB,Pair.add_W,Pair.add_C,Pair.ext'] using countE_endB (rows R) E r c B hM
+  | succ k ih =>
+    have hlt:j<E.length:=by omega
+    have hj1:j+1≤E.length:=by omega
+    obtain ⟨hu,hn,hU,hT⟩:=hCampos j hlt
+    let z0:Nat := (R[E[j].1]'hu)[0]'hn
+    let c' := if z0=r then c+1 else c
+    have hc' : c'≤j+1 := by unfold c'; split <;> omega
+    have hdelta : c'≤c+1 := by unfold c'; split <;> omega
+    have hJ : bits j≤B := Nat.le_trans (bits_mono hj) hM
+    have hC : bits c≤B := Nat.le_trans (bits_mono (by omega : c≤E.length)) hM
+    have hC1 : bits (c+1)≤B := Nat.le_trans (bits_mono (by omega : c+1≤E.length)) hM
+    have hh : E.length-(j+1)=k := by omega
+    obtain ⟨v,hv,hr⟩:=ih (j+1) c' hj1 hc' hh
+    have hp := prefixB R E r j c B hlt hu hn hJ hU hT hR hC hC1 h1
+    have hstep:=countE_stepB (rows R) (graph E) E.length r j c c' B (.nat v) (countEGrant B (E.length-(j+1))) hlt hM hp hr
+    have he : countEStepCap B+countEGrant B (E.length-(j+1))=countEGrant B (E.length-j) := by
+      rw [hh,hlen];unfold countEGrant
+      rw [sumB_succ]
+      apply Pair.ext' <;> simp <;> omega
+    exact ⟨v,by omega,he ▸ hstep⟩
+end LoomE3.ShelfPlanar
+#print axioms LoomE3.ShelfPlanar.countE_loopB

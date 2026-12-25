@@ -1,0 +1,16 @@
+import Shelf4.Carry
+import Shelf.Code.Program
+import Shelf4.Code.Program
+namespace LoomE3
+set_option maxRecDepth 100000
+/-- The actual Carry image of E3 code13 differs from the native-XOR E4 graph
+at definition index3. This comparison is not any evaluator test. -/
+theorem code13_definition_diff :
+    ShelfCode.program.on4.defs[3]? ≠ LoomE4.ShelfCode.program.defs[3]? := by decide
+theorem code13_actual_graph_diff :
+    ShelfCode.program.on4 ≠ LoomE4.ShelfCode.program := by
+  intro h
+  exact code13_definition_diff (congrArg (fun p : LoomE4.Program => p.defs[3]?) h)
+end LoomE3
+#print axioms LoomE3.code13_definition_diff
+#print axioms LoomE3.code13_actual_graph_diff

@@ -1,0 +1,99 @@
+import PlanarTariff698
+namespace LoomE3.ShelfPlanar
+open Bounds
+open LoomE3.CodeAllowance (u qB aB gB cmpQ_bound add_bound get_bound)
+set_option maxRecDepth 40000
+set_option maxHeartbeats 12000000
+def prefixExpr : Expr :=
+  .caseOf ⟨"countE","s012"⟩
+    (.call ⟨"countE","s013"⟩ 9 [
+      .get ⟨"countE","s014"⟩
+        (.get ⟨"countE","s015"⟩ (.loc ⟨"countE","s016"⟩ 1)
+          (.get ⟨"countE","s017"⟩
+            (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+            (.lit ⟨"countE","s021"⟩ (.nat 0))))
+        (.lit ⟨"countE","s022"⟩ (.nat 0)),
+      .loc ⟨"countE","s023"⟩ 4]) truth
+    [(0,.loc ⟨"countE","s024"⟩ 7),
+     (1,.prim ⟨"countE","s025"⟩ .add (.loc ⟨"countE","s026"⟩ 7) (.lit ⟨"countE","s027"⟩ (.nat 1)))] none
+
+def prefixCap (B:Nat):Pair := ⟨20,0⟩ + qB B + (gB B+gB B+gB B+gB B) + aB B
+
+/-- Exact nested reads, equality helper and conditional increment expression
+of countE after its successful outer index guard. Typed graph endpoint and
+nonempty root row are explicit premises. -/
+theorem prefixB (R:List (List Nat))(E:List (Nat×Nat))(r j c B:Nat)
+    (hj:j<E.length)(hu:E[j].1<R.length)
+    (hrow:0<(R[E[j].1]).length)
+    (hJ:bits j≤B)(hU:bits E[j].1≤B)
+    (hT:bits ((R[E[j].1])[0])≤B)(hR:bits r≤B)
+    (hC:bits c≤B)(hC1:bits (c+1)≤B)(h1:1≤B):
+    BExpr program [.tuple [],rows R,graph E,.nat E.length,.nat r,.nat j,.nat c] prefixExpr
+      (.nat (if (R[E[j].1])[0]=r then c+1 else c)) (prefixCap B) := by
+  let env := [.tuple [],rows R,graph E,.nat E.length,.nat r,.nat j,.nat c]
+  let ed := E[j]'hj
+  let rr := R[ed.1]'hu
+  let z := rr[0]'hrow
+  have hg1 : BExpr program env
+      (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+      (edge ed) (u+u+gB B) := by
+    apply getInsideB (vs:=E.map edge) (locB rfl) (locB rfl) _ hJ
+    simp [ed,hj]
+  have hg2 : BExpr program env
+      (.get ⟨"countE","s017"⟩
+        (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+        (.lit ⟨"countE","s021"⟩ (.nat 0)))
+      (.nat ed.1) ((u+u+gB B)+u+gB B) := by
+    exact getInsideB (vs:=[.nat ed.1,.nat ed.2]) hg1 litB rfl h1
+  have hg3 : BExpr program env
+      (.get ⟨"countE","s015"⟩ (.loc ⟨"countE","s016"⟩ 1)
+        (.get ⟨"countE","s017"⟩
+          (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+          (.lit ⟨"countE","s021"⟩ (.nat 0))))
+      (row rr) (u+((u+u+gB B)+u+gB B)+gB B) := by
+    apply getInsideB (vs:=R.map row) (locB rfl) hg2 _ hU
+    simp [rr,ed,hu]
+  have hg4 : BExpr program env
+      (.get ⟨"countE","s014"⟩
+        (.get ⟨"countE","s015"⟩ (.loc ⟨"countE","s016"⟩ 1)
+          (.get ⟨"countE","s017"⟩
+            (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+            (.lit ⟨"countE","s021"⟩ (.nat 0))))
+        (.lit ⟨"countE","s022"⟩ (.nat 0)))
+      (.nat z) ((u+((u+u+gB B)+u+gB B)+gB B)+u+gB B) := by
+    apply getInsideB (vs:=rr.map Value.nat) hg3 litB _ h1
+    simp [z,rr,ed,hu,hrow]
+  let P := ((u+((u+u+gB B)+u+gB B)+gB B)+u+gB B)+(u+⟨0,0⟩)+u+eqCap B
+  have hcall : BExpr program env
+    (.call ⟨"countE","s013"⟩ 9 [
+      .get ⟨"countE","s014"⟩
+        (.get ⟨"countE","s015"⟩ (.loc ⟨"countE","s016"⟩ 1)
+          (.get ⟨"countE","s017"⟩
+            (.get ⟨"countE","s018"⟩ (.loc ⟨"countE","s019"⟩ 2) (.loc ⟨"countE","s020"⟩ 5))
+            (.lit ⟨"countE","s021"⟩ (.nat 0))))
+        (.lit ⟨"countE","s022"⟩ (.nat 0)),.loc ⟨"countE","s023"⟩ 4])
+    (.case truth (if z=r then 1 else 0) .empty) P :=
+    BExpr.call (BArgs.cons hg4 (BArgs.cons (locB rfl) (BArgs.nil _ _))) (leR _) (eqBcall hT hR)
+  change BExpr program env prefixExpr (.nat (if z=r then c+1 else c)) (prefixCap B)
+  unfold prefixExpr
+  by_cases h:z=r
+  · rw [if_pos h] at hcall
+    rw [if_pos h]
+    have hcnext : BExpr program (.tuple []::env)
+        (.prim ⟨"countE","s025"⟩ .add (.loc ⟨"countE","s026"⟩ 7) (.lit ⟨"countE","s027"⟩ (.nat 1)))
+        (.nat (c+1)) (u+u+aB B) :=
+      BExpr.prim (locB rfl) litB (add_bound hC h1 hC1)
+    apply BExpr.weaken _ (c:=prefixCap B)
+    · apply BExpr.caseOf hcall (env':=.tuple []::env) (e':=.prim ⟨"countE","s025"⟩ .add (.loc ⟨"countE","s026"⟩ 7) (.lit ⟨"countE","s027"⟩ (.nat 1)))
+      · simp [analyse,findArm,truth,Value.empty]
+      · exact hcnext
+    · simp [P,prefixCap,eqCap,u,qB,aB,gB,Pair.le_def];omega
+  · rw [if_neg h] at hcall
+    rw [if_neg h]
+    apply BExpr.weaken _ (c:=prefixCap B)
+    · apply BExpr.caseOf hcall (env':=.tuple []::env) (e':=.loc ⟨"countE","s024"⟩ 7)
+      · simp [analyse,findArm,truth,Value.empty]
+      · exact locB rfl
+    · simp [P,prefixCap,eqCap,u,qB,aB,gB,Pair.le_def];omega
+end LoomE3.ShelfPlanar
+#print axioms LoomE3.ShelfPlanar.prefixB
