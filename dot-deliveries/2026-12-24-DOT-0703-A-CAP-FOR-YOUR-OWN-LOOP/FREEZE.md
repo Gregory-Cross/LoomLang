@@ -1,0 +1,5 @@
+SOURCE: E3 Rules already gives exact Computes, Obtains, case/call composition and Returns.
+PROPOSED: add componentwise existential caps, call and selected-case lifting, countdown with state invariant and list traversal with state invariant, plus a whole entry join. The list/countdown step callback must prove the actual source body from a smaller real bounded computation, and is not a termination assumption.
+Reprove E3 TupleSum.go_computes (exact recurrence, then cap = exact price) using list induction combinator; compare physical and nonblank proof lines, not total shared kit cost alone. New countdown example returns 0 after n decrements, with exact recurrence cap, one ordinary self call per step, natural input only. No claimed E4 or native equivalence.
+Small missing domain: a mathematical recursive tree visits both children; the single-successor kit doesn't itself supply the two-recursion induction/size invariant. A general well-founded count is required, not just a list length. No operational experiments.
+Expected all proofs kernel standard axioms only. No runs beyond Lean kernel checks.
