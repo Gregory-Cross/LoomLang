@@ -1,0 +1,997 @@
+diff --git a/docs/start/FRACTIONS.md b/docs/start/FRACTIONS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bb06dfd8a2c0822949784330287f3d2ce817b1b
+--- /dev/null
++++ b/docs/start/FRACTIONS.md
+@@ -0,0 +1,74 @@
++# Fractions
++
++*My program needs 2/3. What do I do?*
++
++Loom has whole numbers from 0 up. But a program can carry a fraction as two of them. [fractions.json](fractions.json) holds nine small definitions that compute with fractions, after the [ten for negative numbers](NEGATIVE.md), which they use. You copy the file and change only its first definition, `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
++
++Run it on Linux, in the folder `LoomLang` ([how](RUN.md#the-reference-evaluator-on-linux)):
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/fractions.json
++```
++
++```text
++Result: ⟨signed.0(17),18⟩
++Paid in all: 1671 work and 145 construction.
++```
++
++This is x · x + 1/2 for x = 2/3, so 17/18. **`⟨signed.0(17),18⟩` is 17/18, `⟨signed.1(17),18⟩` is −17/18, 3 is `⟨signed.0(3),1⟩`, and zero is `⟨signed.0(0),1⟩`.** The first number carries the sign, the second is plain and never 0. Every answer is in lowest terms, so two answers are equal exactly if they look the same.
++
++## Your own
++
++Copy the file to `my.json`. A fraction that you write yourself takes up to four entries of the pool, here 2/3. If the pool has a value already, use its name: no value may stand there twice.
++
++```json
++"two": 2, "three": 3, "plus two": ["case", "signed", 2, 0, "two"], "two thirds": ["tuple", ["plus two", "three"]]
++```
++
++With 1 in place of the 0 in `plus two` it is −2/3. `admissions` names the input: `{"input": "two thirds"}`. Several inputs go in as one tuple, and `get` [reads them](NEGATIVE.md#your-own). In `main`, call the definitions by name, with sites as arguments:
++
++```json
++"main": {"parameters": ["x"], "root": "answer", "sites": {
++  "answer": ["call", "fracAdd", ["square", "half1"]], "half1": ["literal", "half"],
++  "square": ["call", "fracMul", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"]}}
++```
++
++Leave the other nineteen definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less`, `greater` and `no fraction` as they are. The other pool entries belong to this `main`; change or remove them.
++
++| Definition | Takes | Gives | Example |
++|---|---|---|---|
++| `fromTwo` | two signed whole numbers n, d | `option.1` of n/d, or `option.0` if d is 0 | `fromTwo(4, −6) = −2/3` |
++| `fracAdd` | two fractions | the sum | `fracAdd(1/2, 1/3) = 5/6` |
++| `fracSub` | two fractions | the difference | `fracSub(1/3, 1/2) = −1/6` |
++| `fracMul` | two fractions | the product | `fracMul(2/3, 3/4) = 1/2` |
++| `fracDiv` | two fractions | `option.1` of the quotient, or `option.0` if the second is 0 | `fracDiv(1/2, −1/3) = −3/2` |
++| `fracCmp` | two fractions | `order.0` less, `order.1` equal, `order.2` greater | `fracCmp(1/3, 1/2) = order.0` |
++| `wholeRest` | a fraction | the tuple ⟨whole part with a sign, rest⟩, the rest a fraction from 0 to below 1 | `wholeRest(−7/3) = ⟨−3, 2/3⟩` |
++
++Two more do the work behind them. In words:
++
++```text
++gcdNat(a, b)        = if b = 0 then a else gcdNat(b, remainder of a by b)
++normalizeFrac(n, d) = ⟨n / g, d / g⟩ with g = gcdNat(abs(n), d)
++fracAdd(n/d, m/e)   = normalizeFrac(n · e + m · d, d · e)
++fracSub(x, m/e)     = fracAdd(x, −m/e)
++fracMul(n/d, m/e)   = normalizeFrac(n · m, d · e)
++fracDiv(n/d, m/e)   = fromTwo(n · e, m · d)
++fracCmp(n/d, m/e)   = compare(n · e, m · d)
++```
++
++- **`fracDiv` and `fromTwo` give an option.** Look at it with a site such as `"look": ["case_of", "quotient", "option", [[1, "found"]], "none"]`. In `found` and below it, `["local", "main.look.b0"]` is the fraction (`b0` means the first branch that is written). `none` is for a division by 0.
++- **A long sum** can be cheaper if you reduce only at the end: carry numerator and denominator along yourself, then call `fromTwo`.
++
++## Where it goes wrong
++
++- **`option.0(⟨⟩)` has a second meaning.** Loom gives it too when an operation gets the wrong kind of value. So `fracDiv(1/2, 3)` with a plain 3 looks like a division by 0. Write 3 as `⟨signed.0(3),1⟩`, or make it with `fromTwo(3, 1)`.
++- **Never write a denominator 0.** Nothing checks it, and the answers mean nothing. `fromTwo` does check.
++- `2/4` is taken for 1/2 everywhere, but isn't the same value as 1/2: compare with `fracCmp`.
++- Numerators and denominators grow quickly in a long computation, and the price with them.
++
++## Is it right?
++
++For each of the nine definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for all fractions, in every program that has the nineteen definitions unchanged, wherever they stand in it. The theorems are about the written rules of edition 4; that the evaluator follows them is tested. What a call costs isn't proved.
++
++`python3 docs/start/fractions_check.py` compares the definitions with Python's fractions on drawn questions, and tries the examples of this page.
+diff --git a/docs/start/NEGATIVE.md b/docs/start/NEGATIVE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a08de0a7cec42a5a2f863b22cb44c32e4f127d2
+--- /dev/null
++++ b/docs/start/NEGATIVE.md
+@@ -0,0 +1,64 @@
++# Negative numbers
++
++*My program needs −3. What do I do?*
++
++Loom has whole numbers from 0 up, and 3 − 5 is 0. But a program can carry a sign along itself. [signed.json](signed.json) holds ten small definitions that do so; you copy the file and write your own `main`. It needs [edition 4](SHEET.md#edition-4-seven-more-operations), and says so.
++
++Run it on Linux, in the folder `LoomLang` ([how](RUN.md#the-reference-evaluator-on-linux)):
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/signed.json
++```
++
++```text
++Result: signed.1(18)
++Paid in all: 375 work and 32 construction.
++```
++
++This is x² − 10x + 3 for x = 3, so −18. **`signed.0(18)` is 18, `signed.1(18)` is −18, and zero is `signed.0(0)`.**
++
++Do you need fractions too? [Fractions](FRACTIONS.md) has a file with these ten definitions and nine more.
++
++## Your own
++
++Copy the file to `my.json`. In `main`, call the definitions by name, with sites as arguments:
++
++```json
++"main": {"parameters": ["x"], "root": "answer", "sites": {
++  "answer": ["call", "subtract", ["left", "right"]],
++  "left": ["call", "fromNat", ["sum"]], "sum": ["prim", "add", ["square", "three1"]], "square": ["prim", "mul", ["x1", "x2"]],
++```
++
++Here `square` and `sum` are plain numbers, and `fromNat` gives their sum a sign. Leave the other ten definitions, the line `declarations` and the pool entries `zero`, `one`, `empty`, `less` and `greater` as they are. `three` and `ten` belong to this `main` only, and `three` is also the input, under `admissions`. Add your own numbers to the pool. A longer run needs a larger `grant`.
++
++| Definition | Takes | Gives | Example |
++|---|---|---|---|
++| `fromNat` | a plain number | the same with a sign | `fromNat(5) = 5` |
++| `negative` | a plain number n | −n | `negative(5) = −5` |
++| `negate` | a signed number | the opposite one | `negate(−5) = 5` |
++| `abs` | a signed number | a plain number: without its sign | `abs(−5) = 5` |
++| `difference` | two plain numbers a, b | a − b, with a sign | `difference(3, 5) = −2` |
++| `add` | two signed numbers | the sum | `add(−3, 5) = 2` |
++| `subtract` | two signed numbers | the difference | `subtract(−3, 5) = −8` |
++| `multiply` | two signed numbers | the product | `multiply(−3, 5) = −15` |
++| `compare` | two signed numbers | `order.0` less, `order.1` equal, `order.2` greater | `compare(−3, 2) = order.0` |
++| `dividePositive` | a signed number and a plain one above 0 | the tuple ⟨quotient with a sign, plain remainder⟩ | `dividePositive(−7, 3) = ⟨−3, 2⟩` |
++
++The remainder is never negative: −7 = −3 · 3 + 2. Python's `//` and `%` do the same for a divisor above 0.
++
++- **A negative input or constant** needs two pool entries, for −5 say `"five": 5` and `"minus five": ["case", "signed", 2, 1, "five"]`. With 0 in place of 1 it is +5.
++- **Several inputs** go in as one tuple, `["tuple", ["minus five", "five"]]`, and `["get", "x1", "i0"]` reads the first, with `"i0": ["literal", "zero"]`. If it has a sign already, it needs no `fromNat`.
++- **To ask for the sign**, use `case_of` over `signed`: branch 0 gets the number n of n ≥ 0, branch 1 the n of −n.
++
++## Where it goes wrong
++
++- **A plain number isn't a signed one.** `add` of 5 and −3 gives none, `option.0(⟨⟩)`, if the 5 is plain. Put it through `fromNat` first. The other way round, `prim` operations on a signed number give none as well. But `fromNat` of a number that has a sign already gives a wrong value, not none.
++- **Don't write minus zero**, `["case", "signed", 2, 1, "zero"]`. The ten definitions never make it. If you do, those that take a signed number take it for 0, but `compare` says that it is less than 0.
++- **Look at the divisor first.** If it is 0, `dividePositive` answers all the same, and the answer means nothing.
++- It mostly costs more than plain numbers: an `add` up to about four times as much work, a `subtract` or a `dividePositive` up to about five times. Construction can grow more.
++
++## Is it right?
++
++For each of the ten definitions it is [proved](../../reference/lean/E4-shelf/README.md) with the proof checker Lean that it gives what the table says, for numbers of any size, in every program that has these ten definitions unchanged, with their pool entries and the line `declarations`, wherever they stand in it. That minus zero misleads only `compare` is proved too. The theorems are about the written rules of edition 4; that the evaluator follows them has been tested, not proved. What your own `main` does with the ten is yours to check. For the one in the file, Lean has checked that the answer is x² − 10x + 3 for every x.
++
++`python3 docs/start/signed_check.py` compares the ten definitions with Python's whole numbers on drawn questions, and tries the examples of this page.
+diff --git a/docs/start/PATTERNS.md b/docs/start/PATTERNS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..239942295ac7561a87fc22fa2d37985726c1462e
+--- /dev/null
++++ b/docs/start/PATTERNS.md
+@@ -0,0 +1,168 @@
++# Ten patterns to copy
++
++*I know what I want to compute. How is that written in Loom?*
++
++Ten small shapes that programs are made of, in the order in which you will want them. Each is a whole file that runs. Open it in the [playground](../../playground/README.md) with **Open a file** and press **Forward**, or run it on Linux from the folder `LoomLang`; [Run it](RUN.md) says how to get there. You need [Write a program](WRITE.md) first: it explains the parts of a file.
++
++```sh
++python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/patterns/01-compute.json
++```
++
++```text
++Result: 13
++Paid in all: 78 work and 8 construction.
++```
++
++To make one your own, copy it and change the pool and the sites. **One value, one name:** if 0 is in the pool as `zero` and you want 0 as the input, write `{"input": "zero"}` in `admissions`. A second name for 0 is refused (`two pool references hold one natural`). The first line of each pattern says in words what it computes. These words are no Loom, only the JSON is. Of the JSON you see the lines that are new; look at the whole file before you copy. The files allow 10,000 work and 1,000 construction, far more than they need. They are written for edition 3, and give and cost the same in edition 4.
++
++## 1. Compute from the input
++
++`main(x) = x + x + 1`, [01-compute.json](patterns/01-compute.json)
++
++```json
++"more": ["prim", "add", ["twice", "o"]],
++"twice": ["prim", "add", ["x1", "x2"]]
++```
++
++An operation names two sites, and each of them may be an operation again. `x1` and `x2` both read x: each site is used in one place, so reading x twice takes two sites.
++
++## 2. Choose
++
++`main(x) = if x < 10 then 10 else x`, [02-choose.json](patterns/02-choose.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "t2"]], "x2"],
++"test": ["prim", "compare", ["x1", "t1"]]
++```
++
++There is no `if`. `compare` answers 0 for less, 1 for equal, 2 for greater, and `case_of` goes on by the answer: here with `t2` for 0, and with `x2` for every other. For "equal" write `[[1, …]]`, for "greater" `[[2, …]]`, for "at most" two pairs, `[[0, "a"], [1, "b"]]`. Only the chosen branch is run and paid. If x is no number at all, no branch is taken: see [the trap](#the-trap-none-is-silent).
++
++## 3. Take several inputs
++
++`main(p) = p[0] − p[1]`, [03-two-inputs.json](patterns/03-two-inputs.json)
++
++```json
++"both": ["tuple", ["a", "b"]]
++```
++
++```json
++"first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"]
++```
++
++A program takes one input. Several go in as one tuple. It is made in the `pool` (first block, `a` and `b` are pool names) and taken apart in the sites (second block) with `get`, which counts from 0. A place that isn't there gives none, without a word: see [the trap](#the-trap-none-is-silent). Mind the subtraction, `["prim", "sub", …]`: it stops at 0. If the second number may be larger, compare first.
++
++## 4. Compute once, use twice
++
++`main(x) = let s = x + x in ⟨s, s + s⟩`, [04-once.json](patterns/04-once.json)
++
++```json
++"s": ["let", "twice", "pair"],
++"s1": ["local", "main.s"]
++```
++
++`let` computes `twice` and goes on with `pair`. In all of `pair` the value goes by the name of the `let`'s own site, `main.s`. The `let` is free, and the addition is paid once. The result shows how to give back two values: as a tuple.
++
++## 5. Write a definition of your own
++
++`main(x) = larger(x, 10) + 1`, [05-definition.json](patterns/05-definition.json)
++
++```json
++"big": ["call", "larger", ["x1", "t"]]
++```
++
++`larger` is pattern 2 with two parameters. It must be a definition here: a `case_of` can't stand inside an addition, a comparison, a `length` or a `get`, but a call can.
++
++## 6. Repeat, and carry the total
++
++`main(x) = sum(x, 0)` and `sum(n, total) = if n = 0 then total else sum(n − 1, total + n)`, [06-repeat.json](patterns/06-repeat.json)
++
++```json
++"look": ["case_of", "test", "order", [[1, "done"]], "again"],
++"again": ["call", "sum", ["less", "newtotal"]]
++```
++
++A loop is a definition that calls itself. What changes from round to round is a parameter. The call comes last, so nothing waits for it. `n + sum(n − 1)` gives the same, but there each round waits for all later ones: [what that does to a long loop](LONG-LOOPS.md#when-the-list-is-long).
++
++## 7. Walk through a list
++
++`walk(t, i, best) = if i < length(t) then walk(t, i + 1, larger(best, t[i])) else best`, [07-walk.json](patterns/07-walk.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "again"]], "done"],
++"test": ["prim", "compare", ["i1", "count"]],
++"count": ["length", "t1"]
++```
++
++The largest number of a list: patterns 3, 5 and 6 together. Ask first whether there is an entry at i, then read it. The empty list gives 0, the value that `best` begins with. To count entries instead, put a `case_of` where `newbest` stands that adds 1 or passes the old count on.
++
++## 8. Stop at the first hit
++
++`place(t, w, i)`: the first place, from i on, where w stands in the list t, [08-first-hit.json](patterns/08-first-hit.json)
++
++```json
++"look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++"read": ["case_of", "same", "order", [[1, "found"]], "again"],
++"found": ["case", "option", 1, "i3"]
++```
++
++One choice inside another: is there an entry, and is it the one? The answer is `option.1(2)` for place 2 and `option.0(⟨⟩)` for nowhere. Don't answer 0 for nowhere, because 0 is a place.
++
++## 9. Take a labelled answer apart
++
++`main(p)`: the place counted from 1, and 0 for nowhere, [09-take-apart.json](patterns/09-take-apart.json)
++
++```json
++"look": ["case_of", "ask", "option", [[1, "count"]], "nowhere"],
++"count": ["prim", "add", ["found", "o"]], "found": ["local", "main.look.b0"]
++```
++
++`case_of` opens an answer of pattern 8. In the branch for case 1, `main.look.b0` is what the case holds: the site of the `case_of`, then `b0` for the first branch written.
++
++## 10. Check what somebody claims, and say yes or no
++
++"In this list, 2 stands at place 2": `main(c) = sure(compare(list[place], wanted))`, [10-check.json](patterns/10-check.json)
++
++```json
++"rules": [
++  {"patterns": [["con", "order", 1, []]], "body": "y"},
++  {"patterns": [["var", "other"]], "body": "n"}]
++```
++
++Checking one place costs 51 work. The search of pattern 8 costs 269 for the same list, and more the further back the number stands. That is what much of [the shelf](../../examples/README.md) does: somebody else searches, the program checks.
++
++`sure` is a definition with rules in place of a root; it has parameters and sites like any other. In a pattern, `con` takes one case of a choice, here `order.1`, and its last part `[]` says that the case holds nothing; `var` takes anything. So the first rule turns "equal" into yes, `truth.1`, and the second turns *everything* else into no, `truth.0`. You need that because of the trap below. Such a no also covers a claim of the wrong form.
++
++## The trap: none is silent
++
++Read past the end of a list, or add a tuple to a number, and nothing is reported. The run goes on with `option.0(⟨⟩)`, **none**. A comparison with it gives none again, and a `case_of` over `order` then takes no branch at all, not even the last one. So a mistake can look exactly like the honest "nowhere" of pattern 8. If you get `option.0(⟨⟩)` and didn't expect it, step through the run in the playground and look for the first step that gives it.
++
++## What each file answers
++
++The first input of each is the one in the file. The second is worth a try.
++
++| File | Input | Answer | Paid |
++|---|---|---|---|
++| `01-compute.json` | `6` | `13` | 78 work, 8 construction |
++| `01-compute.json` | `0` | `1` | 52 work, 2 construction |
++| `02-choose.json` | `6` | `10` | 35 work, 2 construction |
++| `02-choose.json` | `12` | `12` | 44 work, 2 construction |
++| `03-two-inputs.json` | `⟨17,5⟩` | `12` | 56 work, 4 construction |
++| `03-two-inputs.json` | `⟨5,17⟩` | `0` | 54 work, 1 construction |
++| `04-once.json` | `6` | `⟨12,24⟩` | 99 work, 12 construction |
++| `04-once.json` | `0` | `⟨0,0⟩` | 59 work, 5 construction |
++| `05-definition.json` | `6` | `11` | 75 work, 6 construction |
++| `05-definition.json` | `12` | `13` | 84 work, 6 construction |
++| `06-repeat.json` | `4` | `10` | 395 work, 30 construction |
++| `06-repeat.json` | `0` | `0` | 31 work, 2 construction |
++| `07-walk.json` | `⟨5,8,2,7⟩` | `8` | 448 work, 41 construction |
++| `07-walk.json` | `⟨⟩` | `0` | 34 work, 3 construction |
++| `08-first-hit.json` | `⟨⟨5,8,2,7⟩,2⟩` | `option.1(2)` | 269 work, 26 construction |
++| `08-first-hit.json` | `⟨⟨5,8,2,7⟩,9⟩` | `option.0(⟨⟩)` | 460 work, 41 construction |
++| `09-take-apart.json` | `⟨⟨5,8,2,7⟩,2⟩` | `3` | 299 work, 28 construction |
++| `09-take-apart.json` | `⟨⟨5,8,2,7⟩,9⟩` | `0` | 461 work, 41 construction |
++| `10-check.json` | `⟨⟨5,8,2,7⟩,2,2⟩` | `truth.1(⟨⟩)` | 51 work, 2 construction |
++| `10-check.json` | `⟨⟨5,8,2,7⟩,2,9⟩` | `truth.0(⟨⟩)` | 29 work, 0 construction |
++
++The run doesn't check that your input has the right form: give `06-repeat.json` a list, and it answers none.
++
++Next: [write a long loop](LONG-LOOPS.md), or [read the record](RECORD.md) of one of these runs.
+diff --git a/docs/start/fractions.json b/docs/start/fractions.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc342eb231b78525f40474a16dcd5e7a10780c64
+--- /dev/null
++++ b/docs/start/fractions.json
+@@ -0,0 +1,120 @@
++{
++ "batch": "mine",
++ "start": "fractions",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a4-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {
++  "two": 2,
++  "three": 3,
++  "plus two": ["case", "signed", 2, 0, "two"],
++  "two thirds": ["tuple", ["plus two", "three"]],
++  "plus one": ["case", "signed", 2, 0, "one"],
++  "half": ["tuple", ["plus one", "two"]],
++  "zero": 0,
++  "one": 1,
++  "empty": ["tuple", []],
++  "less": ["case", "order", 3, 0, "empty"],
++  "greater": ["case", "order", 3, 2, "empty"],
++  "no fraction": ["case", "option", 2, 0, "empty"]},
++ "admissions": {"input": "two thirds"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 10000},
++ "declarations": [["signed", 2]],
++ "program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "answer", "sites": {
++   "answer": ["call", "fracAdd", ["square", "half1"]], "square": ["call", "fracMul", ["x1", "x2"]], "half1": ["literal", "half"], "x1": ["local", "main.x"],
++   "x2": ["local", "main.x"]}},
++  "fromNat": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case", "signed", 0, "s1"], "s1": ["local", "fromNat.n"]}},
++  "negative": {"parameters": ["n"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[1, "s4"]], "s6"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "negative.n"], "s3": ["literal", "zero"],
++   "s4": ["case", "signed", 0, "s5"], "s5": ["literal", "zero"], "s6": ["case", "signed", 1, "s7"], "s7": ["local", "negative.n"]}},
++  "negate": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s4"]], null], "s1": ["local", "negate.x"], "s2": ["call", "negative", ["s3"]], "s3": ["local", "negate.s0.b0"],
++   "s4": ["call", "fromNat", ["s5"]], "s5": ["local", "negate.s0.b1"]}},
++  "abs": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s3"]], null], "s1": ["local", "abs.x"], "s2": ["local", "abs.s0.b0"], "s3": ["local", "abs.s0.b1"]}},
++  "difference": {"parameters": ["a", "b"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[0, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "difference.a"], "s3": ["local", "difference.b"],
++   "s4": ["call", "negative", ["s5"]], "s5": ["prim", "sub", ["s6", "s7"]], "s6": ["local", "difference.b"], "s7": ["local", "difference.a"],
++   "s8": ["call", "fromNat", ["s9"]], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "difference.a"], "s11": ["local", "difference.b"]}},
++  "add": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s11"]], null], "s1": ["local", "add.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null],
++   "s3": ["local", "add.y"], "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "add", ["s6", "s7"]], "s6": ["local", "add.s0.b0"], "s7": ["local", "add.s2.b0"],
++   "s8": ["call", "difference", ["s9", "s10"]], "s9": ["local", "add.s0.b0"], "s10": ["local", "add.s2.b1"],
++   "s11": ["case_of", "s12", "signed", [[0, "s13"], [1, "s16"]], null], "s12": ["local", "add.y"], "s13": ["call", "difference", ["s14", "s15"]],
++   "s14": ["local", "add.s11.b0"], "s15": ["local", "add.s0.b1"], "s16": ["call", "negative", ["s17"]], "s17": ["prim", "add", ["s18", "s19"]],
++   "s18": ["local", "add.s0.b1"], "s19": ["local", "add.s11.b1"]}},
++  "subtract": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "add", ["s1", "s2"]], "s1": ["local", "subtract.x"], "s2": ["call", "negate", ["s3"]], "s3": ["local", "subtract.y"]}},
++  "multiply": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s12"]], null], "s1": ["local", "multiply.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null],
++   "s3": ["local", "multiply.y"], "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "mul", ["s6", "s7"]], "s6": ["local", "multiply.s0.b0"],
++   "s7": ["local", "multiply.s2.b0"], "s8": ["call", "negative", ["s9"]], "s9": ["prim", "mul", ["s10", "s11"]], "s10": ["local", "multiply.s0.b0"],
++   "s11": ["local", "multiply.s2.b1"], "s12": ["case_of", "s13", "signed", [[0, "s14"], [1, "s18"]], null], "s13": ["local", "multiply.y"],
++   "s14": ["call", "negative", ["s15"]], "s15": ["prim", "mul", ["s16", "s17"]], "s16": ["local", "multiply.s0.b1"], "s17": ["local", "multiply.s12.b0"],
++   "s18": ["call", "fromNat", ["s19"]], "s19": ["prim", "mul", ["s20", "s21"]], "s20": ["local", "multiply.s0.b1"], "s21": ["local", "multiply.s12.b1"]}},
++  "compare": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s8"]], null], "s1": ["local", "compare.x"], "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s7"]], null],
++   "s3": ["local", "compare.y"], "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "compare.s0.b0"], "s6": ["local", "compare.s2.b0"], "s7": ["literal", "greater"],
++   "s8": ["case_of", "s9", "signed", [[0, "s10"], [1, "s11"]], null], "s9": ["local", "compare.y"], "s10": ["literal", "less"], "s11": ["prim", "compare", ["s12", "s13"]],
++   "s12": ["local", "compare.s8.b1"], "s13": ["local", "compare.s0.b1"]}},
++  "dividePositive": {"parameters": ["x", "d"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s18"]], null], "s1": ["local", "dividePositive.x"], "s2": ["let", "s3", "s6"], "s3": ["prim", "divmod", ["s4", "s5"]],
++   "s4": ["local", "dividePositive.s0.b0"], "s5": ["local", "dividePositive.d"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"],
++   "s8": ["local", "dividePositive.s2"], "s9": ["literal", "zero"], "s10": ["let", "s11", "s14"], "s11": ["get", "s12", "s13"], "s12": ["local", "dividePositive.s2"],
++   "s13": ["literal", "one"], "s14": ["tuple", ["s15", "s17"]], "s15": ["call", "fromNat", ["s16"]], "s16": ["local", "dividePositive.s6"],
++   "s17": ["local", "dividePositive.s10"], "s18": ["let", "s19", "s22"], "s19": ["prim", "divmod", ["s20", "s21"]], "s20": ["local", "dividePositive.s0.b1"],
++   "s21": ["local", "dividePositive.d"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"], "s24": ["local", "dividePositive.s18"], "s25": ["literal", "zero"],
++   "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28": ["local", "dividePositive.s18"], "s29": ["literal", "one"],
++   "s30": ["case_of", "s31", "order", [[1, "s34"]], "s38"], "s31": ["prim", "compare", ["s32", "s33"]], "s32": ["local", "dividePositive.s26"], "s33": ["literal", "zero"],
++   "s34": ["tuple", ["s35", "s37"]], "s35": ["call", "negative", ["s36"]], "s36": ["local", "dividePositive.s22"], "s37": ["literal", "zero"],
++   "s38": ["tuple", ["s39", "s43"]], "s39": ["call", "negative", ["s40"]], "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local", "dividePositive.s22"],
++   "s42": ["literal", "one"], "s43": ["prim", "sub", ["s44", "s45"]], "s44": ["local", "dividePositive.d"], "s45": ["local", "dividePositive.s26"]}},
++  "gcdNat": {"parameters": ["a", "b"], "root": "s0", "sites": {
++   "s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "gcdNat.b"], "s3": ["literal", "zero"],
++   "s4": ["local", "gcdNat.a"], "s5": ["call", "gcdNat", ["s6", "s7"]], "s6": ["local", "gcdNat.b"], "s7": ["get", "s8", "s11"], "s8": ["prim", "divmod", ["s9", "s10"]],
++   "s9": ["local", "gcdNat.a"], "s10": ["local", "gcdNat.b"], "s11": ["literal", "one"]}},
++  "normalizeFrac": {"parameters": ["n", "d"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s5"], "s1": ["call", "gcdNat", ["s2", "s4"]], "s2": ["call", "abs", ["s3"]], "s3": ["local", "normalizeFrac.n"], "s4": ["local", "normalizeFrac.d"],
++   "s5": ["tuple", ["s6", "s11"]], "s6": ["get", "s7", "s10"], "s7": ["call", "dividePositive", ["s8", "s9"]], "s8": ["local", "normalizeFrac.n"],
++   "s9": ["local", "normalizeFrac.s0"], "s10": ["literal", "zero"], "s11": ["get", "s12", "s15"], "s12": ["prim", "divmod", ["s13", "s14"]],
++   "s13": ["local", "normalizeFrac.d"], "s14": ["local", "normalizeFrac.s0"], "s15": ["literal", "zero"]}},
++  "fromTwo": {"parameters": ["n", "d"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s3"], "s1": ["call", "abs", ["s2"]], "s2": ["local", "fromTwo.d"], "s3": ["case_of", "s4", "order", [[1, "s7"]], "s8"],
++   "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "fromTwo.s0"], "s6": ["literal", "zero"], "s7": ["literal", "no fraction"], "s8": ["case", "option", 1, "s9"],
++   "s9": ["call", "normalizeFrac", ["s10", "s15"]], "s10": ["case_of", "s11", "signed", [[0, "s12"], [1, "s13"]], null], "s11": ["local", "fromTwo.d"],
++   "s12": ["local", "fromTwo.n"], "s13": ["call", "negate", ["s14"]], "s14": ["local", "fromTwo.n"], "s15": ["local", "fromTwo.s0"]}},
++  "fracAdd": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "normalizeFrac", ["s1", "s18"]], "s1": ["call", "add", ["s2", "s10"]], "s2": ["call", "multiply", ["s3", "s6"]], "s3": ["get", "s4", "s5"],
++   "s4": ["local", "fracAdd.x"], "s5": ["literal", "zero"], "s6": ["call", "fromNat", ["s7"]], "s7": ["get", "s8", "s9"], "s8": ["local", "fracAdd.y"],
++   "s9": ["literal", "one"], "s10": ["call", "multiply", ["s11", "s14"]], "s11": ["get", "s12", "s13"], "s12": ["local", "fracAdd.y"], "s13": ["literal", "zero"],
++   "s14": ["call", "fromNat", ["s15"]], "s15": ["get", "s16", "s17"], "s16": ["local", "fracAdd.x"], "s17": ["literal", "one"], "s18": ["prim", "mul", ["s19", "s22"]],
++   "s19": ["get", "s20", "s21"], "s20": ["local", "fracAdd.x"], "s21": ["literal", "one"], "s22": ["get", "s23", "s24"], "s23": ["local", "fracAdd.y"],
++   "s24": ["literal", "one"]}},
++  "fracSub": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "fracAdd", ["s1", "s2"]], "s1": ["local", "fracSub.x"], "s2": ["tuple", ["s3", "s7"]], "s3": ["call", "negate", ["s4"]], "s4": ["get", "s5", "s6"],
++   "s5": ["local", "fracSub.y"], "s6": ["literal", "zero"], "s7": ["get", "s8", "s9"], "s8": ["local", "fracSub.y"], "s9": ["literal", "one"]}},
++  "fracMul": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "normalizeFrac", ["s1", "s8"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracMul.x"],
++   "s4": ["literal", "zero"], "s5": ["get", "s6", "s7"], "s6": ["local", "fracMul.y"], "s7": ["literal", "zero"], "s8": ["prim", "mul", ["s9", "s12"]],
++   "s9": ["get", "s10", "s11"], "s10": ["local", "fracMul.x"], "s11": ["literal", "one"], "s12": ["get", "s13", "s14"], "s13": ["local", "fracMul.y"],
++   "s14": ["literal", "one"]}},
++  "fracDiv": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "fromTwo", ["s1", "s9"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracDiv.x"], "s4": ["literal", "zero"],
++   "s5": ["call", "fromNat", ["s6"]], "s6": ["get", "s7", "s8"], "s7": ["local", "fracDiv.y"], "s8": ["literal", "one"], "s9": ["call", "multiply", ["s10", "s13"]],
++   "s10": ["get", "s11", "s12"], "s11": ["local", "fracDiv.y"], "s12": ["literal", "zero"], "s13": ["call", "fromNat", ["s14"]], "s14": ["get", "s15", "s16"],
++   "s15": ["local", "fracDiv.x"], "s16": ["literal", "one"]}},
++  "fracCmp": {"parameters": ["x", "y"], "root": "s0", "sites": {
++   "s0": ["call", "compare", ["s1", "s9"]], "s1": ["call", "multiply", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "fracCmp.x"], "s4": ["literal", "zero"],
++   "s5": ["call", "fromNat", ["s6"]], "s6": ["get", "s7", "s8"], "s7": ["local", "fracCmp.y"], "s8": ["literal", "one"], "s9": ["call", "multiply", ["s10", "s13"]],
++   "s10": ["get", "s11", "s12"], "s11": ["local", "fracCmp.y"], "s12": ["literal", "zero"], "s13": ["call", "fromNat", ["s14"]], "s14": ["get", "s15", "s16"],
++   "s15": ["local", "fracCmp.x"], "s16": ["literal", "one"]}},
++  "wholeRest": {"parameters": ["x"], "root": "s0", "sites": {
++   "s0": ["let", "s1", "s8"], "s1": ["call", "dividePositive", ["s2", "s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "wholeRest.x"], "s4": ["literal", "zero"],
++   "s5": ["get", "s6", "s7"], "s6": ["local", "wholeRest.x"], "s7": ["literal", "one"], "s8": ["tuple", ["s9", "s12"]], "s9": ["get", "s10", "s11"],
++   "s10": ["local", "wholeRest.s0"], "s11": ["literal", "zero"], "s12": ["call", "normalizeFrac", ["s13", "s17"]], "s13": ["call", "fromNat", ["s14"]],
++   "s14": ["get", "s15", "s16"], "s15": ["local", "wholeRest.s0"], "s16": ["literal", "one"], "s17": ["get", "s18", "s19"], "s18": ["local", "wholeRest.x"],
++   "s19": ["literal", "one"]}}}},
++ "selection": ["main", "answer", 1],
++ "builtin_pool": []
++}
+diff --git a/docs/start/fractions_check.py b/docs/start/fractions_check.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e9c57b064fa1ae835ff0a7dfc244241f270f3882
+--- /dev/null
++++ b/docs/start/fractions_check.py
+@@ -0,0 +1,81 @@
++#!/usr/bin/env python3
++"""python3 docs/start/fractions_check.py [QUESTIONS]: do the definitions of fractions.json give what Python's fractions give?
++In the folder LoomLang, with the evaluator that RUN.md builds in ../loom-linux. Asks the seven of the page in each of 200 questions, zero, small
++and long numbers first, then drawn ones of up to 200 binary digits, half of them not in lowest terms; then the examples of FRACTIONS.md."""
++import collections, json, pathlib, random, re, subprocess, sys
++from concurrent.futures import ThreadPoolExecutor
++from fractions import Fraction as F
++HERE = pathlib.Path(__file__).resolve().parent; EV = HERE.parents[1].parent / "loom-linux/evaluator"
++SEVEN = {"fromTwo": "ss", "fracAdd": "ff", "fracSub": "ff", "fracMul": "ff", "fracDiv": "ff", "fracCmp": "ff", "wholeRest": "f"}
++
++
++def number(z): return ["case", "signed", 2, int(z < 0), abs(z)]
++def written(x, times=1): return ["tuple", [number(x.numerator * times), x.denominator * times]]
++def show(x): return f"signed.{int(x < 0)}({abs(x)})" if isinstance(x, int) else f"⟨{show(x.numerator)},{x.denominator}⟩"
++
++
++def python(name, x, y=None):
++    if name == "wholeRest": return f"⟨{show(x // 1)},{show(x % 1)}⟩"
++    if name == "fracCmp": return f"order.{(x > y) + (x >= y)}(⟨⟩)"
++    if name in ("fromTwo", "fracDiv"): return f"option.1({show(F(x) / y)})" if y else "option.0(⟨⟩)"
++    return show({"fracAdd": x + y, "fracSub": x - y, "fracMul": x * y}[name])
++
++
++def ask(calls):
++    """The answers of one run, whose main makes all these calls: [(name, value, ...)]."""
++    doc = json.loads((HERE / "fractions.json").read_text(encoding="utf-8")); pool, sites = doc["pool"], {}
++    def spelled(k): v = pool[k]; return v if isinstance(v, int) else ["tuple", [spelled(a) for a in v[1]]] if v[0] == "tuple" else [*v[:4], spelled(v[4])]
++    label = {json.dumps(spelled(k)): k for k in pool}
++    def put(v):
++        at = json.dumps(v)
++        if at not in label:
++            v = v if isinstance(v, int) else ["tuple", [put(a) for a in v[1]]] if v[0] == "tuple" else [*v[:4], put(v[4])]
++            label[at] = k = f"p{len(pool)}"; pool[k] = v
++        return label[at]
++    def site(e): sites[f"q{len(sites)}"] = e; return f"q{len(sites) - 1}"
++    root = [site(["call", name, [site(["literal", put(v)]) for v in values]]) for name, *values in calls]
++    doc["program"]["definitions"]["main"] = {"parameters": ["x"], "root": site(["tuple", root]), "sites": sites}
++    doc["selection"] = ["main", "entry", 1]; doc["grant"] = {"W": 10**9, "C": 10**8}
++    b = json.dumps(doc).encode()
++    p = subprocess.run([EV, "mine/fractions", "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True, timeout=60)
++    if p.returncode: sys.exit(f"the evaluator refuses: {p.stderr.decode(errors='replace')}")
++    said, out, depth = json.loads(p.stdout.splitlines()[-1])["projection"]["result"], [""], 0
++    for c in said[1:-1]:                              # the fields of the tuple
++        depth += (c in "⟨(") - (c in "⟩)")
++        if c == "," and not depth: out.append("")
++        else: out[-1] += c
++    return out
++
++
++def main():
++    many = int(sys.argv[1]) if len(sys.argv) > 1 else 200
++    if not EV.is_file(): sys.exit(f"there is no evaluator at {EV}: build it first, see RUN.md")
++    draw = random.Random(20261224); small = [F(0), F(1), F(-1), F(1, 2), F(-2, 3), F(7, 3), F(-(10**40), 10**40 - 1)]
++    pairs = [(x, y) for x in small for y in small][:many]
++    def some(): b = draw.choice((1, 4, 17, 64, 200)); return F(draw.choice((1, -1)) * draw.getrandbits(b), draw.getrandbits(b) + 1)
++    while len(pairs) < many: x = some(); pairs.append((x, draw.choice((some(), some(), x, -x, F(0)))))
++    asked, good, bad = [], collections.Counter(), []
++    for x, y in pairs:
++        k = draw.choice((1, 1, 2, 6, 35)); n, d = x.numerator * k, y.numerator * k
++        asked.append([((name, number(n), number(d)), python(name, n, d)) if kinds == "ss" else ((name, *(written(v, k) for v in (x, y)[:len(kinds)])), python(name, x, y)) for name, kinds in SEVEN.items()])
++    minus = ["tuple", [["case", "signed", 2, 1, 0], 1]]; half = written(F(1, 2))      # a numerator 0 with a minus is 0 too
++    asked.append([(("fracAdd", half, minus), show(F(1, 2))), (("fracDiv", half, minus), "option.0(⟨⟩)"), (("fracCmp", minus, written(F(0))), "order.1(⟨⟩)"), (("fromTwo", number(1), minus[1][0]), "option.0(⟨⟩)")])
++    page = (HERE / "FRACTIONS.md").read_text(encoding="utf-8").replace("−", "-"); rows = re.findall(r"\| `(\w+)\((.*?)\) = (.*?)` \|", page)
++    for name, args, says in rows:
++        v = [int(a) if SEVEN[name] == "ss" else F(a) for a in args.split(",")]; plain = lambda t: re.sub(r"(-?\d+)/1\b", r"\1", re.sub(r"⟨(-?\d+),(\d+)⟩", r"\1/\2", re.sub(r"signed\.(\d)\((\d+)\)", lambda m: "-" * int(m[1]) + m[2], t)))
++        if re.sub(r"option\.1\((.*)\)", r"\1", plain(python(name, *v))).replace("(⟨⟩)", "").replace(",", ", ") != says: bad.append(f"FRACTIONS.md says {name}({args}) = {says}")
++        asked.append([((name, *(number(a) if SEVEN[name] == "ss" else written(a) for a in v)), python(name, *v))])
++    with ThreadPoolExecutor(4) as pool: answers = list(pool.map(lambda q: ask([c for c, _ in q]), asked))
++    for q, out in zip(asked, answers):
++        if len(q) != len(out): bad.append(f"{len(q)} calls, {len(out)} answers")
++        for (call, want), got in zip(q, out):
++            if got == want: good[call[0]] += 1
++            else: bad.append(f"{call}: {got}, and Python says {want}")
++    if [r[0] for r in rows] != list(SEVEN): bad.append("FRACTIONS.md hasn't got one example for each of the seven")
++    if ask([("fracDiv", half, 3)]) != ["option.0(⟨⟩)"]: bad.append("fracDiv by a plain 3 no longer looks like a division by 0, as FRACTIONS.md says")
++    print("\n".join(bad[:20])); print(", ".join(f"{n} {good[n]}" for n in SEVEN)); print(f"{sum(good.values())} as Python says, {len(bad)} not")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8"); sys.exit(main())
+diff --git a/docs/start/patterns/01-compute.json b/docs/start/patterns/01-compute.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fb8e928d1ab3a17e5767370c392c6a4f484c92e
+--- /dev/null
++++ b/docs/start/patterns/01-compute.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "compute",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "one": 1},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "more", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "more", "sites": {
++    "more": ["prim", "add", ["twice", "o"]],
++    "twice": ["prim", "add", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"],
++    "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/02-choose.json b/docs/start/patterns/02-choose.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..904d5b32eccae5f9c4ede044bc20fe8fdf89df3d
+--- /dev/null
++++ b/docs/start/patterns/02-choose.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "choose",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "ten": 10},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "test", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "t2"]], "x2"],
++    "test": ["prim", "compare", ["x1", "t1"]], "x1": ["local", "main.x"], "t1": ["literal", "ten"],
++    "t2": ["literal", "ten"], "x2": ["local", "main.x"]}}}}
++}
+diff --git a/docs/start/patterns/03-two-inputs.json b/docs/start/patterns/03-two-inputs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cee3fb5288e2457f6cb93e0398cde84b98105a80
+--- /dev/null
++++ b/docs/start/patterns/03-two-inputs.json
+@@ -0,0 +1,15 @@
++{
++"batch": "patterns", "start": "two-inputs",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"a": 17, "b": 5, "both": ["tuple", ["a", "b"]], "zero": 0, "one": 1},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "minus", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "minus", "sites": {
++    "minus": ["prim", "sub", ["first", "second"]],
++    "first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "second": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/04-once.json b/docs/start/patterns/04-once.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b6a4695402e300556ae67005665275faaef682b
+--- /dev/null
++++ b/docs/start/patterns/04-once.json
+@@ -0,0 +1,16 @@
++{
++"batch": "patterns", "start": "once",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "twice", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "s", "sites": {
++    "s": ["let", "twice", "pair"],
++    "twice": ["prim", "add", ["x1", "x2"]], "x1": ["local", "main.x"], "x2": ["local", "main.x"],
++    "pair": ["tuple", ["s1", "four"]], "s1": ["local", "main.s"],
++    "four": ["prim", "add", ["s2", "s3"]], "s2": ["local", "main.s"], "s3": ["local", "main.s"]}}}}
++}
+diff --git a/docs/start/patterns/05-definition.json b/docs/start/patterns/05-definition.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..25697595193813feddcdaf80478b090f18639e92
+--- /dev/null
++++ b/docs/start/patterns/05-definition.json
+@@ -0,0 +1,18 @@
++{
++"batch": "patterns", "start": "definition",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"six": 6, "ten": 10, "one": 1},
++"admissions": {"input": "six"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "more", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "more", "sites": {
++    "more": ["prim", "add", ["big", "o"]], "o": ["literal", "one"],
++    "big": ["call", "larger", ["x1", "t"]], "x1": ["local", "main.x"], "t": ["literal", "ten"]}},
++  "larger": {"parameters": ["a", "b"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
++    "test": ["prim", "compare", ["a1", "b1"]], "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
++    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]}}}}
++}
+diff --git a/docs/start/patterns/06-repeat.json b/docs/start/patterns/06-repeat.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8028dd98cc02e5fb26d70bac26a94484b7c6fb48
+--- /dev/null
++++ b/docs/start/patterns/06-repeat.json
+@@ -0,0 +1,20 @@
++{
++"batch": "patterns", "start": "repeat",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"four": 4, "zero": 0, "one": 1},
++"admissions": {"input": "four"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["x"], "root": "go", "sites": {
++    "go": ["call", "sum", ["x1", "z"]], "x1": ["local", "main.x"], "z": ["literal", "zero"]}},
++  "sum": {"parameters": ["n", "total"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[1, "done"]], "again"],
++    "test": ["prim", "compare", ["n1", "z"]], "n1": ["local", "sum.n"], "z": ["literal", "zero"],
++    "done": ["local", "sum.total"],
++    "again": ["call", "sum", ["less", "newtotal"]],
++    "less": ["prim", "sub", ["n2", "o"]], "n2": ["local", "sum.n"], "o": ["literal", "one"],
++    "newtotal": ["prim", "add", ["t1", "n3"]], "t1": ["local", "sum.total"], "n3": ["local", "sum.n"]}}}}
++}
+diff --git a/docs/start/patterns/07-walk.json b/docs/start/patterns/07-walk.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e48e1b6fb05aae2f59d927133fa8212afc911d4a
+--- /dev/null
++++ b/docs/start/patterns/07-walk.json
+@@ -0,0 +1,25 @@
++{
++"batch": "patterns", "start": "walk",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "zero": 0, "one": 1},
++"admissions": {"input": "list"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["t"], "root": "go", "sites": {
++    "go": ["call", "walk", ["t1", "z1", "z2"]], "t1": ["local", "main.t"], "z1": ["literal", "zero"], "z2": ["literal", "zero"]}},
++  "walk": {"parameters": ["t", "i", "best"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "again"]], "done"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "walk.i"], "count": ["length", "t1"], "t1": ["local", "walk.t"],
++    "done": ["local", "walk.best"],
++    "again": ["call", "walk", ["t2", "next", "newbest"]], "t2": ["local", "walk.t"],
++    "next": ["prim", "add", ["i2", "o"]], "i2": ["local", "walk.i"], "o": ["literal", "one"],
++    "newbest": ["call", "larger", ["b1", "entry1"]], "b1": ["local", "walk.best"],
++    "entry1": ["get", "t3", "i3"], "t3": ["local", "walk.t"], "i3": ["local", "walk.i"]}},
++  "larger": {"parameters": ["a", "b"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
++    "test": ["prim", "compare", ["a1", "b1"]], "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
++    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]}}}}
++}
+diff --git a/docs/start/patterns/08-first-hit.json b/docs/start/patterns/08-first-hit.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..66fcea86640d8bbeac330bbc937527efe2f8c169
+--- /dev/null
++++ b/docs/start/patterns/08-first-hit.json
+@@ -0,0 +1,26 @@
++{
++"batch": "patterns", "start": "first-hit",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "both": ["tuple", ["list", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"]},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "go", "sites": {
++    "go": ["call", "place", ["t", "w", "z"]], "z": ["literal", "zero"],
++    "t": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "w": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}},
++  "place": {"parameters": ["t", "w", "i"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "place.i"], "count": ["length", "t1"], "t1": ["local", "place.t"],
++    "none1": ["literal", "none"],
++    "read": ["case_of", "same", "order", [[1, "found"]], "again"],
++    "same": ["prim", "compare", ["field", "w1"]], "w1": ["local", "place.w"],
++    "field": ["get", "t2", "i2"], "t2": ["local", "place.t"], "i2": ["local", "place.i"],
++    "found": ["case", "option", 1, "i3"], "i3": ["local", "place.i"],
++    "again": ["call", "place", ["t3", "w2", "next"]], "t3": ["local", "place.t"], "w2": ["local", "place.w"],
++    "next": ["prim", "add", ["i4", "o"]], "i4": ["local", "place.i"], "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/09-take-apart.json b/docs/start/patterns/09-take-apart.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd6fc3eb1ae08249ea05577dc9fb9d6b70a11a3e
+--- /dev/null
++++ b/docs/start/patterns/09-take-apart.json
+@@ -0,0 +1,29 @@
++{
++"batch": "patterns", "start": "take-apart",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]], "both": ["tuple", ["list", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"]},
++"admissions": {"input": "both"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "count", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "look", "sites": {
++    "look": ["case_of", "ask", "option", [[1, "count"]], "nowhere"],
++    "count": ["prim", "add", ["found", "o"]], "found": ["local", "main.look.b0"], "o": ["literal", "one"],
++    "nowhere": ["literal", "zero"],
++    "ask": ["call", "place", ["t", "w", "z"]], "z": ["literal", "zero"],
++    "t": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "w": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]}},
++  "place": {"parameters": ["t", "w", "i"], "root": "look", "sites": {
++    "look": ["case_of", "test", "order", [[0, "read"]], "none1"],
++    "test": ["prim", "compare", ["i1", "count"]], "i1": ["local", "place.i"], "count": ["length", "t1"], "t1": ["local", "place.t"],
++    "none1": ["literal", "none"],
++    "read": ["case_of", "same", "order", [[1, "found"]], "again"],
++    "same": ["prim", "compare", ["field", "w1"]], "w1": ["local", "place.w"],
++    "field": ["get", "t2", "i2"], "t2": ["local", "place.t"], "i2": ["local", "place.i"],
++    "found": ["case", "option", 1, "i3"], "i3": ["local", "place.i"],
++    "again": ["call", "place", ["t3", "w2", "next"]], "t3": ["local", "place.t"], "w2": ["local", "place.w"],
++    "next": ["prim", "add", ["i4", "o"]], "i4": ["local", "place.i"], "o": ["literal", "one"]}}}}
++}
+diff --git a/docs/start/patterns/10-check.json b/docs/start/patterns/10-check.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c52c9dd401398f3dca81b242f3b143cbc3062219
+--- /dev/null
++++ b/docs/start/patterns/10-check.json
+@@ -0,0 +1,23 @@
++{
++"batch": "patterns", "start": "check",
++"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
++  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
++  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++"pool": {"five": 5, "eight": 8, "two": 2, "seven": 7, "list": ["tuple", ["five", "eight", "two", "seven"]],
++  "claim": ["tuple", ["list", "two", "two"]],
++  "zero": 0, "one": 1, "empty": ["tuple", []], "no": ["case", "truth", 2, 0, "empty"], "yes": ["case", "truth", 2, 1, "empty"]},
++"admissions": {"input": "claim"}, "offered": ["input"],
++"grant": {"W": 10000, "C": 1000},
++"declarations": [], "builtin_pool": [], "selection": ["main", "same", 1],
++"program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["c"], "root": "go", "sites": {
++    "go": ["call", "sure", ["same"]],
++    "same": ["prim", "compare", ["there", "wanted"]],
++    "there": ["get", "t", "place"], "t": ["get", "c1", "i0"], "c1": ["local", "main.c"], "i0": ["literal", "zero"],
++    "place": ["get", "c2", "i2"], "c2": ["local", "main.c"], "i2": ["literal", "two"],
++    "wanted": ["get", "c3", "i1"], "c3": ["local", "main.c"], "i1": ["literal", "one"]}},
++  "sure": {"parameters": ["answer"], "rules": [
++    {"patterns": [["con", "order", 1, []]], "body": "y"},
++    {"patterns": [["var", "other"]], "body": "n"}], "sites": {
++    "y": ["literal", "yes"], "n": ["literal", "no"]}}}}
++}
+diff --git a/docs/start/signed.json b/docs/start/signed.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f36e5083e222c32d21425bef6bb74ececf8fe4f
+--- /dev/null
++++ b/docs/start/signed.json
+@@ -0,0 +1,106 @@
++{
++  "batch": "mine",
++  "start": "signed",
++  "context": {
++    "admission": "A0", "admission_map": "M0", "build": "B0",
++    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a4-pair"},
++    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
++  },
++  "pool": {
++    "three": 3, "ten": 10,
++    "zero": 0, "one": 1, "empty": ["tuple", []], "less": ["case", "order", 3, 0, "empty"], "greater": ["case", "order", 3, 2, "empty"]
++  },
++  "admissions": {"input": "three"},
++  "offered": ["input"],
++  "grant": {"W": 10000, "C": 1000},
++  "declarations": [["signed", 2]],
++  "program": {
++    "entry": "main",
++    "definitions": {
++      "main": {"parameters": ["x"], "root": "answer", "sites": {
++        "answer": ["call", "subtract", ["left", "right"]],
++        "left": ["call", "fromNat", ["sum"]], "sum": ["prim", "add", ["square", "three1"]], "square": ["prim", "mul", ["x1", "x2"]],
++        "x1": ["local", "main.x"], "x2": ["local", "main.x"], "three1": ["literal", "three"],
++        "right": ["call", "fromNat", ["tenfold"]], "tenfold": ["prim", "mul", ["ten1", "x3"]],
++        "ten1": ["literal", "ten"], "x3": ["local", "main.x"]
++      }},
++      "fromNat": {"parameters": ["n"], "root": "s0", "sites": {
++        "s0": ["case", "signed", 0, "s1"], "s1": ["local", "fromNat.n"]
++      }},
++      "negative": {"parameters": ["n"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "order", [[1, "s4"]], "s6"], "s1": ["prim", "compare", ["s2", "s3"]],
++        "s2": ["local", "negative.n"], "s3": ["literal", "zero"], "s4": ["case", "signed", 0, "s5"], "s5": ["literal", "zero"],
++        "s6": ["case", "signed", 1, "s7"], "s7": ["local", "negative.n"]
++      }},
++      "negate": {"parameters": ["x"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s4"]], null], "s1": ["local", "negate.x"],
++        "s2": ["call", "negative", ["s3"]], "s3": ["local", "negate.s0.b0"], "s4": ["call", "fromNat", ["s5"]],
++        "s5": ["local", "negate.s0.b1"]
++      }},
++      "abs": {"parameters": ["x"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s3"]], null], "s1": ["local", "abs.x"], "s2": ["local", "abs.s0.b0"],
++        "s3": ["local", "abs.s0.b1"]
++      }},
++      "difference": {"parameters": ["a", "b"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "order", [[0, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]],
++        "s2": ["local", "difference.a"], "s3": ["local", "difference.b"], "s4": ["call", "negative", ["s5"]],
++        "s5": ["prim", "sub", ["s6", "s7"]], "s6": ["local", "difference.b"], "s7": ["local", "difference.a"],
++        "s8": ["call", "fromNat", ["s9"]], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "difference.a"],
++        "s11": ["local", "difference.b"]
++      }},
++      "add": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s11"]], null], "s1": ["local", "add.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null], "s3": ["local", "add.y"],
++        "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "add", ["s6", "s7"]], "s6": ["local", "add.s0.b0"],
++        "s7": ["local", "add.s2.b0"], "s8": ["call", "difference", ["s9", "s10"]], "s9": ["local", "add.s0.b0"],
++        "s10": ["local", "add.s2.b1"], "s11": ["case_of", "s12", "signed", [[0, "s13"], [1, "s16"]], null],
++        "s12": ["local", "add.y"], "s13": ["call", "difference", ["s14", "s15"]], "s14": ["local", "add.s11.b0"],
++        "s15": ["local", "add.s0.b1"], "s16": ["call", "negative", ["s17"]], "s17": ["prim", "add", ["s18", "s19"]],
++        "s18": ["local", "add.s0.b1"], "s19": ["local", "add.s11.b1"]
++      }},
++      "subtract": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["call", "add", ["s1", "s2"]], "s1": ["local", "subtract.x"], "s2": ["call", "negate", ["s3"]],
++        "s3": ["local", "subtract.y"]
++      }},
++      "multiply": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s12"]], null], "s1": ["local", "multiply.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s8"]], null], "s3": ["local", "multiply.y"],
++        "s4": ["call", "fromNat", ["s5"]], "s5": ["prim", "mul", ["s6", "s7"]], "s6": ["local", "multiply.s0.b0"],
++        "s7": ["local", "multiply.s2.b0"], "s8": ["call", "negative", ["s9"]], "s9": ["prim", "mul", ["s10", "s11"]],
++        "s10": ["local", "multiply.s0.b0"], "s11": ["local", "multiply.s2.b1"],
++        "s12": ["case_of", "s13", "signed", [[0, "s14"], [1, "s18"]], null], "s13": ["local", "multiply.y"],
++        "s14": ["call", "negative", ["s15"]], "s15": ["prim", "mul", ["s16", "s17"]], "s16": ["local", "multiply.s0.b1"],
++        "s17": ["local", "multiply.s12.b0"], "s18": ["call", "fromNat", ["s19"]], "s19": ["prim", "mul", ["s20", "s21"]],
++        "s20": ["local", "multiply.s0.b1"], "s21": ["local", "multiply.s12.b1"]
++      }},
++      "compare": {"parameters": ["x", "y"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s8"]], null], "s1": ["local", "compare.x"],
++        "s2": ["case_of", "s3", "signed", [[0, "s4"], [1, "s7"]], null], "s3": ["local", "compare.y"],
++        "s4": ["prim", "compare", ["s5", "s6"]], "s5": ["local", "compare.s0.b0"], "s6": ["local", "compare.s2.b0"],
++        "s7": ["literal", "greater"], "s8": ["case_of", "s9", "signed", [[0, "s10"], [1, "s11"]], null],
++        "s9": ["local", "compare.y"], "s10": ["literal", "less"], "s11": ["prim", "compare", ["s12", "s13"]],
++        "s12": ["local", "compare.s8.b1"], "s13": ["local", "compare.s0.b1"]
++      }},
++      "dividePositive": {"parameters": ["x", "d"], "root": "s0", "sites": {
++        "s0": ["case_of", "s1", "signed", [[0, "s2"], [1, "s18"]], null], "s1": ["local", "dividePositive.x"],
++        "s2": ["let", "s3", "s6"], "s3": ["prim", "divmod", ["s4", "s5"]], "s4": ["local", "dividePositive.s0.b0"],
++        "s5": ["local", "dividePositive.d"], "s6": ["let", "s7", "s10"], "s7": ["get", "s8", "s9"],
++        "s8": ["local", "dividePositive.s2"], "s9": ["literal", "zero"], "s10": ["let", "s11", "s14"],
++        "s11": ["get", "s12", "s13"], "s12": ["local", "dividePositive.s2"], "s13": ["literal", "one"],
++        "s14": ["tuple", ["s15", "s17"]], "s15": ["call", "fromNat", ["s16"]], "s16": ["local", "dividePositive.s6"],
++        "s17": ["local", "dividePositive.s10"], "s18": ["let", "s19", "s22"], "s19": ["prim", "divmod", ["s20", "s21"]],
++        "s20": ["local", "dividePositive.s0.b1"], "s21": ["local", "dividePositive.d"], "s22": ["let", "s23", "s26"],
++        "s23": ["get", "s24", "s25"], "s24": ["local", "dividePositive.s18"], "s25": ["literal", "zero"],
++        "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28": ["local", "dividePositive.s18"],
++        "s29": ["literal", "one"], "s30": ["case_of", "s31", "order", [[1, "s34"]], "s38"],
++        "s31": ["prim", "compare", ["s32", "s33"]], "s32": ["local", "dividePositive.s26"], "s33": ["literal", "zero"],
++        "s34": ["tuple", ["s35", "s37"]], "s35": ["call", "negative", ["s36"]], "s36": ["local", "dividePositive.s22"],
++        "s37": ["literal", "zero"], "s38": ["tuple", ["s39", "s43"]], "s39": ["call", "negative", ["s40"]],
++        "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local", "dividePositive.s22"], "s42": ["literal", "one"],
++        "s43": ["prim", "sub", ["s44", "s45"]], "s44": ["local", "dividePositive.d"], "s45": ["local", "dividePositive.s26"]
++      }}
++    }
++  },
++  "selection": ["main", "answer", 1],
++  "builtin_pool": []
++}
+diff --git a/docs/start/signed_check.py b/docs/start/signed_check.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d0e82b05728d21a5d7c2f47ca324b24d291f9c5
+--- /dev/null
++++ b/docs/start/signed_check.py
+@@ -0,0 +1,80 @@
++#!/usr/bin/env python3
++"""python3 docs/start/signed_check.py [QUESTIONS]: do the ten definitions of signed.json give what Python's whole numbers give?
++In the folder LoomLang, with the evaluator that RUN.md builds in ../loom-linux. Asks all ten in each of 300 questions, small numbers and zero
++first, then drawn ones of up to 200 binary digits; then the examples of NEGATIVE.md, and minus zero."""
++import collections, json, pathlib, random, re, subprocess, sys
++from concurrent.futures import ThreadPoolExecutor
++HERE = pathlib.Path(__file__).resolve().parent; EV = HERE.parents[1].parent / "loom-linux/evaluator"
++TEN = {"fromNat": "n", "negative": "n", "negate": "s", "abs": "s", "difference": "nn", "add": "ss", "subtract": "ss", "multiply": "ss", "compare": "ss", "dividePositive": "sn"}
++MINUS_ZERO = "minus zero"
++
++
++def show(z): return f"signed.{int(z < 0)}({abs(z)})"
++
++
++def python(name, a, b=None):
++    a, b = (0 if v == MINUS_ZERO else v for v in (a, b))
++    if name == "compare": return f"order.{(a > b) + (a >= b)}(⟨⟩)"
++    if name == "abs": return str(abs(a))
++    if name == "dividePositive": return f"⟨{show(a // b)},{a % b}⟩"
++    return show({"fromNat": lambda: a, "negative": lambda: -a, "negate": lambda: -a, "difference": lambda: a - b, "add": lambda: a + b, "subtract": lambda: a - b, "multiply": lambda: a * b}[name]())
++
++
++def ask(calls):
++    """The answers of one run, whose main makes all these calls: [(name, argument, ...)]."""
++    doc = json.loads((HERE / "signed.json").read_text(encoding="utf-8")); pool, sites, root = doc["pool"], {}, []
++    label = {json.dumps(v): k for k, v in pool.items()}
++    def put(v):
++        if json.dumps(v) not in label: label[json.dumps(v)] = k = f"p{len(pool)}"; pool[k] = v
++        return label[json.dumps(v)]
++    def site(e): sites[f"q{len(sites)}"] = e; return f"q{len(sites) - 1}"
++    for name, *args in calls:
++        values = [put(["case", "signed", 2, int(v == MINUS_ZERO or v < 0), put(0 if v == MINUS_ZERO else abs(v))]) if kind == "s" else put(v) for v, kind in zip(args, TEN[name])]
++        root.append(site(["call", name, [site(["literal", v]) for v in values]]))
++    doc["program"]["definitions"]["main"] = {"parameters": ["x"], "root": site(["tuple", root]), "sites": sites}
++    doc["selection"] = ["main", "entry", 1]; doc["grant"] = {"W": 10**8, "C": 10**7}
++    b = json.dumps(doc).encode()
++    p = subprocess.run([EV, "mine/signed", "ordinary", "program-stdin", str(len(b))], input=b, capture_output=True, timeout=60)
++    if p.returncode: sys.exit(f"the evaluator refuses: {p.stderr.decode(errors='replace')}")
++    said, out, depth = json.loads(p.stdout.splitlines()[-1])["projection"]["result"], [""], 0
++    for c in said[1:-1]:                              # the fields of the tuple
++        depth += (c in "⟨(") - (c in "⟩)")
++        if c == "," and not depth: out.append("")
++        else: out[-1] += c
++    return out
++
++
++def main():
++    many = int(sys.argv[1]) if len(sys.argv) > 1 else 300
++    if not EV.is_file(): sys.exit(f"there is no evaluator at {EV}: build it first, see RUN.md")
++    draw = random.Random(20261224); small = [0, 1, -1, 2, -2, 3, -3, 7, -8]
++    pairs = [(x, y) for x in small for y in small]
++    while len(pairs) < many:
++        x, y = (draw.choice((1, -1)) * draw.getrandbits(draw.choice((1, 3, 8, 33, 64, 200))) for _ in "xy")
++        pairs.append((x, draw.choice((y, y, y, x, -x, x + 1))) if draw.random() < .8 else (y * draw.randint(-9, 9), y))      # also equal, opposite, and exact divisions
++    def question(x, y):
++        a, b = abs(x), abs(y); of = {"n": (a,), "s": (x,), "nn": (a, b), "ss": (x, y), "sn": (x, b)}
++        return [(name, *of[kinds]) for name, kinds in TEN.items() if name != "dividePositive" or b]
++    asked = [question(*p) for p in pairs[:many]]
++    asked.append([(name, MINUS_ZERO, *rest) for name, *rest in (("negate",), ("abs",), ("add", 5), ("add", -5), ("subtract", 5), ("multiply", -5), ("dividePositive", 3))] + [("add", 5, MINUS_ZERO), ("subtract", -5, MINUS_ZERO), ("multiply", 5, MINUS_ZERO)])
++    page = (HERE / "NEGATIVE.md").read_text(encoding="utf-8").replace("−", "-"); rows = re.findall(r"\| `(\w+)\((.*?)\) = (.*?)` \|", page)
++    asked.append([(name, *(int(v) for v in args.split(","))) for name, args, _ in rows])
++    good, bad = collections.Counter(), []
++    with ThreadPoolExecutor(4) as pool: answers = list(pool.map(ask, asked))
++    for calls, out in zip(asked, answers):
++        if len(calls) != len(out): bad.append(f"{len(calls)} calls, {len(out)} answers")
++        for call, got in zip(calls, out):
++            if got == python(*call): good[call[0]] += 1
++            else: bad.append(f"{call[0]}{call[1:]}: {got}, and Python says {python(*call)}")
++    for (name, args, says), got in zip(rows, answers[-1]):
++        plain = re.sub(r"signed\.0\((\d+)\)", r"\1", re.sub(r"signed\.1\((\d+)\)", r"-\1", got)).replace("(⟨⟩)", "").replace(",", ", ")
++        if plain != says: bad.append(f"NEGATIVE.md says {name}({args}) = {says}, and it is {plain}")
++    if [r[0] for r in rows] != list(TEN): bad.append("NEGATIVE.md hasn't got one example for each of the ten")
++    if ask([("compare", MINUS_ZERO, 0)]) != ["order.0(⟨⟩)"]: bad.append("compare no longer calls minus zero less than 0, as NEGATIVE.md says")
++    if ask([("compare", 0, 0)]) != ["order.1(⟨⟩)"]: bad.append("compare: 0 isn't equal to 0")
++    print("\n".join(bad[:20])); print(", ".join(f"{n} {good[n]}" for n in TEN)); print(f"{sum(good.values())} as Python says, {len(bad)} not")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8"); sys.exit(main())

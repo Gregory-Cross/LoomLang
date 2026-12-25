@@ -1,0 +1,183 @@
+diff --git a/examples/25-never-negative/README.md b/examples/25-never-negative/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5dc8b98d80a3fefa2d294544f87390237eca4cab
+--- /dev/null
++++ b/examples/25-never-negative/README.md
+@@ -0,0 +1,65 @@
++# Never negative, shown by squares
++
++`1` means: the polynomial is the sum of the given squares, so it is never negative.
++
++Is a² + b² + c² always at least ab + bc + ca, also for negative numbers? Take the difference of the two sides, and double it:
++
++2a² + 2b² + 2c² − 2ab − 2bc − 2ca = (a − b)² + (b − c)² + (c − a)²
++
++A square is never negative, so the left side never is. To find such squares can be hard. To check them is easy: both sides must be the same polynomial. The program checks that, exactly and without rounding. It doesn't search for squares.
++
++The question is a polynomial, a list of terms. A term is a whole number and the exponents of the variables in a fixed order: `[-2, [1, 1, 0]]` is −2·a·b. The evidence is a list of squares, each with a whole number in front, its *weight*: `[1, [[1, [1, 0, 0]], [-1, [0, 1, 0]]]]` is 1·(a − b)². Terms may stand in any order.
++
++| Answer | What it means |
++|---|---|
++| `1` | the polynomial is the sum of the squares with their weights, and no weight is negative |
++| `0` | the two sides aren't the same polynomial |
++| `2` | a weight is below 0, whether the sides are the same or not |
++
++**A no isn't a proof of the opposite.** `0` and `2` say that this evidence shows nothing.
++
++**Why no weight below 0?** In the third input the sum is right: x² − 2x = (x − 1)² − 1·1². But x² − 2x is −1 where x is 1.
++
++**A `1` doesn't say more than "never negative".** It may be 0 somewhere: the first one is, where a, b and c are equal.
++
++## Where squares alone don't do
++
++x⁴y² + x²y⁴ + 1 is always at least 3x²y². This is the rule on arithmetic and geometric means, for the three numbers x⁴y², x²y⁴ and 1. Yet Motzkin found that the difference, M = x⁴y² + x²y⁴ − 3x²y² + 1, isn't a sum of squares of polynomials, with any weights. So for M itself there is no evidence of this kind, although it is never negative.
++
++A detour helps. Multiply M by something that is always above 0, here 4(x² + y² + 1):
++
++4(x² + y² + 1)·M = 4(x²y − y)² + 4(xy² − x)² + 4(x²y² − 1)² + (xy³ − x³y)² + 3(xy³ + x³y − 2xy)²
++
++The second input holds this. The program shows that the product on the left, multiplied out, is never negative. That M then isn't either is a step that you take yourself.
++
++## What is proved
++
++With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-shelf/README.md)), if the program is run by the rules of edition 4 as they are written down there: if a run answers `1`, the polynomial is the sum of the squares and never negative, whatever the input and the allowance. This holds for all real numbers, not only for whole numbers and fractions. If the sum is right and no weight is negative, the answer is `1` when the allowance is large enough. That the evaluator follows the rules has been tested, not proved; so has that `run.py` hands over your polynomial as it stands in the file. That Motzkin's polynomial isn't a sum of squares is neither proved nor checked here.
++
++**How it compares the two sides.** It doesn't multiply them out. It puts one large number for each variable and compares the two results. If x² + 3x + 2 is 1003002 where x is 1000, one can read off 1, 3 and 2, if one knows that no coefficient is large. So it is here: each variable gets a power of 2 of its own, the next one a much higher power than the one before, so that no two terms run into each other. The program checks that these powers are high enough for the coefficients, with either sign, and for the exponents. For this `run.py` adds two numbers to your input: a bound for the exponents and one for the coefficients. If they were too small, the answer wouldn't be `1`.
++
++| Input | Ending | Paid |
++|---|---|---|
++| [input-1.json](input-1.json), a² + b² + c² ≥ ab + bc + ca, twice | `Result: 1` | 34285 work and 3860 construction |
++| [input-2.json](input-2.json), Motzkin's polynomial times 4(x² + y² + 1) | `Result: 1` | 252843 work and 18897 construction |
++| [input-3.json](input-3.json), a weight below 0 | `Result: 2` | 1581 work and 119 construction |
++
++```sh
++python3 examples/run.py 25-never-negative
++```
++
++## Your own, with fractions
++
++Is x² + x + 1 ever negative? No: it is (x + ½)² + ¾. The program takes whole numbers only, so multiply both sides by 4. **A factor inside a square counts twice:** 4·(x + ½)² is (2x + 1)². So 4x² + 4x + 4 = (2x + 1)² + 3·1². Write this into a file `my-input.json` in the folder `LoomLang`:
++
++~~~json
++{"data": {"question": {"polynomial": [[4, [2]], [4, [1]], [4, [0]]]},
++          "evidence": {"squares": [[1, [[2, [1]], [1, [0]]]], [3, [[1, [0]]]]]}},
++ "grant": {"W": 100000, "C": 10000}}
++~~~
++
++and run `python3 examples/run.py 25-never-negative --input my-input.json`. The answer is `1`. Don't round: with 0.33 for ⅓ the two sides aren't the same.
++
++`grant` is the allowance, *W* for work and *C* for construction, the two things that a run pays with. The program is written for [edition 4](../../docs/start/EDITION-4.md); `run.py` sees to that. If work or construction runs out, raise `W` or `C`. The price grows with the number of terms, and much faster with the number of variables: in degree 2, five variables take a second and seven between 3 and 20.
++
++Back to [the shelf](../README.md).
+diff --git a/examples/25-never-negative/answers.json b/examples/25-never-negative/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9fdab8d6bc527c3e51e8a16b773b393a2ca79158
+--- /dev/null
++++ b/examples/25-never-negative/answers.json
+@@ -0,0 +1,35 @@
++[
++  {
++    "input": "input-1.json",
++    "sha256": "7fdd05877c611ec6c0d24c289a8a4d5066ca93430522c000534e6e04adde1439",
++    "ending": {
++      "result": 1
++    },
++    "paid": [
++      34285,
++      3860
++    ]
++  },
++  {
++    "input": "input-2.json",
++    "sha256": "74919c0ef278ddccf3df836f54975196134a29382a7705a9528ae86263a95843",
++    "ending": {
++      "result": 1
++    },
++    "paid": [
++      252843,
++      18897
++    ]
++  },
++  {
++    "input": "input-3.json",
++    "sha256": "6aa41b9fd03d39a996ebb6fa488a23dcc712d68ffc0c46468b1b694880829955",
++    "ending": {
++      "result": 2
++    },
++    "paid": [
++      1581,
++      119
++    ]
++  }
++]
+diff --git a/examples/25-never-negative/input-1.json b/examples/25-never-negative/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b0f1c54bbd39684df661911effb7357b36dc9dd
+--- /dev/null
++++ b/examples/25-never-negative/input-1.json
+@@ -0,0 +1,15 @@
++{
++  "data": {
++    "question": {
++      "polynomial": [[2, [2, 0, 0]], [-2, [1, 1, 0]], [-2, [1, 0, 1]], [2, [0, 2, 0]], [-2, [0, 1, 1]], [2, [0, 0, 2]]]
++    },
++    "evidence": {
++      "squares": [
++        [1, [[1, [1, 0, 0]], [-1, [0, 1, 0]]]],
++        [1, [[1, [0, 1, 0]], [-1, [0, 0, 1]]]],
++        [1, [[-1, [1, 0, 0]], [1, [0, 0, 1]]]]
++      ]
++    }
++  },
++  "grant": {"W": 300000, "C": 30000}
++}
+diff --git a/examples/25-never-negative/input-2.json b/examples/25-never-negative/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..714b3c28fb1a2ca08640de2c6b4908f60670ac9b
+--- /dev/null
++++ b/examples/25-never-negative/input-2.json
+@@ -0,0 +1,17 @@
++{
++  "data": {
++    "question": {
++      "polynomial": [[4, [6, 2]], [8, [4, 4]], [-8, [4, 2]], [4, [2, 6]], [-8, [2, 4]], [-12, [2, 2]], [4, [2, 0]], [4, [0, 2]], [4, [0, 0]]]
++    },
++    "evidence": {
++      "squares": [
++        [4, [[1, [2, 1]], [-1, [0, 1]]]],
++        [4, [[1, [1, 2]], [-1, [1, 0]]]],
++        [4, [[1, [2, 2]], [-1, [0, 0]]]],
++        [1, [[-1, [3, 1]], [1, [1, 3]]]],
++        [3, [[1, [3, 1]], [1, [1, 3]], [-2, [1, 1]]]]
++      ]
++    }
++  },
++  "grant": {"W": 300000, "C": 30000}
++}
+diff --git a/examples/25-never-negative/input-3.json b/examples/25-never-negative/input-3.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bb8e171b6fac50872b38cb69e9fe2cbcb2d9108
+--- /dev/null
++++ b/examples/25-never-negative/input-3.json
+@@ -0,0 +1,14 @@
++{
++  "data": {
++    "question": {
++      "polynomial": [[1, [2]], [-2, [1]]]
++    },
++    "evidence": {
++      "squares": [
++        [1, [[1, [1]], [-1, [0]]]],
++        [-1, [[1, [0]]]]
++      ]
++    }
++  },
++  "grant": {"W": 300000, "C": 30000}
++}
+diff --git a/examples/25-never-negative/program.json b/examples/25-never-negative/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a76fa6fcc2f90bca82e2bd9f484d2aa7d053b3f6
+--- /dev/null
++++ b/examples/25-never-negative/program.json
+@@ -0,0 +1 @@
++{"declarations": [], "builtin_pool": [], "pool": {"n0": 0, "n1": 1, "empty": ["tuple", []], "n3": 3, "n2": 2, "n4": 4}, "program": {"entry": "main", "definitions": {"place": {"parameters": ["e", "j", "b", "t", "n"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "place.j"], "s3": ["literal", "n0"], "s4": ["local", "place.n"], "s5": ["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "place.j"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "place.e"], "s12": ["local", "place.s5"], "s13": ["case_of", "s14", "order", [[0, "s17"]], "s27"], "s14": ["prim", "compare", ["s15", "s16"]], "s15": ["local", "place.s9"], "s16": ["local", "place.b"], "s17": ["call", "place", ["s18", "s19", "s20", "s21", "s22"]], "s18": ["local", "place.e"], "s19": ["local", "place.s5"], "s20": ["local", "place.b"], "s21": ["local", "place.t"], "s22": ["prim", "add", ["s23", "s26"]], "s23": ["prim", "mul", ["s24", "s25"]], "s24": ["local", "place.n"], "s25": ["local", "place.t"], "s26": ["local", "place.s9"], "s27": ["literal", "empty"]}}, "poly": {"parameters": ["p", "i", "b", "t", "s", "A", "B", "C"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s8"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "poly.i"], "s3": ["literal", "n0"], "s4": ["tuple", ["s5", "s6", "s7"]], "s5": ["local", "poly.A"], "s6": ["local", "poly.B"], "s7": ["local", "poly.C"], "s8": ["let", "s9", "s12"], "s9": ["prim", "sub", ["s10", "s11"]], "s10": ["local", "poly.i"], "s11": ["literal", "n1"], "s12": ["let", "s13", "s16"], "s13": ["get", "s14", "s15"], "s14": ["local", "poly.p"], "s15": ["local", "poly.s8"], "s16": ["case_of", "s17", "order", [[1, "s21"]], "s64"], "s17": ["prim", "compare", ["s18", "s20"]], "s18": ["length", "s19"], "s19": ["local", "poly.s12"], "s20": ["literal", "n3"], "s21": ["let", "s22", "s25"], "s22": ["get", "s23", "s24"], "s23": ["local", "poly.s12"], "s24": ["literal", "n0"], "s25": ["let", "s26", "s29"], "s26": ["get", "s27", "s28"], "s27": ["local", "poly.s12"], "s28": ["literal", "n1"], "s29": ["let", "s30", "s43"], "s30": ["prim", "mul", ["s31", "s32"]], "s31": ["local", "poly.s"], "s32": ["call", "place", ["s33", "s36", "s40", "s41", "s42"]], "s33": ["get", "s34", "s35"], "s34": ["local", "poly.s12"], "s35": ["literal", "n2"], "s36": ["length", "s37"], "s37": ["get", "s38", "s39"], "s38": ["local", "poly.s12"], "s39": ["literal", "n2"], "s40": ["local", "poly.b"], "s41": ["local", "poly.t"], "s42": ["literal", "n0"], "s43": ["call", "poly", ["s44", "s45", "s46", "s47", "s48", "s49", "s54", "s59"]], "s44": ["local", "poly.p"], "s45": ["local", "poly.s8"], "s46": ["local", "poly.b"], "s47": ["local", "poly.t"], "s48": ["local", "poly.s"], "s49": ["prim", "add", ["s50", "s51"]], "s50": ["local", "poly.A"], "s51": ["prim", "shl", ["s52", "s53"]], "s52": ["local", "poly.s21"], "s53": ["local", "poly.s29"], "s54": ["prim", "add", ["s55", "s56"]], "s55": ["local", "poly.B"], "s56": ["prim", "shl", ["s57", "s58"]], "s57": ["local", "poly.s25"], "s58": ["local", "poly.s29"], "s59": ["prim", "add", ["s60", "s61"]], "s60": ["local", "poly.C"], "s61": ["prim", "add", ["s62", "s63"]], "s62": ["local", "poly.s21"], "s63": ["local", "poly.s25"], "s64": ["literal", "empty"]}}, "squares": {"parameters": ["W", "i", "h", "t", "s", "A", "B", "C"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s17"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "squares.i"], "s3": ["literal", "n0"], "s4": ["case_of", "s5", "order", [[1, "s10"]], "s16"], "s5": ["prim", "compare", ["s6", "s9"]], "s6": ["prim", "shr", ["s7", "s8"]], "s7": ["local", "squares.C"], "s8": ["local", "squares.s"], "s9": ["literal", "n0"], "s10": ["case_of", "s11", "order", [[1, "s14"]], "s15"], "s11": ["prim", "compare", ["s12", "s13"]], "s12": ["local", "squares.A"], "s13": ["local", "squares.B"], "s14": ["literal", "n1"], "s15": ["literal", "n0"], "s16": ["literal", "n3"], "s17": ["let", "s18", "s21"], "s18": ["prim", "sub", ["s19", "s20"]], "s19": ["local", "squares.i"], "s20": ["literal", "n1"], "s21": ["let", "s22", "s25"], "s22": ["get", "s23", "s24"], "s23": ["local", "squares.W"], "s24": ["local", "squares.s17"], "s25": ["case_of", "s26", "order", [[1, "s30"]], "s103"], "s26": ["prim", "compare", ["s27", "s29"]], "s27": ["length", "s28"], "s28": ["local", "squares.s21"], "s29": ["literal", "n3"], "s30": ["case_of", "s31", "order", [[1, "s36"]], "s102"], "s31": ["prim", "compare", ["s32", "s35"]], "s32": ["get", "s33", "s34"], "s33": ["local", "squares.s21"], "s34": ["literal", "n1"], "s35": ["literal", "n0"], "s36": ["let", "s37", "s40"], "s37": ["get", "s38", "s39"], "s38": ["local", "squares.s21"], "s39": ["literal", "n0"], "s40": ["let", "s41", "s55"], "s41": ["call", "poly", ["s42", "s45", "s49", "s50", "s51", "s52", "s53", "s54"]], "s42": ["get", "s43", "s44"], "s43": ["local", "squares.s21"], "s44": ["literal", "n2"], "s45": ["length", "s46"], "s46": ["get", "s47", "s48"], "s47": ["local", "squares.s21"], "s48": ["literal", "n2"], "s49": ["local", "squares.h"], "s50": ["local", "squares.t"], "s51": ["local", "squares.s"], "s52": ["literal", "n0"], "s53": ["literal", "n0"], "s54": ["literal", "n0"], "s55": ["let", "s56", "s59"], "s56": ["get", "s57", "s58"], "s57": ["local", "squares.s40"], "s58": ["literal", "n0"], "s59": ["let", "s60", "s63"], "s60": ["get", "s61", "s62"], "s61": ["local", "squares.s40"], "s62": ["literal", "n1"], "s63": ["let", "s64", "s67"], "s64": ["get", "s65", "s66"], "s65": ["local", "squares.s40"], "s66": ["literal", "n2"], "s67": ["let", "s68", "s71"], "s68": ["prim", "mul", ["s69", "s70"]], "s69": ["local", "squares.s55"], "s70": ["local", "squares.s59"], "s71": ["call", "squares", ["s72", "s73", "s74", "s75", "s76", "s77", "s84", "s95"]], "s72": ["local", "squares.W"], "s73": ["local", "squares.s17"], "s74": ["local", "squares.h"], "s75": ["local", "squares.t"], "s76": ["local", "squares.s"], "s77": ["prim", "add", ["s78", "s79"]], "s78": ["local", "squares.A"], "s79": ["prim", "mul", ["s80", "s81"]], "s80": ["local", "squares.s36"], "s81": ["prim", "add", ["s82", "s83"]], "s82": ["local", "squares.s67"], "s83": ["local", "squares.s67"], "s84": ["prim", "add", ["s85", "s86"]], "s85": ["local", "squares.B"], "s86": ["prim", "mul", ["s87", "s88"]], "s87": ["local", "squares.s36"], "s88": ["prim", "add", ["s89", "s92"]], "s89": ["prim", "mul", ["s90", "s91"]], "s90": ["local", "squares.s55"], "s91": ["local", "squares.s55"], "s92": ["prim", "mul", ["s93", "s94"]], "s93": ["local", "squares.s59"], "s94": ["local", "squares.s59"], "s95": ["prim", "add", ["s96", "s97"]], "s96": ["local", "squares.C"], "s97": ["prim", "mul", ["s98", "s99"]], "s98": ["local", "squares.s36"], "s99": ["prim", "mul", ["s100", "s101"]], "s100": ["local", "squares.s63"], "s101": ["local", "squares.s63"], "s102": ["literal", "n2"], "s103": ["literal", "n4"]}}, "main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s5"]], "s59"], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "n4"], "s5": ["let", "s6", "s9"], "s6": ["get", "s7", "s8"], "s7": ["local", "main.x"], "s8": ["literal", "n0"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "main.x"], "s12": ["literal", "n1"], "s13": ["case_of", "s14", "order", [[0, "s17"]], "s58"], "s14": ["prim", "compare", ["s15", "s16"]], "s15": ["literal", "n0"], "s16": ["local", "main.s5"], "s17": ["let", "s18", "s23"], "s18": ["prim", "sub", ["s19", "s22"]], "s19": ["prim", "add", ["s20", "s21"]], "s20": ["local", "main.s5"], "s21": ["local", "main.s5"], "s22": ["literal", "n1"], "s23": ["let", "s24", "s38"], "s24": ["call", "poly", ["s25", "s28", "s32", "s33", "s34", "s35", "s36", "s37"]], "s25": ["get", "s26", "s27"], "s26": ["local", "main.x"], "s27": ["literal", "n2"], "s28": ["length", "s29"], "s29": ["get", "s30", "s31"], "s30": ["local", "main.x"], "s31": ["literal", "n2"], "s32": ["local", "main.s17"], "s33": ["local", "main.s17"], "s34": ["local", "main.s9"], "s35": ["literal", "n0"], "s36": ["literal", "n0"], "s37": ["literal", "n0"], "s38": ["call", "squares", ["s39", "s42", "s46", "s47", "s48", "s49", "s52", "s55"]], "s39": ["get", "s40", "s41"], "s40": ["local", "main.x"], "s41": ["literal", "n3"], "s42": ["length", "s43"], "s43": ["get", "s44", "s45"], "s44": ["local", "main.x"], "s45": ["literal", "n3"], "s46": ["local", "main.s5"], "s47": ["local", "main.s17"], "s48": ["local", "main.s9"], "s49": ["get", "s50", "s51"], "s50": ["local", "main.s23"], "s51": ["literal", "n0"], "s52": ["get", "s53", "s54"], "s53": ["local", "main.s23"], "s54": ["literal", "n1"], "s55": ["get", "s56", "s57"], "s56": ["local", "main.s23"], "s57": ["literal", "n2"], "s58": ["literal", "n3"], "s59": ["literal", "n4"]}}}}}

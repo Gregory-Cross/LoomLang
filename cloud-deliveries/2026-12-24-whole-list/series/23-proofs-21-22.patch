@@ -1,0 +1,2307 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 72d5e7e8e406ad4c37491bd3db5ecd374c8d48c8..c71f2947b6c179d1f504ee3fef4c58288b40f708 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -1,6 +1,6 @@
+ # Proofs about programs of edition 4
+ 
+-[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of thirteen programs mean: five that both editions run, and eight written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the eight, three are programs of edition 3 written anew, and take the same inputs:
++[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of fifteen programs mean: five that both editions run, and ten written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the ten, three are programs of edition 3 written anew, and take the same inputs:
+ 
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+@@ -8,15 +8,17 @@
+ 
+ For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+-Five are written for edition 4 alone:
++Seven are written for edition 4 alone:
+ 
+ - 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
+ - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
+ - 18, does a sorting network sort every input: `data/18-sorting-network.json`
+ - 19, how many primes are below n: `data/19-primes-below.json`
+ - 20, a graph with no s points all joined and no t all apart: `data/20-ramsey-graph.json`
++- 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
++- 22, do two circuits agree on every input: `data/22-circuits.json`
+ 
+-If the shelf has one of these five programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
++If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+ 
+ ## From a program to its theorem
+ 
+@@ -33,6 +35,8 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 18 | `check_run_sound` | [Shelf4/Network/Sound.lean](Shelf4/Network/Sound.lean) |
+ | 19 | `countRun` | [Shelf4/Count/Proved.lean](Shelf4/Count/Proved.lean) |
+ | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
++| 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
++| 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
+ 
+ ## What is proved
+ 
+@@ -89,6 +93,17 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ - Every graph with s and t at least 1 gets one of the three answers at some price, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`graphReturns`).
+ - The graph on 42 points of the shelf's page gets `ramsey.0(⟨⟩)` for s = t = 5 at some price (`returns42`). And with no word of Loom: if every graph on n points, given by any relation that goes both ways, has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). That such an n exists is Ramsey's theorem and isn't proved here. For these two Lean's kernel has done the search itself.
+ 
++**Program 21.** The input is ⟨n, k, rows, colours, points⟩. The rows are a *graph* if there are n of them and digit j of row i is 1 only for i, j < n, never for i = j, and for i and j as for j and i. *k is the least number of colours* if some map from the points to 0 … k − 1 gives joined points different numbers, and no map to 0 … l − 1 does so for an l < k.
++
++- If a run returns 1, then the input has this form, the rows are a graph, and k is its least number of colours (`Colours.coloursRun`). This holds for every input, allowance and schedule.
++- Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
++- For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
++
++**Program 22.** The input is ⟨n, A, B⟩, two lists of gates. A question is *right* if 0 < n and each gate is one of four kinds and reads only lines before its own, a *not* only one.
++
++- If a run returns `circuit.0(⟨⟩)`, the question is right and the last lines of A and B are the same, whatever the n input lines carry. If it returns `circuit.1(j)`, the question is right, j < 2^n, and the last lines differ if input line i carries digit i of j (`Circuits.circuitsRun`). For every input, allowance and schedule.
++- From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input that the edition lets in gets `truth.0(⟨⟩)`, from some price on (`raw_returns`, `invalid_iff`).
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+ 
+ Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+@@ -150,8 +165,8 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ 
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+-- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18, 19 and 20 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
++- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+ ## What to read
+ 
+@@ -168,6 +183,8 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |
+ | `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof |
+ | `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
++| `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole |
++| `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+@@ -177,9 +194,9 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants sixty-seven faults in copies, and six more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
++python3 -B checks/check.py --faults    after a build: plants seventy-five faults in copies, and eight more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+ ~~~
+ 
+-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 20 of the shelf.
++Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 22 of the shelf.
+ 
+ The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index 5af2fde212eb5b97e79da29116aacdb4f252bb02..8c2133c9da975a187b9117779688274a709734be 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -11,3 +11,5 @@ import Shelf4.Network.Answered
+ import Shelf4.Count.Proved
+ import Shelf4.Graph.Answered
+ import Shelf4.First
++import Shelf4.Colours.Proved
++import Shelf4.Circuits.Answered
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Answered.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Answered.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3a77e244a6bd687dd6dd7d9532b7c6ca3bae58d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Answered.lean
+@@ -0,0 +1,251 @@
++import Shelf4.Circuits.Input
++/-
++The whole program, for an input of any kind: yes, no with an input, or not a question.
++-/
++namespace LoomE4.Circuits
++open Network (linked ebit lbit onOrder)
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++theorem run_length (all:Nat)(gs:List Gate)(cols:List Nat):
++ (maskRun all cols gs).length=cols.length+gs.length := by
++ induction gs generalizing cols with
++ | nil=>simp [maskRun]
++ | cons g gs ih=>rw [maskRun,ih];simp [maskStep];omega
++theorem head_out (n:Nat)(gs:List Gate)(hn:0<n):
++ (getEvent (linked (maskRun (allMask n) (initMasks n) gs)) (.nat 0)).2=.nat (packedOut n gs) := by
++ have hlen:=run_length (allMask n) gs (initMasks n)
++ have hi:(initMasks n).length=n:=by simp [initMasks]
++ unfold packedOut
++ cases he:maskRun (allMask n) (initMasks n) gs with
++ | nil=>simp [he,hi] at hlen;omega
++ | cons v vs=>rfl
++def answerMask (n mask:Nat):Value := if mask=0 then yes else no (Network.findMask n mask 0)
++def answer (n:Nat)(a b:List Gate):Value := answerMask n (packedOut n a ^^^ packedOut n b)
++theorem answer_sem (n mask:Nat):
++ program.value 21 [.nat mask,.nat (2^n)]=some (answerMask n mask) := by
++ readC val_canswer body_canswer
++ by_cases hz:mask=0
++ · simp [Network.ebit_nat,hz,answerMask,yes]
++ · simp only [Network.ebit_nat,hz,ite_false,Nat.reduceEqDiff]
++   rw [findC];simp [answerMask,hz,no]
++theorem crun_sem (n:Nat)(a b:List Gate)(hn:0<n)(ha:validAt n a)(hb:validAt n b):
++ program.value 22 [.nat n,gatesVal a,gatesVal b,.nat a.length,.nat b.length]=some (answer n a b) := by
++ readC val_crun body_crun
++ have hinput:=input_start n
++ change program.value 19 [.nat 0,.nat n,.nat (2^n),.tuple []]=some (linked (initMasks n)) at hinput
++ rw [hinput]
++ simp only [Option.bind_some]
++ have hi:(initMasks n).length=n:=by simp [initMasks]
++ have hga:=gates_sem n (allMask n) [] a (initMasks n) (by simpa using hi) (by simpa using ha)
++ have hgb:=gates_sem n (allMask n) [] b (initMasks n) (by simpa using hi) (by simpa using hb)
++ simp only [List.nil_append,List.length_nil,Nat.add_zero] at hga hgb
++ change (program.value 20 [.nat n,gatesVal a,.nat a.length,.nat 0,linked (initMasks n),.nat (allMask n)]).bind _=_
++ rw [hga]
++ simp only [Option.bind_some,head_out n a hn]
++ unfold allMask at hgb
++ rw [hgb]
++ have hbo := head_out n b hn
++ unfold allMask at hbo
++ simp only [Option.bind_some,hbo,Network.bxor_nat]
++ exact answer_sem n _
++theorem check_typed (n:Nat)(a b:List Gate)(hn:0<n)(ha:validAt n a)(hb:validAt n b):
++ program.value 23 [question n a b]=some (answer n a b) := by
++ readC val_circuit body_circuit
++ simp only [question,gatesVal,lengthEvent,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,List.length_cons,List.length_nil,List.length_map,Network.ebit_nat,Network.lbit_nat,ite_true,hn]
++ have hva:=gateValid_sem n [] (a.map gateVal)
++ have hvb:=gateValid_sem n [] (b.map gateVal)
++ simp only [List.nil_append,List.length_nil,Nat.add_zero,List.length_map,raw_encode n a ha,raw_encode n b hb,ite_true] at hva hvb
++ rw [hva]
++ simp only [Option.bind_some,Network.guard_nat,ite_true]
++ rw [hvb]
++ simp only [Option.bind_some,Network.guard_nat,ite_true]
++ exact crun_sem n a b hn ha hb
++theorem answer_yes_iff (n:Nat)(a b:List Gate):
++ answer n a b=yes ↔ ∀ j<2^n,bitOut n j a=bitOut n j b := by
++ constructor
++ · intro h
++   by_cases he:packedOut n a=packedOut n b
++   · exact (equal_iff n a b).1 he
++   · obtain ⟨j,hj,hfind,hdiff⟩:=mismatch n a b he
++     have hz:packedOut n a ^^^ packedOut n b≠0:=by
++       intro hh;apply he
++       have hEq:=congrArg (fun x=>x^^^packedOut n b) hh
++       simpa [Nat.xor_assoc] using hEq
++     simp [answer,answerMask,hz,no,yes] at h
++ · intro h
++   have he:=(equal_iff n a b).2 h
++   simp [answer,answerMask,he]
++theorem answer_no (n:Nat)(a b:List Gate)(j:Nat)(h:answer n a b=no j):
++ j<2^n ∧ bitOut n j a≠bitOut n j b := by
++ by_cases he:packedOut n a=packedOut n b
++ · simp [answer,answerMask,he,yes,no] at h
++ · have hz:packedOut n a ^^^ packedOut n b≠0:=by
++     intro hh;apply he
++     have hEq:=congrArg (fun x=>x^^^packedOut n b) hh
++     simpa [Nat.xor_assoc] using hEq
++   obtain ⟨k,hk,hfind,hdiff⟩:=mismatch n a b he
++   have hj:Network.findMask n (packedOut n a ^^^ packedOut n b) 0=j:=by simpa [answer,answerMask,hz,no] using h
++   rw [hfind] at hj;subst j
++   exact ⟨hk,hdiff⟩
++theorem typed_returns (n:Nat)(a b:List Gate)(hn:0<n)(ha:validAt n a)(hb:validAt n b):∃ p,Returns program (question n a b) (answer n a b) p :=
++ returns_of_value (check_typed n a b hn ha hb)
++theorem run_typed {σ k o v}(n:Nat)(a b:List Gate)(hn:0<n)(ha:validAt n a)(hb:validAt n b)
++ (h:Runs program σ (question n a b) k o)(hr:o.result=.returned v):v=answer n a b :=
++ Option.some.inj ((value_of_run h hr).symm.trans (check_typed n a b hn ha hb))
++def outcome (x:Value) (w:Value):Prop :=
++ w=invalid ∨ ∃ n a b,x=question n a b ∧ 0<n ∧ validAt n a ∧ validAt n b ∧ w=answer n a b
++theorem raw_total (x:Value):∃ w,program.value 23 [x]=some w ∧ outcome x w := by
++ cases x with
++ | nat a=>exact ⟨invalid,by readC val_circuit body_circuit;rfl,Or.inl rfl⟩
++ | case c j p=>exact ⟨invalid,by readC val_circuit body_circuit;rfl,Or.inl rfl⟩
++ | tuple vs=>
++   by_cases h:vs.length=3
++   · obtain ⟨x,y,z,rfl⟩:∃ x y z,vs=[x,y,z] := by
++       rcases vs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,rest⟩⟩⟩⟩ <;> simp at h ⊢
++     cases x <;> cases y <;> cases z
++     all_goals try (refine ⟨invalid,?_,Or.inl rfl⟩; readC val_circuit body_circuit; simp [lengthEvent,getEvent,ebit,lbit,invalid,Network.onOrder,Value.none]; done)
++     rename_i n as bs
++     by_cases hn:0<n
++     · by_cases ha:rawValid n as=true
++       · by_cases hb:rawValid n bs=true
++         · obtain ⟨a,rfl,hva⟩:=raw_extract n as ha
++           obtain ⟨b,rfl,hvb⟩:=raw_extract n bs hb
++           exact ⟨answer n a b,check_typed n a b hn hva hvb,Or.inr ⟨n,a,b,rfl,hn,hva,hvb,rfl⟩⟩
++         · refine ⟨invalid,?_,Or.inl rfl⟩
++           readC val_circuit body_circuit
++           have hva:=gateValid_sem n [] as
++           have hvb:=gateValid_sem n [] bs
++           simp [ha,hb] at hva hvb
++           simp [lengthEvent,getEvent,Network.ebit_nat,Network.lbit_nat,hn,hva,hvb,invalid];rfl
++       · refine ⟨invalid,?_,Or.inl rfl⟩
++         readC val_circuit body_circuit
++         have hva:=gateValid_sem n [] as
++         simp [ha] at hva
++         simp [lengthEvent,getEvent,Network.ebit_nat,Network.lbit_nat,hn,hva,invalid];rfl
++     · have hz:n=0:=by omega
++       subst n
++       exact ⟨invalid,by readC val_circuit body_circuit;rfl,Or.inl rfl⟩
++   · refine ⟨invalid,?_,Or.inl rfl⟩
++     readC val_circuit body_circuit
++     simp [lengthEvent,Network.ebit_nat,h,invalid]
++theorem raw_returns (x:Value):∃ w p,Returns program x w p := by
++ obtain ⟨w,h,_⟩:=raw_total x
++ obtain ⟨p,hp⟩:=returns_of_value h
++ exact ⟨w,p,hp⟩
++theorem raw_run {x σ k o w}(h:Runs program σ x k o)(hr:o.result=.returned w):outcome x w := by
++ obtain ⟨v,hv,ho⟩:=raw_total x
++ have he:=Option.some.inj ((value_of_run h hr).symm.trans hv)
++ simpa [he] using ho
++theorem answer_ne_invalid (n:Nat)(a b:List Gate):answer n a b≠invalid := by
++ unfold answer answerMask
++ split <;> simp [yes,no,invalid]
++theorem invalid_iff (x:Value)(w:Value)(h:program.value 23 [x]=some w):
++ w=invalid ↔ ¬∃ n a b,x=question n a b ∧ 0<n ∧ validAt n a ∧ validAt n b := by
++ constructor
++ · intro hw
++   rintro ⟨n,a,b,rfl,hn,ha,hb⟩
++   exact answer_ne_invalid n a b ((Option.some.inj ((check_typed n a b hn ha hb).symm.trans h)).trans hw)
++ · intro hv
++   obtain ⟨v,he,ho⟩:=raw_total x
++   have hvw:=Option.some.inj (he.symm.trans h)
++   rcases ho with hi|⟨n,a,b,hq,hn,ha,hb,_⟩
++   · exact hvw.symm.trans hi
++   · exact (hv ⟨n,a,b,hq,hn,ha,hb⟩).elim
++theorem no_exists_iff (n:Nat)(a b:List Gate):
++ (∃ j,answer n a b=no j) ↔ ∃ j<2^n,bitOut n j a≠bitOut n j b := by
++ constructor
++ · rintro ⟨j,h⟩
++   obtain ⟨hj,hd⟩:=answer_no n a b j h
++   exact ⟨j,hj,hd⟩
++ · rintro ⟨j,hj,hd⟩
++   have hz:packedOut n a ^^^ packedOut n b≠0:=by
++     intro hh
++     have hEq:=congrArg (fun x=>x^^^packedOut n b) hh
++     have he:packedOut n a=packedOut n b:=by simpa [Nat.xor_assoc] using hEq
++     exact hd ((equal_iff n a b).1 he j hj)
++   exact ⟨Network.findMask n (packedOut n a ^^^ packedOut n b) 0,by simp [answer,answerMask,hz,no]⟩
++
++/-! ## The theorems about runs, in ordinary words -/
++
++/-- The last line of a circuit, if x says what the input lines carry. -/
++def lastLine (n : Nat) (x : Nat → Bool) (gs : List Gate) : Bool :=
++  (boolRun ((List.range n).map x).reverse gs).headD false
++
++/-- Every choice of 0 or 1 for the n input lines is the digits of one number below 2^n. -/
++theorem every_input (n : Nat) (x : Nat → Bool) : ∃ j, j < 2 ^ n ∧ ∀ i, i < n → j.testBit i = x i := by
++  induction n with
++  | zero => exact ⟨0, by simp, by simp⟩
++  | succ n ih =>
++    obtain ⟨j, hj, h⟩ := ih
++    by_cases hx : x n = true
++    · refine ⟨2 ^ n + j, by rw [Nat.pow_succ]; omega, fun i hi => ?_⟩
++      by_cases he : i = n
++      · subst he; simp [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hj, hx]
++      · rw [Nat.testBit_two_pow_add_gt (by omega)]; exact h i (by omega)
++    · refine ⟨j, by rw [Nat.pow_succ]; omega, fun i hi => ?_⟩
++      by_cases he : i = n
++      · subst he; simp [Nat.testBit_lt_two_pow hj, hx]
++      · exact h i (by omega)
++
++theorem bitOut_digits (n j : Nat) (gs : List Gate) : bitOut n j gs = lastLine n (fun i => j.testBit i) gs := rfl
++
++theorem lastLine_same {n : Nat} {x y : Nat → Bool} (h : ∀ i, i < n → x i = y i) (gs : List Gate) : lastLine n x gs = lastLine n y gs := by
++  have : (List.range n).map x = (List.range n).map y := List.map_congr_left fun i hi => h i (by simpa using hi)
++  rw [lastLine, lastLine, this]
++
++/-- **Whoever gets a yes or a no can trust it.** For every input, allowance and interruption: if a run returns yes, the input is a right question
++on two circuits, and their last lines agree whatever the input lines carry. If it returns no with a number j, their last lines differ
++if input line i carries digit i of j. -/
++theorem circuitsRun {σ : Schedule} {x w : Value} {k : Pair} {o : Outcome} (h : Runs program σ x k o) (hr : o.result = .returned w)
++    (hw : w = yes ∨ ∃ j, w = no j) :
++    ∃ n a b, x = question n a b ∧ 0 < n ∧ validAt n a ∧ validAt n b ∧
++      ((w = yes ∧ ∀ v, lastLine n v a = lastLine n v b) ∨
++        ∃ j, w = no j ∧ j < 2 ^ n ∧ lastLine n (fun i => j.testBit i) a ≠ lastLine n (fun i => j.testBit i) b) := by
++  rcases raw_run h hr with e | ⟨n, a, b, hx, hn, ha, hb, e⟩
++  · rcases hw with rfl | ⟨j, rfl⟩ <;> simp [yes, no, invalid] at e
++  · refine ⟨n, a, b, hx, hn, ha, hb, ?_⟩
++    rcases hw with rfl | ⟨j, rfl⟩
++    · refine .inl ⟨rfl, fun v => ?_⟩
++      obtain ⟨j, hj, hv⟩ := every_input n v
++      have := (answer_yes_iff n a b).1 e.symm j hj
++      rwa [bitOut_digits, bitOut_digits, lastLine_same hv, lastLine_same hv] at this
++    · exact .inr ⟨j, rfl, answer_no n a b j e.symm⟩
++
++/-- Every right question gets one of the two answers, at some price, if nobody interrupts the run. -/
++theorem answered (n : Nat) (a b : List Gate) (hn : 0 < n) (ha : validAt n a) (hb : validAt n b) :
++    ∃ w p, Returns program (question n a b) w p ∧ (w = yes ∨ ∃ j, w = no j) := by
++  obtain ⟨p, hp⟩ := typed_returns n a b hn ha hb
++  refine ⟨_, p, hp, ?_⟩
++  unfold answer answerMask
++  split
++  · exact .inl rfl
++  · exact .inr ⟨_, rfl⟩
++
++/-- Exactly the right questions on two circuits that agree on every input can get the yes. -/
++theorem yes_iff (x : Value) : (∃ σ k o, Runs program σ x k o ∧ o.result = .returned yes) ↔
++    ∃ n a b, x = question n a b ∧ 0 < n ∧ validAt n a ∧ validAt n b ∧ ∀ v, lastLine n v a = lastLine n v b := by
++  constructor
++  · rintro ⟨_, _, _, h, hr⟩
++    obtain ⟨n, a, b, hx, hn, ha, hb, ⟨_, h⟩ | ⟨j, h, _⟩⟩ := circuitsRun h hr (.inl rfl)
++    · exact ⟨n, a, b, hx, hn, ha, hb, h⟩
++    · simp [yes, no] at h
++  · rintro ⟨n, a, b, rfl, hn, ha, hb, h⟩
++    exact value_iff_run.1 ((check_typed n a b hn ha hb).trans (congrArg some ((answer_yes_iff n a b).2 fun j _ => h _)))
++
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++
++theorem ok_gates (gs : List Gate) : Value.ok program (gatesVal gs) = true := by
++  simp only [gatesVal, Value.ok]
++  rw [Value.allOk_iff]
++  intro v hv
++  obtain ⟨g, _, rfl⟩ := List.mem_map.1 hv
++  rfl
++
++/-- The edition lets every question on two circuits in, right or not. -/
++theorem enters (n : Nat) (a b : List Gate) : program.enters none (question n a b) = true := by
++  have h := ok_gates
++  simp [Program.enters, admitted, screened, Program.scheduleOk, question, Value.ok, Value.allOk, h]
++
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Carried.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Carried.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8729f77b8c9437a771aeadf00fa71bc22000051b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Carried.lean
+@@ -0,0 +1,44 @@
++import Shelf4.Network.Answered
++/-
++What a definition returns in one program, it returns in every program that has the same definitions in the same places, and more behind.
++So the theorems on program 18's definitions hold here.
++-/
++namespace LoomE4.Circuits
++def NotEntry (c:Control):Prop := ∀ x,c≠.enter x
++theorem analyseNotEntry {env c arms els v next} (h:analyse env c arms els v=some next):NotEntry next := by
++ cases v <;> simp only [analyse] at h
++ all_goals try (cases h;intro x hx;cases hx)
++ repeat' split at h
++ all_goals try contradiction
++ all_goals cases h;intro x hx;cases hx
++theorem eventNotEntry {op:Op} {done:List Value} {q:Quote} {c:Control} (h:op.event done=some (q,c)):NotEntry c := by
++ unfold Op.event at h
++ cases op <;> simp [Op.priced] at h
++ all_goals try (rcases h with ⟨_,rfl⟩;intro x hx;cases hx)
++ all_goals repeat' split at h
++ all_goals try contradiction
++ all_goals simp at h
++ all_goals intro x hx;subst c; simp at h
++theorem liftGives {P Q:Program}(hdefs:∀ (f:Nat) (d:Def),P.defs[f]?=some d→Q.defs[f]?=some d)
++ {c v}(h:Gives P c v):NotEntry c→Gives Q c v := by
++ induction h with
++ | ret=>intro _;exact .ret
++ | enter h ih=>intro hn;exact False.elim (hn _ rfl)
++ | loc h=>intro _;exact .loc h
++ | lit=>intro _;exact .lit
++ | letIn h1 h2 ih1 ih2=>intro _;exact .letIn (ih1 (by intro x hx;cases hx)) (ih2 (by intro x hx;cases hx))
++ | call h ih=>intro _;exact .call (ih (by intro x hx;cases hx))
++ | tup h ih=>intro _;exact .tup (ih (by intro x hx;cases hx))
++ | cas h ih=>intro _;exact .cas (ih (by intro x hx;cases hx))
++ | prim h ih=>intro _;exact .prim (ih (by intro x hx;cases hx))
++ | len h ih=>intro _;exact .len (ih (by intro x hx;cases hx))
++ | get h ih=>intro _;exact .get (ih (by intro x hx;cases hx))
++ | caseOf h1 ha h2 ih1 ih2=>intro _;exact .caseOf (ih1 (by intro x hx;cases hx)) ha (ih2 (analyseNotEntry ha))
++ | child h1 h2 ih1 ih2=>intro _;exact .child (ih1 (by intro x hx;cases hx)) (ih2 (by intro x hx;cases hx))
++ | event he h ih=>intro _;exact .event he (ih (eventNotEntry he))
++ | plain hd hb h ih=>intro _;exact .plain (hdefs _ _ hd) hb (ih (by intro x hx;cases hx))
++ | ruled hd hb hm h ih=>intro _;exact .ruled (hdefs _ _ hd) hb hm (ih (by intro x hx;cases hx))
++theorem liftValue {P Q:Program}(hdefs:∀ (f:Nat) (d:Def),P.defs[f]?=some d→Q.defs[f]?=some d)
++ {f vs v}(h:P.value f vs=some v):Q.value f vs=some v :=
++ value_iff.mpr (liftGives hdefs (value_iff.mp h) (by intro x hx;cases hx))
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Columns.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Columns.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c2acc506e50a180c2ce9ea1c17e1e2c0c49af6d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Columns.lean
+@@ -0,0 +1,149 @@
++import Shelf4.Network.Columns
++import Shelf4.Network.Zeros
++import Shelf4.Network.Search
++/-
++Circuits, without Loom. A line of a circuit is one number, whose digit j is what the line carries in input j. Two circuits agree on every
++input exactly if these numbers are the same (`equal_iff`).
++-/
++namespace LoomE4.Circuits
++set_option linter.unusedSimpArgs false
++structure Gate where
++ op : Nat
++ a : Nat
++ b : Nat
++ deriving Repr, DecidableEq
++def legal (k:Nat)(g:Gate):Prop := g.op<4 ∧ g.a<k ∧ g.b<k ∧ (g.op=3→g.a=g.b)
++def validAt : Nat→List Gate→Prop
++ | _,[]=>True
++ | k,g::gs=>legal k g ∧ validAt (k+1) gs
++def allMask (n:Nat):Nat := 2^(2^n)-1
++def maskOp (all:Nat)(op a b:Nat):Nat :=
++ if op=0 then a&&&b else if op=1 then a|||b else if op=2 then a^^^b else a^^^all
++def boolOp (op:Nat)(a b:Bool):Bool :=
++ if op=0 then a&&b else if op=1 then a||b else if op=2 then xor a b else !a
++def readLine {α:Type} (fallback:α)(cols:List α)(i:Nat):α := cols.getD (cols.length-1-i) fallback
++def maskStep (all:Nat)(g:Gate)(cols:List Nat):List Nat :=
++ maskOp all g.op (readLine 0 cols g.a) (readLine 0 cols g.b)::cols
++def boolStep (g:Gate)(cols:List Bool):List Bool :=
++ boolOp g.op (readLine false cols g.a) (readLine false cols g.b)::cols
++def maskRun (all:Nat)(cols:List Nat):List Gate→List Nat
++ | []=>cols
++ | g::gs=>maskRun all (maskStep all g cols) gs
++def boolRun (cols:List Bool):List Gate→List Bool
++ | []=>cols
++ | g::gs=>boolRun (boolStep g cols) gs
++def initMasks (n:Nat):List Nat := ((List.range n).map (Network.makeColumn n)).reverse
++def initBits (n j:Nat):List Bool := ((List.range n).map (fun i=>j.testBit i)).reverse
++def packedOut (n:Nat)(gs:List Gate):Nat := (maskRun (allMask n) (initMasks n) gs).headD 0
++def bitOut (n j:Nat)(gs:List Gate):Bool := (boolRun (initBits n j) gs).headD false
++def bitMap (j:Nat)(xs:List Nat):List Bool := xs.map (fun x=>x.testBit j)
++theorem read_bit (j:Nat)(cols:List Nat)(i:Nat):
++ (readLine 0 cols i).testBit j=readLine false (bitMap j cols) i := by
++ simp only [readLine,bitMap,List.length_map,List.getD_eq_getElem?_getD,List.getElem?_map]
++ cases cols[cols.length-1-i]? <;> simp
++theorem init_bit (n j:Nat)(hj:j<2^n):bitMap j (initMasks n)=initBits n j := by
++ simp only [bitMap,initMasks,initBits,List.map_reverse,List.map_map]
++ apply congrArg List.reverse
++ apply List.map_congr_left
++ intro i hi
++ have hin:i<n:=by simpa using hi
++ simp [Function.comp_apply,Network.makeColumn_correct n i hin j,hj]
++theorem gate_bit (n j op a b:Nat)(hj:j<2^n):
++ (maskOp (allMask n) op a b).testBit j=boolOp op (a.testBit j) (b.testBit j) := by
++ unfold maskOp boolOp allMask
++ have ha:(2^(2^n)-1).testBit j=true:=by simp [Nat.testBit_two_pow_sub_one,hj]
++ by_cases h0:op=0
++ · simp [h0,Nat.testBit_and]
++ · by_cases h1:op=1
++   · simp [h0,h1,Nat.testBit_or]
++   · by_cases h2:op=2
++     · simp [h0,h1,h2,Nat.testBit_xor]
++     · simp [h0,h1,h2,Nat.testBit_xor,ha]
++theorem run_bit (n j:Nat)(hj:j<2^n)(gs:List Gate)(cols:List Nat):
++ bitMap j (maskRun (allMask n) cols gs)=boolRun (bitMap j cols) gs := by
++ induction gs generalizing cols with
++ | nil=>rfl
++ | cons g gs ih=>
++   rw [maskRun,boolRun,ih]
++   simp only [maskStep,boolStep,bitMap,List.map_cons]
++   rw [gate_bit n j _ _ _ hj,read_bit j cols g.a,read_bit j cols g.b]
++   rfl
++theorem out_bit (n j:Nat)(hj:j<2^n)(gs:List Gate):
++ (packedOut n gs).testBit j=bitOut n j gs := by
++ have h:=run_bit n j hj gs (initMasks n)
++ rw [init_bit n j hj] at h
++ unfold packedOut bitOut
++ rw [←h]
++ cases maskRun (allMask n) (initMasks n) gs <;> simp [bitMap]
++def bounded (n:Nat)(xs:List Nat):Prop := ∀ x∈xs,x<2^(2^n)
++theorem boundOp (n op a b:Nat)(ha:a<2^(2^n))(hb:b<2^(2^n)):
++ maskOp (allMask n) op a b<2^(2^n) := by
++ apply Nat.lt_pow_two_of_testBit
++ intro j hj
++ have ha' := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le ha (Nat.pow_le_pow_right (by decide) hj))
++ have hb' := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hb (Nat.pow_le_pow_right (by decide) hj))
++ have hall:(allMask n).testBit j=false:=by simp [allMask,Nat.testBit_two_pow_sub_one,show ¬j<2^n by omega]
++ unfold maskOp
++ by_cases h0:op=0
++ · simp [h0,Nat.testBit_and,ha',hb']
++ · by_cases h1:op=1
++   · simp [h0,h1,Nat.testBit_or,ha',hb']
++   · by_cases h2:op=2 <;> simp [h0,h1,h2,Nat.testBit_xor,ha',hb',hall]
++theorem read_bound (n:Nat)(cols:List Nat)(h:bounded n cols)(i:Nat):readLine 0 cols i<2^(2^n) := by
++ unfold readLine
++ rw [List.getD_eq_getElem?_getD]
++ cases he:cols[cols.length-1-i]? with
++ | none=>exact Nat.two_pow_pos _
++ | some a=>exact h a (List.mem_of_getElem? he)
++theorem run_bound (n:Nat)(gs:List Gate)(cols:List Nat)(h:bounded n cols):bounded n (maskRun (allMask n) cols gs) := by
++ induction gs generalizing cols with
++ | nil=>exact h
++ | cons g gs ih=>
++   apply ih
++   intro x hx
++   rcases List.mem_cons.mp hx with rfl|hm
++   · exact boundOp n g.op _ _ (read_bound n cols h g.a) (read_bound n cols h g.b)
++   · exact h x hm
++theorem starts_bound (n:Nat):bounded n (initMasks n) := by
++ intro x hx
++ unfold initMasks at hx
++ rw [List.mem_reverse,List.mem_map] at hx
++ obtain ⟨i,hi,rfl⟩:=hx
++ exact Network.column_bounded (Network.makeColumn_correct n i (by simpa using hi))
++theorem packed_bound (n:Nat)(gs:List Gate):packedOut n gs<2^(2^n) := by
++ have h:=run_bound n gs (initMasks n) (starts_bound n)
++ unfold packedOut
++ cases he:maskRun (allMask n) (initMasks n) gs with
++ | nil=>exact Nat.two_pow_pos _
++ | cons a as=>exact h a (by simp [he])
++theorem equal_iff (n:Nat)(a b:List Gate):
++ packedOut n a=packedOut n b ↔ ∀ j<2^n,bitOut n j a=bitOut n j b := by
++ constructor
++ · intro h j hj
++   rw [←out_bit n j hj a,←out_bit n j hj b,h]
++ · intro h
++   apply Nat.eq_of_testBit_eq
++   intro j
++   by_cases hj:j<2^n
++   · rw [out_bit n j hj a,out_bit n j hj b];exact h j hj
++   · have h1:=Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packed_bound n a) (Nat.pow_le_pow_right (by decide) (by omega : 2^n≤j)))
++     have h2:=Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packed_bound n b) (Nat.pow_le_pow_right (by decide) (by omega : 2^n≤j)))
++     rw [h1,h2]
++theorem mismatch (n:Nat)(a b:List Gate)(h:packedOut n a≠packedOut n b):
++ ∃ j,j<2^n ∧ Network.findMask n (packedOut n a ^^^ packedOut n b) 0=j ∧ bitOut n j a≠bitOut n j b := by
++ let m:=packedOut n a ^^^ packedOut n b
++ have hm:0<m:=by
++   by_cases hz:m=0
++   · exfalso;apply h
++     have hEq:=congrArg (fun x=>x ^^^ packedOut n b) hz
++     simpa [m,Nat.xor_assoc] using hEq
++   · omega
++ have hb:m<2^(2^n):=by
++   apply Nat.lt_pow_two_of_testBit
++   intro j hj
++   simp [m,Nat.testBit_xor,Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packed_bound n a) (Nat.pow_le_pow_right (by decide) hj)),Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (packed_bound n b) (Nat.pow_le_pow_right (by decide) hj))]
++ obtain ⟨j,hj,he,hbit⟩:=Network.findMask_correct n m 0 hm hb
++ refine ⟨j,hj,by simpa using he,?_⟩
++ intro heq
++ simp [m,Nat.testBit_xor,out_bit n j hj a,out_bit n j hj b,heq] at hbit
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Input.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Input.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..84e4603ffcd14e449542b95b268333f5b86fb6b5
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Input.lean
+@@ -0,0 +1,89 @@
++import Shelf4.Circuits.Steps
++/-
++The check of the gates, for values of any kind: definition 17 says 1 exactly for right gates.
++-/
++namespace LoomE4.Circuits
++open Network (ebit lbit onOrder)
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def legalB (k:Nat)(g:Gate):Bool := decide (g.op<4 ∧ g.a<k ∧ g.b<k ∧ (g.op=3→g.a=g.b))
++def rawGate (v:Value):Option Gate :=
++ match v with | .tuple [.nat op,.nat a,.nat b]=>some ⟨op,a,b⟩ | _=>none
++def rawGood (k:Nat)(v:Value):Bool := (rawGate v).any (legalB k)
++def rawValid : Nat→List Value→Bool
++ | _,[]=>true
++ | k,v::vs=>rawGood k v && rawValid (k+1) vs
++theorem goodGate (k:Nat)(v:Value): rawGood k v=true ↔ ∃ g,v=gateVal g ∧ legal k g := by
++ unfold rawGood rawGate
++ split
++ · rename_i op a b
++   constructor
++   · intro h;exact ⟨⟨op,a,b⟩,rfl,by simp [legalB] at h; exact ⟨h.1,h.2.1,h.2.2.1,fun ho=>h.2.2.2.resolve_left (fun hne=>hne ho)⟩⟩
++   · rintro ⟨g,h,hg⟩
++     cases g; simp [gateVal] at h
++     rcases h with ⟨rfl,rfl,rfl⟩
++     simp [legalB];exact ⟨hg.1,hg.2.1,hg.2.2.1,by by_cases he:op=3; exact Or.inr (hg.2.2.2 he);exact Or.inl he⟩
++ · constructor
++   · simp
++   · rintro ⟨g,rfl,_⟩
++     rename_i h
++     exact (h g.op g.a g.b rfl).elim
++theorem raw_extract (k:Nat)(vs:List Value)(h:rawValid k vs=true):
++ ∃ gs:List Gate,vs=gs.map gateVal ∧ validAt k gs := by
++ induction vs generalizing k with
++ | nil=>exact ⟨[],rfl,trivial⟩
++ | cons v vs ih=>
++   simp only [rawValid,Bool.and_eq_true] at h
++   obtain ⟨g,rfl,hg⟩:=(goodGate k v).1 h.1
++   obtain ⟨gs,he,hgs⟩:=ih (k+1) h.2
++   exact ⟨g::gs,by simp [he],⟨hg,hgs⟩⟩
++theorem raw_encode (k:Nat)(gs:List Gate)(h:validAt k gs):rawValid k (gs.map gateVal)=true := by
++ induction gs generalizing k with
++ | nil=>rfl
++ | cons g gs ih=>simp [rawValid,(goodGate k (gateVal g)).2 ⟨g,rfl,h.1⟩,ih (k+1) h.2]
++-- This is the purely local guard generated by one raw triple.
++def guardGate (k:Nat)(v:Value)(yes:Option Value):Option Value :=
++ if ebit (lengthEvent v).2 (.nat 3)=1 then
++   let op:=(getEvent v (.nat 0)).2
++   let a:=(getEvent v (.nat 1)).2
++   let b:=(getEvent v (.nat 2)).2
++   if lbit op (.nat 4)=1 then
++     if lbit a (.nat k)=1 then
++       if lbit b (.nat k)=1 then
++         if ebit op (.nat 3)=1 then if ebit a b=1 then yes else some (.nat 0)
++         else yes
++       else some (.nat 0)
++     else some (.nat 0)
++   else some (.nat 0)
++ else some (.nat 0)
++theorem guard_raw (k:Nat)(v:Value)(y:Option Value):guardGate k v y=if rawGood k v then y else some (.nat 0) := by
++ cases v with
++ | nat n=>rfl
++ | case c j p=>rfl
++ | tuple vs=>
++   by_cases h:vs.length=3
++   · obtain ⟨a,b,c,rfl⟩:∃ a b c,vs=[a,b,c] := by
++       rcases vs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,rest⟩⟩⟩⟩ <;> simp at h ⊢
++     cases a <;> cases b <;> cases c <;> simp [guardGate,rawGood,rawGate,legalB,ebit,lbit,getEvent,lengthEvent]
++     rename_i op a b
++     by_cases ho:op<4 <;> by_cases ha:a<k <;> by_cases hb:b<k <;> by_cases hc:op=3 <;> by_cases hd:a=b <;> simp [ho,ha,hb,hc,hd]
++   · rcases vs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,rest⟩⟩⟩⟩ <;> simp [guardGate,rawGood,rawGate,lengthEvent,ebit] at h ⊢
++theorem gateValid_sem (n:Nat)(pre rest:List Value):
++ program.value 17 [.nat n,.tuple (pre++rest),.nat (pre++rest).length,.nat pre.length]=some (.nat (if rawValid (n+pre.length) rest then 1 else 0)) := by
++ induction rest generalizing pre with
++ | nil=>readC val_gateValid body_gateValid;simp [ebit,rawValid]
++ | cons v vs ih=>
++   have hlt:pre.length<(pre++v::vs).length:=by simp
++   have hn:pre.length≠(pre++v::vs).length:=by omega
++   have hg:(getEvent (.tuple (pre++v::vs)) (.nat pre.length)).2=v:=by simp [getEvent]
++   readC val_gateValid body_gateValid
++   simp only [Network.ebit_nat,hn,ite_false,Nat.reduceEqDiff,hg]
++   change guardGate (n+pre.length) v (program.value 17 [.nat n,.tuple (pre++v::vs),.nat (pre++v::vs).length,.nat (pre.length+1)])=_
++   rw [guard_raw]
++   by_cases h:rawGood (n+pre.length) v=true
++   · simp only [h,ite_true,rawValid,Bool.true_and]
++     have hh:=ih (pre++[v])
++     simpa [List.length_append,Nat.add_assoc] using hh
++   · simp [h,rawValid]
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Program.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3fa4c35dcf1f730129d86da1389a691a508370fe
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Program.lean
+@@ -0,0 +1,115 @@
++import Shelf4.Network.Answered
++/-
++The program of `examples/22-circuits`, as the audit compares it with that file. Its definitions 0 to 16 are those of program 18;
++  new are
++
++17 gateValid  1 if all gates from the k-th on are right      21 canswer  yes, or no with a place of the mask
++18 gateOp     one gate, on two numbers of 2^n digits         22 crun     the whole calculation for a right question
++19 inputs     the input lines, as numbers of 2^n digits      23 circuit  the entry: looks at the shape, then the gates
++20 gates      all gates from the k-th on
++-/
++namespace LoomE4.Circuits
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def body_gateValid: Expr := (.caseOf ⟨"gateValid", "s0"⟩ (.prim ⟨"gateValid", "s1"⟩ .compare (.call ⟨"gateValid", "s2"⟩ 2 [(.loc
++  ⟨"gateValid", "s3"⟩ 3), (.loc ⟨"gateValid", "s4"⟩ 2)]) (.lit ⟨"gateValid", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.lit ⟨"gateValid",
++  "s6"⟩ (.nat 1)))] (some (.letIn ⟨"gateValid", "s7"⟩ (.get ⟨"gateValid", "s8"⟩ (.loc ⟨"gateValid", "s9"⟩ 1) (.loc ⟨"gateValid",
++  "s10"⟩ 3)) (.caseOf ⟨"gateValid", "s11"⟩ (.prim ⟨"gateValid", "s12"⟩ .compare (.call ⟨"gateValid", "s13"⟩ 2 [(.len ⟨"gateValid",
++  "s14"⟩ (.loc ⟨"gateValid", "s15"⟩ 0)), (.lit ⟨"gateValid", "s16"⟩ (.nat 3))]) (.lit ⟨"gateValid", "s17"⟩ (.nat 1))) ⟨"order", 3⟩
++  [(1,(.letIn ⟨"gateValid", "s18"⟩ (.get ⟨"gateValid", "s19"⟩ (.loc ⟨"gateValid", "s20"⟩ 1) (.lit ⟨"gateValid", "s21"⟩ (.nat 0)))
++  (.letIn ⟨"gateValid", "s22"⟩ (.get ⟨"gateValid", "s23"⟩ (.loc ⟨"gateValid", "s24"⟩ 2) (.lit ⟨"gateValid", "s25"⟩ (.nat 1)))
++  (.letIn ⟨"gateValid", "s26"⟩ (.get ⟨"gateValid", "s27"⟩ (.loc ⟨"gateValid", "s28"⟩ 3) (.lit ⟨"gateValid", "s29"⟩ (.nat 2)))
++  (.caseOf ⟨"gateValid", "s30"⟩ (.prim ⟨"gateValid", "s31"⟩ .compare (.call ⟨"gateValid", "s32"⟩ 3 [(.loc ⟨"gateValid", "s33"⟩ 2),
++  (.lit ⟨"gateValid", "s34"⟩ (.nat 4))]) (.lit ⟨"gateValid", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"gateValid", "s36"⟩
++  (.prim ⟨"gateValid", "s37"⟩ .compare (.call ⟨"gateValid", "s38"⟩ 3 [(.loc ⟨"gateValid", "s39"⟩ 2), (.prim ⟨"gateValid", "s40"⟩
++  .add (.loc ⟨"gateValid", "s41"⟩ 6) (.loc ⟨"gateValid", "s42"⟩ 9))]) (.lit ⟨"gateValid", "s43"⟩ (.nat 1))) ⟨"order", 3⟩
++  [(1,(.caseOf ⟨"gateValid", "s44"⟩ (.prim ⟨"gateValid", "s45"⟩ .compare (.call ⟨"gateValid", "s46"⟩ 3 [(.loc ⟨"gateValid", "s47"⟩
++  2), (.prim ⟨"gateValid", "s48"⟩ .add (.loc ⟨"gateValid", "s49"⟩ 7) (.loc ⟨"gateValid", "s50"⟩ 10))]) (.lit ⟨"gateValid", "s51"⟩
++  (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"gateValid", "s52"⟩ (.prim ⟨"gateValid", "s53"⟩ .compare (.call ⟨"gateValid", "s54"⟩ 2
++  [(.loc ⟨"gateValid", "s55"⟩ 5), (.lit ⟨"gateValid", "s56"⟩ (.nat 3))]) (.lit ⟨"gateValid", "s57"⟩ (.nat 1))) ⟨"order", 3⟩
++  [(1,(.caseOf ⟨"gateValid", "s58"⟩ (.prim ⟨"gateValid", "s59"⟩ .compare (.call ⟨"gateValid", "s60"⟩ 2 [(.loc ⟨"gateValid", "s61"⟩
++  5), (.loc ⟨"gateValid", "s62"⟩ 4)]) (.lit ⟨"gateValid", "s63"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"gateValid", "s64"⟩ 17 [(.loc
++  ⟨"gateValid", "s65"⟩ 10), (.loc ⟨"gateValid", "s66"⟩ 11), (.loc ⟨"gateValid", "s67"⟩ 12), (.prim ⟨"gateValid", "s68"⟩ .add (.loc
++  ⟨"gateValid", "s69"⟩ 13) (.lit ⟨"gateValid", "s70"⟩ (.nat 1)))]))] (some (.lit ⟨"gateValid", "s71"⟩ (.nat 0)))))] (some (.call
++  ⟨"gateValid", "s72"⟩ 17 [(.loc ⟨"gateValid", "s73"⟩ 8), (.loc ⟨"gateValid", "s74"⟩ 9), (.loc ⟨"gateValid", "s75"⟩ 10), (.prim
++  ⟨"gateValid", "s76"⟩ .add (.loc ⟨"gateValid", "s77"⟩ 11) (.lit ⟨"gateValid", "s78"⟩ (.nat 1)))]))))] (some (.lit ⟨"gateValid",
++  "s79"⟩ (.nat 0)))))] (some (.lit ⟨"gateValid", "s80"⟩ (.nat 0)))))] (some (.lit ⟨"gateValid", "s81"⟩ (.nat 0))))))))] (some
++  (.lit ⟨"gateValid", "s82"⟩ (.nat 0)))))))
++def def_gateValid: Def := ⟨"gateValid",4,.plain body_gateValid⟩
++def body_gateOp: Expr := (.caseOf ⟨"gateOp", "s0"⟩ (.prim ⟨"gateOp", "s1"⟩ .compare (.call ⟨"gateOp", "s2"⟩ 2 [(.loc ⟨"gateOp",
++  "s3"⟩ 0), (.lit ⟨"gateOp", "s4"⟩ (.nat 0))]) (.lit ⟨"gateOp", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s6"⟩ .band
++  (.loc ⟨"gateOp", "s7"⟩ 2) (.loc ⟨"gateOp", "s8"⟩ 3)))] (some (.caseOf ⟨"gateOp", "s9"⟩ (.prim ⟨"gateOp", "s10"⟩ .compare (.call
++  ⟨"gateOp", "s11"⟩ 2 [(.loc ⟨"gateOp", "s12"⟩ 0), (.lit ⟨"gateOp", "s13"⟩ (.nat 1))]) (.lit ⟨"gateOp", "s14"⟩ (.nat 1)))
++  ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s15"⟩ .bor (.loc ⟨"gateOp", "s16"⟩ 2) (.loc ⟨"gateOp", "s17"⟩ 3)))] (some (.caseOf
++  ⟨"gateOp", "s18"⟩ (.prim ⟨"gateOp", "s19"⟩ .compare (.call ⟨"gateOp", "s20"⟩ 2 [(.loc ⟨"gateOp", "s21"⟩ 0), (.lit ⟨"gateOp",
++  "s22"⟩ (.nat 2))]) (.lit ⟨"gateOp", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.prim ⟨"gateOp", "s24"⟩ .bxor (.loc ⟨"gateOp", "s25"⟩ 2)
++  (.loc ⟨"gateOp", "s26"⟩ 3)))] (some (.prim ⟨"gateOp", "s27"⟩ .bxor (.loc ⟨"gateOp", "s28"⟩ 1) (.loc ⟨"gateOp", "s29"⟩ 3))))))))
++def def_gateOp: Def := ⟨"gateOp",4,.plain body_gateOp⟩
++def body_inputs: Expr := (.caseOf ⟨"inputs", "s0"⟩ (.prim ⟨"inputs", "s1"⟩ .compare (.call ⟨"inputs", "s2"⟩ 2 [(.loc ⟨"inputs",
++  "s3"⟩ 0), (.loc ⟨"inputs", "s4"⟩ 1)]) (.lit ⟨"inputs", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.loc ⟨"inputs", "s6"⟩ 4))] (some
++  (.call ⟨"inputs", "s7"⟩ 19 [(.prim ⟨"inputs", "s8"⟩ .add (.loc ⟨"inputs", "s9"⟩ 0) (.lit ⟨"inputs", "s10"⟩ (.nat 1))), (.loc
++  ⟨"inputs", "s11"⟩ 1), (.loc ⟨"inputs", "s12"⟩ 2), (.tup ⟨"inputs", "s13"⟩ [(.call ⟨"inputs", "s14"⟩ 5 [(.prim ⟨"inputs", "s15"⟩
++  .shl (.lit ⟨"inputs", "s16"⟩ (.nat 1)) (.loc ⟨"inputs", "s17"⟩ 0)), (.loc ⟨"inputs", "s18"⟩ 2)]), (.loc ⟨"inputs", "s19"⟩
++  3)])])))
++def def_inputs: Def := ⟨"inputs",4,.plain body_inputs⟩
++def body_gates: Expr := (.caseOf ⟨"gates", "s0"⟩ (.prim ⟨"gates", "s1"⟩ .compare (.call ⟨"gates", "s2"⟩ 2 [(.loc ⟨"gates", "s3"⟩
++  3), (.loc ⟨"gates", "s4"⟩ 2)]) (.lit ⟨"gates", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.loc ⟨"gates", "s6"⟩ 5))] (some (.letIn
++  ⟨"gates", "s7"⟩ (.get ⟨"gates", "s8"⟩ (.loc ⟨"gates", "s9"⟩ 1) (.loc ⟨"gates", "s10"⟩ 3)) (.letIn ⟨"gates", "s11"⟩ (.call
++  ⟨"gates", "s12"⟩ 7 [(.loc ⟨"gates", "s13"⟩ 5), (.prim ⟨"gates", "s14"⟩ .sub (.prim ⟨"gates", "s15"⟩ .sub (.prim ⟨"gates", "s16"⟩
++  .add (.loc ⟨"gates", "s17"⟩ 1) (.loc ⟨"gates", "s18"⟩ 4)) (.lit ⟨"gates", "s19"⟩ (.nat 1))) (.get ⟨"gates", "s20"⟩ (.loc
++  ⟨"gates", "s21"⟩ 0) (.lit ⟨"gates", "s22"⟩ (.nat 1))))]) (.letIn ⟨"gates", "s23"⟩ (.call ⟨"gates", "s24"⟩ 7 [(.loc ⟨"gates",
++  "s25"⟩ 6), (.prim ⟨"gates", "s26"⟩ .sub (.prim ⟨"gates", "s27"⟩ .sub (.prim ⟨"gates", "s28"⟩ .add (.loc ⟨"gates", "s29"⟩ 2)
++  (.loc ⟨"gates", "s30"⟩ 5)) (.lit ⟨"gates", "s31"⟩ (.nat 1))) (.get ⟨"gates", "s32"⟩ (.loc ⟨"gates", "s33"⟩ 1) (.lit ⟨"gates",
++  "s34"⟩ (.nat 2))))]) (.call ⟨"gates", "s35"⟩ 20 [(.loc ⟨"gates", "s36"⟩ 3), (.loc ⟨"gates", "s37"⟩ 4), (.loc ⟨"gates", "s38"⟩
++  5), (.prim ⟨"gates", "s39"⟩ .add (.loc ⟨"gates", "s40"⟩ 6) (.lit ⟨"gates", "s41"⟩ (.nat 1))), (.tup ⟨"gates", "s42"⟩ [(.call
++  ⟨"gates", "s43"⟩ 18 [(.get ⟨"gates", "s44"⟩ (.loc ⟨"gates", "s45"⟩ 2) (.lit ⟨"gates", "s46"⟩ (.nat 0))), (.loc ⟨"gates", "s47"⟩
++  1), (.loc ⟨"gates", "s48"⟩ 0), (.loc ⟨"gates", "s49"⟩ 8)]), (.loc ⟨"gates", "s50"⟩ 7)]), (.loc ⟨"gates", "s51"⟩ 8)]))))))
++def def_gates: Def := ⟨"gates",6,.plain body_gates⟩
++def body_canswer: Expr := (.caseOf ⟨"canswer", "s0"⟩ (.prim ⟨"canswer", "s1"⟩ .compare (.call ⟨"canswer", "s2"⟩ 2 [(.loc
++  ⟨"canswer", "s3"⟩ 0), (.lit ⟨"canswer", "s4"⟩ (.nat 0))]) (.lit ⟨"canswer", "s5"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.cas ⟨"canswer",
++  "s6"⟩ ⟨"circuit", 2⟩ 0 (.lit ⟨"canswer", "s7"⟩ (.tuple []))))] (some (.cas ⟨"canswer", "s8"⟩ ⟨"circuit", 2⟩ 1 (.call ⟨"canswer",
++  "s9"⟩ 13 [(.loc ⟨"canswer", "s10"⟩ 0), (.loc ⟨"canswer", "s11"⟩ 1), (.lit ⟨"canswer", "s12"⟩ (.nat 0))]))))
++def def_canswer: Def := ⟨"canswer",2,.plain body_canswer⟩
++def body_crun: Expr := (.letIn ⟨"crun", "s0"⟩ (.prim ⟨"crun", "s1"⟩ .shl (.lit ⟨"crun", "s2"⟩ (.nat 1)) (.loc ⟨"crun", "s3"⟩ 0))
++  (.letIn ⟨"crun", "s4"⟩ (.prim ⟨"crun", "s5"⟩ .sub (.prim ⟨"crun", "s6"⟩ .shl (.lit ⟨"crun", "s7"⟩ (.nat 1)) (.loc ⟨"crun", "s8"⟩
++  0)) (.lit ⟨"crun", "s9"⟩ (.nat 1))) (.letIn ⟨"crun", "s10"⟩ (.call ⟨"crun", "s11"⟩ 19 [(.lit ⟨"crun", "s12"⟩ (.nat 0)), (.loc
++  ⟨"crun", "s13"⟩ 2), (.loc ⟨"crun", "s14"⟩ 1), (.lit ⟨"crun", "s15"⟩ (.tuple []))]) (.letIn ⟨"crun", "s16"⟩ (.get ⟨"crun", "s17"⟩
++  (.call ⟨"crun", "s18"⟩ 20 [(.loc ⟨"crun", "s19"⟩ 3), (.loc ⟨"crun", "s20"⟩ 4), (.loc ⟨"crun", "s21"⟩ 6), (.lit ⟨"crun", "s22"⟩
++  (.nat 0)), (.loc ⟨"crun", "s23"⟩ 0), (.loc ⟨"crun", "s24"⟩ 1)]) (.lit ⟨"crun", "s25"⟩ (.nat 0))) (.letIn ⟨"crun", "s26"⟩ (.get
++  ⟨"crun", "s27"⟩ (.call ⟨"crun", "s28"⟩ 20 [(.loc ⟨"crun", "s29"⟩ 4), (.loc ⟨"crun", "s30"⟩ 6), (.loc ⟨"crun", "s31"⟩ 8), (.lit
++  ⟨"crun", "s32"⟩ (.nat 0)), (.loc ⟨"crun", "s33"⟩ 1), (.loc ⟨"crun", "s34"⟩ 2)]) (.lit ⟨"crun", "s35"⟩ (.nat 0))) (.call ⟨"crun",
++  "s36"⟩ 21 [(.prim ⟨"crun", "s37"⟩ .bxor (.loc ⟨"crun", "s38"⟩ 1) (.loc ⟨"crun", "s39"⟩ 0)), (.loc ⟨"crun", "s40"⟩ 4)]))))))
++def def_crun: Def := ⟨"crun",5,.plain body_crun⟩
++def body_circuit: Expr := (.caseOf ⟨"circuit", "s0"⟩ (.prim ⟨"circuit", "s1"⟩ .compare (.call ⟨"circuit", "s2"⟩ 2 [(.len
++  ⟨"circuit", "s3"⟩ (.loc ⟨"circuit", "s4"⟩ 0)), (.lit ⟨"circuit", "s5"⟩ (.nat 3))]) (.lit ⟨"circuit", "s6"⟩ (.nat 1))) ⟨"order",
++  3⟩ [(1,(.letIn ⟨"circuit", "s7"⟩ (.get ⟨"circuit", "s8"⟩ (.loc ⟨"circuit", "s9"⟩ 1) (.lit ⟨"circuit", "s10"⟩ (.nat 0))) (.letIn
++  ⟨"circuit", "s11"⟩ (.get ⟨"circuit", "s12"⟩ (.loc ⟨"circuit", "s13"⟩ 2) (.lit ⟨"circuit", "s14"⟩ (.nat 1))) (.letIn ⟨"circuit",
++  "s15"⟩ (.get ⟨"circuit", "s16"⟩ (.loc ⟨"circuit", "s17"⟩ 3) (.lit ⟨"circuit", "s18"⟩ (.nat 2))) (.letIn ⟨"circuit", "s19"⟩ (.len
++  ⟨"circuit", "s20"⟩ (.loc ⟨"circuit", "s21"⟩ 1)) (.letIn ⟨"circuit", "s22"⟩ (.len ⟨"circuit", "s23"⟩ (.loc ⟨"circuit", "s24"⟩ 1))
++  (.caseOf ⟨"circuit", "s25"⟩ (.prim ⟨"circuit", "s26"⟩ .compare (.call ⟨"circuit", "s27"⟩ 3 [(.lit ⟨"circuit", "s28"⟩ (.nat 0)),
++  (.loc ⟨"circuit", "s29"⟩ 4)]) (.lit ⟨"circuit", "s30"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s31"⟩ (.prim
++  ⟨"circuit", "s32"⟩ .compare (.call ⟨"circuit", "s33"⟩ 2 [(.loc ⟨"circuit", "s34"⟩ 2), (.loc ⟨"circuit", "s35"⟩ 2)]) (.lit
++  ⟨"circuit", "s36"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s37"⟩ (.prim ⟨"circuit", "s38"⟩ .compare (.call ⟨"circuit",
++  "s39"⟩ 2 [(.loc ⟨"circuit", "s40"⟩ 2), (.loc ⟨"circuit", "s41"⟩ 2)]) (.lit ⟨"circuit", "s42"⟩ (.nat 1))) ⟨"order", 3⟩
++  [(1,(.caseOf ⟨"circuit", "s43"⟩ (.prim ⟨"circuit", "s44"⟩ .compare (.call ⟨"circuit", "s45"⟩ 17 [(.loc ⟨"circuit", "s46"⟩ 7),
++  (.loc ⟨"circuit", "s47"⟩ 6), (.loc ⟨"circuit", "s48"⟩ 4), (.lit ⟨"circuit", "s49"⟩ (.nat 0))]) (.lit ⟨"circuit", "s50"⟩ (.nat
++  1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"circuit", "s51"⟩ (.prim ⟨"circuit", "s52"⟩ .compare (.call ⟨"circuit", "s53"⟩ 17 [(.loc
++  ⟨"circuit", "s54"⟩ 8), (.loc ⟨"circuit", "s55"⟩ 6), (.loc ⟨"circuit", "s56"⟩ 4), (.lit ⟨"circuit", "s57"⟩ (.nat 0))]) (.lit
++  ⟨"circuit", "s58"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"circuit", "s59"⟩ 22 [(.loc ⟨"circuit", "s60"⟩ 9), (.loc ⟨"circuit",
++  "s61"⟩ 8), (.loc ⟨"circuit", "s62"⟩ 7), (.loc ⟨"circuit", "s63"⟩ 6), (.loc ⟨"circuit", "s64"⟩ 5)]))] (some (.lit ⟨"circuit",
++  "s65"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"circuit", "s66"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some
++  (.lit ⟨"circuit", "s67"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple []))))))] (some (.lit ⟨"circuit", "s68"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple
++  []))))))] (some (.lit ⟨"circuit", "s69"⟩ (.case ⟨"truth", 2⟩ 0 (.tuple [])))))))))))] (some (.lit ⟨"circuit", "s70"⟩ (.case
++  ⟨"truth", 2⟩ 0 (.tuple [])))))
++def def_circuit: Def := ⟨"circuit",1,.plain body_circuit⟩
++def program : Program := ⟨[⟨"sorting",2⟩,⟨"circuit",2⟩],Network.program.defs ++
++  [def_gateValid,def_gateOp,def_inputs,def_gates,def_canswer,def_crun,def_circuit],23⟩
++theorem val_gateValid (vs:List Value): program.value 17 vs=ev program.value vs body_gateValid := value_plain (d:=def_gateValid)
++  rfl rfl
++theorem val_gateOp (vs:List Value): program.value 18 vs=ev program.value vs body_gateOp := value_plain (d:=def_gateOp) rfl rfl
++theorem val_inputs (vs:List Value): program.value 19 vs=ev program.value vs body_inputs := value_plain (d:=def_inputs) rfl rfl
++theorem val_gates (vs:List Value): program.value 20 vs=ev program.value vs body_gates := value_plain (d:=def_gates) rfl rfl
++theorem val_canswer (vs:List Value): program.value 21 vs=ev program.value vs body_canswer := value_plain (d:=def_canswer) rfl rfl
++theorem val_crun (vs:List Value): program.value 22 vs=ev program.value vs body_crun := value_plain (d:=def_crun) rfl rfl
++theorem val_circuit (vs:List Value): program.value 23 vs=ev program.value vs body_circuit := value_plain (d:=def_circuit) rfl rfl
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Circuits/Steps.lean b/reference/lean/E4-shelf/Shelf4/Circuits/Steps.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..73040e683ddba97e638bf5681cc948d4fd936bb4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Circuits/Steps.lean
+@@ -0,0 +1,89 @@
++import Shelf4.Circuits.Program
++import Shelf4.Circuits.Carried
++import Shelf4.Circuits.Columns
++/-
++What the definitions 18 to 20 return: one gate, the input lines, all gates.
++-/
++namespace LoomE4.Circuits
++open Network (linked ebit lbit onOrder)
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++set_option linter.unusedVariables false
++theorem sameDefs (f:Nat)(d:Def)(h:Network.program.defs[f]?=some d):program.defs[f]?=some d := by
++ have ⟨hl,_⟩:=List.getElem?_eq_some_iff.mp h
++ unfold program
++ rw [List.getElem?_append_left hl]
++ exact h
++theorem eqC (x y:Value):program.value 2 [x,y]=some (.nat (ebit x y)) := liftValue sameDefs (Network.eq_sem x y)
++theorem ltC (x y:Value):program.value 3 [x,y]=some (.nat (lbit x y)) := liftValue sameDefs (Network.lt_sem x y)
++theorem columnC (n i:Nat):program.value 5 [.nat (2^i),.nat (2^n)]=some (.nat (Network.makeColumn n i)) :=
++ liftValue sameDefs (Network.column_sem n i)
++theorem atC (xs:List Nat)(i:Nat)(h:i<xs.length):program.value 7 [linked xs,.nat i]=some (.nat (xs.getD i 0)) :=
++ liftValue sameDefs (Network.at_sem xs i h)
++theorem findC (n mask lo:Nat):program.value 13 [.nat mask,.nat (2^n),.nat lo]=some (.nat (Network.findMask n mask lo)) :=
++ liftValue sameDefs (Network.find_value n mask lo)
++macro "readC " value:ident text:ident : tactic => `(tactic|
++ (rw [$value:ident,$text:ident]
++  simp only [Network.ev_loc, Network.ev_lit, Network.ev_let, Network.ev_call, Network.ev_tup, Network.ev_cas, Network.ev_prim, Network.ev_len, Network.ev_get, Network.ev_order, evs,
++    List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,Option.bind_assoc,eqC,ltC,Network.guard_nat,
++    Network.add_nat,Network.sub_nat,Network.shl_nat,Network.shr_nat,Network.bor_nat,Network.band_nat,Network.bxor_nat,Network.one_shl]))
++def gateVal (g:Gate):Value := .tuple [.nat g.op,.nat g.a,.nat g.b]
++def gatesVal (gs:List Gate):Value := .tuple (gs.map gateVal)
++def question (n:Nat)(a b:List Gate):Value := .tuple [.nat n,gatesVal a,gatesVal b]
++def yes:Value := .case ⟨"circuit",2⟩ 0 (.tuple [])
++def no(j:Nat):Value:=.case ⟨"circuit",2⟩ 1 (.nat j)
++def invalid:Value:=.case ⟨"truth",2⟩ 0 (.tuple [])
++theorem gateOp_sem (all op a b:Nat):program.value 18 [.nat op,.nat a,.nat b,.nat all]=some (.nat (maskOp all op a b)) := by
++ readC val_gateOp body_gateOp
++ simp only [Network.ebit_nat,maskOp]
++ by_cases h0:op=0
++ · simp [h0]
++ · by_cases h1:op=1
++   · simp [h0,h1]
++   · by_cases h2:op=2 <;> simp [h0,h1,h2]
++theorem inputs_sem (n i:Nat)(hi:i≤n)(cols:List Nat):
++ program.value 19 [.nat i,.nat n,.nat (2^n),linked cols]=some (linked (((List.range' i (n-i)).map (Network.makeColumn n)).reverse++cols)) := by
++ readC val_inputs body_inputs
++ by_cases he:i=n
++ · subst i;simp [ebit]
++ · have hl:i<n:=by omega
++   simp only [Network.ebit_nat,he,ite_false,Nat.reduceEqDiff]
++   rw [columnC n i]
++   simp only [Option.bind_some]
++   change program.value 19 [.nat (i+1),.nat n,.nat (2^n),linked (Network.makeColumn n i::cols)] = _
++   rw [inputs_sem n (i+1) (by omega)]
++   have hs:n-i=(n-(i+1))+1:=by omega
++   rw [hs,List.range'_succ,List.map_cons,List.reverse_cons,List.append_assoc]
++   rfl
++termination_by n-i
++decreasing_by omega
++theorem input_start (n:Nat):program.value 19 [.nat 0,.nat n,.nat (2^n),linked []]=some (linked (initMasks n)) := by
++ have h:=inputs_sem n 0 (Nat.zero_le _) []
++ simpa [initMasks,List.range_eq_range',Nat.sub_zero] using h
++theorem read_valid (n:Nat)(cols:List Nat)(k:Nat)(hl:cols.length=k)(i:Nat)(hi:i<k):
++ program.value 7 [linked cols,.nat (k-1-i)]=some (.nat (readLine 0 cols i)) := by
++ rw [←hl];exact atC cols _ (by omega)
++theorem gates_sem (n all:Nat)(pre rest:List Gate)(cols:List Nat)(hl:cols.length=n+pre.length)(hv:validAt (n+pre.length) rest):
++ program.value 20 [.nat n,gatesVal (pre++rest),.nat (pre++rest).length,.nat pre.length,linked cols,.nat all]=some (linked (maskRun all cols rest)) := by
++ induction rest generalizing pre cols with
++ | nil=>readC val_gates body_gates;simp [ebit,maskRun]
++ | cons g gs ih=>
++   have hle:pre.length<(pre++g::gs).length:=by simp
++   have hneq:pre.length≠(pre++g::gs).length:=by omega
++   have hget:(getEvent (gatesVal (pre++g::gs)) (.nat pre.length)).2=gateVal g := by simp [gatesVal,getEvent,List.map_append]
++   obtain ⟨hg,hgs⟩:=hv
++   obtain ⟨ho,ha,hb,hn⟩:=hg
++   readC val_gates body_gates
++   simp only [Network.ebit_nat,hneq,ite_false,Nat.reduceEqDiff,hget]
++   simp only [gateVal,getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ,Network.sub_nat]
++   rw [read_valid n cols (n+pre.length) hl g.a ha]
++   simp only [Option.bind_some]
++   rw [read_valid n cols (n+pre.length) hl g.b hb]
++   simp only [Option.bind_some,gateOp_sem,maskRun]
++   have he:(pre++[g])++gs=pre++g::gs:=by simp
++   have hh:=ih (pre++[g]) (maskStep all g cols) (by simp [maskStep,hl];omega) (by simpa [Nat.add_assoc] using hgs)
++   rw [he] at hh
++   simp only [List.length_append,List.length_singleton] at hh ⊢
++   exact hh
++end LoomE4.Circuits
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Meaning.lean b/reference/lean/E4-shelf/Shelf4/Colours/Meaning.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a591187f4997518fa98bbeefa8a71dbbd27840d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Meaning.lean
+@@ -0,0 +1,63 @@
++/-
++The question in ordinary words, and why its evidence settles the number of colours. Nothing here speaks of Loom.
++-/
++namespace LoomE4.Colours
++
++/-- Point i is joined to point j: digit j of row i is 1. -/
++def Joined (rows : List Nat) (i j : Nat) : Prop := (rows[i]?.getD 0).testBit j = true
++
++/-- The rows are a graph on the points 0 to n − 1: nobody is joined to himself, and i is joined to j as j to i. -/
++def Graph (n : Nat) (rows : List Nat) : Prop :=
++  rows.length = n ∧ (∀ i j, Joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ Joined rows i i) ∧ ∀ i j, Joined rows i j → Joined rows j i
++
++/-- f gives each point one of l colours, and joined points different ones. -/
++def Colouring (n : Nat) (rows : List Nat) (l : Nat) (f : Nat → Nat) : Prop :=
++  (∀ i, i < n → f i < l) ∧ ∀ i j, Joined rows i j → f i ≠ f j
++
++/-- k colours are enough, and fewer are not. -/
++def Least (n : Nat) (rows : List Nat) (k : Nat) : Prop :=
++  (∃ f, Colouring n rows k f) ∧ ∀ l, l < k → ¬ ∃ f, Colouring n rows l f
++
++/-- The evidence: the colours c, one for each point, and k points q in rising order, each two of them joined. -/
++def Right (n k : Nat) (rows c q : List Nat) : Prop :=
++  Graph n rows ∧ c.length = n ∧ Colouring n rows k (fun i => c[i]?.getD 0) ∧
++  q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ Joined rows a b
++
++/-- Points that are all joined need as many colours as they are. -/
++theorem clique_needs {n l : Nat} {rows q : List Nat} {f : Nat → Nat} (hf : Colouring n rows l f)
++    (hq : ∀ a, a ∈ q → a < n) (hp : q.Pairwise fun a b => a < b ∧ Joined rows a b) : q.length ≤ l := by
++  have nodup : (q.map f).Nodup := by
++    rw [List.Nodup, List.pairwise_map]
++    exact hp.imp fun h => hf.2 _ _ h.2
++  have inside : q.map f ⊆ List.range l := by
++    intro x hx
++    obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hx
++    exact List.mem_range.2 (hf.1 a (hq a ha))
++  simpa using nodup.length_le_of_subset inside
++
++theorem right_least {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) : Least n rows k := by
++  obtain ⟨_, _, hc, hk, hq, hp⟩ := h
++  refine ⟨⟨_, hc⟩, fun l hl ⟨f, hf⟩ => ?_⟩
++  have := clique_needs hf hq hp
++  omega
++
++/-- There is such evidence exactly if some k points are all joined and k colours are enough. -/
++theorem evidence_iff {n k : Nat} {rows : List Nat} (hg : Graph n rows) :
++    (∃ c q, Right n k rows c q) ↔ (∃ f, Colouring n rows k f) ∧
++      ∃ q : List Nat, q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ Joined rows a b := by
++  constructor
++  · rintro ⟨c, q, _, _, hc, hq⟩
++    exact ⟨⟨_, hc⟩, q, hq⟩
++  · rintro ⟨⟨f, hf⟩, q, hq⟩
++    have look : ∀ i, i < n → (((List.range n).map f)[i]?).getD 0 = f i := by intro i hi; simp [hi]
++    refine ⟨(List.range n).map f, q, hg, by simp, ⟨fun i hi => ?_, fun i j hj => ?_⟩, hq⟩
++    · show (((List.range n).map f)[i]?).getD 0 < k
++      rw [look i hi]; exact hf.1 i hi
++    · show (((List.range n).map f)[i]?).getD 0 ≠ (((List.range n).map f)[j]?).getD 0
++      obtain ⟨hi, hj'⟩ := hg.2.1 i j hj
++      rw [look i hi, look j hj']; exact hf.2 i j hj
++
++/-- Nevada and the five states around it: California, Oregon, Idaho, Utah, Arizona. Joined are states with a common border. -/
++def nevada : List Nat := [62, 37, 11, 21, 41, 19]
++
++end LoomE4.Colours
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Program.lean b/reference/lean/E4-shelf/Shelf4/Colours/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec2d9e0990a3baa001709c2712c5f857cf01e229
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Program.lean
+@@ -0,0 +1,188 @@
++import Shelf4.Meaning
++/-
++The program of `examples/21-colours`, as the audit compares it with that file. Definitions are numbered by place, and a variable
++by its distance to the innermost binder. G holds the rows of the graph, C the colours, Q the joined points. A scan goes from the
++last place down to 0 and gives 1, or the number of the first fault that it meets:
++
++ 0 eqResult  1 if an order is "equal", else 0           7 edges          no j < J is joined to I and has the colour of I
++ 1 ltResult  1 if an order is "less", else 0            8 colourGraph    edges, for every point
++ 2 edge      digit J of row I                           9 cliqueMembers  every entry of Q is a number below N
++ 3 rows      every row is a number below 2^N           10 cliquePairs    every entry before I is smaller, and joined to it
++ 4 sym       I is joined to j as j to I, for j < J     11 cliqueGraph    cliquePairs, for every place
++ 5 graph     nobody is joined to himself, and sym      12 main           the entry: the shape, then 3, 5, 6, 8, 9, 11
++ 6 colours   every colour is a number below K
++-/
++namespace LoomE4.Colours
++
++def rules_eqResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 1)],(.lit ⟨"eqResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"eqResult", "no"⟩
++  (.nat 0))⟩]
++def def_eqResult : Def := ⟨"eqResult",1,.ruled rules_eqResult⟩
++def rules_ltResult : List Rule := [⟨[(.con0 ⟨"order", 3⟩ 0)],(.lit ⟨"ltResult", "yes"⟩ (.nat 1))⟩,⟨[.var],(.lit ⟨"ltResult", "no"⟩
++  (.nat 0))⟩]
++def def_ltResult : Def := ⟨"ltResult",1,.ruled rules_ltResult⟩
++def body_edge: Expr := (.prim ⟨"edge", "s0"⟩ .band (.prim ⟨"edge", "s1"⟩ .shr (.get ⟨"edge", "s2"⟩ (.loc ⟨"edge", "s3"⟩ 0) (.loc
++  ⟨"edge", "s4"⟩ 1)) (.loc ⟨"edge", "s5"⟩ 2)) (.lit ⟨"edge", "s6"⟩ (.nat 1)))
++def def_edge: Def := ⟨"edge",3,.plain body_edge⟩
++def body_rows: Expr := (.caseOf ⟨"rows", "s0"⟩ (.prim ⟨"rows", "s1"⟩ .compare (.loc ⟨"rows", "s2"⟩ 2) (.lit ⟨"rows", "s3"⟩ (.nat
++  0))) ⟨"order", 3⟩ [(1,(.lit ⟨"rows", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"rows", "s5"⟩ (.prim ⟨"rows", "s6"⟩ .sub (.loc ⟨"rows",
++  "s7"⟩ 2) (.lit ⟨"rows", "s8"⟩ (.nat 1))) (.letIn ⟨"rows", "s9"⟩ (.loc ⟨"rows", "s10"⟩ 0) (.letIn ⟨"rows", "s11"⟩ (.caseOf
++  ⟨"rows", "s12"⟩ (.prim ⟨"rows", "s13"⟩ .compare (.call ⟨"rows", "s14"⟩ 0 [(.prim ⟨"rows", "s15"⟩ .compare (.get ⟨"rows", "s16"⟩
++  (.loc ⟨"rows", "s17"⟩ 2) (.loc ⟨"rows", "s18"⟩ 0)) (.get ⟨"rows", "s19"⟩ (.loc ⟨"rows", "s20"⟩ 2) (.loc ⟨"rows", "s21"⟩ 0)))])
++  (.lit ⟨"rows", "s22"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"rows", "s23"⟩ (.prim ⟨"rows", "s24"⟩ .compare (.call ⟨"rows",
++  "s25"⟩ 0 [(.prim ⟨"rows", "s26"⟩ .compare (.prim ⟨"rows", "s27"⟩ .shr (.get ⟨"rows", "s28"⟩ (.loc ⟨"rows", "s29"⟩ 3) (.loc
++  ⟨"rows", "s30"⟩ 1)) (.loc ⟨"rows", "s31"⟩ 4)) (.lit ⟨"rows", "s32"⟩ (.nat 0)))]) (.lit ⟨"rows", "s33"⟩ (.nat 1))) ⟨"order", 3⟩
++  [(1,(.lit ⟨"rows", "s34"⟩ (.nat 1)))] (some (.lit ⟨"rows", "s35"⟩ (.nat 3)))))] (some (.lit ⟨"rows", "s36"⟩ (.nat 2)))) (.caseOf
++  ⟨"rows", "s37"⟩ (.prim ⟨"rows", "s38"⟩ .compare (.call ⟨"rows", "s39"⟩ 0 [(.prim ⟨"rows", "s40"⟩ .compare (.loc ⟨"rows", "s41"⟩
++  0) (.lit ⟨"rows", "s42"⟩ (.nat 1)))]) (.lit ⟨"rows", "s43"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"rows", "s44"⟩ 3 [(.loc ⟨"rows",
++  "s45"⟩ 4), (.loc ⟨"rows", "s46"⟩ 5), (.loc ⟨"rows", "s47"⟩ 2)]))] (some (.loc ⟨"rows", "s48"⟩ 0))))))))
++def def_rows: Def := ⟨"rows",3,.plain body_rows⟩
++def body_sym: Expr := (.caseOf ⟨"sym", "s0"⟩ (.prim ⟨"sym", "s1"⟩ .compare (.loc ⟨"sym", "s2"⟩ 2) (.lit ⟨"sym", "s3"⟩ (.nat 0)))
++  ⟨"order", 3⟩ [(1,(.lit ⟨"sym", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"sym", "s5"⟩ (.prim ⟨"sym", "s6"⟩ .sub (.loc ⟨"sym", "s7"⟩ 2)
++  (.lit ⟨"sym", "s8"⟩ (.nat 1))) (.letIn ⟨"sym", "s9"⟩ (.loc ⟨"sym", "s10"⟩ 0) (.caseOf ⟨"sym", "s11"⟩ (.prim ⟨"sym", "s12"⟩
++  .compare (.call ⟨"sym", "s13"⟩ 0 [(.prim ⟨"sym", "s14"⟩ .compare (.call ⟨"sym", "s15"⟩ 2 [(.loc ⟨"sym", "s16"⟩ 2), (.loc ⟨"sym",
++  "s17"⟩ 3), (.loc ⟨"sym", "s18"⟩ 0)]) (.call ⟨"sym", "s19"⟩ 2 [(.loc ⟨"sym", "s20"⟩ 2), (.loc ⟨"sym", "s21"⟩ 0), (.loc ⟨"sym",
++  "s22"⟩ 3)]))]) (.lit ⟨"sym", "s23"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"sym", "s24"⟩ 4 [(.loc ⟨"sym", "s25"⟩ 3), (.loc ⟨"sym",
++  "s26"⟩ 4), (.loc ⟨"sym", "s27"⟩ 1)]))] (some (.lit ⟨"sym", "s28"⟩ (.nat 3))))))))
++def def_sym: Def := ⟨"sym",3,.plain body_sym⟩
++def body_graph: Expr := (.caseOf ⟨"graph", "s0"⟩ (.prim ⟨"graph", "s1"⟩ .compare (.loc ⟨"graph", "s2"⟩ 1) (.lit ⟨"graph", "s3"⟩
++  (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"graph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"graph", "s5"⟩ (.prim ⟨"graph", "s6"⟩ .sub (.loc
++  ⟨"graph", "s7"⟩ 1) (.lit ⟨"graph", "s8"⟩ (.nat 1))) (.letIn ⟨"graph", "s9"⟩ (.loc ⟨"graph", "s10"⟩ 0) (.caseOf ⟨"graph", "s11"⟩
++  (.prim ⟨"graph", "s12"⟩ .compare (.call ⟨"graph", "s13"⟩ 0 [(.prim ⟨"graph", "s14"⟩ .compare (.call ⟨"graph", "s15"⟩ 2 [(.loc
++  ⟨"graph", "s16"⟩ 2), (.loc ⟨"graph", "s17"⟩ 0), (.loc ⟨"graph", "s18"⟩ 0)]) (.lit ⟨"graph", "s19"⟩ (.nat 0)))]) (.lit ⟨"graph",
++  "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"graph", "s21"⟩ (.call ⟨"graph", "s22"⟩ 4 [(.loc ⟨"graph", "s23"⟩ 3), (.loc
++  ⟨"graph", "s24"⟩ 1), (.loc ⟨"graph", "s25"⟩ 1)]) (.caseOf ⟨"graph", "s26"⟩ (.prim ⟨"graph", "s27"⟩ .compare (.call ⟨"graph",
++  "s28"⟩ 0 [(.prim ⟨"graph", "s29"⟩ .compare (.loc ⟨"graph", "s30"⟩ 0) (.lit ⟨"graph", "s31"⟩ (.nat 1)))]) (.lit ⟨"graph", "s32"⟩
++  (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"graph", "s33"⟩ 5 [(.loc ⟨"graph", "s34"⟩ 5), (.loc ⟨"graph", "s35"⟩ 3)]))] (some (.loc
++  ⟨"graph", "s36"⟩ 0)))))] (some (.lit ⟨"graph", "s37"⟩ (.nat 3))))))))
++def def_graph: Def := ⟨"graph",2,.plain body_graph⟩
++def body_colours: Expr := (.caseOf ⟨"colours", "s0"⟩ (.prim ⟨"colours", "s1"⟩ .compare (.loc ⟨"colours", "s2"⟩ 2) (.lit
++  ⟨"colours", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colours", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colours", "s5"⟩ (.prim
++  ⟨"colours", "s6"⟩ .sub (.loc ⟨"colours", "s7"⟩ 2) (.lit ⟨"colours", "s8"⟩ (.nat 1))) (.letIn ⟨"colours", "s9"⟩ (.get ⟨"colours",
++  "s10"⟩ (.loc ⟨"colours", "s11"⟩ 1) (.loc ⟨"colours", "s12"⟩ 0)) (.caseOf ⟨"colours", "s13"⟩ (.prim ⟨"colours", "s14"⟩ .compare
++  (.call ⟨"colours", "s15"⟩ 0 [(.prim ⟨"colours", "s16"⟩ .compare (.loc ⟨"colours", "s17"⟩ 0) (.loc ⟨"colours", "s18"⟩ 0))]) (.lit
++  ⟨"colours", "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"colours", "s20"⟩ (.prim ⟨"colours", "s21"⟩ .compare (.call ⟨"colours",
++  "s22"⟩ 1 [(.prim ⟨"colours", "s23"⟩ .compare (.loc ⟨"colours", "s24"⟩ 1) (.loc ⟨"colours", "s25"⟩ 4))]) (.lit ⟨"colours", "s26"⟩
++  (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"colours", "s27"⟩ 6 [(.loc ⟨"colours", "s28"⟩ 4), (.loc ⟨"colours", "s29"⟩ 5), (.loc
++  ⟨"colours", "s30"⟩ 3)]))] (some (.lit ⟨"colours", "s31"⟩ (.nat 4)))))] (some (.lit ⟨"colours", "s32"⟩ (.nat 2))))))))
++def def_colours: Def := ⟨"colours",3,.plain body_colours⟩
++def body_edges: Expr := (.caseOf ⟨"edges", "s0"⟩ (.prim ⟨"edges", "s1"⟩ .compare (.loc ⟨"edges", "s2"⟩ 3) (.lit ⟨"edges", "s3"⟩
++  (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"edges", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"edges", "s5"⟩ (.prim ⟨"edges", "s6"⟩ .sub (.loc
++  ⟨"edges", "s7"⟩ 3) (.lit ⟨"edges", "s8"⟩ (.nat 1))) (.letIn ⟨"edges", "s9"⟩ (.loc ⟨"edges", "s10"⟩ 0) (.caseOf ⟨"edges", "s11"⟩
++  (.prim ⟨"edges", "s12"⟩ .compare (.call ⟨"edges", "s13"⟩ 0 [(.prim ⟨"edges", "s14"⟩ .compare (.call ⟨"edges", "s15"⟩ 2 [(.loc
++  ⟨"edges", "s16"⟩ 2), (.loc ⟨"edges", "s17"⟩ 4), (.loc ⟨"edges", "s18"⟩ 0)]) (.lit ⟨"edges", "s19"⟩ (.nat 0)))]) (.lit ⟨"edges",
++  "s20"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s21"⟩ 7 [(.loc ⟨"edges", "s22"⟩ 3), (.loc ⟨"edges", "s23"⟩ 4), (.loc
++  ⟨"edges", "s24"⟩ 5), (.loc ⟨"edges", "s25"⟩ 1)]))] (some (.caseOf ⟨"edges", "s26"⟩ (.prim ⟨"edges", "s27"⟩ .compare (.call
++  ⟨"edges", "s28"⟩ 0 [(.prim ⟨"edges", "s29"⟩ .compare (.call ⟨"edges", "s30"⟩ 0 [(.prim ⟨"edges", "s31"⟩ .compare (.get ⟨"edges",
++  "s32"⟩ (.loc ⟨"edges", "s33"⟩ 3) (.loc ⟨"edges", "s34"⟩ 4)) (.get ⟨"edges", "s35"⟩ (.loc ⟨"edges", "s36"⟩ 3) (.loc ⟨"edges",
++  "s37"⟩ 0)))]) (.lit ⟨"edges", "s38"⟩ (.nat 0)))]) (.lit ⟨"edges", "s39"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"edges", "s40"⟩ 7
++  [(.loc ⟨"edges", "s41"⟩ 3), (.loc ⟨"edges", "s42"⟩ 4), (.loc ⟨"edges", "s43"⟩ 5), (.loc ⟨"edges", "s44"⟩ 1)]))] (some (.lit
++  ⟨"edges", "s45"⟩ (.nat 4))))))))))
++def def_edges: Def := ⟨"edges",4,.plain body_edges⟩
++def body_colourGraph: Expr := (.caseOf ⟨"colourGraph", "s0"⟩ (.prim ⟨"colourGraph", "s1"⟩ .compare (.loc ⟨"colourGraph", "s2"⟩ 2)
++  (.lit ⟨"colourGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"colourGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"colourGraph",
++  "s5"⟩ (.prim ⟨"colourGraph", "s6"⟩ .sub (.loc ⟨"colourGraph", "s7"⟩ 2) (.lit ⟨"colourGraph", "s8"⟩ (.nat 1))) (.letIn
++  ⟨"colourGraph", "s9"⟩ (.loc ⟨"colourGraph", "s10"⟩ 0) (.letIn ⟨"colourGraph", "s11"⟩ (.call ⟨"colourGraph", "s12"⟩ 7 [(.loc
++  ⟨"colourGraph", "s13"⟩ 2), (.loc ⟨"colourGraph", "s14"⟩ 3), (.loc ⟨"colourGraph", "s15"⟩ 0), (.loc ⟨"colourGraph", "s16"⟩ 0)])
++  (.caseOf ⟨"colourGraph", "s17"⟩ (.prim ⟨"colourGraph", "s18"⟩ .compare (.call ⟨"colourGraph", "s19"⟩ 0 [(.prim ⟨"colourGraph",
++  "s20"⟩ .compare (.loc ⟨"colourGraph", "s21"⟩ 0) (.lit ⟨"colourGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"colourGraph", "s23"⟩ (.nat
++  1))) ⟨"order", 3⟩ [(1,(.call ⟨"colourGraph", "s24"⟩ 8 [(.loc ⟨"colourGraph", "s25"⟩ 4), (.loc ⟨"colourGraph", "s26"⟩ 5), (.loc
++  ⟨"colourGraph", "s27"⟩ 2)]))] (some (.loc ⟨"colourGraph", "s28"⟩ 0))))))))
++def def_colourGraph: Def := ⟨"colourGraph",3,.plain body_colourGraph⟩
++def body_cliqueMembers: Expr := (.caseOf ⟨"cliqueMembers", "s0"⟩ (.prim ⟨"cliqueMembers", "s1"⟩ .compare (.loc ⟨"cliqueMembers",
++  "s2"⟩ 2) (.lit ⟨"cliqueMembers", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueMembers", "s4"⟩ (.nat 1)))] (some (.letIn
++  ⟨"cliqueMembers", "s5"⟩ (.prim ⟨"cliqueMembers", "s6"⟩ .sub (.loc ⟨"cliqueMembers", "s7"⟩ 2) (.lit ⟨"cliqueMembers", "s8"⟩ (.nat
++  1))) (.letIn ⟨"cliqueMembers", "s9"⟩ (.get ⟨"cliqueMembers", "s10"⟩ (.loc ⟨"cliqueMembers", "s11"⟩ 1) (.loc ⟨"cliqueMembers",
++  "s12"⟩ 0)) (.caseOf ⟨"cliqueMembers", "s13"⟩ (.prim ⟨"cliqueMembers", "s14"⟩ .compare (.call ⟨"cliqueMembers", "s15"⟩ 0 [(.prim
++  ⟨"cliqueMembers", "s16"⟩ .compare (.loc ⟨"cliqueMembers", "s17"⟩ 0) (.loc ⟨"cliqueMembers", "s18"⟩ 0))]) (.lit ⟨"cliqueMembers",
++  "s19"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliqueMembers", "s20"⟩ (.prim ⟨"cliqueMembers", "s21"⟩ .compare (.call
++  ⟨"cliqueMembers", "s22"⟩ 1 [(.prim ⟨"cliqueMembers", "s23"⟩ .compare (.loc ⟨"cliqueMembers", "s24"⟩ 1) (.loc ⟨"cliqueMembers",
++  "s25"⟩ 4))]) (.lit ⟨"cliqueMembers", "s26"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueMembers", "s27"⟩ 9 [(.loc
++  ⟨"cliqueMembers", "s28"⟩ 4), (.loc ⟨"cliqueMembers", "s29"⟩ 5), (.loc ⟨"cliqueMembers", "s30"⟩ 3)]))] (some (.lit
++  ⟨"cliqueMembers", "s31"⟩ (.nat 5)))))] (some (.lit ⟨"cliqueMembers", "s32"⟩ (.nat 2))))))))
++def def_cliqueMembers: Def := ⟨"cliqueMembers",3,.plain body_cliqueMembers⟩
++def body_cliquePairs: Expr := (.caseOf ⟨"cliquePairs", "s0"⟩ (.prim ⟨"cliquePairs", "s1"⟩ .compare (.loc ⟨"cliquePairs", "s2"⟩ 3)
++  (.lit ⟨"cliquePairs", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliquePairs", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliquePairs",
++  "s5"⟩ (.prim ⟨"cliquePairs", "s6"⟩ .sub (.loc ⟨"cliquePairs", "s7"⟩ 3) (.lit ⟨"cliquePairs", "s8"⟩ (.nat 1))) (.letIn
++  ⟨"cliquePairs", "s9"⟩ (.loc ⟨"cliquePairs", "s10"⟩ 0) (.letIn ⟨"cliquePairs", "s11"⟩ (.get ⟨"cliquePairs", "s12"⟩ (.loc
++  ⟨"cliquePairs", "s13"⟩ 3) (.loc ⟨"cliquePairs", "s14"⟩ 0)) (.letIn ⟨"cliquePairs", "s15"⟩ (.get ⟨"cliquePairs", "s16"⟩ (.loc
++  ⟨"cliquePairs", "s17"⟩ 4) (.loc ⟨"cliquePairs", "s18"⟩ 5)) (.caseOf ⟨"cliquePairs", "s19"⟩ (.prim ⟨"cliquePairs", "s20"⟩
++  .compare (.call ⟨"cliquePairs", "s21"⟩ 1 [(.prim ⟨"cliquePairs", "s22"⟩ .compare (.loc ⟨"cliquePairs", "s23"⟩ 1) (.loc
++  ⟨"cliquePairs", "s24"⟩ 0))]) (.lit ⟨"cliquePairs", "s25"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"cliquePairs", "s26"⟩ (.prim
++  ⟨"cliquePairs", "s27"⟩ .compare (.call ⟨"cliquePairs", "s28"⟩ 0 [(.prim ⟨"cliquePairs", "s29"⟩ .compare (.call ⟨"cliquePairs",
++  "s30"⟩ 2 [(.loc ⟨"cliquePairs", "s31"⟩ 5), (.loc ⟨"cliquePairs", "s32"⟩ 2), (.loc ⟨"cliquePairs", "s33"⟩ 1)]) (.lit
++  ⟨"cliquePairs", "s34"⟩ (.nat 1)))]) (.lit ⟨"cliquePairs", "s35"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliquePairs", "s36"⟩ 10
++  [(.loc ⟨"cliquePairs", "s37"⟩ 6), (.loc ⟨"cliquePairs", "s38"⟩ 7), (.loc ⟨"cliquePairs", "s39"⟩ 8), (.loc ⟨"cliquePairs", "s40"⟩
++  4)]))] (some (.lit ⟨"cliquePairs", "s41"⟩ (.nat 5)))))] (some (.lit ⟨"cliquePairs", "s42"⟩ (.nat 5))))))))))
++def def_cliquePairs: Def := ⟨"cliquePairs",4,.plain body_cliquePairs⟩
++def body_cliqueGraph: Expr := (.caseOf ⟨"cliqueGraph", "s0"⟩ (.prim ⟨"cliqueGraph", "s1"⟩ .compare (.loc ⟨"cliqueGraph", "s2"⟩ 2)
++  (.lit ⟨"cliqueGraph", "s3"⟩ (.nat 0))) ⟨"order", 3⟩ [(1,(.lit ⟨"cliqueGraph", "s4"⟩ (.nat 1)))] (some (.letIn ⟨"cliqueGraph",
++  "s5"⟩ (.prim ⟨"cliqueGraph", "s6"⟩ .sub (.loc ⟨"cliqueGraph", "s7"⟩ 2) (.lit ⟨"cliqueGraph", "s8"⟩ (.nat 1))) (.letIn
++  ⟨"cliqueGraph", "s9"⟩ (.loc ⟨"cliqueGraph", "s10"⟩ 0) (.letIn ⟨"cliqueGraph", "s11"⟩ (.call ⟨"cliqueGraph", "s12"⟩ 10 [(.loc
++  ⟨"cliqueGraph", "s13"⟩ 2), (.loc ⟨"cliqueGraph", "s14"⟩ 3), (.loc ⟨"cliqueGraph", "s15"⟩ 0), (.loc ⟨"cliqueGraph", "s16"⟩ 0)])
++  (.caseOf ⟨"cliqueGraph", "s17"⟩ (.prim ⟨"cliqueGraph", "s18"⟩ .compare (.call ⟨"cliqueGraph", "s19"⟩ 0 [(.prim ⟨"cliqueGraph",
++  "s20"⟩ .compare (.loc ⟨"cliqueGraph", "s21"⟩ 0) (.lit ⟨"cliqueGraph", "s22"⟩ (.nat 1)))]) (.lit ⟨"cliqueGraph", "s23"⟩ (.nat
++  1))) ⟨"order", 3⟩ [(1,(.call ⟨"cliqueGraph", "s24"⟩ 11 [(.loc ⟨"cliqueGraph", "s25"⟩ 4), (.loc ⟨"cliqueGraph", "s26"⟩ 5), (.loc
++  ⟨"cliqueGraph", "s27"⟩ 2)]))] (some (.loc ⟨"cliqueGraph", "s28"⟩ 0))))))))
++def def_cliqueGraph: Def := ⟨"cliqueGraph",3,.plain body_cliqueGraph⟩
++def body_main: Expr := (.caseOf ⟨"main", "s0"⟩ (.prim ⟨"main", "s1"⟩ .compare (.call ⟨"main", "s2"⟩ 0 [(.prim ⟨"main", "s3"⟩
++  .compare (.len ⟨"main", "s4"⟩ (.loc ⟨"main", "s5"⟩ 0)) (.lit ⟨"main", "s6"⟩ (.nat 5)))]) (.lit ⟨"main", "s7"⟩ (.nat 1)))
++  ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s8"⟩ (.get ⟨"main", "s9"⟩ (.loc ⟨"main", "s10"⟩ 1) (.lit ⟨"main", "s11"⟩ (.nat 0))) (.letIn
++  ⟨"main", "s12"⟩ (.get ⟨"main", "s13"⟩ (.loc ⟨"main", "s14"⟩ 2) (.lit ⟨"main", "s15"⟩ (.nat 1))) (.letIn ⟨"main", "s16"⟩ (.get
++  ⟨"main", "s17"⟩ (.loc ⟨"main", "s18"⟩ 3) (.lit ⟨"main", "s19"⟩ (.nat 2))) (.letIn ⟨"main", "s20"⟩ (.get ⟨"main", "s21"⟩ (.loc
++  ⟨"main", "s22"⟩ 4) (.lit ⟨"main", "s23"⟩ (.nat 3))) (.letIn ⟨"main", "s24"⟩ (.get ⟨"main", "s25"⟩ (.loc ⟨"main", "s26"⟩ 5) (.lit
++  ⟨"main", "s27"⟩ (.nat 4))) (.caseOf ⟨"main", "s28"⟩ (.prim ⟨"main", "s29"⟩ .compare (.call ⟨"main", "s30"⟩ 0 [(.prim ⟨"main",
++  "s31"⟩ .compare (.loc ⟨"main", "s32"⟩ 4) (.loc ⟨"main", "s33"⟩ 4))]) (.lit ⟨"main", "s34"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf
++  ⟨"main", "s35"⟩ (.prim ⟨"main", "s36"⟩ .compare (.call ⟨"main", "s37"⟩ 0 [(.prim ⟨"main", "s38"⟩ .compare (.loc ⟨"main", "s39"⟩
++  4) (.loc ⟨"main", "s40"⟩ 4))]) (.lit ⟨"main", "s41"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s42"⟩ (.prim ⟨"main", "s43"⟩
++  .compare (.call ⟨"main", "s44"⟩ 0 [(.prim ⟨"main", "s45"⟩ .compare (.len ⟨"main", "s46"⟩ (.loc ⟨"main", "s47"⟩ 4)) (.loc
++  ⟨"main", "s48"⟩ 6))]) (.lit ⟨"main", "s49"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s50"⟩ (.prim ⟨"main", "s51"⟩ .compare
++  (.call ⟨"main", "s52"⟩ 0 [(.prim ⟨"main", "s53"⟩ .compare (.len ⟨"main", "s54"⟩ (.loc ⟨"main", "s55"⟩ 4)) (.loc ⟨"main", "s56"⟩
++  7))]) (.lit ⟨"main", "s57"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s58"⟩ (.prim ⟨"main", "s59"⟩ .compare (.call ⟨"main",
++  "s60"⟩ 0 [(.prim ⟨"main", "s61"⟩ .compare (.len ⟨"main", "s62"⟩ (.loc ⟨"main", "s63"⟩ 4)) (.loc ⟨"main", "s64"⟩ 7))]) (.lit
++  ⟨"main", "s65"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.caseOf ⟨"main", "s66"⟩ (.prim ⟨"main", "s67"⟩ .compare (.call ⟨"main", "s68"⟩ 0
++  [(.prim ⟨"main", "s69"⟩ .compare (.call ⟨"main", "s70"⟩ 1 [(.prim ⟨"main", "s71"⟩ .compare (.loc ⟨"main", "s72"⟩ 9) (.loc
++  ⟨"main", "s73"⟩ 8))]) (.lit ⟨"main", "s74"⟩ (.nat 0)))]) (.lit ⟨"main", "s75"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main",
++  "s76"⟩ (.call ⟨"main", "s77"⟩ 3 [(.loc ⟨"main", "s78"⟩ 8), (.loc ⟨"main", "s79"⟩ 10), (.loc ⟨"main", "s80"⟩ 10)]) (.caseOf
++  ⟨"main", "s81"⟩ (.prim ⟨"main", "s82"⟩ .compare (.call ⟨"main", "s83"⟩ 0 [(.prim ⟨"main", "s84"⟩ .compare (.loc ⟨"main", "s85"⟩
++  0) (.lit ⟨"main", "s86"⟩ (.nat 1)))]) (.lit ⟨"main", "s87"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s88"⟩ (.call ⟨"main",
++  "s89"⟩ 5 [(.loc ⟨"main", "s90"⟩ 10), (.loc ⟨"main", "s91"⟩ 12)]) (.caseOf ⟨"main", "s92"⟩ (.prim ⟨"main", "s93"⟩ .compare (.call
++  ⟨"main", "s94"⟩ 0 [(.prim ⟨"main", "s95"⟩ .compare (.loc ⟨"main", "s96"⟩ 0) (.lit ⟨"main", "s97"⟩ (.nat 1)))]) (.lit ⟨"main",
++  "s98"⟩ (.nat 1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s99"⟩ (.call ⟨"main", "s100"⟩ 6 [(.loc ⟨"main", "s101"⟩ 11), (.loc ⟨"main",
++  "s102"⟩ 13), (.loc ⟨"main", "s103"⟩ 14)]) (.caseOf ⟨"main", "s104"⟩ (.prim ⟨"main", "s105"⟩ .compare (.call ⟨"main", "s106"⟩ 0
++  [(.prim ⟨"main", "s107"⟩ .compare (.loc ⟨"main", "s108"⟩ 0) (.lit ⟨"main", "s109"⟩ (.nat 1)))]) (.lit ⟨"main", "s110"⟩ (.nat
++  1))) ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s111"⟩ (.call ⟨"main", "s112"⟩ 8 [(.loc ⟨"main", "s113"⟩ 14), (.loc ⟨"main", "s114"⟩
++  13), (.loc ⟨"main", "s115"⟩ 16)]) (.caseOf ⟨"main", "s116"⟩ (.prim ⟨"main", "s117"⟩ .compare (.call ⟨"main", "s118"⟩ 0 [(.prim
++  ⟨"main", "s119"⟩ .compare (.loc ⟨"main", "s120"⟩ 0) (.lit ⟨"main", "s121"⟩ (.nat 1)))]) (.lit ⟨"main", "s122"⟩ (.nat 1)))
++  ⟨"order", 3⟩ [(1,(.letIn ⟨"main", "s123"⟩ (.call ⟨"main", "s124"⟩ 9 [(.loc ⟨"main", "s125"⟩ 14), (.loc ⟨"main", "s126"⟩ 18),
++  (.loc ⟨"main", "s127"⟩ 17)]) (.caseOf ⟨"main", "s128"⟩ (.prim ⟨"main", "s129"⟩ .compare (.call ⟨"main", "s130"⟩ 0 [(.prim
++  ⟨"main", "s131"⟩ .compare (.loc ⟨"main", "s132"⟩ 0) (.lit ⟨"main", "s133"⟩ (.nat 1)))]) (.lit ⟨"main", "s134"⟩ (.nat 1)))
++  ⟨"order", 3⟩ [(1,(.call ⟨"main", "s135"⟩ 11 [(.loc ⟨"main", "s136"⟩ 18), (.loc ⟨"main", "s137"⟩ 16), (.loc ⟨"main", "s138"⟩
++  19)]))] (some (.loc ⟨"main", "s139"⟩ 0)))))] (some (.loc ⟨"main", "s140"⟩ 0)))))] (some (.loc ⟨"main", "s141"⟩ 0)))))] (some
++  (.loc ⟨"main", "s142"⟩ 0)))))] (some (.loc ⟨"main", "s143"⟩ 0)))))] (some (.lit ⟨"main", "s144"⟩ (.nat 2)))))] (some (.lit
++  ⟨"main", "s145"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s146"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s147"⟩ (.nat 2)))))] (some (.lit
++  ⟨"main", "s148"⟩ (.nat 2)))))] (some (.lit ⟨"main", "s149"⟩ (.nat 2))))))))))] (some (.lit ⟨"main", "s150"⟩ (.nat 2))))
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program :=
++  ⟨[],[def_eqResult,def_ltResult,def_edge,def_rows,def_sym,def_graph,def_colours,def_edges,def_colourGraph,def_cliqueMembers,def_cliquePairs,def_cliqueGraph,def_main],12⟩
++theorem val_eqResult (vs : List Value) : program.value 0 vs = (firstMatch rules_eqResult vs).bind fun r => ev program.value r.1
++  r.2 := value_ruled (d:=def_eqResult) rfl rfl
++theorem val_ltResult (vs : List Value) : program.value 1 vs = (firstMatch rules_ltResult vs).bind fun r => ev program.value r.1
++  r.2 := value_ruled (d:=def_ltResult) rfl rfl
++theorem val_edge (vs : List Value) : program.value 2 vs = ev program.value vs body_edge := value_plain (d:=def_edge) rfl rfl
++theorem val_rows (vs : List Value) : program.value 3 vs = ev program.value vs body_rows := value_plain (d:=def_rows) rfl rfl
++theorem val_sym (vs : List Value) : program.value 4 vs = ev program.value vs body_sym := value_plain (d:=def_sym) rfl rfl
++theorem val_graph (vs : List Value) : program.value 5 vs = ev program.value vs body_graph := value_plain (d:=def_graph) rfl rfl
++theorem val_colours (vs : List Value) : program.value 6 vs = ev program.value vs body_colours := value_plain (d:=def_colours) rfl
++  rfl
++theorem val_edges (vs : List Value) : program.value 7 vs = ev program.value vs body_edges := value_plain (d:=def_edges) rfl rfl
++theorem val_colourGraph (vs : List Value) : program.value 8 vs = ev program.value vs body_colourGraph := value_plain
++  (d:=def_colourGraph) rfl rfl
++theorem val_cliqueMembers (vs : List Value) : program.value 9 vs = ev program.value vs body_cliqueMembers := value_plain
++  (d:=def_cliqueMembers) rfl rfl
++theorem val_cliquePairs (vs : List Value) : program.value 10 vs = ev program.value vs body_cliquePairs := value_plain
++  (d:=def_cliquePairs) rfl rfl
++theorem val_cliqueGraph (vs : List Value) : program.value 11 vs = ev program.value vs body_cliqueGraph := value_plain
++  (d:=def_cliqueGraph) rfl rfl
++theorem val_main (vs : List Value) : program.value 12 vs = ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++
++end LoomE4.Colours
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Proved.lean b/reference/lean/E4-shelf/Shelf4/Colours/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1906a6b8f8502e798c60c7d80a98e5cbfc8f8b9b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Proved.lean
+@@ -0,0 +1,271 @@
++import Shelf4.Colours.Scans
++import Shelf4.Loops
++/-
++What the whole program returns, for an input of any kind: a number from 1 to 5, and 1 exactly for right evidence.
++-/
++namespace LoomE4.Colours
++open Network (ebit lbit onOrder ev_loc ev_lit ev_let ev_call ev_prim ev_len ev_get ev_order sub_nat ebit_nat lbit_nat
++  ebit_self_one ebit_one length_nat)
++
++/-- The input: the number of points, the number of colours, the rows of the graph, the colours, the joined points. -/
++def input (n k : Nat) (rows c q : List Nat) : Value := .tuple [.nat n, .nat k, nats rows, nats c, nats q]
++
++/-- An input of this form with right evidence. -/
++def Good (x : Value) : Prop := ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q
++
++theorem nats_inj {xs ys : List Nat} (h : nats xs = nats ys) : xs = ys := by
++  simp only [nats, Value.tuple.injEq] at h
++  exact (List.map_inj_right (by intro a b h; cases h; rfl)).1 h
++
++theorem length_nats (xs : List Nat) : (lengthEvent (nats xs)).2 = .nat xs.length := by simp [nats, lengthEvent]
++
++/-- Right evidence, as the program looks for it: place by place. -/
++def Seen (n k : Nat) (rows c q : List Nat) : Prop :=
++  (∀ r, r ∈ rows → r < 2 ^ n) ∧
++  (∀ a, a < n → ¬ Joined rows a a ∧ ∀ b, b < a → (Joined rows a b ↔ Joined rows b a)) ∧
++  (∀ r, r ∈ c → r < k) ∧ (∀ a, a < n → ∀ b, b < a → Joined rows a b → num c a ≠ num c b) ∧
++  (∀ r, r ∈ q → r < n) ∧ ∀ a, a < k → ∀ b, b < a → num q b < num q a ∧ Joined rows (num q b) (num q a)
++
++theorem num_mem {xs : List Nat} {i : Nat} (h : i < xs.length) : num xs i ∈ xs := by simp [num, h]
++
++theorem inside_of {n : Nat} {rows : List Nat} (hr : rows.length = n) (h : ∀ r, r ∈ rows → r < 2 ^ n) (i j : Nat) (hj : Joined rows i j) :
++    i < n ∧ j < n := by
++  have hi : i < n := by
++    refine Decidable.byContradiction fun hn => ?_
++    simp [Joined, List.getElem?_eq_none (show rows.length ≤ i by omega)] at hj
++  refine ⟨hi, Decidable.byContradiction fun hn => ?_⟩
++  have := Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (h _ (num_mem (show i < rows.length by omega)))
++    (Nat.pow_le_pow_right (by decide) (show n ≤ j by omega)))
++  simp only [Joined] at hj
++  simp only [num] at this
++  simp [this] at hj
++
++theorem seen_iff {n k : Nat} {rows c q : List Nat} (hr : rows.length = n) (hc : c.length = n) (hq : q.length = k) :
++    Seen n k rows c q ↔ Right n k rows c q := by
++  constructor
++  · rintro ⟨h1, h2, h3, h4, h5, h6⟩
++    have inside := inside_of hr h1
++    have back : ∀ i j, Joined rows i j → Joined rows j i := by
++      intro i j h
++      obtain ⟨hi, hj⟩ := inside i j h
++      rcases Nat.lt_trichotomy i j with hl | rfl | hl
++      · exact ((h2 j hj).2 i hl).2 h
++      · exact h
++      · exact ((h2 i hi).2 j hl).1 h
++    refine ⟨⟨hr, inside, fun i h => (h2 i (inside i i h).1).1 h, back⟩, hc,
++      ⟨fun i hi => h3 _ (num_mem (by omega)), fun i j h => ?_⟩, hq, h5, ?_⟩
++    · obtain ⟨hi, hj⟩ := inside i j h
++      rcases Nat.lt_trichotomy i j with hl | rfl | hl
++      · exact fun e => h4 j hj i hl (back i j h) e.symm
++      · exact absurd h (h2 i hi).1
++      · exact h4 i hi j hl h
++    · rw [List.pairwise_iff_getElem]
++      intro i j hi hj hl
++      simpa [num, hi, hj] using h6 j (by omega) i hl
++  · rintro ⟨⟨_, inside, self, back⟩, _, ⟨hk, hne⟩, _, h5, h6⟩
++    refine ⟨fun r hm => ?_, fun a _ => ⟨self a, fun b _ => ⟨back a b, back b a⟩⟩, fun r hm => ?_,
++      fun a _ b _ h => hne a b h, h5, fun a ha b hb => ?_⟩
++    · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hm
++      refine Nat.lt_pow_two_of_testBit _ fun j hj => ?_
++      refine Bool.eq_false_iff.2 fun h => ?_
++      have := (inside i j (by simpa [Joined, hi] using h)).2
++      omega
++    · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hm
++      simpa [hi] using hk i (by omega)
++    · simpa [num, show b < q.length by omega, show a < q.length by omega] using
++        List.pairwise_iff_getElem.1 h6 b a (by omega) (by omega) hb
++
++/-- One scan, and the rest only if the first said 1. What is asked in the end, R, includes what the scan looks for. -/
++theorem Says.step {r s : Option Value} {P R : Prop} (hr : Says r P) (hP : R → P) (hs : P → Says s R) :
++    Says (r.bind fun w => if ebit w (.nat 1) = 1 then s else some w) R :=
++  (Says.next hr hs).same ⟨fun h => h.2, fun h => ⟨hP h, h⟩⟩
++
++/-- What right evidence says of the five places of the input. -/
++theorem good_places {v0 v1 v2 v3 v4 : Value} (h : Good (.tuple [v0, v1, v2, v3, v4])) :
++    ∃ n k rows c q, v0 = .nat n ∧ v1 = .nat k ∧ v2 = nats rows ∧ v3 = nats c ∧ v4 = nats q ∧
++      rows.length = n ∧ c.length = n ∧ q.length = k ∧ k ≤ n ∧ Seen n k rows c q := by
++  obtain ⟨n, k, rows, c, q, e, h⟩ := h
++  simp only [input, Value.tuple.injEq, List.cons.injEq, and_true] at e
++  obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := e
++  have hk : q.length ≤ n := clique_needs (f := fun i => i) ⟨fun i hi => hi, fun i j hj e => h.1.2.2.1 i (by simpa [e] using hj)⟩
++    h.2.2.2.2.1 h.2.2.2.2.2
++  exact ⟨n, k, rows, c, q, rfl, rfl, rfl, rfl, rfl, h.1.1, h.2.1, h.2.2.2.1, by have := h.2.2.2.1; omega,
++    (seen_iff h.1.1 h.2.1 h.2.2.2.1).2 h⟩
++
++theorem places_below {xs : List Nat} {n b : Nat} (hl : xs.length = n) (h : ∀ r, r ∈ xs → r < b) :
++    ∀ j, j < n → ∃ r, at_ (nats xs) j = .nat r ∧ r < b := fun j hj => ⟨_, at_nats (by omega), h _ (num_mem (by omega))⟩
++
++/-- The six scans, once the shape is right. -/
++theorem scans_say (n k : Nat) (gs cs qs : List Value) (hg : gs.length = n) (hc : cs.length = n) (hq : qs.length = k) (hk : ¬ n < k) :
++    Says (program.value 12 [.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]])
++      (Good (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs])) := by
++  have places := fun h => good_places (v0 := .nat n) (v1 := .nat k) (v2 := .tuple gs) (v3 := .tuple cs) (v4 := .tuple qs) h
++  body val_main body_main
++  have g0 : (getEvent (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]) (.nat 0)).2 = .nat n := rfl
++  have g1 : (getEvent (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]) (.nat 1)).2 = .nat k := rfl
++  have g2 : (getEvent (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]) (.nat 2)).2 = .tuple gs := rfl
++  have g3 : (getEvent (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]) (.nat 3)).2 = .tuple cs := rfl
++  have g4 : (getEvent (.tuple [.nat n, .nat k, .tuple gs, .tuple cs, .tuple qs]) (.nat 4)).2 = .tuple qs := rfl
++  simp only [g0, g1, g2, g3, g4, lengthEvent, List.length_cons, List.length_nil, hg, hc, hq, ebit_nat, lbit_nat, hk, ite_true, ite_false]
++  refine Says.step (rows_says _ n n) (fun h => ?_) fun h3 => ?_
++  · obtain ⟨_, _, rows, _, _, e0, _, e2, _, _, l, _, _, _, s⟩ := places h
++    cases e0; rw [e2]; exact places_below l s.1
++  obtain ⟨rows, e, lr, br⟩ := nats_of (by rw [hg]; exact h3)
++  rw [hg] at lr
++  rw [e] at places ⊢
++  refine Says.step (graph_says n (by omega)) (fun h => ?_) fun h5 => ?_
++  · obtain ⟨_, _, _, _, _, e0, _, e2, _, _, _, _, _, _, s⟩ := places h
++    cases e0; cases nats_inj e2; exact s.2.1
++  refine Says.step (colours_says _ k n) (fun h => ?_) fun h6 => ?_
++  · obtain ⟨_, _, _, c, _, e0, e1, _, e3, _, _, l, _, _, s⟩ := places h
++    cases e0; cases e1; rw [e3]; exact places_below l s.2.2.1
++  obtain ⟨c, e, lc, bc⟩ := nats_of (by rw [hc]; exact h6)
++  rw [hc] at lc
++  rw [e] at places ⊢
++  refine Says.step (colouring_says (by omega) n (by omega)) (fun h => ?_) fun h8 => ?_
++  · obtain ⟨_, _, _, _, _, e0, _, e2, e3, _, _, _, _, _, s⟩ := places h
++    cases e0; cases nats_inj e2; cases nats_inj e3; exact s.2.2.2.1
++  refine Says.step (members_says _ n k) (fun h => ?_) fun h9 => ?_
++  · obtain ⟨_, _, _, _, q, e0, e1, _, _, e4, _, _, l, _, s⟩ := places h
++    cases e0; cases e1; rw [e4]; exact places_below l s.2.2.2.2.1
++  obtain ⟨q, e, lq, bq⟩ := nats_of (by rw [hq]; exact h9)
++  rw [hq] at lq
++  rw [e] at places ⊢
++  refine (clique_says (by rw [lr]; exact bq) k (by omega)).same ⟨fun h11 => ?_, fun h => ?_⟩
++  · exact ⟨n, k, rows, c, q, rfl, (seen_iff lr lc lq).1 ⟨br, h5, bc, h8, bq, h11⟩⟩
++  · obtain ⟨_, _, _, _, _, e0, e1, e2, _, e4, _, _, _, _, s⟩ := places h
++    cases e0; cases e1; cases nats_inj e2; cases nats_inj e4; exact s.2.2.2.2.2
++
++/-- What a run of the program can answer, whatever the input: a number from 1 to 5, and 1 exactly for right evidence. -/
++theorem value_says (x : Value) : Says (program.value 12 [x]) (Good x) := by
++  by_cases h5 : ∃ v0 v1 v2 v3 v4, x = .tuple [v0, v1, v2, v3, v4]
++  · obtain ⟨v0, v1, v2, v3, v4, rfl⟩ := h5
++    by_cases hs : ∃ n k gs cs qs, v0 = .nat n ∧ v1 = .nat k ∧ v2 = .tuple gs ∧ v3 = .tuple cs ∧ v4 = .tuple qs ∧
++        gs.length = n ∧ cs.length = n ∧ qs.length = k ∧ ¬ n < k
++    · obtain ⟨n, k, gs, cs, qs, rfl, rfl, rfl, rfl, rfl, hg, hc, hq, hk⟩ := hs
++      exact scans_say n k gs cs qs hg hc hq hk
++    · have bad : ¬ Good (.tuple [v0, v1, v2, v3, v4]) := by
++        intro h
++        obtain ⟨n, k, rows, c, q, e0, e1, e2, e3, e4, l1, l2, l3, hk, _⟩ := good_places h
++        exact hs ⟨n, k, _, _, _, e0, e1, e2, e3, e4, by simpa using l1, by simpa using l2, by simpa using l3, by omega⟩
++      body val_main body_main
++      have g0 : (getEvent (.tuple [v0, v1, v2, v3, v4]) (.nat 0)).2 = v0 := rfl
++      have g1 : (getEvent (.tuple [v0, v1, v2, v3, v4]) (.nat 1)).2 = v1 := rfl
++      have g2 : (getEvent (.tuple [v0, v1, v2, v3, v4]) (.nat 2)).2 = v2 := rfl
++      have g3 : (getEvent (.tuple [v0, v1, v2, v3, v4]) (.nat 3)).2 = v3 := rfl
++      have g4 : (getEvent (.tuple [v0, v1, v2, v3, v4]) (.nat 4)).2 = v4 := rfl
++      simp only [g0, g1, g2, g3, g4]
++      have two : ∀ {p : Prop} [Decidable p] {a : Option Value}, (p → Says a (Good (.tuple [v0, v1, v2, v3, v4]))) →
++          Says (if p then a else some (.nat 2)) (Good (.tuple [v0, v1, v2, v3, v4])) := by
++        intro p _ a h
++        by_cases hp : p
++        · simpa only [hp, ite_true] using h hp
++        · simp only [hp, ite_false]; exact .no bad (by omega) (by omega)
++      refine two fun _ => two fun h0 => two fun h1 => two fun h2 => two fun h3 => two fun h4 => two fun h6 => ?_
++      obtain ⟨n, rfl⟩ := (ebit_self_one _).1 h0
++      obtain ⟨k, rfl⟩ := (ebit_self_one _).1 h1
++      obtain ⟨_, _, a2, b2, c2⟩ := (ebit_one _ _).1 h2
++      obtain ⟨_, _, a3, b3, c3⟩ := (ebit_one _ _).1 h3
++      obtain ⟨_, _, a4, b4, c4⟩ := (ebit_one _ _).1 h4
++      cases b2; cases b3; cases b4
++      obtain ⟨gs, rfl, l2⟩ := length_nat.1 a2
++      obtain ⟨cs, rfl, l3⟩ := length_nat.1 a3
++      obtain ⟨qs, rfl, l4⟩ := length_nat.1 a4
++      refine absurd ⟨n, k, gs, cs, qs, rfl, rfl, rfl, rfl, rfl, by omega, by omega, by omega, fun hk => ?_⟩ hs
++      simp [ebit_nat, lbit_nat, hk] at h6
++  · have bad : ¬ Good x := by
++      rintro ⟨n, k, rows, c, q, rfl, _⟩
++      exact h5 ⟨_, _, _, _, _, rfl⟩
++    body val_main body_main
++    have hl : ebit (lengthEvent x).2 (.nat 5) ≠ 1 := by
++      intro h
++      obtain ⟨m, _, hm, e, he⟩ := (ebit_one _ _).1 h
++      cases e; subst he
++      obtain ⟨vs, rfl, hv⟩ := length_nat.1 hm
++      rcases vs with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, vs⟩⟩⟩⟩⟩⟩ <;> simp at hv
++      exact h5 ⟨_, _, _, _, _, rfl⟩
++    simp only [hl, ite_false]
++    exact .no bad (by omega) (by omega)
++
++/-! ## The theorems about runs -/
++
++/-- **Whoever gets a 1 can trust it.** For every input, allowance and interruption: if a run returns 1, then the input is n, k, a graph on n points
++and evidence, and k is the least number of colours with which joined points get different ones. -/
++theorem coloursRun {σ : Schedule} {x : Value} {a : Pair} {o : Outcome} (h : Runs program σ x a o) (hr : o.result = .returned (.nat 1)) :
++    ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := by
++  obtain ⟨c, e, _, _, hc⟩ := value_says x
++  have hv := value_of_run h hr
++  have : c = 1 := by
++    have := e.symm.trans hv
++    simpa using this
++  obtain ⟨n, k, rows, c, q, hx, h⟩ := hc.1 this
++  exact ⟨n, k, rows, c, q, hx, h, h.1, right_least h⟩
++
++/-- Exactly the inputs with right evidence can get a 1. -/
++theorem yes_iff_good (x : Value) : (∃ σ a o, Runs program σ x a o ∧ o.result = .returned (.nat 1)) ↔ Good x := by
++  constructor
++  · rintro ⟨_, _, _, h, hr⟩
++    obtain ⟨n, k, rows, c, q, hx, h, _⟩ := coloursRun h hr
++    exact ⟨n, k, rows, c, q, hx, h⟩
++  · intro h
++    obtain ⟨c, e, _, _, hc⟩ := value_says x
++    obtain rfl := hc.2 h
++    exact value_iff_run.1 (show program.value program.entry [x] = some (.nat 1) from e)
++
++/-- Every input has a price from which on a run that nobody interrupts returns a number from 1 to 5: 1 for right evidence, else 2 to 5. -/
++theorem returns (x : Value) : ∃ c p, Returns program x (.nat c) p ∧ 1 ≤ c ∧ c ≤ 5 ∧ (c = 1 ↔ Good x) := by
++  obtain ⟨c, e, h1, h5, hc⟩ := value_says x
++  obtain ⟨p, hp⟩ := returns_of_value (P := program) (show program.value program.entry [x] = some (.nat c) from e)
++  exact ⟨c, p, hp, h1, h5, hc⟩
++
++/-- The limit of this kind of evidence. The map of Nevada and its neighbours needs four colours, and no evidence can show it here: no four of
++these states all have common borders. -/
++theorem nevada_least : Graph 6 nevada ∧ Least 6 nevada 4 ∧ ∀ c q, ¬ Right 6 4 nevada c q := by
++  have inside := inside_of (n := 6) (rows := nevada) rfl (by decide)
++  refine ⟨⟨rfl, inside, fun i h => ?_, fun i j h => ?_⟩, ⟨⟨num [3, 0, 1, 0, 1, 2], fun i hi => ?_, fun i j h => ?_⟩, ?_⟩, ?_⟩
++  · have hi := (inside i i h).1
++    revert h; revert i; decide
++  · obtain ⟨hi, hj⟩ := inside i j h
++    have : ∀ i, i < 6 → ∀ j, j < 6 → Joined nevada i j → Joined nevada j i := by decide
++    exact this i hi j hj h
++  · revert i; decide
++  · obtain ⟨hi, hj⟩ := inside i j h
++    have : ∀ i, i < 6 → ∀ j, j < 6 → Joined nevada i j → num [3, 0, 1, 0, 1, 2] i ≠ num [3, 0, 1, 0, 1, 2] j := by decide
++    exact this i hi j hj h
++  · rintro l hl ⟨f, hf, hd⟩
++    have a0 := hf 0 (by omega); have a1 := hf 1 (by omega); have a2 := hf 2 (by omega); have a3 := hf 3 (by omega)
++    have a4 := hf 4 (by omega); have a5 := hf 5 (by omega)
++    have n1 := hd 0 1 (by decide); have n2 := hd 0 2 (by decide); have n3 := hd 0 3 (by decide); have n4 := hd 0 4 (by decide)
++    have n5 := hd 0 5 (by decide)
++    have r1 := hd 1 2 (by decide); have r2 := hd 2 3 (by decide); have r3 := hd 3 4 (by decide); have r4 := hd 4 5 (by decide)
++    have r5 := hd 5 1 (by decide)
++    omega
++  · rintro c q ⟨_, _, _, hl, hq, hp⟩
++    rcases q with _ | ⟨a, _ | ⟨b, _ | ⟨d, _ | ⟨e, _ | ⟨f, q⟩⟩⟩⟩⟩ <;> simp at hl
++    have ha := hq a (by simp); have hb := hq b (by simp); have hd := hq d (by simp); have he := hq e (by simp)
++    simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at hp
++    -- without Nevada, which is 0, no three of them have common borders; and only the first of four rising numbers can be 0
++    have three : ∀ b, b < 5 → ∀ d, d < 5 → ∀ e, e < 5 →
++        ¬ (Joined nevada (b + 1) (d + 1) ∧ Joined nevada (b + 1) (e + 1) ∧ Joined nevada (d + 1) (e + 1)) := by decide
++    have l1 := hp.1.1.1; have l2 := hp.1.2.1.1; have l3 := hp.1.2.2.1
++    obtain ⟨b, rfl⟩ : ∃ m, b = m + 1 := ⟨b - 1, by omega⟩
++    obtain ⟨d, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
++    obtain ⟨e, rfl⟩ : ∃ m, e = m + 1 := ⟨e - 1, by omega⟩
++    exact three b (by omega) d (by omega) e (by omega) ⟨hp.2.1.1.2, hp.2.1.2.2, hp.2.2.1.2⟩
++
++theorem admitted : program.admitted = true := by decide +kernel
++theorem screened : program.screened = true := by decide +kernel
++
++theorem ok_nats (xs : List Nat) : Value.ok program (nats xs) = true := by
++  simp only [nats, Value.ok]
++  rw [Value.allOk_iff]
++  intro v hv
++  obtain ⟨r, _, rfl⟩ := List.mem_map.1 hv
++  rfl
++
++/-- The edition lets every input of this form in, with right evidence or wrong. -/
++theorem enters (n k : Nat) (rows c q : List Nat) : program.enters none (input n k rows c q) = true := by
++  have h := ok_nats
++  simp [Program.enters, admitted, screened, Program.scheduleOk, input, Value.ok, Value.allOk, h]
++
++end LoomE4.Colours
+diff --git a/reference/lean/E4-shelf/Shelf4/Colours/Scans.lean b/reference/lean/E4-shelf/Shelf4/Colours/Scans.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..130438da157494a4cfd440c440056ad61a6a87de
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Colours/Scans.lean
+@@ -0,0 +1,275 @@
++import Shelf4.Colours.Program
++import Shelf4.Colours.Meaning
++import Shelf4.Network.Input
++/-
++What the definitions 0 to 11 return. Every scan returns a number from 1 to 5, and 1 exactly if what it looks for holds (`Says`).
++-/
++namespace LoomE4.Colours
++open Network (ebit lbit onOrder ev_loc ev_lit ev_let ev_call ev_prim ev_len ev_get ev_order sub_nat shr_nat band_nat ebit_nat lbit_nat
++  ebit_self_one ebit_one lbit_one get_nat length_nat)
++
++/-- The definition returned a number from 1 to 5, and 1 exactly if P holds. -/
++def Says (r : Option Value) (P : Prop) : Prop := ∃ c, r = some (.nat c) ∧ 1 ≤ c ∧ c ≤ 5 ∧ (c = 1 ↔ P)
++
++theorem Says.yes {P : Prop} (h : P) : Says (some (.nat 1)) P := ⟨1, rfl, by omega, by omega, by simp [h]⟩
++theorem Says.no {P : Prop} {c : Nat} (h : ¬ P) (h2 : 2 ≤ c) (h5 : c ≤ 5) : Says (some (.nat c)) P :=
++  ⟨c, rfl, by omega, h5, ⟨fun hc => by omega, fun hp => absurd hp h⟩⟩
++theorem Says.same {r : Option Value} {P Q : Prop} (h : Says r P) (e : P ↔ Q) : Says r Q := by
++  obtain ⟨c, h1, h2, h3, h4⟩ := h
++  exact ⟨c, h1, h2, h3, h4.trans e⟩
++
++/-- One scan, and the next one only if the first said 1. -/
++theorem Says.next {r s : Option Value} {P Q : Prop} (hr : Says r P) (hs : P → Says s Q) :
++    Says (r.bind fun w => if ebit w (.nat 1) = 1 then s else some w) (P ∧ Q) := by
++  obtain ⟨c, rfl, h1, h5, hc⟩ := hr
++  simp only [Option.bind_some, ebit_nat]
++  by_cases h : c = 1
++  · subst h
++    have hp := hc.1 rfl
++    simpa using (hs hp).same (by simp [hp])
++  · simp only [h, ite_false, Nat.reduceEqDiff]
++    exact .no (fun hp => h (hc.2 hp.1)) (by omega) h5
++
++theorem guard_eq (a b : Nat) (y n : Option Value) :
++    onOrder (primEvent .compare (.nat a) (.nat b)).2 (fun _ => y) n = if a = b then y else n := by
++  by_cases h : a < b
++  · simp [primEvent, orderOf, order, onOrder, h, Nat.ne_of_lt h]
++  · by_cases he : a = b <;> simp [primEvent, orderOf, order, onOrder, h, he]
++
++theorem eq_sem (x y : Value) : program.value 0 [(primEvent .compare x y).2] = some (.nat (ebit x y)) := by
++  rw [val_eqResult, rules_eqResult]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h : a < b
++  · simp [primEvent, orderOf, order, Value.empty, firstMatch, fitHead, Pattern.fit, ev, ebit, h, Nat.ne_of_lt h]
++  · by_cases he : a = b <;> simp [primEvent, orderOf, order, Value.empty, firstMatch, fitHead, Pattern.fit, ev, ebit, h, he]
++
++theorem lt_sem (x y : Value) : program.value 1 [(primEvent .compare x y).2] = some (.nat (lbit x y)) := by
++  rw [val_ltResult, rules_ltResult]
++  cases x <;> cases y <;> try rfl
++  rename_i a b
++  by_cases h : a < b
++  · simp [primEvent, orderOf, order, Value.empty, firstMatch, fitHead, Pattern.fit, ev, lbit, h]
++  · by_cases he : a = b <;> simp [primEvent, orderOf, order, Value.empty, firstMatch, fitHead, Pattern.fit, ev, lbit, h, he]
++
++/-- The value of a call becomes what the body writes down, in numbers and calls. -/
++macro "body " value:ident text:ident : tactic => `(tactic|
++  (rw [$value:ident, $text:ident]
++   simp only [ev_loc, ev_lit, ev_let, ev_call, ev_prim, ev_len, ev_get, ev_order, evs, List.getElem?_cons_zero,
++     List.getElem?_cons_succ, Option.bind_some, eq_sem, lt_sem, guard_eq, sub_nat, Nat.add_sub_cancel, ite_true,
++     Nat.succ_ne_zero, ite_false]))
++
++/-- What `get` finds in place i of any value. -/
++def at_ (v : Value) (i : Nat) : Value := (getEvent v (.nat i)).2
++theorem at_def (v : Value) (i : Nat) : (getEvent v (.nat i)).2 = at_ v i := rfl
++
++theorem below_succ {p : Nat → Prop} {i : Nat} : (∀ j, j < i + 1 → p j) ↔ p i ∧ ∀ j, j < i → p j := by
++  constructor
++  · intro h; exact ⟨h i (by omega), fun j hj => h j (by omega)⟩
++  · rintro ⟨h, hs⟩ j hj
++    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
++    · exact hs j hj
++    · exact h
++
++theorem Says.below {r : Option Value} {p : Nat → Prop} {i : Nat} (h : Says r (p i ∧ ∀ j, j < i → p j)) : Says r (∀ j, j < i + 1 → p j) :=
++  h.same below_succ.symm
++
++theorem shr_zero (r n : Nat) : r >>> n = 0 ↔ r < 2 ^ n := by
++  rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff]
++  have := Nat.two_pow_pos n
++  omega
++
++/-! ## The three scans that look at values of any kind -/
++
++theorem rows_says (g : Value) (n i : Nat) :
++    Says (program.value 3 [g, .nat n, .nat i]) (∀ j, j < i → ∃ r, at_ g j = .nat r ∧ r < 2 ^ n) := by
++  induction i with
++  | zero => body val_rows body_rows; exact .yes (by simp)
++  | succ i ih =>
++    body val_rows body_rows
++    simp only [at_def]
++    refine Says.below (Says.next ?_ fun _ => ih)
++    by_cases hv : ∃ r, at_ g i = .nat r
++    · obtain ⟨r, hr⟩ := hv
++      simp only [hr, ebit_nat, ite_true, shr_nat]
++      by_cases h : r < 2 ^ n
++      · simp only [(shr_zero r n).2 h, ite_true]
++        exact .yes ⟨r, by simp, h⟩
++      · have : r >>> n ≠ 0 := fun e => h ((shr_zero r n).1 e)
++        simp only [this, ite_false, Nat.reduceEqDiff]
++        exact .no (by simpa using h) (by omega) (by omega)
++    · have : ebit (at_ g i) (at_ g i) ≠ 1 := fun e => hv ((ebit_self_one _).1 e)
++      simp only [this, ite_false]
++      exact .no (fun h => hv ⟨_, h.choose_spec.1⟩) (by omega) (by omega)
++
++theorem colours_says (c : Value) (k i : Nat) :
++    Says (program.value 6 [c, .nat k, .nat i]) (∀ j, j < i → ∃ r, at_ c j = .nat r ∧ r < k) := by
++  induction i with
++  | zero => body val_colours body_colours; exact .yes (by simp)
++  | succ i ih =>
++    body val_colours body_colours
++    simp only [at_def]
++    refine Says.below ?_
++    by_cases hv : ∃ r, at_ c i = .nat r
++    · obtain ⟨r, hr⟩ := hv
++      simp only [hr, ebit_nat, lbit_nat, ite_true]
++      by_cases h : r < k
++      · simp only [h, ite_true]
++        exact ih.same (by simp [h])
++      · simp only [h, ite_false, Nat.reduceEqDiff]
++        exact .no (by simp [h]) (by omega) (by omega)
++    · have : ebit (at_ c i) (at_ c i) ≠ 1 := fun e => hv ((ebit_self_one _).1 e)
++      simp only [this, ite_false]
++      exact .no (fun h => hv ⟨_, h.1.choose_spec.1⟩) (by omega) (by omega)
++
++theorem members_says (q : Value) (n i : Nat) :
++    Says (program.value 9 [q, .nat n, .nat i]) (∀ j, j < i → ∃ r, at_ q j = .nat r ∧ r < n) := by
++  induction i with
++  | zero => body val_cliqueMembers body_cliqueMembers; exact .yes (by simp)
++  | succ i ih =>
++    body val_cliqueMembers body_cliqueMembers
++    simp only [at_def]
++    refine Says.below ?_
++    by_cases hv : ∃ r, at_ q i = .nat r
++    · obtain ⟨r, hr⟩ := hv
++      simp only [hr, ebit_nat, lbit_nat, ite_true]
++      by_cases h : r < n
++      · simp only [h, ite_true]
++        exact ih.same (by simp [h])
++      · simp only [h, ite_false, Nat.reduceEqDiff]
++        exact .no (by simp [h]) (by omega) (by omega)
++    · have : ebit (at_ q i) (at_ q i) ≠ 1 := fun e => hv ((ebit_self_one _).1 e)
++      simp only [this, ite_false]
++      exact .no (fun h => hv ⟨_, h.1.choose_spec.1⟩) (by omega) (by omega)
++
++/-! ## The scans of lists of numbers -/
++
++/-- A list of numbers as a value. -/
++def nats (xs : List Nat) : Value := .tuple (xs.map .nat)
++
++/-- The number at place i, and 0 beyond the end. -/
++def num (xs : List Nat) (i : Nat) : Nat := xs[i]?.getD 0
++
++theorem at_nats {xs : List Nat} {i : Nat} (h : i < xs.length) : at_ (nats xs) i = .nat (num xs i) := by
++  simp [at_, nats, num, get_nat, h]
++
++theorem nats_of {vs : List Value} {b : Nat} (h : ∀ j, j < vs.length → ∃ r, at_ (.tuple vs) j = .nat r ∧ r < b) :
++    ∃ xs, .tuple vs = nats xs ∧ xs.length = vs.length ∧ ∀ x, x ∈ xs → x < b := by
++  induction vs with
++  | nil => exact ⟨[], rfl, rfl, by simp⟩
++  | cons v vs ih =>
++    obtain ⟨r, hr, hb⟩ := h 0 (by simp)
++    obtain ⟨xs, e, hl, hx⟩ := ih fun j hj => by
++      obtain ⟨s, hs, hsb⟩ := h (j + 1) (by simp; omega)
++      exact ⟨s, by simpa [at_, get_nat] using hs, hsb⟩
++    refine ⟨r :: xs, ?_, by simp [hl], ?_⟩
++    · have hv : v = .nat r := by simpa [at_, get_nat] using hr
++      simp only [nats, Value.tuple.injEq] at e
++      simp [nats, hv, e]
++    · intro x hm
++      rcases List.mem_cons.1 hm with rfl | hm
++      · exact hb
++      · exact hx x hm
++
++instance (rows : List Nat) (i j : Nat) : Decidable (Joined rows i j) := inferInstanceAs (Decidable (_ = true))
++
++theorem digit (r j : Nat) : (r >>> j) &&& 1 = if r.testBit j = true then 1 else 0 := by
++  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, ← Nat.toNat_testBit]
++  cases r.testBit j <;> rfl
++
++theorem edge_sem {rows : List Nat} {i : Nat} (j : Nat) (hi : i < rows.length) :
++    program.value 2 [nats rows, .nat i, .nat j] = some (.nat (if Joined rows i j then 1 else 0)) := by
++  body val_edge body_edge
++  rw [at_def, at_nats hi, shr_nat, band_nat, digit]
++  rfl
++
++theorem bits_eq (p q : Prop) [Decidable p] [Decidable q] : ((if p then 1 else 0 : Nat) = if q then 1 else 0) ↔ (p ↔ q) := by
++  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]
++
++theorem sym_says {rows : List Nat} {i : Nat} (hi : i < rows.length) (j : Nat) (hj : j ≤ rows.length) :
++    Says (program.value 4 [nats rows, .nat i, .nat j]) (∀ m, m < j → (Joined rows i m ↔ Joined rows m i)) := by
++  induction j with
++  | zero => body val_sym body_sym; exact .yes (by simp)
++  | succ j ih =>
++    body val_sym body_sym
++    simp only [edge_sem j hi, edge_sem i (show j < rows.length by omega), Option.bind_some, eq_sem, guard_eq, ebit_nat, bits_eq]
++    refine Says.below ?_
++    by_cases h : Joined rows i j ↔ Joined rows j i
++    · simp only [h, ite_true]
++      exact (ih (by omega)).same (by simp)
++    · simp only [h, ite_false, Nat.reduceEqDiff]
++      exact .no (by simp) (by omega) (by omega)
++
++theorem graph_says {rows : List Nat} (i : Nat) (hi : i ≤ rows.length) :
++    Says (program.value 5 [nats rows, .nat i])
++      (∀ a, a < i → ¬ Joined rows a a ∧ ∀ b, b < a → (Joined rows a b ↔ Joined rows b a)) := by
++  induction i with
++  | zero => body val_graph body_graph; exact .yes (by simp)
++  | succ i ih =>
++    body val_graph body_graph
++    simp only [edge_sem i (show i < rows.length by omega), Option.bind_some, eq_sem, guard_eq, ebit_nat]
++    refine Says.below ?_
++    by_cases h : Joined rows i i
++    · simp only [h, ite_true, Nat.reduceEqDiff, ite_false, Nat.succ_ne_zero]
++      exact .no (by simp) (by omega) (by omega)
++    · simp only [h, ite_true, ite_false]
++      exact (Says.next (sym_says (by omega) i (by omega)) fun _ => ih (by omega)).same (by simp)
++
++theorem edges_says {rows cs : List Nat} {i : Nat} (hi : i < rows.length) (hc : cs.length = rows.length) (j : Nat) (hj : j ≤ rows.length) :
++    Says (program.value 7 [nats rows, nats cs, .nat i, .nat j]) (∀ m, m < j → Joined rows i m → num cs i ≠ num cs m) := by
++  induction j with
++  | zero => body val_edges body_edges; exact .yes (by simp)
++  | succ j ih =>
++    body val_edges body_edges
++    simp only [edge_sem j hi, at_def, at_nats (show i < cs.length by omega), at_nats (show j < cs.length by omega),
++      Option.bind_some, eq_sem, guard_eq, ebit_nat]
++    refine Says.below ?_
++    have next := ih (by omega)
++    by_cases h : Joined rows i j
++    · by_cases he : num cs i = num cs j
++      · simp only [h, he, ite_true, ite_false, Nat.reduceEqDiff, Nat.succ_ne_zero]
++        exact .no (by simp) (by omega) (by omega)
++      · simp only [h, he, ite_true, ite_false, Nat.reduceEqDiff, Nat.succ_ne_zero]
++        exact next.same ⟨fun a => ⟨fun _ => he, a⟩, fun a => a.2⟩
++    · simp only [h, ite_true, ite_false]
++      exact next.same (by simp)
++
++theorem colouring_says {rows cs : List Nat} (hc : cs.length = rows.length) (i : Nat) (hi : i ≤ rows.length) :
++    Says (program.value 8 [nats rows, nats cs, .nat i])
++      (∀ a, a < i → ∀ b, b < a → Joined rows a b → num cs a ≠ num cs b) := by
++  induction i with
++  | zero => body val_colourGraph body_colourGraph; exact .yes (by simp)
++  | succ i ih =>
++    body val_colourGraph body_colourGraph
++    exact Says.below (Says.next (edges_says (by omega) hc i (by omega)) fun _ => ih (by omega))
++
++theorem pairs_says {rows qs : List Nat} (hq : ∀ x, x ∈ qs → x < rows.length) {i : Nat} (hi : i < qs.length) (j : Nat) (hj : j ≤ qs.length) :
++    Says (program.value 10 [nats rows, nats qs, .nat i, .nat j])
++      (∀ m, m < j → num qs m < num qs i ∧ Joined rows (num qs m) (num qs i)) := by
++  induction j with
++  | zero => body val_cliquePairs body_cliquePairs; exact .yes (by simp)
++  | succ j ih =>
++    body val_cliquePairs body_cliquePairs
++    have hjl : j < qs.length := by omega
++    have hin : num qs j < rows.length := hq _ (by simp [num, hjl])
++    simp only [at_def, at_nats hjl, at_nats hi, edge_sem _ hin, Option.bind_some, eq_sem, guard_eq, ebit_nat, lbit_nat]
++    refine Says.below ?_
++    by_cases h : num qs j < num qs i
++    · by_cases he : Joined rows (num qs j) (num qs i)
++      · simp only [h, he, ite_true]
++        exact (ih (by omega)).same (by simp)
++      · simp only [h, he, ite_true, ite_false, Nat.reduceEqDiff]
++        exact .no (by simp) (by omega) (by omega)
++    · simp only [h, ite_false, Nat.reduceEqDiff]
++      exact .no (by simp) (by omega) (by omega)
++
++theorem clique_says {rows qs : List Nat} (hq : ∀ x, x ∈ qs → x < rows.length) (i : Nat) (hi : i ≤ qs.length) :
++    Says (program.value 11 [nats rows, nats qs, .nat i])
++      (∀ a, a < i → ∀ b, b < a → num qs b < num qs a ∧ Joined rows (num qs b) (num qs a)) := by
++  induction i with
++  | zero => body val_cliqueGraph body_cliqueGraph; exact .yes (by simp)
++  | succ i ih =>
++    body val_cliqueGraph body_cliqueGraph
++    exact Says.below (Says.next (pairs_says hq (by omega) i (by omega)) fun _ => ih (by omega))
++
++end LoomE4.Colours
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 78ebccf255d3e914a76d020f8b7ed1d62bc35c7f..ebbc1359cb9e2c611f7d52ae93858ae55f039f70 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -32,6 +32,9 @@ def named : List Name := [
+     `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two,
+   /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
+   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
++  /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
++    `LoomE4.Colours.nevada_least,
++  /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+@@ -448,6 +451,125 @@ example (n : Nat) (h : ∀ J : Fin n → Fin n → Prop, (∀ a b, J a b → J b
+     ∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → ¬ J (f a) (f b)) : 43 ≤ n := Textbook.graph42 n h
+ end
+ 
++/-! 21. The digits of the rows say who is joined: digit j of row i, counted from the low end and from 0. -/
++section
++open LoomE4.Colours
++/-- Row i, 0 beyond the end. -/
++def joined (rows : List Nat) (i j : Nat) : Prop := (rows[i]?.getD 0).testBit j = true
++def coloursInput (n k : Nat) (rows c q : List Nat) : Value :=
++  .tuple [.nat n, .nat k, .tuple (rows.map .nat), .tuple (c.map .nat), .tuple (q.map .nat)]
++example (σ : Schedule) (x : Value) (a : Pair) (o : Outcome) (h : Runs LoomE4.Colours.program σ x a o) (hr : o.result = .returned (.nat 1)) :
++    ∃ n k rows c q, x = coloursInput n k rows c q ∧
++      (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
++      (∃ f : Nat → Nat, (∀ i, i < n → f i < k) ∧ ∀ i j, joined rows i j → f i ≠ f j) ∧
++      ∀ l, l < k → ¬ ∃ f : Nat → Nat, (∀ i, i < n → f i < l) ∧ ∀ i j, joined rows i j → f i ≠ f j :=
++  let ⟨n, k, rows, c, q, hx, _, hg, hl⟩ := coloursRun h hr; ⟨n, k, rows, c, q, hx, hg, hl⟩
++/-- Every input gets a number from 1 to 5, and 1 exactly for right evidence. -/
++example (x : Value) : ∃ c p, Returns LoomE4.Colours.program x (.nat c) p ∧ 1 ≤ c ∧ c ≤ 5 ∧ (c = 1 ↔ ∃ n k rows c q, x = coloursInput n k rows c q ∧
++      (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
++      c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
++      q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) := returns x
++example (n k : Nat) (rows c q : List Nat) : LoomE4.Colours.program.enters none (coloursInput n k rows c q) = true := enters n k rows c q
++/-- For a graph there is right evidence exactly if k colours are enough and some k points are all joined. -/
++example (n k : Nat) (rows : List Nat)
++    (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) :
++    (∃ c q : List Nat, (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
++      c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
++      q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) ↔
++    (∃ f : Nat → Nat, (∀ i, i < n → f i < k) ∧ ∀ i j, joined rows i j → f i ≠ f j) ∧
++      ∃ q : List Nat, q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b := evidence_iff hg
++/-- The rows of the shelf's second input: four colours are enough, fewer aren't, and no four points are all joined. -/
++example : (∃ f : Nat → Nat, (∀ i, i < 6 → f i < 4) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
++    (∀ l, l < 4 → ¬ ∃ f : Nat → Nat, (∀ i, i < 6 → f i < l) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
++    ¬ ∃ q : List Nat, q.length = 4 ∧ (∀ a, a ∈ q → a < 6) ∧ q.Pairwise fun a b => a < b ∧ joined [62, 37, 11, 21, 41, 19] a b :=
++  ⟨nevada_least.2.1.1, nevada_least.2.1.2, fun h => let ⟨c, q, h⟩ := (evidence_iff nevada_least.1).2 ⟨nevada_least.2.1.1, h⟩; nevada_least.2.2 c q h⟩
++end
++
++/-! 22. What a circuit says, written once more: each gate adds one line behind the lines so far. -/
++section
++open LoomE4.Circuits
++def gate (op : Nat) (a b : Bool) : Bool := match op with | 0 => a && b | 1 => a || b | 2 => a != b | _ => !a
++def linesAfter : List Bool → List (Nat × Nat × Nat) → List Bool
++  | lines, [] => lines
++  | lines, (op, a, b) :: gs => linesAfter (lines ++ [gate op (lines[a]?.getD false) (lines[b]?.getD false)]) gs
++/-- The last line, if input line i carries x i. -/
++def says (n : Nat) (x : Nat → Bool) (gs : List (Nat × Nat × Nat)) : Bool := (linesAfter ((List.range n).map x) gs).getLast?.getD false
++/-- From the k-th line on: each gate is and, or, xor or not, reads lines before its own, and a not reads one line. -/
++def right : Nat → List (Nat × Nat × Nat) → Prop
++  | _, [] => True
++  | k, (op, a, b) :: gs => (op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)) ∧ right (k + 1) gs
++def circuitsInput (n : Nat) (a b : List (Nat × Nat × Nat)) : Value :=
++  .tuple [.nat n, .tuple (a.map fun g => .tuple [.nat g.1, .nat g.2.1, .nat g.2.2]), .tuple (b.map fun g => .tuple [.nat g.1, .nat g.2.1, .nat g.2.2])]
++def plain (g : Gate) : Nat × Nat × Nat := (g.op, g.a, g.b)
++theorem right_plain (k : Nat) (gs : List Gate) (h : validAt k gs) : right k (gs.map plain) := by
++  induction gs generalizing k with
++  | nil => trivial
++  | cons g gs ih => exact ⟨h.1, ih _ h.2⟩
++theorem read_front (lines : List Bool) (i : Nat) (h : i < lines.length) : readLine false lines.reverse i = lines[i]?.getD false := by
++  simp only [readLine, List.getD_eq_getElem?_getD, List.length_reverse]
++  rw [List.getElem?_reverse (by omega), show lines.length - 1 - (lines.length - 1 - i) = i by omega]
++theorem lines_plain (gs : List Gate) (lines : List Bool) (h : validAt lines.length gs) :
++    boolRun lines.reverse gs = (linesAfter lines (gs.map plain)).reverse := by
++  induction gs generalizing lines with
++  | nil => rfl
++  | cons g gs ih =>
++    have e : boolStep g lines.reverse = (lines ++ [gate g.op (lines[g.a]?.getD false) (lines[g.b]?.getD false)]).reverse := by
++      rw [boolStep, read_front _ _ h.1.2.1, read_front _ _ h.1.2.2.1, List.reverse_append]
++      have := h.1.1
++      unfold boolOp gate
++      split <;> rename_i he
++      · simp [he]
++      · split <;> rename_i h1
++        · simp [h1]
++        · split <;> rename_i h2
++          · simp [h2]
++          · have : g.op = 3 := by omega
++            simp [this]
++    rw [boolRun, e, ih _ (by simpa using h.2)]; rfl
++theorem says_plain (n : Nat) (x : Nat → Bool) (gs : List Gate) (h : validAt n gs) : lastLine n x gs = says n x (gs.map plain) := by
++  rw [lastLine, says, lines_plain _ _ (by simpa using h), List.headD_eq_head?_getD, List.head?_reverse]
++theorem input_plain (n : Nat) (a b : List Gate) : question n a b = circuitsInput n (a.map plain) (b.map plain) := by
++  simp [question, gatesVal, circuitsInput, gateVal, plain, Function.comp_def]
++example (σ : Schedule) (x w : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Circuits.program σ x k o) (hr : o.result = .returned w)
++    (hw : w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∨ ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j)) :
++    ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ right n a ∧ right n b ∧
++      ((w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∧ ∀ v : Nat → Bool, says n v a = says n v b) ∨
++        ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j) ∧ j < 2 ^ n ∧ says n (fun i => j.testBit i) a ≠ says n (fun i => j.testBit i) b) := by
++  obtain ⟨n, a, b, hx, hn, ha, hb, hs⟩ := circuitsRun h hr hw
++  refine ⟨n, a.map plain, b.map plain, hx.trans (input_plain n a b), hn, right_plain n a ha, right_plain n b hb, ?_⟩
++  simp only [← says_plain n _ a ha, ← says_plain n _ b hb]
++  exact hs
++example (n : Nat) (a b : List Gate) (hn : 0 < n) (ha : validAt n a) (hb : validAt n b) :
++    ∃ w p, Returns LoomE4.Circuits.program (question n a b) w p ∧ (w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∨ ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j)) :=
++  answered n a b hn ha hb
++/-- Exactly the right questions on two circuits that agree on every input can get the yes. -/
++example (n : Nat) (a b : List Gate) : (∃ σ k o, Runs LoomE4.Circuits.program σ (question n a b) k o ∧ o.result = .returned (.case ⟨"circuit", 2⟩ 0 (.tuple []))) ↔
++    0 < n ∧ validAt n a ∧ validAt n b ∧ ∀ v : Nat → Bool, says n v (a.map plain) = says n v (b.map plain) := by
++  constructor
++  · intro h
++    obtain ⟨m, c, d, hx, hn, hc, hd, h⟩ := (yes_iff _).1 h
++    have inj : ∀ {x y : List Gate}, gatesVal x = gatesVal y → x = y := by
++      intro x y hxy
++      have := congrArg (fun v => match v with | .tuple vs => vs | _ => []) hxy
++      exact List.map_inj_right (fun g g' e => by cases g; cases g'; simpa [gateVal] using e) |>.1 this
++    simp only [question, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at hx
++    obtain ⟨rfl, ha, hb⟩ := hx
++    obtain rfl := inj ha; obtain rfl := inj hb
++    exact ⟨hn, hc, hd, fun v => by rw [← says_plain n v a hc, ← says_plain n v b hd]; exact h v⟩
++  · rintro ⟨hn, ha, hb, h⟩
++    exact (yes_iff _).2 ⟨n, a, b, rfl, hn, ha, hb, fun v => by rw [says_plain n v a ha, says_plain n v b hb]; exact h v⟩
++/-- Whatever isn't a right question gets the third answer. -/
++example (x : Value) (h : ¬ ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ right n a ∧ right n b) :
++    ∃ p, Returns LoomE4.Circuits.program x (.case ⟨"truth", 2⟩ 0 (.tuple [])) p := by
++  obtain ⟨w, p, hp⟩ := raw_returns x
++  obtain ⟨o, ho, _, hr, _⟩ := hp p
++  have hw := value_of_run ho (hr ⟨Nat.le_refl _, Nat.le_refl _⟩).1
++  have : w = invalid := (invalid_iff x w hw).2 fun ⟨n, a, b, hx, hn, ha, hb⟩ =>
++    h ⟨n, a.map plain, b.map plain, hx.trans (input_plain n a b), hn, right_plain n a ha, right_plain n b hb⟩
++  rw [this] at hp; exact ⟨p, hp⟩
++example (n : Nat) (a b : List Gate) : LoomE4.Circuits.program.enters none (question n a b) = true := enters n a b
++end
++
+ /-! The programs -/
+ 
+ open LoomE4.Decode in
+@@ -506,6 +628,8 @@ run_cmd do
+   same4 "18-sorting-network" LoomE4.Network.program
+   same4 "19-primes-below" LoomE4.ShelfCount.program
+   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
++  same4 "21-colours" LoomE4.Colours.program
++  same4 "22-circuits" LoomE4.Circuits.program
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
+   same3 "13-code-distance" LoomE3.ShelfCode.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 3050a56319e19992ddf93423cc5a11c5315b3feb..208c9195f01dc5e446d96f10efc0face33987438 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -15,7 +15,8 @@ PROGRAMS = {                                     # and in each one operation, as
+     "08-prime-proof-tree": (("rows", "s117"), ("rows", "s117")), "10-pell-least-solution": (("pair", "s1"), ("pair", "s7")),
+     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
+ NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
+-       "20-ramsey-graph": ("lt", "s1")}     # edition 4 only
++       "20-ramsey-graph": ("lt", "s1"),
++       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1")}     # edition 4 only
+ SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+ SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+@@ -181,6 +182,24 @@ end LoomE4.ShelfCount
+     ("the program of 20 in Lean takes or for and", "Shelf4/Graph/Program.lean", '⟨"bit","s0"⟩ .band', '⟨"bit","s0"⟩ .bor'),
+     ("the theorem on 20 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Graph/Answered.lean", "theorem graphRun {σ v k o a} (h :", "theorem graphRun {σ v k o a} (_ : σ = none) (h :", ""),
+     ("in the graph on 42 points a point is joined to itself", "Shelf4/Graph/FortyTwo.lean", "[2280274621574,", "[2280274621575,"),
++    ("in 21 the least number may be too large, all proofs mended", "Shelf4/Colours/Meaning.lean", [
++        ("Shelf4/Colours/Meaning.lean", "∀ l, l < k → ¬ ∃ f, Colouring n rows l f", "∀ l, l + 1 < k → ¬ ∃ f, Colouring n rows l f"),
++        ("Shelf4/Colours/Proved.lean", "  · rintro l hl ⟨f, hf, hd⟩", "  · rintro l hl' ⟨f, hf, hd⟩\n    have hl : l < 4 := by omega")], None),
++    ("the program of 21 in Lean lets joined points have one colour", "Shelf4/Colours/Program.lean", '⟨"edges", "s45"⟩ (.nat 4)', '⟨"edges", "s45"⟩ (.nat 1)'),
++    ("the theorem on 21 speaks only of allowances above 0, all proofs mended", "Shelf4/Colours/Proved.lean", "coloursRun", "coloursRun0", """
++theorem LoomE4.Colours.coloursRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {a : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x a o)
++    (hr : o.result = .returned (.nat 1)) (_ : 0 < a.W) : ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := coloursRun0 h hr
++"""),
++    ("a yes of 22 speaks of the input of zeros only, all proofs mended", "Shelf4/Circuits/Answered.lean", "circuitsRun", "circuitsRun0", """
++theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x k o)
++    (hr : o.result = .returned w) (hw : w = yes ∨ ∃ j, w = no j) :
++    ∃ n a b, x = question n a b ∧ 0 < n ∧ validAt n a ∧ validAt n b ∧
++      ((w = yes ∧ lastLine n (fun _ => false) a = lastLine n (fun _ => false) b) ∨
++        ∃ j, w = no j ∧ j < 2 ^ n ∧ lastLine n (fun i => j.testBit i) a ≠ lastLine n (fun i => j.testBit i) b) :=
++  let ⟨n, a, b, h1, h2, h3, h4, h5⟩ := circuitsRun0 h hr hw; ⟨n, a, b, h1, h2, h3, h4, h5.imp (fun h => ⟨h.1, h.2 _⟩) id⟩
++"""),
++    ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
++    ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
+     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index d2bfab725e3d4d523d70ab6110c6a5a80537716a..0ecf1531d2aa8724c7c5e41ef9d117505e63af5c 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -8,6 +8,18 @@ LoomE3.Returns.carry 173ed45695aa6eeb1d627a60f90ae8a71d09ccd894ac412711c01dc35a9
+ LoomE3.ShelfCode.oldXorBits_compute 364c3bddc60af04b5277150c02fa00f3ad3c0eb924060ff44573a9c9e220e262
+ LoomE3.returned_back cc20c49e0628603b1a6395cf05bca189ac73c614b7bfe2817698900d6c874c92
+ LoomE3.same_runs 6257b80f1e3d96b56881ceef3bcf1bde6736066710221a0cb319d9a7a8e1ca2c
++LoomE4.Circuits.answered e5f2caade22eac115e2d546af4c81449e510c29c37101ccee391606569a188d7
++LoomE4.Circuits.circuitsRun 5cd81926613c48789ce4278934ee5c05d9de8883d73c0e1cf62fbfe9fbc3ce3b
++LoomE4.Circuits.enters 086447319d795d0cb759ce080440e2a2c557aae20bf327ab49b6203c55c45e37
++LoomE4.Circuits.invalid_iff bc1c1abe824b0f7f56320a16ad15d4078cd2bc13362f087e66c853570ba2b341
++LoomE4.Circuits.raw_returns 13a405f26d05b036738af54225bfed06863d621caca2dbbc4f675280af9b8539
++LoomE4.Circuits.yes_iff 396a46a314085fb65f9495442e07b811961f9a6aab95aa09f14dbf9b0bfc4f23
++LoomE4.Colours.coloursRun 3d30064f7892159af5b42756545425683cfdd1121e02d0f4508fe0650303f534
++LoomE4.Colours.enters e0460584bb38c68c84e2a751fb1264934afd6c287293ddc6778f6e9456ffd383
++LoomE4.Colours.evidence_iff 8e1d6d93bf15a9003d71a7bf7cedc1848c5d930131d9f2d0ce457c88bac45fd6
++LoomE4.Colours.nevada_least 897a805ae33c099afa3b8d155c5ea729d311ba755532a960b3c29d240723f345
++LoomE4.Colours.returns 2649019e493370b3fe6ff8c80e6a1e67b6d4ba0ae5f3414098660e0751117af6
++LoomE4.Colours.yes_iff_good a0ef57de722235f447f6666beb7e28bea5087506b9576c39b664fcd3c685c830
+ LoomE4.Cost.bound7 835562b6bc887d9d82b60be100e920954cf435b7ecefefd8dc41c78125e10370
+ LoomE4.Cost.enough 487527d0d447770d725e509de769bb2cc451ddd3ba7b980c7adf129dd231fadc
+ LoomE4.Cost.enough_good 4ba17862a65439fb207014454f04033128b118cabb214937e8fc745be67ed998
+diff --git a/reference/lean/E4-shelf/data/21-colours.json b/reference/lean/E4-shelf/data/21-colours.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..47458ec092c738e2acde3d38b57ae113247a4b17
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/21-colours.json
+@@ -0,0 +1,154 @@
++{
++"declarations": [], "builtin_pool": [], "pool": {"n0": 0, "n1": 1, "n2": 2, "n3": 3, "n4": 4, "n5": 5, "n6": 6, "n7": 7},
++"program": {"entry": "main", "definitions": {
++"eqResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 1, []]], "body": "yes"}, {"patterns": [["var",
++"other"]], "body": "no"}], "sites": {"yes": ["literal", "n1"], "no": ["literal", "n0"]}},
++"ltResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 0, []]], "body": "yes"}, {"patterns": [["var",
++"other"]], "body": "no"}], "sites": {"yes": ["literal", "n1"], "no": ["literal", "n0"]}},
++"edge": {"parameters": ["G", "I", "J"], "root": "s0", "sites": {"s0": ["prim", "and", ["s1", "s6"]], "s1": ["prim", "shr", ["s2",
++"s5"]], "s2": ["get", "s3", "s4"], "s3": ["local", "edge.G"], "s4": ["local", "edge.I"], "s5": ["local", "edge.J"], "s6":
++["literal", "n1"]}},
++"rows": {"parameters": ["G", "N", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1":
++["prim", "compare", ["s2", "s3"]], "s2": ["local", "rows.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["let",
++"s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "rows.I"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s11"],
++"s10": ["local", "rows.s5"], "s11": ["let", "s12", "s37"], "s12": ["case_of", "s13", "order", [[1, "s23"]], "s36"], "s13":
++["prim", "compare", ["s14", "s22"]], "s14": ["call", "eqResult", ["s15"]], "s15": ["prim", "compare", ["s16", "s19"]], "s16":
++["get", "s17", "s18"], "s17": ["local", "rows.G"], "s18": ["local", "rows.s9"], "s19": ["get", "s20", "s21"], "s20": ["local",
++"rows.G"], "s21": ["local", "rows.s9"], "s22": ["literal", "n1"], "s23": ["case_of", "s24", "order", [[1, "s34"]], "s35"], "s24":
++["prim", "compare", ["s25", "s33"]], "s25": ["call", "eqResult", ["s26"]], "s26": ["prim", "compare", ["s27", "s32"]], "s27":
++["prim", "shr", ["s28", "s31"]], "s28": ["get", "s29", "s30"], "s29": ["local", "rows.G"], "s30": ["local", "rows.s9"], "s31":
++["local", "rows.N"], "s32": ["literal", "n0"], "s33": ["literal", "n1"], "s34": ["literal", "n1"], "s35": ["literal", "n3"],
++"s36": ["literal", "n2"], "s37": ["case_of", "s38", "order", [[1, "s44"]], "s48"], "s38": ["prim", "compare", ["s39", "s43"]],
++"s39": ["call", "eqResult", ["s40"]], "s40": ["prim", "compare", ["s41", "s42"]], "s41": ["local", "rows.s11"], "s42": ["literal",
++"n1"], "s43": ["literal", "n1"], "s44": ["call", "rows", ["s45", "s46", "s47"]], "s45": ["local", "rows.G"], "s46": ["local",
++"rows.N"], "s47": ["local", "rows.s9"], "s48": ["local", "rows.s11"]}},
++"sym": {"parameters": ["G", "I", "J"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim",
++"compare", ["s2", "s3"]], "s2": ["local", "sym.J"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["let", "s6", "s9"],
++"s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "sym.J"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s11"], "s10":
++["local", "sym.s5"], "s11": ["case_of", "s12", "order", [[1, "s24"]], "s28"], "s12": ["prim", "compare", ["s13", "s23"]], "s13":
++["call", "eqResult", ["s14"]], "s14": ["prim", "compare", ["s15", "s19"]], "s15": ["call", "edge", ["s16", "s17", "s18"]], "s16":
++["local", "sym.G"], "s17": ["local", "sym.I"], "s18": ["local", "sym.s9"], "s19": ["call", "edge", ["s20", "s21", "s22"]], "s20":
++["local", "sym.G"], "s21": ["local", "sym.s9"], "s22": ["local", "sym.I"], "s23": ["literal", "n1"], "s24": ["call", "sym",
++["s25", "s26", "s27"]], "s25": ["local", "sym.G"], "s26": ["local", "sym.I"], "s27": ["local", "sym.s9"], "s28": ["literal",
++"n3"]}},
++"graph": {"parameters": ["G", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim",
++"compare", ["s2", "s3"]], "s2": ["local", "graph.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["let", "s6", "s9"],
++"s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "graph.I"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s11"], "s10":
++["local", "graph.s5"], "s11": ["case_of", "s12", "order", [[1, "s21"]], "s37"], "s12": ["prim", "compare", ["s13", "s20"]], "s13":
++["call", "eqResult", ["s14"]], "s14": ["prim", "compare", ["s15", "s19"]], "s15": ["call", "edge", ["s16", "s17", "s18"]], "s16":
++["local", "graph.G"], "s17": ["local", "graph.s9"], "s18": ["local", "graph.s9"], "s19": ["literal", "n0"], "s20": ["literal",
++"n1"], "s21": ["let", "s22", "s26"], "s22": ["call", "sym", ["s23", "s24", "s25"]], "s23": ["local", "graph.G"], "s24": ["local",
++"graph.s9"], "s25": ["local", "graph.s9"], "s26": ["case_of", "s27", "order", [[1, "s33"]], "s36"], "s27": ["prim", "compare",
++["s28", "s32"]], "s28": ["call", "eqResult", ["s29"]], "s29": ["prim", "compare", ["s30", "s31"]], "s30": ["local", "graph.s21"],
++"s31": ["literal", "n1"], "s32": ["literal", "n1"], "s33": ["call", "graph", ["s34", "s35"]], "s34": ["local", "graph.G"], "s35":
++["local", "graph.s9"], "s36": ["local", "graph.s21"], "s37": ["literal", "n3"]}},
++"colours": {"parameters": ["C", "K", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1":
++["prim", "compare", ["s2", "s3"]], "s2": ["local", "colours.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["let",
++"s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "colours.I"], "s8": ["literal", "n1"], "s9": ["let", "s10",
++"s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "colours.C"], "s12": ["local", "colours.s5"], "s13": ["case_of", "s14",
++"order", [[1, "s20"]], "s32"], "s14": ["prim", "compare", ["s15", "s19"]], "s15": ["call", "eqResult", ["s16"]], "s16": ["prim",
++"compare", ["s17", "s18"]], "s17": ["local", "colours.s9"], "s18": ["local", "colours.s9"], "s19": ["literal", "n1"], "s20":
++["case_of", "s21", "order", [[1, "s27"]], "s31"], "s21": ["prim", "compare", ["s22", "s26"]], "s22": ["call", "ltResult",
++["s23"]], "s23": ["prim", "compare", ["s24", "s25"]], "s24": ["local", "colours.s9"], "s25": ["local", "colours.K"], "s26":
++["literal", "n1"], "s27": ["call", "colours", ["s28", "s29", "s30"]], "s28": ["local", "colours.C"], "s29": ["local",
++"colours.K"], "s30": ["local", "colours.s5"], "s31": ["literal", "n4"], "s32": ["literal", "n2"]}},
++"edges": {"parameters": ["G", "C", "I", "J"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1":
++["prim", "compare", ["s2", "s3"]], "s2": ["local", "edges.J"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["let",
++"s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "edges.J"], "s8": ["literal", "n1"], "s9": ["let", "s10",
++"s11"], "s10": ["local", "edges.s5"], "s11": ["case_of", "s12", "order", [[1, "s21"]], "s26"], "s12": ["prim", "compare", ["s13",
++"s20"]], "s13": ["call", "eqResult", ["s14"]], "s14": ["prim", "compare", ["s15", "s19"]], "s15": ["call", "edge", ["s16", "s17",
++"s18"]], "s16": ["local", "edges.G"], "s17": ["local", "edges.I"], "s18": ["local", "edges.s9"], "s19": ["literal", "n0"], "s20":
++["literal", "n1"], "s21": ["call", "edges", ["s22", "s23", "s24", "s25"]], "s22": ["local", "edges.G"], "s23": ["local",
++"edges.C"], "s24": ["local", "edges.I"], "s25": ["local", "edges.s9"], "s26": ["case_of", "s27", "order", [[1, "s40"]], "s45"],
++"s27": ["prim", "compare", ["s28", "s39"]], "s28": ["call", "eqResult", ["s29"]], "s29": ["prim", "compare", ["s30", "s38"]],
++"s30": ["call", "eqResult", ["s31"]], "s31": ["prim", "compare", ["s32", "s35"]], "s32": ["get", "s33", "s34"], "s33": ["local",
++"edges.C"], "s34": ["local", "edges.I"], "s35": ["get", "s36", "s37"], "s36": ["local", "edges.C"], "s37": ["local", "edges.s9"],
++"s38": ["literal", "n0"], "s39": ["literal", "n1"], "s40": ["call", "edges", ["s41", "s42", "s43", "s44"]], "s41": ["local",
++"edges.G"], "s42": ["local", "edges.C"], "s43": ["local", "edges.I"], "s44": ["local", "edges.s9"], "s45": ["literal", "n4"]}},
++"colourGraph": {"parameters": ["G", "C", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1":
++["prim", "compare", ["s2", "s3"]], "s2": ["local", "colourGraph.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5":
++["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "colourGraph.I"], "s8": ["literal", "n1"], "s9": ["let",
++"s10", "s11"], "s10": ["local", "colourGraph.s5"], "s11": ["let", "s12", "s17"], "s12": ["call", "edges", ["s13", "s14", "s15",
++"s16"]], "s13": ["local", "colourGraph.G"], "s14": ["local", "colourGraph.C"], "s15": ["local", "colourGraph.s9"], "s16":
++["local", "colourGraph.s9"], "s17": ["case_of", "s18", "order", [[1, "s24"]], "s28"], "s18": ["prim", "compare", ["s19", "s23"]],
++"s19": ["call", "eqResult", ["s20"]], "s20": ["prim", "compare", ["s21", "s22"]], "s21": ["local", "colourGraph.s11"], "s22":
++["literal", "n1"], "s23": ["literal", "n1"], "s24": ["call", "colourGraph", ["s25", "s26", "s27"]], "s25": ["local",
++"colourGraph.G"], "s26": ["local", "colourGraph.C"], "s27": ["local", "colourGraph.s9"], "s28": ["local", "colourGraph.s11"]}},
++"cliqueMembers": {"parameters": ["Q", "N", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"],
++"s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "cliqueMembers.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"],
++"s5": ["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "cliqueMembers.I"], "s8": ["literal", "n1"], "s9":
++["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "cliqueMembers.Q"], "s12": ["local", "cliqueMembers.s5"],
++"s13": ["case_of", "s14", "order", [[1, "s20"]], "s32"], "s14": ["prim", "compare", ["s15", "s19"]], "s15": ["call", "eqResult",
++["s16"]], "s16": ["prim", "compare", ["s17", "s18"]], "s17": ["local", "cliqueMembers.s9"], "s18": ["local", "cliqueMembers.s9"],
++"s19": ["literal", "n1"], "s20": ["case_of", "s21", "order", [[1, "s27"]], "s31"], "s21": ["prim", "compare", ["s22", "s26"]],
++"s22": ["call", "ltResult", ["s23"]], "s23": ["prim", "compare", ["s24", "s25"]], "s24": ["local", "cliqueMembers.s9"], "s25":
++["local", "cliqueMembers.N"], "s26": ["literal", "n1"], "s27": ["call", "cliqueMembers", ["s28", "s29", "s30"]], "s28": ["local",
++"cliqueMembers.Q"], "s29": ["local", "cliqueMembers.N"], "s30": ["local", "cliqueMembers.s5"], "s31": ["literal", "n5"], "s32":
++["literal", "n2"]}},
++"cliquePairs": {"parameters": ["G", "Q", "I", "J"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"],
++"s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "cliquePairs.J"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5":
++["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "cliquePairs.J"], "s8": ["literal", "n1"], "s9": ["let",
++"s10", "s11"], "s10": ["local", "cliquePairs.s5"], "s11": ["let", "s12", "s15"], "s12": ["get", "s13", "s14"], "s13": ["local",
++"cliquePairs.Q"], "s14": ["local", "cliquePairs.s9"], "s15": ["let", "s16", "s19"], "s16": ["get", "s17", "s18"], "s17": ["local",
++"cliquePairs.Q"], "s18": ["local", "cliquePairs.I"], "s19": ["case_of", "s20", "order", [[1, "s26"]], "s42"], "s20": ["prim",
++"compare", ["s21", "s25"]], "s21": ["call", "ltResult", ["s22"]], "s22": ["prim", "compare", ["s23", "s24"]], "s23": ["local",
++"cliquePairs.s11"], "s24": ["local", "cliquePairs.s15"], "s25": ["literal", "n1"], "s26": ["case_of", "s27", "order", [[1,
++"s36"]], "s41"], "s27": ["prim", "compare", ["s28", "s35"]], "s28": ["call", "eqResult", ["s29"]], "s29": ["prim", "compare",
++["s30", "s34"]], "s30": ["call", "edge", ["s31", "s32", "s33"]], "s31": ["local", "cliquePairs.G"], "s32": ["local",
++"cliquePairs.s11"], "s33": ["local", "cliquePairs.s15"], "s34": ["literal", "n1"], "s35": ["literal", "n1"], "s36": ["call",
++"cliquePairs", ["s37", "s38", "s39", "s40"]], "s37": ["local", "cliquePairs.G"], "s38": ["local", "cliquePairs.Q"], "s39":
++["local", "cliquePairs.I"], "s40": ["local", "cliquePairs.s9"], "s41": ["literal", "n5"], "s42": ["literal", "n5"]}},
++"cliqueGraph": {"parameters": ["G", "Q", "I"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1":
++["prim", "compare", ["s2", "s3"]], "s2": ["local", "cliqueGraph.I"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5":
++["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "cliqueGraph.I"], "s8": ["literal", "n1"], "s9": ["let",
++"s10", "s11"], "s10": ["local", "cliqueGraph.s5"], "s11": ["let", "s12", "s17"], "s12": ["call", "cliquePairs", ["s13", "s14",
++"s15", "s16"]], "s13": ["local", "cliqueGraph.G"], "s14": ["local", "cliqueGraph.Q"], "s15": ["local", "cliqueGraph.s9"], "s16":
++["local", "cliqueGraph.s9"], "s17": ["case_of", "s18", "order", [[1, "s24"]], "s28"], "s18": ["prim", "compare", ["s19", "s23"]],
++"s19": ["call", "eqResult", ["s20"]], "s20": ["prim", "compare", ["s21", "s22"]], "s21": ["local", "cliqueGraph.s11"], "s22":
++["literal", "n1"], "s23": ["literal", "n1"], "s24": ["call", "cliqueGraph", ["s25", "s26", "s27"]], "s25": ["local",
++"cliqueGraph.G"], "s26": ["local", "cliqueGraph.Q"], "s27": ["local", "cliqueGraph.s9"], "s28": ["local", "cliqueGraph.s11"]}},
++"main": {"parameters": ["X"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s8"]], "s150"], "s1": ["prim",
++"compare", ["s2", "s7"]], "s2": ["call", "eqResult", ["s3"]], "s3": ["prim", "compare", ["s4", "s6"]], "s4": ["length", "s5"],
++"s5": ["local", "main.X"], "s6": ["literal", "n5"], "s7": ["literal", "n1"], "s8": ["let", "s9", "s12"], "s9": ["get", "s10",
++"s11"], "s10": ["local", "main.X"], "s11": ["literal", "n0"], "s12": ["let", "s13", "s16"], "s13": ["get", "s14", "s15"], "s14":
++["local", "main.X"], "s15": ["literal", "n1"], "s16": ["let", "s17", "s20"], "s17": ["get", "s18", "s19"], "s18": ["local",
++"main.X"], "s19": ["literal", "n2"], "s20": ["let", "s21", "s24"], "s21": ["get", "s22", "s23"], "s22": ["local", "main.X"],
++"s23": ["literal", "n3"], "s24": ["let", "s25", "s28"], "s25": ["get", "s26", "s27"], "s26": ["local", "main.X"], "s27":
++["literal", "n4"], "s28": ["case_of", "s29", "order", [[1, "s35"]], "s149"], "s29": ["prim", "compare", ["s30", "s34"]], "s30":
++["call", "eqResult", ["s31"]], "s31": ["prim", "compare", ["s32", "s33"]], "s32": ["local", "main.s8"], "s33": ["local",
++"main.s8"], "s34": ["literal", "n1"], "s35": ["case_of", "s36", "order", [[1, "s42"]], "s148"], "s36": ["prim", "compare", ["s37",
++"s41"]], "s37": ["call", "eqResult", ["s38"]], "s38": ["prim", "compare", ["s39", "s40"]], "s39": ["local", "main.s12"], "s40":
++["local", "main.s12"], "s41": ["literal", "n1"], "s42": ["case_of", "s43", "order", [[1, "s50"]], "s147"], "s43": ["prim",
++"compare", ["s44", "s49"]], "s44": ["call", "eqResult", ["s45"]], "s45": ["prim", "compare", ["s46", "s48"]], "s46": ["length",
++"s47"], "s47": ["local", "main.s16"], "s48": ["local", "main.s8"], "s49": ["literal", "n1"], "s50": ["case_of", "s51", "order",
++[[1, "s58"]], "s146"], "s51": ["prim", "compare", ["s52", "s57"]], "s52": ["call", "eqResult", ["s53"]], "s53": ["prim",
++"compare", ["s54", "s56"]], "s54": ["length", "s55"], "s55": ["local", "main.s20"], "s56": ["local", "main.s8"], "s57":
++["literal", "n1"], "s58": ["case_of", "s59", "order", [[1, "s66"]], "s145"], "s59": ["prim", "compare", ["s60", "s65"]], "s60":
++["call", "eqResult", ["s61"]], "s61": ["prim", "compare", ["s62", "s64"]], "s62": ["length", "s63"], "s63": ["local", "main.s24"],
++"s64": ["local", "main.s12"], "s65": ["literal", "n1"], "s66": ["case_of", "s67", "order", [[1, "s76"]], "s144"], "s67": ["prim",
++"compare", ["s68", "s75"]], "s68": ["call", "eqResult", ["s69"]], "s69": ["prim", "compare", ["s70", "s74"]], "s70": ["call",
++"ltResult", ["s71"]], "s71": ["prim", "compare", ["s72", "s73"]], "s72": ["local", "main.s8"], "s73": ["local", "main.s12"],
++"s74": ["literal", "n0"], "s75": ["literal", "n1"], "s76": ["let", "s77", "s81"], "s77": ["call", "rows", ["s78", "s79", "s80"]],
++"s78": ["local", "main.s16"], "s79": ["local", "main.s8"], "s80": ["local", "main.s8"], "s81": ["case_of", "s82", "order", [[1,
++"s88"]], "s143"], "s82": ["prim", "compare", ["s83", "s87"]], "s83": ["call", "eqResult", ["s84"]], "s84": ["prim", "compare",
++["s85", "s86"]], "s85": ["local", "main.s76"], "s86": ["literal", "n1"], "s87": ["literal", "n1"], "s88": ["let", "s89", "s92"],
++"s89": ["call", "graph", ["s90", "s91"]], "s90": ["local", "main.s16"], "s91": ["local", "main.s8"], "s92": ["case_of", "s93",
++"order", [[1, "s99"]], "s142"], "s93": ["prim", "compare", ["s94", "s98"]], "s94": ["call", "eqResult", ["s95"]], "s95": ["prim",
++"compare", ["s96", "s97"]], "s96": ["local", "main.s88"], "s97": ["literal", "n1"], "s98": ["literal", "n1"], "s99": ["let",
++"s100", "s104"], "s100": ["call", "colours", ["s101", "s102", "s103"]], "s101": ["local", "main.s20"], "s102": ["local",
++"main.s12"], "s103": ["local", "main.s8"], "s104": ["case_of", "s105", "order", [[1, "s111"]], "s141"], "s105": ["prim",
++"compare", ["s106", "s110"]], "s106": ["call", "eqResult", ["s107"]], "s107": ["prim", "compare", ["s108", "s109"]], "s108":
++["local", "main.s99"], "s109": ["literal", "n1"], "s110": ["literal", "n1"], "s111": ["let", "s112", "s116"], "s112": ["call",
++"colourGraph", ["s113", "s114", "s115"]], "s113": ["local", "main.s16"], "s114": ["local", "main.s20"], "s115": ["local",
++"main.s8"], "s116": ["case_of", "s117", "order", [[1, "s123"]], "s140"], "s117": ["prim", "compare", ["s118", "s122"]], "s118":
++["call", "eqResult", ["s119"]], "s119": ["prim", "compare", ["s120", "s121"]], "s120": ["local", "main.s111"], "s121": ["literal",
++"n1"], "s122": ["literal", "n1"], "s123": ["let", "s124", "s128"], "s124": ["call", "cliqueMembers", ["s125", "s126", "s127"]],
++"s125": ["local", "main.s24"], "s126": ["local", "main.s8"], "s127": ["local", "main.s12"], "s128": ["case_of", "s129", "order",
++[[1, "s135"]], "s139"], "s129": ["prim", "compare", ["s130", "s134"]], "s130": ["call", "eqResult", ["s131"]], "s131": ["prim",
++"compare", ["s132", "s133"]], "s132": ["local", "main.s123"], "s133": ["literal", "n1"], "s134": ["literal", "n1"], "s135":
++["call", "cliqueGraph", ["s136", "s137", "s138"]], "s136": ["local", "main.s16"], "s137": ["local", "main.s24"], "s138": ["local",
++"main.s12"], "s139": ["local", "main.s123"], "s140": ["local", "main.s111"], "s141": ["local", "main.s99"], "s142": ["local",
++"main.s88"], "s143": ["local", "main.s76"], "s144": ["literal", "n2"], "s145": ["literal", "n2"], "s146": ["literal", "n2"],
++"s147": ["literal", "n2"], "s148": ["literal", "n2"], "s149": ["literal", "n2"], "s150": ["literal", "n2"]}}
++}}
++}
+diff --git a/reference/lean/E4-shelf/data/22-circuits.json b/reference/lean/E4-shelf/data/22-circuits.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a0339646eb1393ee3ebf2b6db704547eef880e1
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/22-circuits.json
+@@ -0,0 +1,209 @@
++{
++"declarations": [["sorting", 2], ["circuit", 2]], "builtin_pool": ["empty", "none"], "pool": {"zero": 0, "one": 1, "two": 2,
++"three": 3, "four": 4, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"], "false": ["case", "truth", 2, 0,
++"empty"]},
++"program": {"entry": "circuit", "definitions": {
++"eqResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 1, []]], "body": "yes"}, {"patterns": [["var", "v"]],
++"body": "no"}], "sites": {"yes": ["literal", "one"], "no": ["literal", "zero"]}},
++"ltResult": {"parameters": ["x"], "rules": [{"patterns": [["con", "order", 0, []]], "body": "yes"}, {"patterns": [["var", "v"]],
++"body": "no"}], "sites": {"yes": ["literal", "one"], "no": ["literal", "zero"]}},
++"eq": {"parameters": ["a", "b"], "root": "s0", "sites": {"s0": ["call", "eqResult", ["s1"]], "s1": ["prim", "compare", ["s2",
++"s3"]], "s2": ["local", "eq.a"], "s3": ["local", "eq.b"]}},
++"lt": {"parameters": ["a", "b"], "root": "s0", "sites": {"s0": ["call", "ltResult", ["s1"]], "s1": ["prim", "compare", ["s2",
++"s3"]], "s2": ["local", "lt.a"], "s3": ["local", "lt.b"]}},
++"repeat": {"parameters": ["v", "span", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s16"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "lt", ["s3", "s4"]], "s3": ["local", "repeat.span"], "s4": ["local",
++"repeat.N"], "s5": ["literal", "one"], "s6": ["call", "repeat", ["s7", "s12", "s15"]], "s7": ["prim", "or", ["s8", "s9"]], "s8":
++["local", "repeat.v"], "s9": ["prim", "shl", ["s10", "s11"]], "s10": ["local", "repeat.v"], "s11": ["local", "repeat.span"],
++"s12": ["prim", "add", ["s13", "s14"]], "s13": ["local", "repeat.span"], "s14": ["local", "repeat.span"], "s15": ["local",
++"repeat.N"], "s16": ["local", "repeat.v"]}},
++"column": {"parameters": ["h", "N"], "root": "s0", "sites": {"s0": ["call", "repeat", ["s1", "s8", "s11"]], "s1": ["prim", "shl",
++["s2", "s7"]], "s2": ["prim", "sub", ["s3", "s6"]], "s3": ["prim", "shl", ["s4", "s5"]], "s4": ["literal", "one"], "s5": ["local",
++"column.h"], "s6": ["literal", "one"], "s7": ["local", "column.h"], "s8": ["prim", "add", ["s9", "s10"]], "s9": ["local",
++"column.h"], "s10": ["local", "column.h"], "s11": ["local", "column.N"]}},
++"build": {"parameters": ["n", "N", "cols"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "build.n"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["local", "build.cols"], "s7": ["let", "s8", "s11"], "s8": ["prim", "sub", ["s9", "s10"]], "s9":
++["local", "build.n"], "s10": ["literal", "one"], "s11": ["call", "build", ["s12", "s13", "s14"]], "s12": ["local", "build.s7"],
++"s13": ["local", "build.N"], "s14": ["tuple", ["s15", "s20"]], "s15": ["call", "column", ["s16", "s19"]], "s16": ["prim", "shl",
++["s17", "s18"]], "s17": ["literal", "one"], "s18": ["local", "build.s7"], "s19": ["local", "build.N"], "s20": ["local",
++"build.cols"]}},
++"at": {"parameters": ["cols", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s9"], "s1": ["prim",
++"compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "at.i"], "s4": ["literal", "zero"], "s5":
++["literal", "one"], "s6": ["get", "s7", "s8"], "s7": ["local", "at.cols"], "s8": ["literal", "zero"], "s9": ["call", "at", ["s10",
++"s13"]], "s10": ["get", "s11", "s12"], "s11": ["local", "at.cols"], "s12": ["literal", "one"], "s13": ["prim", "sub", ["s14",
++"s15"]], "s14": ["local", "at.i"], "s15": ["literal", "one"]}},
++"put": {"parameters": ["cols", "i", "v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s11"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "put.i"], "s4": ["literal", "zero"], "s5":
++["literal", "one"], "s6": ["tuple", ["s7", "s8"]], "s7": ["local", "put.v"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"put.cols"], "s10": ["literal", "one"], "s11": ["tuple", ["s12", "s15"]], "s12": ["get", "s13", "s14"], "s13": ["local",
++"put.cols"], "s14": ["literal", "zero"], "s15": ["call", "put", ["s16", "s19", "s22"]], "s16": ["get", "s17", "s18"], "s17":
++["local", "put.cols"], "s18": ["literal", "one"], "s19": ["prim", "sub", ["s20", "s21"]], "s20": ["local", "put.i"], "s21":
++["literal", "one"], "s22": ["local", "put.v"]}},
++"step": {"parameters": ["cols", "i", "j"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["call", "at", ["s2", "s3"]],
++"s2": ["local", "step.cols"], "s3": ["local", "step.i"], "s4": ["let", "s5", "s8"], "s5": ["call", "at", ["s6", "s7"]], "s6":
++["local", "step.cols"], "s7": ["local", "step.j"], "s8": ["call", "put", ["s9", "s15", "s16"]], "s9": ["call", "put", ["s10",
++"s11", "s12"]], "s10": ["local", "step.cols"], "s11": ["local", "step.i"], "s12": ["prim", "and", ["s13", "s14"]], "s13":
++["local", "step.s0"], "s14": ["local", "step.s4"], "s15": ["local", "step.j"], "s16": ["prim", "or", ["s17", "s18"]], "s17":
++["local", "step.s0"], "s18": ["local", "step.s4"]}},
++"valid": {"parameters": ["n", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "valid.k"], "s4": ["local", "valid.s"],
++"s5": ["literal", "one"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"valid.net"], "s10": ["local", "valid.k"], "s11": ["case_of", "s12", "order", [[1, "s18"]], "s47"], "s12": ["prim", "compare",
++["s13", "s17"]], "s13": ["call", "eq", ["s14", "s16"]], "s14": ["length", "s15"], "s15": ["local", "valid.s7"], "s16": ["literal",
++"two"], "s17": ["literal", "one"], "s18": ["let", "s19", "s22"], "s19": ["get", "s20", "s21"], "s20": ["local", "valid.s7"],
++"s21": ["literal", "zero"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"], "s24": ["local", "valid.s7"], "s25":
++["literal", "one"], "s26": ["case_of", "s27", "order", [[1, "s32"]], "s46"], "s27": ["prim", "compare", ["s28", "s31"]], "s28":
++["call", "lt", ["s29", "s30"]], "s29": ["local", "valid.s18"], "s30": ["local", "valid.s22"], "s31": ["literal", "one"], "s32":
++["case_of", "s33", "order", [[1, "s38"]], "s45"], "s33": ["prim", "compare", ["s34", "s37"]], "s34": ["call", "lt", ["s35",
++"s36"]], "s35": ["local", "valid.s22"], "s36": ["local", "valid.n"], "s37": ["literal", "one"], "s38": ["call", "valid", ["s39",
++"s40", "s41", "s42"]], "s39": ["local", "valid.n"], "s40": ["local", "valid.net"], "s41": ["local", "valid.s"], "s42": ["prim",
++"add", ["s43", "s44"]], "s43": ["local", "valid.k"], "s44": ["literal", "one"], "s45": ["literal", "zero"], "s46": ["literal",
++"zero"], "s47": ["literal", "zero"]}},
++"apply": {"parameters": ["cols", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "apply.k"], "s4": ["local",
++"apply.s"], "s5": ["literal", "one"], "s6": ["local", "apply.cols"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9":
++["local", "apply.net"], "s10": ["local", "apply.k"], "s11": ["call", "apply", ["s12", "s20", "s21", "s22"]], "s12": ["call",
++"step", ["s13", "s14", "s17"]], "s13": ["local", "apply.cols"], "s14": ["get", "s15", "s16"], "s15": ["local", "apply.s7"], "s16":
++["literal", "zero"], "s17": ["get", "s18", "s19"], "s18": ["local", "apply.s7"], "s19": ["literal", "one"], "s20": ["local",
++"apply.net"], "s21": ["local", "apply.s"], "s22": ["prim", "add", ["s23", "s24"]], "s23": ["local", "apply.k"], "s24": ["literal",
++"one"]}},
++"bad": {"parameters": ["cols", "n", "mask", "v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "lt", ["s3", "s4"]], "s3": ["local", "bad.n"], "s4": ["literal", "two"],
++"s5": ["literal", "one"], "s6": ["local", "bad.v"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"bad.cols"], "s10": ["literal", "zero"], "s11": ["let", "s12", "s17"], "s12": ["get", "s13", "s16"], "s13": ["get", "s14", "s15"],
++"s14": ["local", "bad.cols"], "s15": ["literal", "one"], "s16": ["literal", "zero"], "s17": ["call", "bad", ["s18", "s21", "s24",
++"s25"]], "s18": ["get", "s19", "s20"], "s19": ["local", "bad.cols"], "s20": ["literal", "one"], "s21": ["prim", "sub", ["s22",
++"s23"]], "s22": ["local", "bad.n"], "s23": ["literal", "one"], "s24": ["local", "bad.mask"], "s25": ["prim", "or", ["s26",
++"s27"]], "s26": ["local", "bad.v"], "s27": ["prim", "and", ["s28", "s29"]], "s28": ["local", "bad.s7"], "s29": ["prim", "xor",
++["s30", "s31"]], "s30": ["local", "bad.mask"], "s31": ["local", "bad.s11"]}},
++"find": {"parameters": ["mask", "span", "lo"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "find.span"], "s4": ["literal", "one"],
++"s5": ["literal", "one"], "s6": ["local", "find.lo"], "s7": ["let", "s8", "s11"], "s8": ["prim", "shr", ["s9", "s10"]], "s9":
++["local", "find.span"], "s10": ["literal", "one"], "s11": ["let", "s12", "s19"], "s12": ["prim", "and", ["s13", "s14"]], "s13":
++["local", "find.mask"], "s14": ["prim", "sub", ["s15", "s18"]], "s15": ["prim", "shl", ["s16", "s17"]], "s16": ["literal", "one"],
++"s17": ["local", "find.s7"], "s18": ["literal", "one"], "s19": ["case_of", "s20", "order", [[1, "s25"]], "s33"], "s20": ["prim",
++"compare", ["s21", "s24"]], "s21": ["call", "eq", ["s22", "s23"]], "s22": ["local", "find.s11"], "s23": ["literal", "zero"],
++"s24": ["literal", "one"], "s25": ["call", "find", ["s26", "s29", "s30"]], "s26": ["prim", "shr", ["s27", "s28"]], "s27":
++["local", "find.mask"], "s28": ["local", "find.s7"], "s29": ["local", "find.s7"], "s30": ["prim", "add", ["s31", "s32"]], "s31":
++["local", "find.lo"], "s32": ["local", "find.s7"], "s33": ["call", "find", ["s34", "s35", "s36"]], "s34": ["local", "find.s11"],
++"s35": ["local", "find.s7"], "s36": ["local", "find.lo"]}},
++"answer": {"parameters": ["mask", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s8"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "answer.mask"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["case", "sorting", 0, "s7"], "s7": ["literal", "empty"], "s8": ["case", "sorting", 1, "s9"],
++"s9": ["call", "find", ["s10", "s11", "s12"]], "s10": ["local", "answer.mask"], "s11": ["local", "answer.N"], "s12": ["literal",
++"zero"]}},
++"run": {"parameters": ["n", "net", "s"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["prim", "shl", ["s2", "s3"]],
++"s2": ["literal", "one"], "s3": ["local", "run.n"], "s4": ["let", "s5", "s13"], "s5": ["call", "apply", ["s6", "s10", "s11",
++"s12"]], "s6": ["call", "build", ["s7", "s8", "s9"]], "s7": ["local", "run.n"], "s8": ["local", "run.s0"], "s9": ["literal",
++"empty"], "s10": ["local", "run.net"], "s11": ["local", "run.s"], "s12": ["literal", "zero"], "s13": ["call", "answer", ["s14",
++"s23"]], "s14": ["call", "bad", ["s15", "s16", "s17", "s22"]], "s15": ["local", "run.s4"], "s16": ["local", "run.n"], "s17":
++["prim", "sub", ["s18", "s21"]], "s18": ["prim", "shl", ["s19", "s20"]], "s19": ["literal", "one"], "s20": ["local", "run.s0"],
++"s21": ["literal", "one"], "s22": ["literal", "zero"], "s23": ["local", "run.s0"]}},
++"check": {"parameters": ["v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s7"]], "s45"], "s1": ["prim",
++"compare", ["s2", "s6"]], "s2": ["call", "eq", ["s3", "s5"]], "s3": ["length", "s4"], "s4": ["local", "check.v"], "s5":
++["literal", "two"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local", "check.v"],
++"s10": ["literal", "zero"], "s11": ["let", "s12", "s15"], "s12": ["get", "s13", "s14"], "s13": ["local", "check.v"], "s14":
++["literal", "one"], "s15": ["let", "s16", "s18"], "s16": ["length", "s17"], "s17": ["local", "check.s11"], "s18": ["case_of",
++"s19", "order", [[1, "s24"]], "s44"], "s19": ["prim", "compare", ["s20", "s23"]], "s20": ["call", "eq", ["s21", "s22"]], "s21":
++["local", "check.s7"], "s22": ["local", "check.s7"], "s23": ["literal", "one"], "s24": ["case_of", "s25", "order", [[1, "s30"]],
++"s43"], "s25": ["prim", "compare", ["s26", "s29"]], "s26": ["call", "eq", ["s27", "s28"]], "s27": ["local", "check.s15"], "s28":
++["local", "check.s15"], "s29": ["literal", "one"], "s30": ["case_of", "s31", "order", [[1, "s38"]], "s42"], "s31": ["prim",
++"compare", ["s32", "s37"]], "s32": ["call", "valid", ["s33", "s34", "s35", "s36"]], "s33": ["local", "check.s7"], "s34": ["local",
++"check.s11"], "s35": ["local", "check.s15"], "s36": ["literal", "zero"], "s37": ["literal", "one"], "s38": ["call", "run", ["s39",
++"s40", "s41"]], "s39": ["local", "check.s7"], "s40": ["local", "check.s11"], "s41": ["local", "check.s15"], "s42": ["literal",
++"false"], "s43": ["literal", "false"], "s44": ["literal", "false"], "s45": ["literal", "false"]}},
++"gateValid": {"parameters": ["n", "net", "s", "k"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gateValid.k"], "s4": ["local",
++"gateValid.s"], "s5": ["literal", "one"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9":
++["local", "gateValid.net"], "s10": ["local", "gateValid.k"], "s11": ["case_of", "s12", "order", [[1, "s18"]], "s82"], "s12":
++["prim", "compare", ["s13", "s17"]], "s13": ["call", "eq", ["s14", "s16"]], "s14": ["length", "s15"], "s15": ["local",
++"gateValid.s7"], "s16": ["literal", "three"], "s17": ["literal", "one"], "s18": ["let", "s19", "s22"], "s19": ["get", "s20",
++"s21"], "s20": ["local", "gateValid.s7"], "s21": ["literal", "zero"], "s22": ["let", "s23", "s26"], "s23": ["get", "s24", "s25"],
++"s24": ["local", "gateValid.s7"], "s25": ["literal", "one"], "s26": ["let", "s27", "s30"], "s27": ["get", "s28", "s29"], "s28":
++["local", "gateValid.s7"], "s29": ["literal", "two"], "s30": ["case_of", "s31", "order", [[1, "s36"]], "s81"], "s31": ["prim",
++"compare", ["s32", "s35"]], "s32": ["call", "lt", ["s33", "s34"]], "s33": ["local", "gateValid.s18"], "s34": ["literal", "four"],
++"s35": ["literal", "one"], "s36": ["case_of", "s37", "order", [[1, "s44"]], "s80"], "s37": ["prim", "compare", ["s38", "s43"]],
++"s38": ["call", "lt", ["s39", "s40"]], "s39": ["local", "gateValid.s22"], "s40": ["prim", "add", ["s41", "s42"]], "s41": ["local",
++"gateValid.n"], "s42": ["local", "gateValid.k"], "s43": ["literal", "one"], "s44": ["case_of", "s45", "order", [[1, "s52"]],
++"s79"], "s45": ["prim", "compare", ["s46", "s51"]], "s46": ["call", "lt", ["s47", "s48"]], "s47": ["local", "gateValid.s26"],
++"s48": ["prim", "add", ["s49", "s50"]], "s49": ["local", "gateValid.n"], "s50": ["local", "gateValid.k"], "s51": ["literal",
++"one"], "s52": ["case_of", "s53", "order", [[1, "s58"]], "s72"], "s53": ["prim", "compare", ["s54", "s57"]], "s54": ["call", "eq",
++["s55", "s56"]], "s55": ["local", "gateValid.s18"], "s56": ["literal", "three"], "s57": ["literal", "one"], "s58": ["case_of",
++"s59", "order", [[1, "s64"]], "s71"], "s59": ["prim", "compare", ["s60", "s63"]], "s60": ["call", "eq", ["s61", "s62"]], "s61":
++["local", "gateValid.s22"], "s62": ["local", "gateValid.s26"], "s63": ["literal", "one"], "s64": ["call", "gateValid", ["s65",
++"s66", "s67", "s68"]], "s65": ["local", "gateValid.n"], "s66": ["local", "gateValid.net"], "s67": ["local", "gateValid.s"], "s68":
++["prim", "add", ["s69", "s70"]], "s69": ["local", "gateValid.k"], "s70": ["literal", "one"], "s71": ["literal", "zero"], "s72":
++["call", "gateValid", ["s73", "s74", "s75", "s76"]], "s73": ["local", "gateValid.n"], "s74": ["local", "gateValid.net"], "s75":
++["local", "gateValid.s"], "s76": ["prim", "add", ["s77", "s78"]], "s77": ["local", "gateValid.k"], "s78": ["literal", "one"],
++"s79": ["literal", "zero"], "s80": ["literal", "zero"], "s81": ["literal", "zero"], "s82": ["literal", "zero"]}},
++"gateOp": {"parameters": ["op", "a", "b", "all"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s9"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gateOp.op"], "s4": ["literal",
++"zero"], "s5": ["literal", "one"], "s6": ["prim", "and", ["s7", "s8"]], "s7": ["local", "gateOp.a"], "s8": ["local", "gateOp.b"],
++"s9": ["case_of", "s10", "order", [[1, "s15"]], "s18"], "s10": ["prim", "compare", ["s11", "s14"]], "s11": ["call", "eq", ["s12",
++"s13"]], "s12": ["local", "gateOp.op"], "s13": ["literal", "one"], "s14": ["literal", "one"], "s15": ["prim", "or", ["s16",
++"s17"]], "s16": ["local", "gateOp.a"], "s17": ["local", "gateOp.b"], "s18": ["case_of", "s19", "order", [[1, "s24"]], "s27"],
++"s19": ["prim", "compare", ["s20", "s23"]], "s20": ["call", "eq", ["s21", "s22"]], "s21": ["local", "gateOp.op"], "s22":
++["literal", "two"], "s23": ["literal", "one"], "s24": ["prim", "xor", ["s25", "s26"]], "s25": ["local", "gateOp.a"], "s26":
++["local", "gateOp.b"], "s27": ["prim", "xor", ["s28", "s29"]], "s28": ["local", "gateOp.a"], "s29": ["local", "gateOp.all"]}},
++"inputs": {"parameters": ["i", "n", "N", "cols"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s7"],
++"s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "inputs.i"], "s4": ["local",
++"inputs.n"], "s5": ["literal", "one"], "s6": ["local", "inputs.cols"], "s7": ["call", "inputs", ["s8", "s11", "s12", "s13"]],
++"s8": ["prim", "add", ["s9", "s10"]], "s9": ["local", "inputs.i"], "s10": ["literal", "one"], "s11": ["local", "inputs.n"], "s12":
++["local", "inputs.N"], "s13": ["tuple", ["s14", "s19"]], "s14": ["call", "column", ["s15", "s18"]], "s15": ["prim", "shl", ["s16",
++"s17"]], "s16": ["literal", "one"], "s17": ["local", "inputs.i"], "s18": ["local", "inputs.N"], "s19": ["local", "inputs.cols"]}},
++"gates": {"parameters": ["n", "net", "s", "k", "cols", "all"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1,
++"s6"]], "s7"], "s1": ["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "gates.k"], "s4":
++["local", "gates.s"], "s5": ["literal", "one"], "s6": ["local", "gates.cols"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9",
++"s10"], "s9": ["local", "gates.net"], "s10": ["local", "gates.k"], "s11": ["let", "s12", "s23"], "s12": ["call", "at", ["s13",
++"s14"]], "s13": ["local", "gates.cols"], "s14": ["prim", "sub", ["s15", "s20"]], "s15": ["prim", "sub", ["s16", "s19"]], "s16":
++["prim", "add", ["s17", "s18"]], "s17": ["local", "gates.n"], "s18": ["local", "gates.k"], "s19": ["literal", "one"], "s20":
++["get", "s21", "s22"], "s21": ["local", "gates.s7"], "s22": ["literal", "one"], "s23": ["let", "s24", "s35"], "s24": ["call",
++"at", ["s25", "s26"]], "s25": ["local", "gates.cols"], "s26": ["prim", "sub", ["s27", "s32"]], "s27": ["prim", "sub", ["s28",
++"s31"]], "s28": ["prim", "add", ["s29", "s30"]], "s29": ["local", "gates.n"], "s30": ["local", "gates.k"], "s31": ["literal",
++"one"], "s32": ["get", "s33", "s34"], "s33": ["local", "gates.s7"], "s34": ["literal", "two"], "s35": ["call", "gates", ["s36",
++"s37", "s38", "s39", "s42", "s51"]], "s36": ["local", "gates.n"], "s37": ["local", "gates.net"], "s38": ["local", "gates.s"],
++"s39": ["prim", "add", ["s40", "s41"]], "s40": ["local", "gates.k"], "s41": ["literal", "one"], "s42": ["tuple", ["s43", "s50"]],
++"s43": ["call", "gateOp", ["s44", "s47", "s48", "s49"]], "s44": ["get", "s45", "s46"], "s45": ["local", "gates.s7"], "s46":
++["literal", "zero"], "s47": ["local", "gates.s11"], "s48": ["local", "gates.s23"], "s49": ["local", "gates.all"], "s50": ["local",
++"gates.cols"], "s51": ["local", "gates.all"]}},
++"canswer": {"parameters": ["mask", "N"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s6"]], "s8"], "s1":
++["prim", "compare", ["s2", "s5"]], "s2": ["call", "eq", ["s3", "s4"]], "s3": ["local", "canswer.mask"], "s4": ["literal", "zero"],
++"s5": ["literal", "one"], "s6": ["case", "circuit", 0, "s7"], "s7": ["literal", "empty"], "s8": ["case", "circuit", 1, "s9"],
++"s9": ["call", "find", ["s10", "s11", "s12"]], "s10": ["local", "canswer.mask"], "s11": ["local", "canswer.N"], "s12": ["literal",
++"zero"]}},
++"crun": {"parameters": ["n", "va", "vb", "sa", "sb"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["prim", "shl",
++["s2", "s3"]], "s2": ["literal", "one"], "s3": ["local", "crun.n"], "s4": ["let", "s5", "s10"], "s5": ["prim", "sub", ["s6",
++"s9"]], "s6": ["prim", "shl", ["s7", "s8"]], "s7": ["literal", "one"], "s8": ["local", "crun.s0"], "s9": ["literal", "one"],
++"s10": ["let", "s11", "s16"], "s11": ["call", "inputs", ["s12", "s13", "s14", "s15"]], "s12": ["literal", "zero"], "s13":
++["local", "crun.n"], "s14": ["local", "crun.s0"], "s15": ["literal", "empty"], "s16": ["let", "s17", "s26"], "s17": ["get", "s18",
++"s25"], "s18": ["call", "gates", ["s19", "s20", "s21", "s22", "s23", "s24"]], "s19": ["local", "crun.n"], "s20": ["local",
++"crun.va"], "s21": ["local", "crun.sa"], "s22": ["literal", "zero"], "s23": ["local", "crun.s10"], "s24": ["local", "crun.s4"],
++"s25": ["literal", "zero"], "s26": ["let", "s27", "s36"], "s27": ["get", "s28", "s35"], "s28": ["call", "gates", ["s29", "s30",
++"s31", "s32", "s33", "s34"]], "s29": ["local", "crun.n"], "s30": ["local", "crun.vb"], "s31": ["local", "crun.sb"], "s32":
++["literal", "zero"], "s33": ["local", "crun.s10"], "s34": ["local", "crun.s4"], "s35": ["literal", "zero"], "s36": ["call",
++"canswer", ["s37", "s40"]], "s37": ["prim", "xor", ["s38", "s39"]], "s38": ["local", "crun.s16"], "s39": ["local", "crun.s26"],
++"s40": ["local", "crun.s0"]}},
++"circuit": {"parameters": ["v"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s7"]], "s70"], "s1": ["prim",
++"compare", ["s2", "s6"]], "s2": ["call", "eq", ["s3", "s5"]], "s3": ["length", "s4"], "s4": ["local", "circuit.v"], "s5":
++["literal", "three"], "s6": ["literal", "one"], "s7": ["let", "s8", "s11"], "s8": ["get", "s9", "s10"], "s9": ["local",
++"circuit.v"], "s10": ["literal", "zero"], "s11": ["let", "s12", "s15"], "s12": ["get", "s13", "s14"], "s13": ["local",
++"circuit.v"], "s14": ["literal", "one"], "s15": ["let", "s16", "s19"], "s16": ["get", "s17", "s18"], "s17": ["local",
++"circuit.v"], "s18": ["literal", "two"], "s19": ["let", "s20", "s22"], "s20": ["length", "s21"], "s21": ["local", "circuit.s11"],
++"s22": ["let", "s23", "s25"], "s23": ["length", "s24"], "s24": ["local", "circuit.s15"], "s25": ["case_of", "s26", "order", [[1,
++"s31"]], "s69"], "s26": ["prim", "compare", ["s27", "s30"]], "s27": ["call", "lt", ["s28", "s29"]], "s28": ["literal", "zero"],
++"s29": ["local", "circuit.s7"], "s30": ["literal", "one"], "s31": ["case_of", "s32", "order", [[1, "s37"]], "s68"], "s32":
++["prim", "compare", ["s33", "s36"]], "s33": ["call", "eq", ["s34", "s35"]], "s34": ["local", "circuit.s19"], "s35": ["local",
++"circuit.s19"], "s36": ["literal", "one"], "s37": ["case_of", "s38", "order", [[1, "s43"]], "s67"], "s38": ["prim", "compare",
++["s39", "s42"]], "s39": ["call", "eq", ["s40", "s41"]], "s40": ["local", "circuit.s22"], "s41": ["local", "circuit.s22"], "s42":
++["literal", "one"], "s43": ["case_of", "s44", "order", [[1, "s51"]], "s66"], "s44": ["prim", "compare", ["s45", "s50"]], "s45":
++["call", "gateValid", ["s46", "s47", "s48", "s49"]], "s46": ["local", "circuit.s7"], "s47": ["local", "circuit.s11"], "s48":
++["local", "circuit.s19"], "s49": ["literal", "zero"], "s50": ["literal", "one"], "s51": ["case_of", "s52", "order", [[1, "s59"]],
++"s65"], "s52": ["prim", "compare", ["s53", "s58"]], "s53": ["call", "gateValid", ["s54", "s55", "s56", "s57"]], "s54": ["local",
++"circuit.s7"], "s55": ["local", "circuit.s15"], "s56": ["local", "circuit.s22"], "s57": ["literal", "zero"], "s58": ["literal",
++"one"], "s59": ["call", "crun", ["s60", "s61", "s62", "s63", "s64"]], "s60": ["local", "circuit.s7"], "s61": ["local",
++"circuit.s11"], "s62": ["local", "circuit.s15"], "s63": ["local", "circuit.s19"], "s64": ["local", "circuit.s22"], "s65":
++["literal", "false"], "s66": ["literal", "false"], "s67": ["literal", "false"], "s68": ["literal", "false"], "s69": ["literal",
++"false"], "s70": ["literal", "false"]}}
++}}
++}
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 1344d601c74ae326ba3a85b29048105a6db1a8ec..37732dfb5a1b2ac2a5957b50e9a031ee054a322a 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -101,7 +101,7 @@ Programs 01 to 14 are written for edition 3. For them edition 4 takes over what
+     - 04: the sum of a tuple of numbers, else none (`First04.answer_numbers`, `First04.otherwise`);
+     - 05: v for `option.1(v)`, whatever v is, else 0.
+ 
+-Five programs are written for edition 4 alone:
++Seven programs are written for edition 4 alone:
+ 
+ 41. **One power shows that a number is prime**, program 16. If a run on any input returns 1, with any allowance and any schedule, the input was ⟨n, k, e, a⟩ with n = k·2^e + 1, 0 < e, k odd, 0 < k < 2^e and 0 < a < n, the power a^((n−1)/2) leaves n − 1 when divided by n, and n is prime (`ProthShelf.prothRun`). Every input for which these conditions hold gets the 1 with some allowance, and no other input does (`ProthShelf.yes_iff_good`). Without a schedule, every input has an exact price, given by a formula (`Price.allowance_returns`, `Price.allowance_unique`). **Not proved:** that every such prime has a fitting a.
+ 42. **Equations in 0 and 1**, program 17. An input ⟨n, rows, kind, w⟩ is a *right question* if each row is a number below 2^(n+1), and either kind is 0 and w < 2^n, or kind is 1 and w < 2^m, with m the number of rows. Digit j of a row, for j < n, is the coefficient of the unknown x_j, and digit n is the right side; sums are taken modulo 2.
+@@ -118,6 +118,12 @@ Five programs are written for edition 4 alone:
+     - If a run on any input, with any allowance and any schedule, returns `ramsey.0(⟨⟩)`, the input was such a graph, with s and t at least 1, no s points of which each two are joined, and no t points of which no two are. If it returns `ramsey.1(w)`, the digits of w name s points that are all joined; if `ramsey.2(w)`, t points of which no two are (`ShelfGraph.graphRun`).
+     - Every such graph gets one of the three answers with some allowance, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`ShelfGraph.graphReturns`). There is no formula for this allowance.
+     - A graph on 42 points gets `ramsey.0(⟨⟩)` for s = t = 5 (`ShelfGraph.returns42`). So if every graph on n points has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). This speaks of graphs alone. **Not proved:** that there is such an n.
++46. **k colours are enough for a map, and fewer are not**, program 21. The input is ⟨n, k, rows, colours, points⟩; the rows are read as in item 45.
++    - If a run on any input, with any allowance and any schedule, returns 1, the rows were a graph on the points 0 to n − 1, and k is the least number of colours with which joined points can get different ones (`Colours.coloursRun`).
++    - Without a schedule every input gets a number from 1 to 5 with some allowance. It is 1 exactly if the input has this form, the rows are a graph on the points 0 to n − 1, there is one colour below k for each point and joined points have different ones, and the last list names k points of the graph, in rising order, of which each two are joined (`Colours.returns`). There is no formula for this allowance. **Not proved:** which fault each of the numbers 2 to 5 stands for.
++47. **Do two circuits say the same?**, program 22. The input is ⟨n, A, B⟩, with n at least 1 and two lists of gates ⟨kind, a, b⟩: kind 0 is *and*, 1 *or*, 2 *exclusive or*, 3 *not*. A gate reads the lines a and b, both before its own, and for a *not* a = b; the first n lines are the input lines, and the last line is what the circuit says.
++    - If a run on any input, with any allowance and any schedule, returns `circuit.0(⟨⟩)`, the input was such a question, and A and B say the same whatever the input lines carry. If it returns `circuit.1(j)`, the input was such a question, j < 2^n, and they differ if input line i carries binary digit i of j (`Circuits.circuitsRun`).
++    - Without a schedule every such question gets one of the two answers with some allowance (`Circuits.answered`), and every other input gets `truth.0(⟨⟩)` (`Circuits.raw_returns`, `Circuits.invalid_iff`). There is no formula for this allowance.
+ 
+ ## What isn't proved
+ 

@@ -1,0 +1,76 @@
+diff --git a/docs/spec/README.md b/docs/spec/README.md
+index 76c908dd8ed8cd56fb8d2a1ea70b75d4f55f1928..d7dbf8071e20d8b320c6adf30ed24b91af029549 100644
+--- a/docs/spec/README.md
++++ b/docs/spec/README.md
+@@ -2,6 +2,8 @@
+ 
+ **DRAFT.** The evaluator trial pages identify the standing of their rules and prices. The provenance table below identifies the historical draft files copied byte for byte from sealed review packages. The evaluator trial pages linked in the next paragraph carry their own source and edition information. Open owner choices stay open in the gap files; decided ones are listed in `docs/design/DECISIONS.md`. The historical evaluator and admission files listed below retain their original line endings.
+ 
++**The rules in force** are those of the frozen editions, [3](../../compiler/m2/editions/E3/EDITION.md) and [4](../../compiler/m2/editions/E4/EDITION.md). For products, divisions, shifts and operations on binary digits edition 4's own page counts, not the trial pages of this folder.
++
+ **Draft evaluator specification.** Under [DESIGN](../design/DESIGN.md), the [Add rule](evaluator/ADD.md) uses the current account wording. Its [outside-model run](evaluator/CASES-ADD.md) used the historical DESIGN edition identified in the import register. The [subtraction rule and cases](evaluator/SUB.md) have independent paper derivations and a finite outside-model receipt. The [multiplication](evaluator/MUL.md) and [wrong-kind arithmetic](evaluator/WRONG-KIND.md) rules have a [joint outside-model run](evaluator/CASES-MUL-KIND.md). The [top entry](evaluator/ENTRY.md), [literal read](evaluator/LITERAL.md) and [local read](evaluator/LOCAL.md) rules have their own [joint outside-model run](evaluator/CASES-ENTRY-READ.md). The [shift](evaluator/SHIFT.md) and [bitwise](evaluator/BITWISE.md) rules give the paired prices used in their [outside-model cases](evaluator/CASES-SHIFT-BITWISE.md). Project evaluator conformance remains NOT RUN for these draft rules. The [import register](evaluator/IMPORTS.md) fixes the two FORMAL clauses used in these trials. The [ordinary call](evaluator/CALL.md), [let forwarding](evaluator/LET.md) and [ordered arguments](evaluator/ARGS.md) rules have a [shared paper trial](evaluator/CASES-CALL-LET-ARGS.md). The [tuple formation](evaluator/TUPLE.md) and [case formation](evaluator/CASE.md) rules have [fixed Batch 4 trial inputs](evaluator/CASES-TUPLE-CASE.md). The [choice admission](evaluator/CHOICE.md) and [case analysis](evaluator/ANALYSIS.md) rules have [fixed Batch 6 trial inputs](evaluator/CASES-ANALYSIS-CHOICE.md). [Coverage and gaps](evaluator/COVERAGE-GAPS.md) describes each check. The [B21 coverage register](evaluator/B21-COVERAGE-REGISTER.md) binds the receipts and tracks open work.
+ 
+ **Additional draft evaluator trials.** Batch 16 covers [admission](evaluator/ADMISSION.md) and [evidence](evaluator/EVIDENCE.md) on [fixed inputs](evaluator/CASES-ADMISSION.md). Batch 14 covers [first match](evaluator/MATCH.md) and [unmatched calls](evaluator/UNMATCHED.md) on [fixed inputs](evaluator/CASES-MATCH.md). Batch 11 covers tuple [get](evaluator/GET.md) and [length](evaluator/LENGTH.md) on [fixed inputs](evaluator/CASES-GET-LENGTH.md). Scoped paper comparisons and PARTIAL outside evidence are recorded for [B16](evaluator/B21-COVERAGE-REGISTER.md#b16-row08), [B14](evaluator/B21-COVERAGE-REGISTER.md#b14-row08) and [B11](evaluator/B21-COVERAGE-REGISTER.md#b11-row08). Follow each row for its open controls. Project execution remains open.
+diff --git a/docs/start/CHECK-A-RECORD.md b/docs/start/CHECK-A-RECORD.md
+index d51c6989559e89281dc77c43ab727fc92a63cd57..cbf95af3c8f3b5c9fc47d00d21510ee85f8ca48c 100644
+--- a/docs/start/CHECK-A-RECORD.md
++++ b/docs/start/CHECK-A-RECORD.md
+@@ -1,5 +1,7 @@
+ # How to check an E3 record
+ 
++This page is about edition 3. A record of edition 4 (`a4-pair`) has other members in places: its rules are on [the edition's page](../../compiler/m2/editions/E4/EDITION.md) and in [its list of members](../../compiler/m2/editions/E4/MEMBERS.md).
++
+ A **start** describes a program, its input and the allowances for work and construction. A **record** is the sequence of JSON lines for one observer. A **Commit** pays for a step and publishes its effect. A **projection** is the last line of a run that reaches entry and finishes with a result, a cut, a failure or a stop of the schedule. A pre-entry report stands alone.
+ 
+ **Decide what you can claim.** Checking the shape of each line establishes only that shape. For exact agreement, predict each line from the start and what you have already verified. Get E3's own rule file (`descriptor.json`) and verify its digest independently, even if the producer supplies a matching copy. Keep separate evidence that output and cleanup succeeded. See E3-a, Domain and document, and E3-e, Observation and interruption.
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+index 76180000b36846ab9445f58909ed9dae8d4216d1..f6f1a22a5abc47af961db24acdf5de50c9cae46b 100644
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -36,8 +36,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ |---|---|
+ | `unknown member grnat at …` | Correct the spelling. |
+ | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
+-| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
+-| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
++| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` first, under `descriptors` in `context`: it is `a3b-pair` for edition 3 and `a4-pair` for edition 4. (`a3a-pair` is edition 3 without `case_of` and rules.) |
++| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing under `descriptors` in `context`, or empty. Write `a3b-pair` there, or `a4-pair` for edition 4. |
+ | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
+ | `expected a natural at …` | Write a whole number without quotes. |
+ | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
+@@ -59,9 +59,9 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
+ | `… a unary entry with one offered handle only at …` | The definition that `entry` names takes one input, and `offered` holds one name. Put several values into one tuple and read them with `get`. |
+ | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
+-| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
++| `unknown site form at …` | The first word of the expression is unknown. Add, sub, compare and the seven operations of edition 4 go into `prim`: `["prim", "mul", ["a", "b"]]`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
+ | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
+-| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
++| `unknown E3 primitive at …` | You get this message, with E3 in it, under edition 4 too. If the word is `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, write `a4-pair` as `profile`, under `descriptors` in `context`. If you stay with edition 3, use a loop as in [times.json](times.json). Any other word is misspelt: `prim` takes `add`, `sub`, `compare` and those seven. |
+ | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
+ | `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
+ | `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
+@@ -76,7 +76,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ |---|---|
+ | `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
+ | `missing-required-grant` | `grant` needs both `W` and `C`. |
+-| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
++| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair` or `a4-pair`. |
+ | `choice-descriptor-outside-program`, `undeclared-choice`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
+ | `case-number-out-of-range`, `branch-number-out-of-range`, `pattern-alternative-out-of-range` | The number of the case is too large. Cases count from 0. |
+ | `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |
+diff --git a/reference/ocaml/README.md b/reference/ocaml/README.md
+index 4a2d9c0ed335c8c80fff0f591207562538b00ca6..aca2172c04b39468aa681f70cfd2ae8c5e78d018 100644
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -89,6 +89,10 @@ The least completion of a turn's price is searched for at most 4,004 events. The
+ 
+ The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
+ 
++## Edition 4
++
++The profile `a4-pair` adds seven operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` ([edition 4](../../compiler/m2/editions/E4/EDITION.md)). Its tests are in [the edition's folder](../../compiler/m2/editions/E4/tests/README.md). They are no suite of `run.py`.
++
+ ## Case analysis and rules on edition 3
+ 
+ **PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)

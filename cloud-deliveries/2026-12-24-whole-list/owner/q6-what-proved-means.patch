@@ -1,0 +1,606 @@
+diff --git a/docs/start/PROVE.md b/docs/start/PROVE.md
+index 49318358c6485e74f73b43a2f0a0aa413799531c..2d43cfbc19bd37f3f9ada2cf46834e99fd4cbb50 100644
+--- a/docs/start/PROVE.md
++++ b/docs/start/PROVE.md
+@@ -2,7 +2,7 @@
+ 
+ *I tried my program on a few inputs. How do I know that every answer is right?*
+ 
+-First do [Run it](RUN.md) on Linux: its `build` makes the evaluator, the program that runs Loom programs, in the folder `../loom-linux`. You also need a little Lean 4: you have seen `theorem`, `induction` and `simp`. If Lean isn't there, its installer `elan` ([how](https://lean-lang.org/install/)) fetches the right one, 4.34.0, by itself. This page takes one small program from a run to a theorem.
++First do [Run it](RUN.md) on Linux: its `build` makes the evaluator, the program that runs Loom programs, in the folder `../loom-linux`. You also need a little Lean 4: you have seen `theorem`, `induction` and `simp`. If Lean isn't there, its installer `elan` ([how](https://lean-lang.org/install/)) fetches the right one, 4.34.0, by itself. This page takes one small program from a run to a theorem. If you only want to know what such a theorem gives you, read [What a proved program is](PROVED.md); it needs no Lean.
+ 
+ ## The program
+ 
+@@ -80,7 +80,7 @@ These three are Lean's usual axioms. If `sorryAx` stands there, a proof is missi
+ ## The price
+ 
+ ```sh
+-lean SquarePrice.lean
++lean -o .check/SquarePrice.olean SquarePrice.lean
+ ```
+ 
+ It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
+@@ -91,9 +91,50 @@ It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
+ 
+ [SquarePrice.lean](prove/SquarePrice.lean) adds up the prices of all steps: `price n`. `exactPrice` says that a run without interruption returns n² if the allowance is at least `price n` in work and in construction, and pays exactly that; with less of either it is stopped.
+ 
++## After a change of names
++
++You give sites, parameters or definitions other names, put the definitions in another order, or add new ones. The proof needn't be done again. [again.json](prove/again.json) is `square` under other names, behind a new definition `next`:
++
++```sh
++python3 prepare.py again Again
++lean AgainProof.lean
++```
++
++```text
++'Again.againReturnsNat' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++The second word, `Again`, is the name space for the new program. So both have a place in one proof: the old one is `Generated.program`, the new one `Again.program`. [AgainProof.lean](prove/AgainProof.lean) has two steps. First Lean compares the two:
++
++```lean
++theorem same : Alike { place := fun _ => 1 } Generated.program Again.program := ⟨rfl, by cbv⟩
++```
++
++`place` says where the old definition number f stands in the new program: here the only one, number 0, stands at 1. If three definitions now stand at 2, 0 and 1, write `fun f => [2,0,1].getD f 0`; if all stand where they stood, write `{}` for the whole bracket. `cbv` computes both programs without the names of their sites. If they still differ, Lean stops with "unsolved goals" and prints both, on the left the old one with its calls already moved to the new places, on the right what the new one has at those places, in the old order. Look for the first place where they part.
++
++Then `run_before` turns a run of the new program that returned a value into one of the old that nobody interrupts, with the same input, allowance, value and price, and the old theorem does the rest:
++
++```lean
++  obtain ⟨_,old,hold,_⟩ := run_before same h hr
++  exact Square.squareReturnsNat old hold
++```
++
++`returns_after` goes the other way, and brings the price along. `Returns P x v p` says: on the input x the program P returns v with every allowance that covers p, pays exactly p, and with any other is stopped; no interruption is planned.
++
++```lean
++theorem againPrice (n : Nat) : Returns Again.program (.nat n) (.nat (n*n)) (Square.price n) :=
++  returns_after same (Square.exactPrice n)
++```
++
++Both are in [Renamed.lean](../../reference/lean/E3/LoomE3/Renamed.lean). For a proof of your own, compile the old one first, so that the new one can import it: `lean -o .check/NameProof.olean NameProof.lean`, where `Name` stands for yours.
++
++- **Not covered:** another number, another operation, another order of arguments, of rules or of the branches in a `case_of`. That is another program.
++- **A choice of your own with a new name** is covered too, by `run_before_choice`; the input and the answer change with it. An example is program 11 in [Carried.lean](../../reference/lean/E3-shelf/checks/Carried.lean).
++- **Run the new file once.** The theorem speaks of runs. A new definition can break a rule for files, and so can a choice that gets another number of cases with its new name. Then nothing runs.
++
+ ## What this doesn't say
+ 
+-- **Nothing about a compiled program or a machine.** The theorem is about the rules of edition 3, the present version of Loom, as [../../reference/lean/E3](../../reference/lean/E3/README.md) writes them in Lean. That this text says what the edition says is compared, not proved. Nor is anything proved about the evaluator, or about a machine that runs out of memory.
++- **Nothing about a compiled program or a machine.** The theorem is about the rules of edition 3 of Loom, as [../../reference/lean/E3](../../reference/lean/E3/README.md) writes them in Lean. That this text says what the edition says is compared, not proved. Nor is anything proved about the evaluator, or about a machine that runs out of memory.
+ - Nothing about a run that doesn't return: stopped because the allowance ran out, broken off from outside, or never begun because the file has an error ([how a run can end](ENDINGS.md)).
+ 
+ ## Your turn
+@@ -105,4 +146,49 @@ It prints the prices for n = 0, 1, 4 and 7. The third is that of our run:
+ 3. For the body, `rw [f_value, body_f]`, then `simp` with `ev, evs, evArms, evElse, primEvent, orderOf, order`; add `getEvent` and `lengthEvent` for `get` and `length`, and `firstMatch, fitHead, Pattern.fit` for a definition by rules. Help it with facts such as `show ¬ n+1<0 by omega`.
+ 4. If a definition carries a sum along, prove more than you need: for every start value s the result is s plus the rest. Then `induction n generalizing s`. If n falls by more than 1, use `induction n using Nat.strongRecOn generalizing s with | ind n ih`.
+ 
++## An exercise: the greatest common divisor
++
++[euclid.json](prove/euclid.json) computes the greatest common divisor of two numbers with subtraction alone, as Euclid did. `main` takes the pair apart, `euclid` is the loop:
++
++    euclid(a, b) = if a = 0 then b
++                   else if b = 0 then a
++                   else if a < b then euclid(a, b − a)
++                   else if a = b then a
++                   else euclid(a − b, b)
++
++For 15 and 6 it goes through (9, 6), (3, 6) and (3, 3), and gives 3. Now prove it for every pair of numbers a and b: **if a run returns a value, that is a number g which divides a and b, and every number that divides both divides g.** For a = b = 0 that is g = 0, since every number divides 0. In Lean:
++
++```lean
++theorem everyReturn {a b v σ k o} (h : Runs program σ (.tuple [.nat a, .nat b]) k o) (hr : o.result=.returned v) :
++    ∃ g, v = .nat g ∧ g ∣ a ∧ g ∣ b ∧ ∀ d, d ∣ a → d ∣ b → d ∣ g := by
++```
++
++Begin with `python3 prepare.py euclid`; in a new terminal, set `LEAN_PATH` again as above. `euclid` is definition number 1, so its values are `program.value 1 [.nat a, .nat b]`. Lean knows the greatest common divisor as `Nat.gcd a b`. Try it before you open a hint.
++
++<details><summary>Hint 1: where to begin</summary>
++
++Write the five lines above as one equation in Lean, with `if`, `program.value 1` in place of `euclid`, and `some (.nat b)` where it returns b. It takes the place of `atZero` and `atSucc`. Go through the cases with `by_cases` before you call `simp`.
++
++</details>
++
++<details><summary>Hint 2: what gets smaller</summary>
++
++In one call a stays, in another b. So neither will do for an induction. What falls in both?
++
++</details>
++
++<details><summary>Hint 3: the mathematics</summary>
++
++If d divides a and b, does it divide b − a? And if a is less than b, and d divides a and b − a, does it divide b? So what happens to the common divisors when a call is made? Lean has this as two theorems already, `Nat.gcd_sub_self_right` and `Nat.gcd_sub_self_left`: ask `#check` what they need.
++
++</details>
++
++<details><summary>Hint 4: the induction in Lean</summary>
++
++`induction hs : a+b using Nat.strongRecOn generalizing a b with | ind s ih`. Then `ih` takes a smaller sum, a proof that it is smaller (`by omega`), the two numbers that have it, and `rfl`.
++
++</details>
++
++One solution is [EuclidProof.lean](prove/solutions/EuclidProof.lean), with some 30 lines of proof. `lean solutions/EuclidProof.lean` checks it after `prepare.py`. Yours is right if Lean accepts it, the statement is the one above, and `#print axioms` names none but the three usual ones. The statement says nothing about a run that is stopped; that enough allowance exists is the theorem `enough` there.
++
+ Larger proofs of this kind: [programs of the shelf](../../reference/lean/E3-shelf/README.md). `python3 docs/start/prove/check_page.py`, in the folder `LoomLang`, runs the commands of this page and compares what they print, the Lean lines, the names and the links; it can't check the sentences.
+diff --git a/docs/start/PROVED.md b/docs/start/PROVED.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d028eace86e98e289d80d0d32f3f84a5672210f0
+--- /dev/null
++++ b/docs/start/PROVED.md
+@@ -0,0 +1,93 @@
++# What a proved program is
++
++*What does it mean that a program is proved, and what do I get from it?*
++
++[Program 01](../../examples/01-add-and-budget/README.md) of the shelf adds 2 to its input. You can try it on 3 and see 5. But you can't try all numbers, and somebody may hand it a list instead of a number. A proof covers all of them at once. It is about the written rules of Loom, by which the program runs, not about the software on your computer; [what you still have to believe](#what-you-still-have-to-believe) says more. This page shows the whole thing for program 01: a sentence, the statement, the proof, and what the computer that checked it said. You need no mathematics beyond x + 2, and you needn't be able to read the proof.
++
++## The sentence
++
++**Whatever you give it: a number n comes back as n + 2, and for anything else the answer is `none`, provided that you allow the run enough. If you allow it too little, it stops and says so. By the rules of Loom it never gives a wrong number.**
++
++A *number* here is 0, 1, 2 and so on. Loom has no others: −5 or 2.5 can't be handed in at all. "Anything else" is a list, for example. `none` is an answer like any other, not a failure: Loom's way to say "there is no number here".
++
++Each run has an *allowance*: how much it may spend, counted in *work* (steps) and *construction* (new values). These are not seconds, and not memory.
++
++## The statement
++
++The same sentence, written for Lean, a program that checks mathematical proofs. It stands in the file [First.lean](../../reference/lean/E3-shelf/Shelf/First.lean), with the program and the proof. First, what the answer should be, for each kind of input:
++
++```lean
++def answer : Value → Value
++  | .nat n => .nat (n + 2)
++  | _ => .none
++```
++
++Read: for a number (`.nat`) the number plus 2; for everything else (`_`) `none`. Then what it should cost:
++
++```lean
++def price : Value → Pair
++  | .nat n => ⟨3 + (addQuote n 2).work, bits (n + 2)⟩
++  | _ => ⟨7, 0⟩
++```
++
++Read: for a number, 3 work for starting, reading the input and reading the 2, and then the work of the addition, which Loom's price list sets by the length of the numbers (`addQuote`). Construction: one for each binary digit of n + 2. For the input 3 the addition takes 29 work, so in all 32 work and 3 construction. For everything else it is 7 work and no construction: the same 3, and 4 for the attempt to add.
++
++And the claim:
++
++```lean
++theorem whole (x : Value) : Returns program x (answer x) (price x) := by
++```
++
++`(x : Value)` means: for every input x. `program` is program 01, step by step; another check, `checks/check.py` in the folder `reference/lean/E3-shelf`, compares it with the program's file. `Returns` is one word for two promises:
++
++- If the allowance is at least the price, in work and in construction, the run gives `answer x` and spends exactly `price x`.
++- If it is smaller in either, the run stops at the first step that it can't pay. Nothing comes back, and the run names one, work or construction, that was too small. If both are too small for the same step, it names work.
++
++## The proof
++
++These lines follow the claim:
++
++```lean
++  have h := program_returns_whole (P := program) (x := x) rfl rfl (computes_prim (computes_loc rfl) computes_lit)
++  cases x with
++  | nat n => exact h.cast (Pair.ext' (Nat.add_assoc 1 2 _).symm ((Nat.zero_add _).trans (Nat.zero_add _)))
++  | _ => exact h
++```
++
++The first line puts the run together from its steps: read the input, read the 2, add. Each step has a rule that was proved before, once for all programs. Then two cases: x is a number, or it is something else. In each, what came out of the first line is what was claimed.
++
++You need not be able to follow these lines. If they didn't prove the claim, Lean would refuse them. Somebody who wants to cheat could write commands around them that hide a gap. Against that there is `checks/check.py`, the check of the whole folder: it hands every proof once more to Lean's kernel, the small part of Lean that decides whether a proof holds. [Its page](../../reference/lean/E3-shelf/README.md) says how to run it.
++
++## What the checker said
++
++If you want to see it yourself, install [Lean](https://lean-lang.org/install/), which brings the command `lake`, and type in the folder `LoomLang`:
++
++```sh
++cd reference/lean/E3-shelf
++lake build Shelf.First
++lake env lean ../../../docs/start/prove/AddTwo.lean
++```
++
++```text
++whole : ∀ (x : Value), Returns program x (answer x) (price x)
++'LoomE3.First01.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
++```
++
++`lake build` checks the proof in First.lean; if a step were wrong, it would end in an error. That the program in it is that of the program's file, these commands don't look at: `checks/check.py` does. The last command asks two things. What was claimed? That is the first line, the same as above. And what does the proof take for granted? These three names are basic rules of mathematics that come with Lean, and most proofs in Lean use them. Any other name there is a reason to ask. `sorryAx` means that somebody left a gap in the proof.
++
++Now change the program in First.lean so that it adds 3, and leave the claim as it is. The proof no longer passes, and no other proof would: for the input 0 the program gives 3, and the claim says 2. If you change `answer` and `price` too, you can prove the new claim, but then it is about another program, and the comparison with the program's file fails.
++
++## What you still have to believe
++
++- **That the statement says what you want.** Lean checks the proof, not whether the claim is worth having. So read the statement; that is why it stands above in full.
++- **That the rules are written down rightly.** The proof is about the rules of Loom's edition 3, the version for which this program is written, as [a text in Lean](../../reference/lean/E3/README.md) states them. That text is compared with the program that really runs Loom, on many examples. That isn't a proof.
++- **That the program proved is the program in the file.** `checks/check.py` compares the two; that comparison is itself software.
++- **That Lean and your computer work.**
++
++The claim says nothing about how many seconds a run takes. And it is about runs that are left alone: if somebody interrupts a run from outside, no answer comes back.
++
++There is a newer version, edition 4. For it the same is proved of this program: the same answers at the same prices ([its proofs](../../reference/lean/E4-shelf/README.md)).
++
++## Go on
++
++The other small programs, 02 to 05, are proved in the same way. For nine larger ones less is proved. Most of these check a claim, such as "this number is prime", and answer yes or no; for all of them but one, 11, it is proved what a yes tells you: [what is proved](../../reference/lean/E3-shelf/README.md). To prove a program of your own: [Prove a program](PROVE.md).
+diff --git a/docs/start/prove/AddTwo.lean b/docs/start/prove/AddTwo.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e11b86d9895b9ca928dd0e99d9bdfd8cecf6887
+--- /dev/null
++++ b/docs/start/prove/AddTwo.lean
+@@ -0,0 +1,4 @@
++import Shelf.First
++open LoomE3 First01
++#check (whole : ∀ x : Value, Returns program x (answer x) (price x))
++#print axioms whole
+diff --git a/docs/start/prove/AgainProof.lean b/docs/start/prove/AgainProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..27d250bfe1e10d2abb46f3e955cde23bc85d7d88
+--- /dev/null
++++ b/docs/start/prove/AgainProof.lean
+@@ -0,0 +1,21 @@
++import SquareProof
++import SquarePrice
++import AgainGenerated
++import LoomE3.Renamed
++open LoomE3
++namespace Again
++
++-- The old program and the new one. `place` says where the old definition number 0 stands now: at 1.
++theorem same : Alike { place := fun _ => 1 } Generated.program Again.program := ⟨rfl, by cbv⟩
++
++theorem againReturnsNat {x r σ k o} (h : Runs Again.program σ x k o)
++    (hr : o.result=.returned (.nat r)) : ∃ n,x=.nat n ∧ r=n*n := by
++  obtain ⟨_,old,hold,_⟩ := run_before same h hr
++  exact Square.squareReturnsNat old hold
++
++theorem againPrice (n : Nat) : Returns Again.program (.nat n) (.nat (n*n)) (Square.price n) :=
++  returns_after same (Square.exactPrice n)
++
++#print axioms againReturnsNat
++#print axioms againPrice
++end Again
+diff --git a/docs/start/prove/again.json b/docs/start/prove/again.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a64b621c7c49ec00d6fb197a0d0c611ca3de7773
+--- /dev/null
++++ b/docs/start/prove/again.json
+@@ -0,0 +1,36 @@
++{
++ "batch": "proof",
++ "start": "again-4",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "arg": 4},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["odds", "begin", 1],
++ "program": {"entry": "odds", "definitions": {
++  "next": {"parameters": ["n"], "root": "up", "sites": {
++    "up": ["prim", "add", ["it", "step"]],
++    "it": ["local", "next.n"],
++    "step": ["literal", "one"]
++  }},
++  "odds": {"parameters": ["count"], "root": "begin", "sites": {
++    "begin": ["case_of", "isZero", "order", [[1, "answer0"]], "add"],
++    "isZero": ["prim", "compare", ["c1", "nothing"]],
++    "c1": ["local", "odds.count"],
++    "nothing": ["literal", "zero"],
++    "answer0": ["literal", "zero"],
++    "add": ["prim", "add", ["before", "odd"]],
++    "before": ["call", "odds", ["less"]],
++    "less": ["prim", "sub", ["c2", "first"]],
++    "c2": ["local", "odds.count"],
++    "first": ["literal", "one"],
++    "odd": ["prim", "sub", ["double", "second"]],
++    "double": ["prim", "add", ["c3", "c4"]],
++    "c3": ["local", "odds.count"],
++    "c4": ["local", "odds.count"],
++    "second": ["literal", "one"]
++  }}
++ }}
++}
+diff --git a/docs/start/prove/check_page.py b/docs/start/prove/check_page.py
+index bf7b1bc0a6e87a01e940af84693a78c6b5a0a896..b90a6b1beddb04210b96d5b504105ad38d486de9 100644
+--- a/docs/start/prove/check_page.py
++++ b/docs/start/prove/check_page.py
+@@ -4,7 +4,8 @@ Runs the commands of the page in its order, in the folder of the repository, wit
+   every block `text` must come out of the commands above it, every block `lean` must stand in a proof file;
+   every name in `code` must be one of the files here or of ../../../reference/lean, and every link must lead to a file;
+   the three mistakes must be refused with the words quoted, and pass once they are mended as written;
+-  SquareGenerated.lean must stay as it is, evens.json must give n(n+1), and no proof may be missing."""
++  SquareGenerated.lean must stay as it is, evens.json must give n(n+1), and no proof may be missing.
++../PROVED.md: its commands, its Lean lines and its links too, and a program that adds 3 must be refused."""
+ import re, subprocess, sys
+ from pathlib import Path
+ 
+@@ -27,7 +28,7 @@ def shell(lines, at):
+ def main():
+     (HERE / ".check").mkdir(exist_ok=True); (HERE / ".check/path").write_text("")
+     page = (HERE.parent / "PROVE.md").read_text(encoding="utf-8"); mistakes = (HERE / "MISTAKES.md").read_text(encoding="utf-8")
+-    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean"))
++    proofs = "".join(f.read_text(encoding="utf-8") for f in (HERE / "SquareProof.lean", HERE / "SquarePrice.lean", HERE / "solutions/EuclidProof.lean", HERE / "AgainProof.lean"))
+     before = (HERE / "SquareGenerated.lean").read_bytes()
+     at, out, kinds, everything = ROOT, "", [], ""
+     for kind, block in re.findall(r"^```(\w*)\n(.*?)^```$", page, re.S | re.M):
+@@ -40,9 +41,24 @@ def main():
+     check("sorryAx" not in everything and "error" not in everything, "a proof is missing", everything)
+     check((HERE / "SquareGenerated.lean").read_bytes() == before, "SquareGenerated.lean isn't what generate.py writes from square.json")
+     setup = (HERE / ".check/path").read_text()      # what the page exported
++    # after a change of names: another number, or a wrong place, must not pass
++    proof, program = (HERE / "AgainProof.lean").read_text(encoding="utf-8"), (HERE / "AgainGenerated.lean").read_text(encoding="utf-8"); (HERE / ".check/again").mkdir(exist_ok=True)
++    for what, a, b in (("a wrong place", proof.replace("fun _ => 1", "fun _ => 0"), program), ("another number", proof, program.replace("(.nat 1)", "(.nat 2)"))):
++        check((a, b) != (proof, program), f"AgainProof.lean: nothing to change for {what}"); (HERE / ".check/again/AgainGenerated.lean").write_text(b, encoding="utf-8"); (HERE / ".check/again/Wrong.lean").write_text(a, encoding="utf-8")
++        p = subprocess.run(["bash", "-c", setup + "cd .check/again && lean -o AgainGenerated.olean AgainGenerated.lean && LEAN_PATH=$PWD:$LEAN_PATH lean Wrong.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
++        check(p.returncode and "unsolved goals" in p.stdout, f"AgainProof.lean passes with {what}", p.stdout)
++    p = subprocess.run(["bash", "-c", setup + "LEAN_PATH=$PWD/.check/again:$LEAN_PATH lean .check/Compare.lean"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")   # the one with another number is still there
++    check(p.returncode and "another one than that of the file" in p.stdout, "prepare.py lets another program pass", p.stdout)
+     # your turn
+     check("evens.lean is ready" in shell("python3 prepare.py evens", HERE).replace("EvensGenerated", "evens"), "evens.json isn't ready for a proof")
+     check("Result: 20\n" in shell("python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/evens.json", ROOT), "evens.json with input 4 doesn't give 4·5")
++    # the exercise
++    check("Same program: 2 definition(s)." in shell("python3 prepare.py euclid", HERE), "euclid.json isn't ready for a proof")
++    out = shell(setup + "lean solutions/EuclidProof.lean", HERE); check("'Euclid.everyReturn' depends on axioms: [propext, Classical.choice, Quot.sound]" in out and "sorry" not in out and "error" not in out, "the solution of the exercise isn't accepted", out)
++    check("Result: 3\n" in shell("python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/prove/euclid.json", ROOT), "euclid.json with 15 and 6 doesn't give 3")
++    a, b, went = 15, 6, []
++    while a != b: a, b = (a, b - a) if a < b else (a - b, b); went.append(f"({a}, {b})")
++    check(f"{', '.join(went[:-1])} and {went[-1]}, and gives {a}" in page, "the way from 15 and 6 is another one", str(went))
+     # names and links
+     known = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for d in (HERE, ROOT / "reference/lean/E3/LoomE3", ROOT / "reference/lean/E3-shelf/Shelf")
+                       for f in d.rglob("*") if f.suffix in (".lean", ".json") or f.name == "prepare.py")
+@@ -65,7 +81,19 @@ def main():
+         head, _, tail = text.rpartition(old); check(bool(head), f"{file} hasn't got: {old}")
+         (HERE / ".check/mended.lean").write_text(head + new + tail, encoding="utf-8")
+         p = run(".check/mended.lean"); check(not p.returncode, f"{file} is wrong also when mended", p.stdout)
+-    print("\n".join(bad)); print(f"PROVE.md: {'as it says' if not bad else f'{len(bad)} things are not as it says'}")
++    # the page for whoever knows no Lean
++    page = (HERE.parent / "PROVED.md").read_text(encoding="utf-8"); shelf = ROOT / "reference/lean/E3-shelf"; first = (shelf / "Shelf/First.lean").read_text(encoding="utf-8")
++    blocks = re.findall(r"^```(\w*)\n(.*?)^```$", page, re.S | re.M)
++    check([k for k, _ in blocks] == ["lean"] * 4 + ["sh", "text"], "PROVED.md has other blocks")
++    for kind, block in blocks:
++        if kind == "sh": out = shell(block, ROOT)
++        else: check(block in (first if kind == "lean" else out), f"PROVED.md, this isn't so: {block.strip()}", out if kind == "text" else "")
++    for link in re.findall(r"\]\((?!https?:)([^)#]+)", page): check((HERE.parent / link).exists(), f"PROVED.md: no file {link}")
++    head, two, tail = first.partition('(.lit (at_ "right") (.nat 2))'); check(bool(two), "First.lean: no 2 to exchange")
++    (HERE / ".check/three.lean").write_text(head + two.replace("2", "3") + tail, encoding="utf-8")
++    p = subprocess.run(["lake", "env", "lean", str(HERE / ".check/three.lean")], cwd=shelf, capture_output=True, text=True, encoding="utf-8")
++    check(p.returncode and "error" in p.stdout, "a program that adds 3 isn't refused", p.stdout)
++    print("\n".join(bad)); print(f"PROVE.md and PROVED.md: {'as they say' if not bad else f'{len(bad)} things are not as they say'}")
+     return 1 if bad else 0
+ 
+ 
+diff --git a/docs/start/prove/euclid.json b/docs/start/prove/euclid.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..582286b7a145e23067851b1ebbe40f2625028894
+--- /dev/null
++++ b/docs/start/prove/euclid.json
+@@ -0,0 +1,34 @@
++{
++ "batch": "proof",
++ "start": "euclid-15-6",
++ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
++ "pool": {"zero": 0, "one": 1, "a": 15, "b": 6, "arg": ["tuple", ["a", "b"]]},
++ "admissions": {"input": "arg"},
++ "offered": ["input"],
++ "grant": {"W": 100000, "C": 100000},
++ "declarations": [],
++ "builtin_pool": [],
++ "selection": ["main", "call", 1],
++ "program": {"entry": "main", "definitions": {
++  "main": {"parameters": ["p"], "root": "call", "sites": {
++    "call": ["call", "euclid", ["first", "second"]],
++    "first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
++    "second": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]
++  }},
++  "euclid": {"parameters": ["a", "b"], "root": "look1", "sites": {
++    "look1": ["case_of", "test1", "order", [[1, "b1"]], "look2"],
++    "test1": ["prim", "compare", ["a1", "z1"]], "a1": ["local", "euclid.a"], "z1": ["literal", "zero"],
++    "b1": ["local", "euclid.b"],
++    "look2": ["case_of", "test2", "order", [[1, "a2"]], "look3"],
++    "test2": ["prim", "compare", ["b2", "z2"]], "b2": ["local", "euclid.b"], "z2": ["literal", "zero"],
++    "a2": ["local", "euclid.a"],
++    "look3": ["case_of", "test3", "order", [[0, "less"], [1, "a6"]], "greater"],
++    "test3": ["prim", "compare", ["a3", "b3"]], "a3": ["local", "euclid.a"], "b3": ["local", "euclid.b"],
++    "less": ["call", "euclid", ["a4", "rest1"]], "a4": ["local", "euclid.a"],
++    "rest1": ["prim", "sub", ["b4", "a5"]], "b4": ["local", "euclid.b"], "a5": ["local", "euclid.a"],
++    "a6": ["local", "euclid.a"],
++    "greater": ["call", "euclid", ["rest2", "b6"]], "b6": ["local", "euclid.b"],
++    "rest2": ["prim", "sub", ["a7", "b5"]], "a7": ["local", "euclid.a"], "b5": ["local", "euclid.b"]
++  }}
++ }}
++}
+diff --git a/docs/start/prove/prepare.py b/docs/start/prove/prepare.py
+index 3b9f97fcbe9c10524fa5a97249071637200e1671..f31192fe4206d9bd58047f302184ecf2c9040ffb 100644
+--- a/docs/start/prove/prepare.py
++++ b/docs/start/prove/prepare.py
+@@ -1,8 +1,9 @@
+-"""python3 prepare.py NAME: make NAME.json ready for a proof, in this folder.
++"""python3 prepare.py NAME [SPACE]: make NAME.json ready for a proof, in this folder.
+ 
+ 1. Compiles the files of ../../../reference/lean that a proof needs into .check (only what changed since the last time).
+ 2. Writes NameGenerated.lean from NAME.json, with the program and one equation for each definition, and compiles it.
+ 3. Reads NAME.json with a second reader, one of ../../../reference/lean/E3-shelf, and compares the two programs whole.
++SPACE is the name space of what is written, `Generated` if you say nothing. Two programs in one proof need two different ones.
+ Nothing is installed or fetched."""
+ import hashlib, os, re, subprocess, sys
+ from pathlib import Path
+@@ -19,7 +20,7 @@ run_cmd do
+   let p ← match Shelf10.loadShelf (← IO.FS.readFile "FILE") with
+     | .ok p => pure p
+     | .error e => throwError "the second reader refuses the file: {e}"
+-  unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram Generated.program).pretty) do
++  unless decide ((@repr _ LoomE3.instReprProgram p).pretty = (@repr _ LoomE3.instReprProgram SPACE.program).pretty) do
+     throwError "the program in Lean is another one than that of the file"
+   logInfo m!"Same program: {p.defs.length} definition(s)."
+ """
+@@ -55,17 +56,18 @@ def build(module):
+ 
+ 
+ def main():
+-    if len(sys.argv) != 2 or not re.fullmatch(r"[A-Za-z]\w*", sys.argv[1]) or not (HERE / f"{sys.argv[1]}.json").is_file():
+-        sys.exit("usage: python3 prepare.py NAME, with NAME.json in docs/start/prove; NAME has letters, digits and _")
+-    name = sys.argv[1]; module = name[0].upper() + name[1:] + "Generated"
++    if len(sys.argv) not in (2, 3) or not all(re.fullmatch(r"[A-Za-z]\w*", a) for a in sys.argv[1:]) or not (HERE / f"{sys.argv[1]}.json").is_file():
++        sys.exit("usage: python3 prepare.py NAME [SPACE], with NAME.json in docs/start/prove; both have letters, digits and _")
++    name, space = (sys.argv[1:] + ["Generated"])[:2]; module = name[0].upper() + name[1:] + "Generated"
+     if lean("--version").stdout.split("version ")[-1][:6] != "4.34.0":
+         sys.exit("Lean 4.34.0 is needed. In this folder `lean --version` says: " + lean("--version").stdout.strip())
+     r = subprocess.run([sys.executable, "-B", HERE / "generate.py", HERE / f"{name}.json", HERE / f"{module}.lean"], capture_output=True, text=True)
+     if r.returncode:
+         sys.exit(f"{name}.json: {r.stderr.strip().splitlines()[-1]}")
+-    build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit")
++    out = HERE / f"{module}.lean"; out.write_text(re.sub(r"(?m)^(namespace|end) Generated$", r"\1 " + space, out.read_text(encoding="utf-8")), encoding="utf-8")
++    build("Shelf.Reading"); build("Shelf.Pell.ShelfAudit"); build("LoomE3.Renamed")
+     compiled(module, HERE / f"{module}.lean", HERE)
+-    check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json"), encoding="utf-8")
++    check = OUT / "Compare.lean"; check.write_text(CHECK.replace("MODULE", module).replace("FILE", f"{name}.json").replace("SPACE", space), encoding="utf-8")
+     r = lean(check)
+     print(re.sub(r"(?m)^\S+: info: ", "", re.sub(r"(?m)^.*Compare\.lean:\d+:\d+: ", "", r.stdout)).replace("info: ", "").strip())
+     if r.returncode: sys.exit(1)
+diff --git a/docs/start/prove/solutions/EuclidProof.lean b/docs/start/prove/solutions/EuclidProof.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f7766139ff6e6f7e4567059477d481b336b065f2
+--- /dev/null
++++ b/docs/start/prove/solutions/EuclidProof.lean
+@@ -0,0 +1,53 @@
++import EuclidGenerated
++import Shelf.Reading
++open LoomE3 Generated
++namespace Euclid
++set_option linter.unusedSimpArgs false
++
++-- First the body as an ordinary equation, all five lines at once.
++theorem step (a b : Nat) : program.value 1 [.nat a, .nat b] =
++    if a = 0 then some (.nat b) else if b = 0 then some (.nat a) else
++    if a < b then program.value 1 [.nat a, .nat (b-a)] else if a = b then some (.nat a) else
++    program.value 1 [.nat (a-b), .nat b] := by
++  rw [euclid_value, body_euclid]
++  by_cases ha : a = 0
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha]
++  by_cases hb : b = 0
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb]
++  by_cases h : a < b
++  · simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb,h]
++  by_cases e : a = b <;> simp [ev,evs,evArms,evElse,primEvent,orderOf,order,ha,hb,h,e]
++
++-- The mathematics: a and b − a have the same common divisors as a and b. The sum of the two numbers falls with each call.
++theorem valueNat (a b : Nat) : program.value 1 [.nat a, .nat b] = some (.nat (Nat.gcd a b)) := by
++  induction hs : a+b using Nat.strongRecOn generalizing a b with
++  | ind s ih =>
++    rw [step]
++    split
++    · simp [*]
++    split
++    · simp [*]
++    split
++    · rw [ih (a+(b-a)) (by omega) a (b-a) rfl, Nat.gcd_sub_self_right (by omega)]
++    split
++    · simp [*]
++    · rw [ih (a-b+b) (by omega) (a-b) b rfl, Nat.gcd_sub_self_left (by omega)]
++
++-- main only takes the pair apart.
++theorem valueMain (a b : Nat) : program.value 0 [.tuple [.nat a, .nat b]] = some (.nat (Nat.gcd a b)) := by
++  rw [main_value, body_main]
++  simp [ev,evs,getEvent,valueNat]
++
++-- From the equation to runs, and what "greatest common divisor" means, written out.
++theorem everyReturn {a b v σ k o} (h : Runs program σ (.tuple [.nat a, .nat b]) k o) (hr : o.result=.returned v) :
++    ∃ g, v = .nat g ∧ g ∣ a ∧ g ∣ b ∧ ∀ d, d ∣ a → d ∣ b → d ∣ g := by
++  have hv := value_of_run h hr
++  rw [show program.entry=0 from rfl, valueMain] at hv
++  exact ⟨Nat.gcd a b, (Option.some.inj hv).symm, Nat.gcd_dvd_left a b, Nat.gcd_dvd_right a b, fun _ => Nat.dvd_gcd⟩
++
++-- With enough allowance, and if nobody breaks the run off, it does return.
++theorem enough (a b : Nat) : ∃ p, Returns program (.tuple [.nat a, .nat b]) (.nat (Nat.gcd a b)) p :=
++  returns_of_value (P:=program) (valueMain a b)
++
++#print axioms everyReturn
++end Euclid
+diff --git a/examples/01-add-and-budget/README.md b/examples/01-add-and-budget/README.md
+index 403b08633964c0e7c1d7d18a3e57beb9d1c018fd..631762308fea4b24c5c05d5bcf7e26e6078604f8 100644
+--- a/examples/01-add-and-budget/README.md
++++ b/examples/01-add-and-budget/README.md
+@@ -17,4 +17,6 @@ Try 4 in place of 3. The sum would be 6, but 4 has three binary digits, so with
+ python3 examples/run.py 01-add-and-budget
+ ```
+ 
++That it does this for every number is proved, and [this page](../../docs/start/PROVED.md) shows how.
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/03-recursive-sum/README.md b/examples/03-recursive-sum/README.md
+index 5b6b83aeb73963c55817c2faef2f2288a673720e..9cde5dad58512c8f9da987c95c04654d9da6fb73 100644
+--- a/examples/03-recursive-sum/README.md
++++ b/examples/03-recursive-sum/README.md
+@@ -13,4 +13,6 @@ Try 2: the answer is 3. A large n uses up the allowance, and the run stops.
+ python3 examples/run.py 03-recursive-sum
+ ```
+ 
++The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/04-tuple-sum/README.md b/examples/04-tuple-sum/README.md
+index 4dcba1830eaeaa596fe69de4c5c30e1b25fdfb24..c2596ea2fb333e329aee451d1c15c27d395f4c40 100644
+--- a/examples/04-tuple-sum/README.md
++++ b/examples/04-tuple-sum/README.md
+@@ -15,4 +15,6 @@ Try `[2, 4, 2]`: the answer is 8.
+ python3 examples/run.py 04-tuple-sum
+ ```
+ 
++The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/05-first-rule/README.md b/examples/05-first-rule/README.md
+index 4baa2e76a37d059596d3905b66a75733fa547a17..a6dbb6ae2d1679c32031c4532b40c11cb6fec8c6 100644
+--- a/examples/05-first-rule/README.md
++++ b/examples/05-first-rule/README.md
+@@ -15,4 +15,6 @@ Try 8 as the payload of the first input. The answer is 8.
+ python3 examples/run.py 05-first-rule
+ ```
+ 
++The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/06-check-a-double/README.md b/examples/06-check-a-double/README.md
+index 7b5eab8c24cf16287747b4172a3a5fc8309d1262..2f068a98e801419d5abdb73cfbcc52802ae2a866 100644
+--- a/examples/06-check-a-double/README.md
++++ b/examples/06-check-a-double/README.md
+@@ -15,4 +15,6 @@ Try `[5, 3]`. The answer is `truth.0(⟨⟩)`: 6 isn't 5, though 5 is smaller th
+ python3 examples/run.py 06-check-a-double
+ ```
+ 
++For every input the answer is proved to be right, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/07-exact-difference/README.md b/examples/07-exact-difference/README.md
+index f52a477a06662a38de1e91a8b91e884a9f5e6fd4..e8cabf40d9fe5d247b5344bd08459768f401a290 100644
+--- a/examples/07-exact-difference/README.md
++++ b/examples/07-exact-difference/README.md
+@@ -21,4 +21,6 @@ Try `[5, 5]`: the answer is 0, and this 0 is a real difference.
+ python3 examples/run.py 07-exact-difference
+ ```
+ 
++What comes back, when the run fails, and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/08-prime-proof-tree/README.md b/examples/08-prime-proof-tree/README.md
+index 5035666391d698cbb94fe9c428c4f78a01abccd5..f55bbb97b20f89f14642aae58d62ecc01702f2de 100644
+--- a/examples/08-prime-proof-tree/README.md
++++ b/examples/08-prime-proof-tree/README.md
+@@ -21,4 +21,6 @@ This is a check for small numbers. The certificate for 1009 is right too, but th
+ python3 examples/run.py 08-prime-proof-tree
+ ```
+ 
++That a yes is right is proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
++
+ Back to [the shelf](../README.md).
+diff --git a/examples/11-planar-triangle/README.md b/examples/11-planar-triangle/README.md
+index d36321e344220e7c63779a4e8fbb92d27df72f03..9e3cc6da42a3da4afaf5a92400a467003d2650aa 100644
+--- a/examples/11-planar-triangle/README.md
++++ b/examples/11-planar-triangle/README.md
+@@ -24,4 +24,6 @@ Try 5 in place of the last 4 in the first face: not shown.
+ python3 examples/run.py 11-planar-triangle
+ ```
+ 
++Only something about the lists of the certificate is proved, [not that the graph can be drawn](../../reference/lean/E3-shelf/README.md#the-step-that-isnt-in-lean).
++
+ Back to [the shelf](../README.md).

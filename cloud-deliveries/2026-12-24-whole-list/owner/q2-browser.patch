@@ -1,0 +1,2899 @@
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index aeb9b44076b9f546f6fc653b03cfc396dec62ec0..0c7c10b5132d2997dc94bcc2e9dd2817a4727f57 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -38,6 +38,22 @@ The step made a new value, 7. Its name `["formed",1]` says that it is the first
+ 
+ The k-th value formed in a run is value k, also when it equals an earlier one. So the same name always means the same value, but two values with different names can be equal too. A step that only reads or picks out a value makes none and passes on the old name.
+ 
++## How much was held at once
++
++Work and construction say how much a run did in all. How much it held at one time, [alive.py](alive.py) works out from the start and its record:
++
++```sh
++python3 docs/start/alive.py docs/start/first.json ../loom-linux/record.jsonl --picture
++```
++
++```text
++Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
++```
++
++Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
++
++Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
++
+ ## A run that stops
+ 
+ Set `W` to 35 in a copy of first.json and run that. The table now ends:
+diff --git a/docs/start/alive.py b/docs/start/alive.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..97dba8e0cc3b878391d301718c1428cdb07cdadc
+--- /dev/null
++++ b/docs/start/alive.py
+@@ -0,0 +1,346 @@
++#!/usr/bin/env python3
++"""Show how much is alive during a run: the peak, the step where it is reached and what it consists of.
++
++usage: python3 alive.py START.json RECORD.jsonl [options]
++
++It needs both. A record doesn't say where a let ends, so two programs can write the same record, byte for byte, and have different peaks
++(alive/round.json and alive/waits.json: 3 and 99). It can't notice such a wrong start; keep the start with its record.
++
++It follows the program along the record (editions 3 and 4) and counts
++  values         digits and slots of the values that the run made and still holds
++  open calls     1 for each call that has not returned, the entry included
++  waiting names  1 for each name, operand and argument that a call keeps while it waits for another call
++  this step      what the next step asks to add
++Nothing here limits a run. The rules are a draft (dot/0563); three of them are open, and each has an option:
++  --last-call keep|go|go-not-first   does a call of ANOTHER definition in last place keep its caller? (draft: keep)
++  --unread    keep|drop|never        does a name that nobody will read again keep its value?          (draft: keep;
++                                     never: only a name that nothing reads at all lets go)
++  --waiting   count|free             do the places kept by waiting calls count?                       (draft: count)
++Output: --json one line; --table every step; --picture the course as text; --svg FILE the course as a drawing;
++  --title TEXT and --says TEXT for the drawing, --beside adds the course with --last-call go as a line; --limit L the first step that a limit L would refuse."""
++import argparse, json, sys
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)      # numbers of any size
++
++class Misfit(Exception): pass
++def need(ok, why):
++    if not ok: raise Misfit(why)
++def formed(r): return isinstance(r, list) and r[0] == "formed"
++NONE = ["none", "as an analysis gives it"]                                     # the start decides its name (E4-c); it weighs nothing under any
++def same(told, mine): return told == mine or mine is NONE and not formed(told)
++
++def lines(path):
++    """The lines of a record, one at a time; a last line that was cut off ends it."""
++    with open(path, encoding="utf-8") as f:
++        for n, text in enumerate(f, 1):
++            try: x = json.loads(text)
++            except ValueError:
++                need(not text.endswith("\n"), f"line {n} is no JSON"); return
++            x["#"] = n
++            yield x
++
++class Program:
++    def __init__(self, start):
++        self.start, self.defs = start, start["program"]["definitions"]
++        self.pool, self.seen = start["pool"], {}
++    def children(self, d, s):
++        """The priced or structural parts of a site, in the order in which they are evaluated."""
++        n = self.defs[d]["sites"][s]; k = n[0]
++        if k in ("local", "literal"): return []
++        if k in ("call", "prim"): return list(n[2])
++        if k == "tuple": return list(n[1])
++        if k == "case": return [n[3]]
++        if k == "length": return [n[1]]
++        if k == "get": return [n[1], n[2]]
++        if k == "let": return [n[1], n[2]]
++        if k == "case_of": return [n[1]] + [b for _, b in n[3]] + ([n[4]] if n[4] is not None else [])
++        raise Misfit(f"{d}.{s}: unknown expression {k}")
++    def reads(self, d, s):
++        """The names that some local under this site reads (for --unread drop)."""
++        got, todo = self.seen, [(d, s)]
++        while todo:
++            x = todo[-1]
++            if x in got: todo.pop(); continue
++            n, kids = self.defs[d]["sites"][x[1]], [(d, c) for c in self.children(*x)]
++            left = [c for c in kids if c not in got]
++            if left: todo += left; continue
++            got[x] = frozenset([n[1]] if n[0] == "local" else []).union(*(got[c] for c in kids)); todo.pop()
++        return got[d, s]
++
++class Frame:
++    def __init__(self, definition, first): self.d, self.first, self.names, self.conts, self.waits, self.kept = definition, first, {}, [], 0, 0
++    def places(self): return len(self.names) + self.waits
++
++class Walk:
++    """Follows the program along the lines of the record. `rows` gets one tuple for each step."""
++    def __init__(self, start, record, last="keep", unread="keep", waiting="count", stop_at=None):
++        need(start["context"]["descriptors"]["profile"] in ("a3a-pair", "a3b-pair", "a4-pair"), "only editions 3 and 4 are read here")
++        self.p, self.last, self.unread, self.count, self.stop_at = Program(start), last, unread, waiting == "count", stop_at
++        self.it, self.ahead = iter(record), None
++        self.size, self.slots, self.owners, self.made = {}, {}, {}, {}                      # of the formed values alive
++        self.values = self.calls = self.kept = 0
++        self.frames, self.rows, self.snapshot, self.ending = [], [], None, None
++    # -- the owners of formed values
++    def own(self, r):
++        if formed(r): need(r[1] in self.size, f"value {r[1]} is used after its end"); self.owners[r[1]] += 1
++    def free(self, r):
++        todo = [r]
++        while todo:
++            r = todo.pop()
++            if not formed(r): continue
++            k = r[1]; self.owners[k] -= 1
++            if self.owners[k] == 0:
++                self.values -= self.size.pop(k); todo += self.slots.pop(k); del self.owners[k], self.made[k]
++    def make(self, r, size, slots, site):
++        need(formed(r) and r[1] not in self.size, "a formed value without a new number")
++        self.size[r[1]], self.slots[r[1]], self.owners[r[1]], self.made[r[1]] = size, slots, 0, site; self.values += size
++        for s in slots: self.own(s)
++    def bind(self, f, name, r): need(name not in f.names, f"{name} is bound twice"); f.names[name] = r; self.own(r)
++    def end(self, f, name):
++        if name in f.names: self.free(f.names.pop(name))
++        else: need(self.unread != "keep", f"{name} is not bound")
++    def sweep(self, f, now=None, new=()):
++        """With --unread drop: let go of each name that no part still to come can read. With never: of each new name that its scope never reads."""
++        if self.unread == "keep": return
++        if self.unread == "never":
++            for name in new:
++                if name not in self.p.reads(f.d, now): self.end(f, name)
++            return
++        live = set(self.p.reads(f.d, now)) if now is not None else set()
++        for c in f.conts:
++            if c[0] == "parts":
++                for s in c[2][len(c[3]) + 1:]: live |= self.p.reads(f.d, s)
++            elif c[0] in ("let", "choice"):
++                for s in self.p.children(f.d, c[1])[1:]: live |= self.p.reads(f.d, s)
++        for name in [n for n in f.names if n not in live]: self.end(f, name)
++    # -- the lines of the record
++    def line(self):
++        x = self.ahead if self.ahead is not None else next(self.it, None); self.ahead = None; return x
++    def structure(self, what, d, s):
++        x = self.line()
++        if x is None: self.ending = "broken off"; return None
++        need(x.get("transition") == what and x["definition"] == d and x["occurrence"] == s, f"line {x['#']}: {what} of {d}.{s} was expected"); return x
++    def event(self, d, s, kind, ask):
++        """One priced step. Returns what it published, or None if the run ended here."""
++        x = self.line()
++        if x is None: self.ending = "broken off"; return None
++        need(x["kind"] == "private-event" and (x["definition"], x["occurrence"], x["event"]) == (d, s, kind), f"line {x['#']}: step {kind} of {d}.{s} was expected")
++        done = [f for f in x["fragments"] if f["phase"] == "Commit"]
++        need(not done or "interned" not in done[0]["publication"], "a record of edition 1 or 2")
++        passed = any(f["phase"] == "FullHold" for f in x["fragments"])                    # the check of the limit stands just before the full hold
++        if ask is None: ask = x["requested"][1] if passed else 0
++        held = (self.values, self.calls, self.kept if self.count else 0)
++        self.rows.append((*held, ask if passed else 0, x["site"], kind, passed, x["#"]))
++        if len(self.rows) == self.stop_at: self.look(ask)
++        if done and "stop" not in x["terminal"]: return x, done[0]["publication"]
++        self.ending = "stopped"; return None
++    def look(self, ask):
++        """What the peak consists of, by the places where it was made or is kept."""
++        def tally(items):
++            t = {}
++            for k, v in items: n = t.setdefault(k, [0, 0]); n[0] += 1; n[1] += v
++            return sorted(([k, *v] for k, v in t.items()), key=lambda r: (-r[2], r[0]))
++        names = []
++        for f in self.frames[:-1]:
++            names += [(n, 1) for n in f.names]
++            for c in f.conts:
++                if c[0] == "parts": names += [(f"{f.d}.{c[1]}, part {k}", 1) for k in range(1, len(c[3]) + 1)]
++        need(not self.count or len(names) == self.kept, "the parts do not add up")
++        self.snapshot = {"values": tally((self.made[k], self.size[k]) for k in self.size), "calls": tally((f.d, 1) for f in self.frames),
++                         "waiting": tally(names) if self.count else []}
++    # -- the run
++    def run(self):
++        p, start = self.p, self.p.start
++        d = start["program"]["entry"]
++        x = self.line()
++        if x is None: self.ending = "broken off"; return self
++        if x["kind"] == "pre-entry": self.ending = "refused before the run"; return self
++        self.ahead = x; got = self.event(d, "entry", "entry", 1)
++        if got:
++            self.calls = 1; f = Frame(d, True); self.frames.append(f)
++            for b in got[1]["bindings"]: self.bind(f, b["binder"], b["reference"])
++            self.sweep(f, p.defs[d]["root"], list(f.names)); self.steps(p.defs[d]["root"])
++        for x in iter(self.line, None):
++            if x["kind"] == "public-projection":
++                pr = x["projection"]; self.ending = "result" if "result" in pr else "no rule fits" if "failure" in pr else "stopped: " + (pr["stop"].get("axis") or pr["stop"].get("cause", ""))
++                need(next(self.it, None) is None, "lines after the ending"); return self
++            else: need(self.ending and x.get("transition") in ("analysis-subject-cut", "rule-selection"), f"line {x['#']}: nothing more was expected")
++        self.ending = "broken off"; return self                 # every whole record has its line public-projection
++    def steps(self, site):
++        p, back = self.p, None                                   # site: go into it. back: it gave this value, held by `own`
++        while True:
++            f = self.frames[-1]; d = f.d
++            if site is not None:
++                n = p.defs[d]["sites"][site]; k = n[0]
++                if k in ("local", "literal"):
++                    got = self.event(d, site, k, 0)
++                    if not got: return
++                    back = got[1]["reference"]
++                    if k == "local": need(n[1] in f.names and same(back, f.names[n[1]]), f"line {got[0]['#']}: {n[1]} has another value")
++                    self.own(back); site = None; self.sweep(f)
++                elif k == "let": f.conts.append(("let", site)); site = n[1]
++                elif k == "case_of":
++                    if not self.structure("analysis-enter", d, site): return
++                    f.conts.append(("choice", site)); site = n[1]
++                else:
++                    kids = p.children(d, site); f.conts.append(("parts", site, kids, []))
++                    if kids: site = kids[0]
++                    else:
++                        got = self.event(d, site, k, None)
++                        if not got: return
++                        f.conts.pop(); back = self.publish(got, d, site); site = None
++                continue
++            if not f.conts:                                      # the call returns
++                for b in list(f.names): self.end(f, b)
++                self.frames.pop(); self.calls -= 1
++                if not self.frames: self.free(back); need((self.values, self.calls, self.kept) == (0, 0, 0), "something is left at the end"); return
++                self.kept -= self.frames[-1].kept; self.frames[-1].kept = 0; continue
++            c = f.conts[-1]
++            if c[0] == "end": f.conts.pop(); self.end(f, c[1]); continue
++            if c[0] == "let":
++                x = self.structure("let-extension", d, c[1])
++                if not x: return
++                need(same(x["reference"], back), f"line {x['#']}: another value"); f.conts[-1] = ("end", x["binder"])
++                self.bind(f, x["binder"], back); self.free(back); site = p.defs[d]["sites"][c[1]][2]; self.sweep(f, site, [x["binder"]]); continue
++            if c[0] == "choice":
++                x = self.structure("analysis-select", d, c[1])
++                if not x: return
++                need(same(x["subject_reference"], back), f"line {x['#']}: another subject"); f.conts.pop()
++                site, back = self.choose(f, x, c[1], back); continue
++            c[3].append(back); f.waits += 1                      # one more part has its value and waits
++            if len(c[3]) < len(c[2]): site = c[2][len(c[3])]; continue
++            n = p.defs[d]["sites"][c[1]]
++            if n[0] == "call":
++                site = self.call(f, c, n)
++                if site is None: return
++                continue
++            got = self.event(d, c[1], n[1] if n[0] == "prim" else n[0], None)
++            if not got: return
++            f.conts.pop(); back = self.publish(got, d, c[1]); f.waits -= len(c[3])
++            for r in c[3]: self.free(r)
++    def publish(self, got, d, s):
++        """Enter what the step formed. The result is owned once, on its way to its next place."""
++        x, pub = got; r, cost = pub["reference"], x["event_debit"][1]
++        if cost:
++            for q in pub.get("natural_stages", []): self.make(q["reference"], q["width"], [], f"{d}.{s}"); cost -= q["width"]
++            slots = pub.get("slots", []); need(cost == (len(slots) + 1 if "header" in pub else pub.get("width", cost)), f"line {x['#']}: the price does not fit the value")
++            self.make(r, cost, slots, f"{d}.{s}")
++        self.own(r); return r
++    def choose(self, f, x, s, back):
++        """The branch that the record names; its name owns the content before the case lets go."""
++        n = self.p.defs[f.d]["sites"][s]; sel = x["selection"]; h = x.get("subject_header") or {}
++        if h.get("choice") == n[2]:
++            for i, (j, body) in enumerate(n[3]):
++                if j == h["alternative"]:
++                    need(sel["body"]["occurrence"] == body, f"line {x['#']}: another branch"); name = f"{f.d}.{s}.b{i}"
++                    if name in f.names: name += "'"             # a variable of a rule can have the same name; then nothing in this branch may read it
++                    self.bind(f, name, next(a["obtained_reference"] for a in x["accesses"] if "obtained_reference" in a))
++                    f.conts.append(("end", name)); self.free(back); self.sweep(f, body, [name]); return body, None
++            need(n[4] is not None and sel["body"]["occurrence"] == n[4], f"line {x['#']}: another branch"); self.free(back); self.sweep(f, n[4]); return n[4], None
++        need("body" not in sel, f"line {x['#']}: a branch for a subject of another kind"); self.free(back); self.sweep(f); return None, NONE
++    def call(self, f, c, n):
++        """A call: a jump, an open call, or (with --last-call go) one that lets its caller go."""
++        p, d, target, args = self.p, f.d, n[1], c[3]
++        last = all(k[0] == "end" for k in f.conts[:-1])
++        moves = last and (target == d or self.last == "go" or self.last == "go-not-first" and not f.first)
++        keeps = f.places() - len(args)
++        got = self.event(d, c[1], "call", 0 if moves else 1 + (keeps if self.count else 0))
++        if not got: return None
++        x, pub = got; f.conts.pop(); f.waits -= len(args)
++        if moves:
++            for b in list(f.names): self.end(f, b)
++            g = Frame(target, f.first); self.frames[-1] = g
++        else: f.kept = keeps; self.kept += keeps; self.calls += 1; g = Frame(target, False); self.frames.append(g)
++        need(len(pub["bindings"]) == len(args) and all(same(b["reference"], r) for b, r in zip(pub["bindings"], args)), f"line {x['#']}: other arguments")
++        for b in pub["bindings"]: self.bind(g, b["binder"], b["reference"])
++        for r in args: self.free(r)
++        if "rules" not in p.defs[target]: body = p.defs[target]["root"]
++        else:
++            y = self.structure("rule-selection", d, c[1])
++            if not y: return None
++            if y["selection"] != "matched": self.ending = "no rule fits"; return None
++            for b in y["selected"]["substitution"]: self.bind(g, b["binder"], b["reference"])
++            body = p.defs[target]["rules"][y["selected"]["rule"]]["body"]
++            need(y["selected"]["body"]["occurrence"] == body, f"line {y['#']}: another rule")
++        self.sweep(g, body, list(g.names)); return body
++
++def measure(start, path, **o):
++    """Two passes: the first finds the peak, the second looks at it."""
++    w = Walk(start, lines(path), **o).run()
++    best, at = 0, 0
++    for i, r in enumerate(w.rows, 1):
++        if r[6] and r[3] and sum(r[:4]) > best: best, at = sum(r[:4]), i
++    if at: w.snapshot = Walk(start, lines(path), stop_at=at, **o).run().snapshot
++    v = w.rows[at - 1] if at else (0, 0, 0, 0, None, None)
++    return {"peak": best, "step": at, "site": v[4], "event": v[5], "values": v[0], "calls": v[1], "waiting": v[2], "asked": v[3], "steps": len(w.rows), "ending": w.ending}, w
++
++COLOURS = ("#257de0", "#f47230", "#00b894", "#f2a600")
++PARTS = ("values", "open calls", "waiting names", "this step")
++def picture(rows, wide=64, high=12):
++    """The course as text. A column is one or more steps and shows the greatest of them, a letter for each part."""
++    n = len(rows); wide = min(wide, n); top = max(sum(r[:4]) for r in rows) or 1; cols = []
++    for c in range(wide): cols.append(max(rows[c * n // wide:max(c * n // wide + 1, (c + 1) * n // wide)], key=lambda r: sum(r[:4])))
++    out, high = [], min(high, top)
++    for h in range(high, 0, -1):
++        t = "".join(next((l for l, e in zip("vcw+", (r[0], r[0] + r[1], sum(r[:3]), sum(r[:4]))) if e * high * 2 >= (2 * h - 1) * top), " ") for r in cols)
++        out.append(f"{-(-top * h // high) if h in (high, 1 + high // 2) else '':>8} |{t}".rstrip())
++    peak = next(i for i, r in enumerate(cols) if sum(r[:4]) == top)
++    return "\n".join(out + [f"{'0':>8} +{'-' * wide}", " " * 10 + " " * peak + "^ the peak", f"          step 1 to {n};  a count, not bytes: v values, c open calls, w waiting names, + asked by the step"])
++
++def drawing(m, rows, title, says, beside=None):
++    """The course as an SVG: four bands, one on the other, the peak marked."""
++    from html import escape
++    from textwrap import wrap
++    n, top, x0, y0, wide, high = len(rows), m["peak"], 60, 112, 680, 260
++    cols = [max(rows[c * n // k:(c + 1) * n // k], key=lambda r: sum(r[:4])) for k in [min(n, wide // 2)] for c in range(k)]; step = wide / len(cols)
++    y = lambda v: y0 + high - v * high / top
++    text = lambda x, h, s, size=13, ink="#666666", at="start", more="": f'<text x="{x:.1f}" y="{h:.1f}" font-size="{size}" fill="{ink}" text-anchor="{at}"{more}>{escape(s)}</text>'
++    says = wrap(says, 104); low = y0 + high + (24 if beside else 0); tall = low + 60 + 19 * len(says)
++    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 770 {tall}" font-family="system-ui,sans-serif" role="img"><title>{escape(title)}: peak {top} at step {m["step"]}</title>', f'<rect width="770" height="{tall}" fill="#ffffff"/>', text(20, 28, title, 17, "#191919", more=' font-weight="600"'),
++           text(20, 48, "Height: how much is held at that step. A count of things, not bytes. Each picture has its own scale.", 12)]
++    at = 20
++    for name, ink in zip(("digits and list places still held", "unfinished calls", "names kept by calls that wait", "extra for this step"), COLOURS): out += [f'<rect x="{at}" y="64" width="11" height="11" rx="2" fill="{ink}"/>', text(at + 16, 74, name, 12)]; at += 38 + 6.1 * len(name)
++    for v in sorted({0, top // 2, top}): out += [f'<path d="M{x0} {y(v):.1f}H{x0 + wide}" stroke="{"#c2c2c2" if v == 0 else "#e7e7e7"}"/>', text(x0 - 8, y(v) + 4, str(v), 12, at="end")]
++    for k, ink in enumerate(COLOURS):
++        up = "".join(f"H{x0 + i * step:.1f}V{y(sum(r[:k + 1])):.1f}" for i, r in enumerate(cols)); down = "".join(f"H{x0 + (i + 1) * step:.1f}V{y(sum(r[:k])):.1f}" for i, r in reversed(list(enumerate(cols))))
++        out.append(f'<path d="M{x0} {y(0):.1f}{up}H{x0 + wide}{down}Z" fill="{ink}"/>')
++    if beside:                                                   # the same run under the other rule for a call in last place, step for step
++        k = len(cols); other = [max(sum(r[:4]) for r in beside[c * n // k:(c + 1) * n // k]) for c in range(k)]
++        out += [f'<path d="M{x0} {y(0):.1f}' + "".join(f"H{x0 + i * step:.1f}V{y(v):.1f}" for i, v in enumerate(other)) + f'H{x0 + wide}" fill="none" stroke="#ffffff" stroke-width="4"/>',
++                f'<path d="M{x0} {y(0):.1f}' + "".join(f"H{x0 + i * step:.1f}V{y(v):.1f}" for i, v in enumerate(other)) + f'H{x0 + wide}" fill="none" stroke="#191919" stroke-width="1.5"/>',
++                f'<path d="M20 {y0 + high + 40}h22" stroke="#191919" stroke-width="1.5"/>', text(48, y0 + high + 44, f"the same run if a call that only hands over is let go: peak {max(other)}", 12)]
++    i = next(i for i, r in enumerate(cols) if sum(r[:4]) == top); px = x0 + (i + .5) * step; side = "start" if px < 420 else "end"
++    out += [f'<path d="M{px:.1f} {y0 - 5}l-5 -8h10z" fill="#191919"/>', text(px + (10 if side == "start" else -10), y0 - 7, f'peak {top}, at step {m["step"]}', 13, "#191919", side, ' font-weight="600"')]
++    out += [text(x0, y0 + high + 18, "step 1", 12), text(x0 + wide, y0 + high + 18, f"step {n}", 12, at="end")] + [text(20, low + 48 + 19 * i, s, 14, "#191919") for i, s in enumerate(says)]
++    return "\n".join(out + ["</svg>", ""])
++
++def main():
++    a = argparse.ArgumentParser(usage=__doc__.split("usage: ")[1].split("\n")[0], add_help=False)
++    a.add_argument("start", nargs="?"); a.add_argument("record", nargs="?"); a.add_argument("-h", "--help", action="store_true")
++    a.add_argument("--last-call", choices=("keep", "go", "go-not-first"), default="keep"); a.add_argument("--unread", choices=("keep", "drop", "never"), default="keep"); a.add_argument("--waiting", choices=("count", "free"), default="count")
++    for o in ("--json", "--table", "--picture"): a.add_argument(o, action="store_true")
++    a.add_argument("--svg"); a.add_argument("--beside", action="store_true"); a.add_argument("--title", default=""); a.add_argument("--says", default=""); a.add_argument("--limit", type=int)
++    o = a.parse_args()
++    if o.help or not o.start: print(__doc__); sys.exit(0 if o.help else 2)
++    if not o.record: sys.exit("It needs two files, the start and its record: START.json RECORD.jsonl. The one can't be worked out from the other; --help says why.")
++    try:
++        start = json.load(open(o.start, encoding="utf-8")); m, w = measure(start, o.record, last=o.last_call, unread=o.unread, waiting=o.waiting)
++    except Misfit as e: sys.exit(f"The record does not fit the start: {e}")
++    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, StopIteration) as e: sys.exit(f"cannot read them: {type(e).__name__} {e}")
++    if o.json: print(json.dumps(m, separators=(",", ":"))); return
++    if o.table:
++        print(f"{'step':>5}  {'site':<24} {'does':<8} {'values':>7} {'calls':>6} {'names':>6} {'asks':>5} {'sum':>7}")
++        for i, r in enumerate(w.rows, 1): print(f"{i:>5}  {r[4]:<24} {r[5]:<8} {r[0]:>7} {r[1]:>6} {r[2]:>6} {r[3]:>5} {sum(r[:4]):>7}{'  <- peak' if i == m['step'] else ''}{'' if r[6] else '  refused or stopped'}")
++    if not m["step"]: print(f"Nothing was alive: {m['ending']}."); return
++    print(f"Peak: {m['peak']}, at step {m['step']} of {m['steps']} ({m['event']} at {m['site']}). The run ended: {m['ending']}." + ("" if m['ending'] == "result" else " So this is the peak up to where it ended; a run that goes on may need more."))
++    for name, k, what in zip(PARTS, ("values", "calls", "waiting", "asked"), ("made at", "of", "", "")):
++        s = w.snapshot.get(k, []) if what or k == "waiting" else []
++        print(f"  {m[k]:>7}  {name:<14}" + ("; ".join(f"{t[2]}: {what + ' ' if what else ''}{t[0]}" + (f" ({t[1]}x)" if t[1] > 1 else "") for t in s[:4]) + ("; ..." if len(s) > 4 else "")))
++    print("This holds for this start: another program can write the same record and have another peak. No edition limits it yet.")
++    if o.limit is not None:
++        hit = next((i for i, r in enumerate(w.rows, 1) if r[6] and r[3] and sum(r[:4]) > o.limit), None)
++        print(f"A limit of {o.limit} would " + (f"stop it at step {hit} ({w.rows[hit - 1][4]}), which needs {sum(w.rows[hit - 1][:4])}." if hit else "not be noticed."))
++    if o.picture: print(picture(w.rows))
++    if o.svg:
++        with open(o.svg, "w", encoding="utf-8") as f: f.write(drawing(m, w.rows, o.title or start["start"], o.says, Walk(start, lines(o.record), last="go").run().rows if o.beside else None))
++
++if __name__ == "__main__": main()
+diff --git a/docs/start/alive/1-share.json b/docs/start/alive/1-share.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..94ae657f79eaa7b0f478cb9501d677088f86cd10
+--- /dev/null
++++ b/docs/start/alive/1-share.json
+@@ -0,0 +1,119 @@
++{
++ "batch": "hand",
++ "start": "share",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a4-pair"
++  },
++  "export": "b",
++  "program": "P0",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "two": 2,
++  "five": 5
++ },
++ "admissions": {
++  "input": "five"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 5000,
++  "C": 500
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "all",
++    "sites": {
++     "all": [
++      "let",
++      "d",
++      "pair"
++     ],
++     "d": [
++      "prim",
++      "divmod",
++      [
++       "x1",
++       "k2"
++      ]
++     ],
++     "x1": [
++      "local",
++      "main.x"
++     ],
++     "k2": [
++      "literal",
++      "two"
++     ],
++     "pair": [
++      "tuple",
++      [
++       "g",
++       "s"
++      ]
++     ],
++     "g": [
++      "get",
++      "t1",
++      "i1"
++     ],
++     "t1": [
++      "local",
++      "main.all"
++     ],
++     "i1": [
++      "literal",
++      "zero"
++     ],
++     "s": [
++      "prim",
++      "add",
++      [
++       "h",
++       "x2"
++      ]
++     ],
++     "h": [
++      "get",
++      "t2",
++      "i2"
++     ],
++     "t2": [
++      "local",
++      "main.all"
++     ],
++     "i2": [
++      "literal",
++      "zero"
++     ],
++     "x2": [
++      "local",
++      "main.x"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "pair",
++  1
++ ],
++ "builtin_pool": []
++}
+diff --git a/docs/start/alive/2-sum.json b/docs/start/alive/2-sum.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..355b911794d4a5f48215ec2234fdbcc689fba242
+--- /dev/null
++++ b/docs/start/alive/2-sum.json
+@@ -0,0 +1,139 @@
++{
++ "batch": "hand",
++ "start": "sum",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P0",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 5000,
++  "C": 500
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "go",
++    "sites": {
++     "go": [
++      "call",
++      "f",
++      [
++       "x1"
++      ]
++     ],
++     "x1": [
++      "local",
++      "main.x"
++     ]
++    }
++   },
++   "f": {
++    "parameters": [
++     "n"
++    ],
++    "root": "look",
++    "sites": {
++     "look": [
++      "case_of",
++      "test",
++      "order",
++      [
++       [
++        1,
++        "done"
++       ]
++      ],
++      "more"
++     ],
++     "test": [
++      "prim",
++      "compare",
++      [
++       "n1",
++       "z"
++      ]
++     ],
++     "n1": [
++      "local",
++      "f.n"
++     ],
++     "z": [
++      "literal",
++      "zero"
++     ],
++     "done": [
++      "literal",
++      "zero"
++     ],
++     "more": [
++      "prim",
++      "add",
++      [
++       "n2",
++       "rest"
++      ]
++     ],
++     "n2": [
++      "local",
++      "f.n"
++     ],
++     "rest": [
++      "call",
++      "f",
++      [
++       "less"
++      ]
++     ],
++     "less": [
++      "prim",
++      "sub",
++      [
++       "n3",
++       "k1"
++      ]
++     ],
++     "n3": [
++      "local",
++      "f.n"
++     ],
++     "k1": [
++      "literal",
++      "one"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "go",
++  1
++ ],
++ "builtin_pool": []
++}
+diff --git a/docs/start/alive/3-pass-on.json b/docs/start/alive/3-pass-on.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc8207449e8dba124a228159dcc05dad37a2eddf
+--- /dev/null
++++ b/docs/start/alive/3-pass-on.json
+@@ -0,0 +1,231 @@
++{
++ "batch": "hand",
++ "start": "pass-on",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P0",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 5000,
++  "C": 500
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "go",
++    "sites": {
++     "go": [
++      "call",
++      "down",
++      [
++       "x1",
++       "tx"
++      ]
++     ],
++     "x1": [
++      "local",
++      "main.x"
++     ],
++     "tx": [
++      "tuple",
++      [
++       "x2"
++      ]
++     ],
++     "x2": [
++      "local",
++      "main.x"
++     ]
++    }
++   },
++   "down": {
++    "parameters": [
++     "n",
++     "t"
++    ],
++    "root": "s",
++    "sites": {
++     "s": [
++      "let",
++      "less",
++      "look"
++     ],
++     "less": [
++      "prim",
++      "sub",
++      [
++       "n1",
++       "k1"
++      ]
++     ],
++     "n1": [
++      "local",
++      "down.n"
++     ],
++     "k1": [
++      "literal",
++      "one"
++     ],
++     "look": [
++      "case_of",
++      "test",
++      "order",
++      [
++       [
++        1,
++        "last"
++       ]
++      ],
++      "again"
++     ],
++     "test": [
++      "prim",
++      "compare",
++      [
++       "s1",
++       "z"
++      ]
++     ],
++     "s1": [
++      "local",
++      "down.s"
++     ],
++     "z": [
++      "literal",
++      "zero"
++     ],
++     "again": [
++      "call",
++      "down",
++      [
++       "s2",
++       "tn"
++      ]
++     ],
++     "s2": [
++      "local",
++      "down.s"
++     ],
++     "tn": [
++      "tuple",
++      [
++       "n2"
++      ]
++     ],
++     "n2": [
++      "local",
++      "down.n"
++     ],
++     "last": [
++      "call",
++      "pick",
++      [
++       "t1",
++       "o"
++      ]
++     ],
++     "t1": [
++      "local",
++      "down.t"
++     ],
++     "o": [
++      "case",
++      "option",
++      1,
++      "s3"
++     ],
++     "s3": [
++      "local",
++      "down.s"
++     ]
++    }
++   },
++   "pick": {
++    "parameters": [
++     "a",
++     "b"
++    ],
++    "rules": [
++     {
++      "patterns": [
++       [
++        "var",
++        "u"
++       ],
++       [
++        "con",
++        "option",
++        1,
++        [
++         [
++          "var",
++          "v"
++         ]
++        ]
++       ]
++      ],
++      "body": "two"
++     }
++    ],
++    "sites": {
++     "two": [
++      "tuple",
++      [
++       "v1",
++       "g"
++      ]
++     ],
++     "v1": [
++      "local",
++      "pick.r0.v"
++     ],
++     "g": [
++      "get",
++      "u1",
++      "i0"
++     ],
++     "u1": [
++      "local",
++      "pick.r0.u"
++     ],
++     "i0": [
++      "literal",
++      "zero"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "go",
++  1
++ ],
++ "builtin_pool": []
++}
+diff --git a/docs/start/alive/inner.json b/docs/start/alive/inner.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b48870c4a110fd31cf458895cffee53dfce54b4
+--- /dev/null
++++ b/docs/start/alive/inner.json
+@@ -0,0 +1,93 @@
++{
++ "batch": "hand",
++ "start": "twins",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P1",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 5000,
++  "C": 500
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "b",
++    "sites": {
++     "b": [
++      "let",
++      "a",
++      "end"
++     ],
++     "a": [
++      "let",
++      "t1",
++      "t2"
++     ],
++     "t1": [
++      "tuple",
++      [
++       "x1"
++      ]
++     ],
++     "x1": [
++      "local",
++      "main.x"
++     ],
++     "t2": [
++      "tuple",
++      [
++       "x2"
++      ]
++     ],
++     "x2": [
++      "local",
++      "main.x"
++     ],
++     "end": [
++      "tuple",
++      [
++       "x3"
++      ]
++     ],
++     "x3": [
++      "local",
++      "main.x"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "end",
++  1
++ ],
++ "builtin_pool": []
++}
+\ No newline at end of file
+diff --git a/docs/start/alive/outer.json b/docs/start/alive/outer.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f5eebe0112efec3b822948a22f180b7de52e358
+--- /dev/null
++++ b/docs/start/alive/outer.json
+@@ -0,0 +1,93 @@
++{
++ "batch": "hand",
++ "start": "twins",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P1",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 5000,
++  "C": 500
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "a",
++    "sites": {
++     "a": [
++      "let",
++      "t1",
++      "b"
++     ],
++     "b": [
++      "let",
++      "t2",
++      "end"
++     ],
++     "t1": [
++      "tuple",
++      [
++       "x1"
++      ]
++     ],
++     "x1": [
++      "local",
++      "main.x"
++     ],
++     "t2": [
++      "tuple",
++      [
++       "x2"
++      ]
++     ],
++     "x2": [
++      "local",
++      "main.x"
++     ],
++     "end": [
++      "tuple",
++      [
++       "x3"
++      ]
++     ],
++     "x3": [
++      "local",
++      "main.x"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "end",
++  1
++ ],
++ "builtin_pool": []
++}
+\ No newline at end of file
+diff --git a/docs/start/alive/round.json b/docs/start/alive/round.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..31c5204ebe42339c3cfe8ea6d15c30ad6072525b
+--- /dev/null
++++ b/docs/start/alive/round.json
+@@ -0,0 +1,83 @@
++{
++ "batch": "hand",
++ "start": "twins",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P2",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 100,
++  "C": 5
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "go",
++    "sites": {
++     "go": [
++      "call",
++      "f",
++      [
++       "y"
++      ]
++     ],
++     "y": [
++      "local",
++      "main.x"
++     ]
++    }
++   },
++   "f": {
++    "parameters": [
++     "n"
++    ],
++    "root": "again",
++    "sites": {
++     "again": [
++      "call",
++      "f",
++      [
++       "n1"
++      ]
++     ],
++     "n1": [
++      "local",
++      "f.n"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "go",
++  1
++ ],
++ "builtin_pool": []
++}
+\ No newline at end of file
+diff --git a/docs/start/alive/waits.json b/docs/start/alive/waits.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..46ae23392f3628f70480347602826e78cab86fb6
+--- /dev/null
++++ b/docs/start/alive/waits.json
+@@ -0,0 +1,92 @@
++{
++ "batch": "hand",
++ "start": "twins",
++ "context": {
++  "admission": "A0",
++  "admission_map": "M0",
++  "build": "B0",
++  "descriptors": {
++   "canonical": "K0",
++   "hash": "H0",
++   "profile": "a3b-pair"
++  },
++  "export": "b",
++  "program": "P2",
++  "schedule": "no-external-interruption",
++  "scope": "serial-root"
++ },
++ "pool": {
++  "zero": 0,
++  "one": 1,
++  "two": 2
++ },
++ "admissions": {
++  "input": "two"
++ },
++ "offered": [
++  "input"
++ ],
++ "grant": {
++  "W": 100,
++  "C": 5
++ },
++ "declarations": [],
++ "program": {
++  "entry": "main",
++  "definitions": {
++   "main": {
++    "parameters": [
++     "x"
++    ],
++    "root": "go",
++    "sites": {
++     "go": [
++      "call",
++      "f",
++      [
++       "y"
++      ]
++     ],
++     "y": [
++      "local",
++      "main.x"
++     ]
++    }
++   },
++   "f": {
++    "parameters": [
++     "n"
++    ],
++    "root": "r",
++    "sites": {
++     "again": [
++      "call",
++      "f",
++      [
++       "n1"
++      ]
++     ],
++     "n1": [
++      "local",
++      "f.n"
++     ],
++     "r": [
++      "let",
++      "again",
++      "end"
++     ],
++     "end": [
++      "local",
++      "f.r"
++     ]
++    }
++   }
++  }
++ },
++ "selection": [
++  "main",
++  "go",
++  1
++ ],
++ "builtin_pool": []
++}
+\ No newline at end of file
+diff --git a/docs/start/alive_test.py b/docs/start/alive_test.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc073a7675dc62db3bd9546bc6f1b0770048e6b6
+--- /dev/null
++++ b/docs/start/alive_test.py
+@@ -0,0 +1,25 @@
++#!/usr/bin/env python3
++"""Test alive.py on seven small runs whose numbers were worked out by hand. usage: python3 docs/start/alive_test.py BUILD    (BUILD: see RUN.md)"""
++import json, pathlib, subprocess, sys, tempfile
++HERE = pathlib.Path(__file__).resolve().parent; EVALUATOR = pathlib.Path(sys.argv[1]).resolve() / "evaluator"; bad = []
++# the sum at each step that asks for something, under the draft; then the peaks if a last call lets its caller go: always, and always but for the first
++HAND = {"1-share": ([1, 7, 10, 13], 13, 13), "2-sum": ([1, 3, 5, 4, 7, 9, 8, 11, 13, 8, 6], 11, 13), "3-pass-on": ([1, 3, 5, 6, 8, 8, 7, 9, 9, 14, 17], 9, 11),
++        "inner": ([1, 3, 5, 5], 5, 5), "outer": ([1, 3, 5, 7], 7, 7), "round": ([1, 3], 1, 3), "waits": ([1, 3] + list(range(5, 100, 2)), 97, 99)}
++def check(ok, what): bad.append(what) if not ok else None
++def tool(*a): p = subprocess.run([sys.executable, HERE / "alive.py", *map(str, a)], capture_output=True, text=True); return p.returncode, p.stdout, p.stderr
++with tempfile.TemporaryDirectory() as tmp:
++    records = {}
++    for name, (sums, go, but) in HAND.items():
++        start, rec = HERE / "alive" / f"{name}.json", pathlib.Path(tmp) / name; raw = start.read_bytes(); d = json.loads(raw)
++        records[name] = subprocess.run([EVALUATOR, d["batch"] + "/" + d["start"], "ordinary", "program-stdin", str(len(raw))], input=raw, capture_output=True, check=True).stdout; rec.write_bytes(records[name])
++        _, table, _ = tool(start, rec, "--table", "--limit", max(sums) - 1)
++        rows = [x.replace("<- peak", "").replace("refused or stopped", "").split() for x in table.split("\n")[1:] if x[:5].strip().isdigit()]; asked = [int(r[-1]) for r in rows if int(r[-2])]
++        check(asked == sums, f"{name}: the sums are {asked}, by hand {sums}"); check(f"which needs {max(sums)}." in table, f"{name}: one less than the peak must stop it there")
++        for option, want in (("go", go), ("go-not-first", but)): got = json.loads(tool(start, rec, "--json", "--last-call", option)[1])["peak"]; check(got == want, f"{name}, {option}: {got}, by hand {want}")
++    for a, b in (("inner", "outer"), ("round", "waits")): check(records[a] == records[b], f"{a} and {b} must have the same record")
++    lines = records["3-pass-on"].split(b"\n"); short = pathlib.Path(tmp) / "short"; short.write_bytes(b"\n".join(lines[:9] + lines[10:]))
++    code, _, said = tool(HERE / "alive/3-pass-on.json", short, "--json"); check(code == 1 and "does not fit" in said, "a record without its line 10 must be refused")
++    cut = pathlib.Path(tmp) / "cut"; cut.write_bytes(b"\n".join(lines[:-2]) + b"\n"); got = json.loads(tool(HERE / "alive/3-pass-on.json", cut, "--json")[1])["ending"]; check(got == "broken off", f"without its last line a record is broken off, not {got}")
++    for name, rec in (("round", 3), ("waits", 99)): got = tool(HERE / f"alive/{name}.json", pathlib.Path(tmp) / name)[1]; check(f"Peak: {rec}," in got and "up to where it ended" in got and "holds for this start" in got, f"{name}: the answer must say that it holds for this start")
++    code, _, said = tool(HERE / "alive/round.json"); check(code == 1 and "two files" in said, "one file alone must be answered with what is missing")
++print("\n".join(bad) or f"{len(HAND)} runs as by hand"); sys.exit(1 if bad else 0)
+diff --git a/playground/README.md b/playground/README.md
+index a446871590a352be26617692d934b93c52256d05..92e28797817fa6870e32ee311628cae795ce4115 100644
+--- a/playground/README.md
++++ b/playground/README.md
+@@ -1,30 +1,35 @@
+ # Loom playground
+ 
+-A page for stepping through runs of Loom, edition 3. Open `index.html` in a browser. There is nothing to install or build, and the page makes no network requests.
++A page for stepping through runs of Loom, editions 3 and 4. Open `index.html` in a browser. There is nothing to install or build, and the page makes no network requests.
+ 
+ Pick an example or open your own start document. The page shows the program in readable form (its own notation, since Loom has no written syntax yet) and goes forward and back one priced step at a time. For each step it shows the expression, its values, the names in scope, what waits for the answer, the price with its parts, and both allowances before and after. It ends with the result, or with the reason the run stopped. The left and right arrow keys step too, except in the document and in the list of examples.
+ 
+-This is a second evaluator, for looking and learning. It follows edition 3 as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
++Beside the allowances stands what is **alive**: how much the run is holding at that step, in four parts, with a curve over the run and its peak. It is there to look at. No edition limits it, and the rules of counting are a draft. One of them is an open question, and a box on the page counts it either way: does a definition whose last act is to call another one still wait for the answer?
++
++This is a second evaluator, for looking and learning. Edition 3 is followed as of commit `724fd4f`, with the decided rule for names. A formation gets the next number in its run, even when its contents are equal to an earlier value or one supplied by the document. Reading or selecting an existing value keeps its name. The price is unchanged. Edition 4 (`compiler/m2/editions/E4/EDITION.md`) adds `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` on the profile `a4-pair`. The page shows the edition of each document. The labels `canonical` and `hash` of a start must be `K0` and `H0`. The edition's pages and `reference/ocaml` decide: where the page differs from them, the page is wrong until shown otherwise.
+ 
+ | File | Content |
+ |---|---|
+ | `loom.js` | The evaluator: document checks, admission, prices, run. Written from the rules, not ported from the OCaml code. All numbers of the language are BigInt. |
++| `alive.js` | The count of what is alive, from the steps of `loom.js`. |
+ | `app.js`, `index.html`, `style.css` | The page. |
+-| `examples.js` | 17 examples with explanations: 14 on `a3a-pair`, 3 on `a3b-pair`. |
++| `examples.js` | 19 examples with explanations: 14 on `a3a-pair`, 3 on `a3b-pair`, 2 on `a4-pair`. |
+ | [RULE-NOTES.md](RULE-NOTES.md) | Where the rules were unclear, and where the two evaluators disagreed. |
+ | `test/` | The comparison with the reference evaluator, and its output. |
+ 
+-## What worked before the naming change
++## What the page models
+ 
+-- Both edition 3 profiles, `a3a-pair` and `a3b-pair` (which adds case analysis and rules), both observers, scheduled interruptions, and the reports for a start that is refused before it runs.
+-- The playground agrees with the reference evaluator on all 200 files of `compiler/m2/editions/E3` (172 on `a3a-pair`, 28 on `a3b-pair`) and on the 38 starts inside `byte-cases.json`.
++- Edition 4 (a4-pair) and both edition 3 profiles, `a3a-pair` and `a3b-pair` (which adds case analysis and rules), both observers, scheduled interruptions, and the reports for a start that is refused before it runs.
++- The playground agrees with the reference evaluator on all 843 documents of `compiler/m2/editions/E4/tests`, on all 200 files of `compiler/m2/editions/E3` (172 on `a3a-pair`, 28 on `a3b-pair`) and on the 38 starts inside `byte-cases.json`.
+ 
+ ## What does not
+ 
+ - Only the public outcome and the priced steps are modelled. The private records (single reads, holds, evidence, `start_context`) are not, and the output is not byte for byte that of the reference.
+-- Profiles of earlier editions are refused.
++- Profiles other than a3a-pair, a3b-pair and a4-pair are refused.
+ - Very long values, programs and step lists are shown shortened. Allowances, and names outside a value, are not.
+-- "To the end" pauses after 100,000 steps or about two seconds. There is no limit on memory: a program that never ends takes more with each press.
++- "To the end" pauses after 100,000 steps or about two seconds. All steps are kept, so that you can step back. Edition 3 has no limit on that: a program that never ends takes more memory with each press. On edition 4 the page gives up after 1,000,000 steps, when the values made and the allowances noted at each step take more than 1 GB, or at an answer of one of the seven new operations with more than 1,000,000 binary digits. Then it says "Not finished", which is never one of Loom's own endings.
++- What is alive is counted for the first 300,000 steps of a run. After that the page says that it no longer counts.
++- The list "Waiting for it" follows `loom.js`, which on edition 4 drops a caller whose last act was the call. Where the count of calls differs from the list, the page says by how much.
+ - Invisible characters, blanks other than the space, and characters that turn the writing direction are written out, such as `\u{202e}`. Right-to-left letters are drawn from left to right, so that they cannot move a number.
+ 
+ ## Tests
+@@ -32,6 +37,8 @@ This is a second evaluator, for looking and learning. It follows edition 3 as of
+ ~~~
+ python3 test/build_reference.py --ocamlopt PATH --out NEW_FOLDER > test/build-results.txt
+ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
++node test/edition4.mjs
++node test/alive.mjs --reference NEW_FOLDER/evaluator
+ ~~~
+ 
+ `reference/ocaml/run.py` builds only with a recorded Windows compiler. `build_reference.py` compiles the same locked sources with any OCaml, then checks that the program reproduces the recorded output of every suite in it. A start that ends with exit 2 must give a message and no record, and counts as refused ([output](test/build-results.txt)).
+@@ -42,12 +49,17 @@ node test/compare.mjs --reference NEW_FOLDER/evaluator > test/results.txt
+ |---|---|---|---|
+ | 1. All `a3a-pair` starts of E3 | reference | 183 | all agree |
+ | 2. All `a3b-pair` starts of E3, and the starts of edition 3 in the reference's own suite `a3b` | reference | 78 | all agree |
+-| 3. The page's examples | reference | 17 | all agree |
++| 3. The page's examples | reference | 19 | all agree |
+ | 4. Small starts for unclear or little tested rules, for other labels and for names | reference | 63 | all agree |
+ | 5. Suites `b4`, `b6` and `b14`, rewritten for `a3b-pair` | reference | 122 | all agree |
+ | 6. All E3 starts, both profiles | the edition's desk predictions | 238 | all agree |
+ | 7. The `a3b-pair` starts of part 4 | outcomes worked out by hand from the rules | 15 | all agree |
+ | 8. The starts for names of part 4 | names worked out by hand from the rules | 10 | all agree |
++| 9. All starts of E4's set | reference | 843 | all agree |
++
++`edition4.mjs` needs no reference: answers, prices, the possible sizes of a refused step, the limits of the page and its messages on edition 4, worked out by hand. `test/results.txt` and the browser checks below are older than edition 4.
++
++`alive.mjs` compares every step, counted both ways, with [alive.py](../docs/start/alive.py), which reads the evaluator's record: 48 starts of the shelf, the examples and 200 drawn programs, without a difference. Without `--reference` it runs only the small programs worked out by hand.
+ 
+ Of the 122 starts in part 5, 56 reach a case analysis or a call of a definition with rules. The others test the rest of the language on this profile, or are refused with a report.
+ 
+diff --git a/playground/RULE-NOTES.md b/playground/RULE-NOTES.md
+index 3a5d50b6f02df38846cc9d4bb1033ee87e3ee51a..d8448e20112e7d43f537e27196f9cc8d5e2b01a1 100644
+--- a/playground/RULE-NOTES.md
++++ b/playground/RULE-NOTES.md
+@@ -32,7 +32,7 @@ Also unclear, without a start of their own:
+ 11. **The printed form of values.** E3-e points to line numbers of an OCaml file ("REF 5221–46"). The wording is in `CASES-TUPLE-CASE.md`, under Rendering, and the playground follows that.
+ 12. **Sources that are not in the repository.** The edition also rests on `SPEC-A3-R3.md`, `PRICE.md` and `row-audit.json`. Many lines of the first are in `descriptor.json` under `contract` (note 2). Its own text and PI were enough for outcomes and prices.
+ 13. **The schedule.** PI's table allows only the string `no-external-interruption`. Its section on `a3a-pair` and the edition also allow an object. The playground allows both.
+-14. **Calls in last position.** The edition replaces the activation when a definition calls itself there. That changes no outcome or price, so the playground treats it as any other call, and its list of waiting calls grows where the edition's would not.
++14. **Calls in last position.** The edition replaces the activation when a definition calls itself there. That changes no outcome or price, so the playground treats it as any other call, and its list of waiting calls grows where the edition's would not. On edition 4 a call that stands last takes the place of the call that waits, also when it calls another definition, as E4-a allows a compiled program. Then the list names the first of these calls only.
+ 
+ ## What the starts do not notice
+ 
+diff --git a/playground/alive.js b/playground/alive.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b386d5e3f37971e269fed707648d21c292299bb
+--- /dev/null
++++ b/playground/alive.js
+@@ -0,0 +1,233 @@
++/*
++ * How much a run holds at once, counted beside the evaluator in loom.js.
++ *
++ * Nothing in Loom limits this yet. The rules of counting are a draft, and one
++ * of them is an open question, so everything is counted both ways:
++ *   stays: a call in last place of ANOTHER definition waits for that call;
++ *   goes:  it lets go of all it held, as a call of the same definition always does.
++ * docs/start/alive.py counts the same from a record. The two were written apart.
++ *
++ * At each priced step: what is held just before it, in three parts, and what it
++ * asks for on top. A step that was not covered asks for nothing here.
++ */
++(function (root, make) {
++  if (typeof module === "object" && module.exports) module.exports = make();
++  else root.LoomAlive = make();
++})(typeof self !== "undefined" ? self : this, function () {
++  "use strict";
++
++  const LIMIT = 300000; // steps counted; later ones are left out, and the page says so
++
++  /** Digits of a number, 1 and 1 for each field of a tuple, 2 for a case. */
++  const size = (value) => (value.kind === "natural" ? Number(value.width) : value.kind === "tuple" ? 1 + value.fields.length : 2);
++  const parts = (value) => (value.kind === "tuple" ? value.fields : value.kind === "case" ? [value.payload] : []);
++
++  function variables(pattern, value, found) {
++    if (pattern.form === "var") found.push(value);
++    else if (pattern.inner) variables(pattern.inner, value.payload, found);
++    return found;
++  }
++
++  class Way {
++    constructor(run, goes) {
++      this.run = run;
++      this.goes = goes;
++      this.owners = new Map(); // value made by the run -> how many places hold it
++      this.now = { values: 0, calls: 0, names: 0 };
++      // One open call each: the values its names stand for, what is under way in it, and
++      // `waits`, the finished parts of that; `kept` while it waits for another call.
++      this.frames = [];
++      this.expected = null; // the site of the next step
++      this.rows = { values: [], calls: [], names: [], asked: [] };
++      this.peak = 0;
++      this.peakAt = 0;
++    }
++
++    made(value) {
++      const name = this.run.name(value);
++      return Array.isArray(name) && name[0] === "formed";
++    }
++
++    hold(value) {
++      if (this.made(value)) this.owners.set(value, (this.owners.get(value) ?? 0) + 1);
++    }
++
++    /** Some places let go. A value that nobody holds is gone, and lets go of its parts. */
++    drop(places) {
++      const values = [...places];
++      while (values.length > 0) {
++        const value = values.pop();
++        if (!this.made(value)) continue;
++        const left = this.owners.get(value) - 1;
++        if (left > 0) this.owners.set(value, left);
++        else {
++          this.owners.delete(value);
++          this.now.values -= size(value);
++          for (const part of parts(value)) values.push(part);
++        }
++      }
++    }
++
++    form(value) {
++      this.now.values += size(value);
++      for (const part of parts(value)) this.hold(part);
++    }
++
++    sum(i) {
++      const { values, calls, names, asked } = this.rows;
++      return values[i] + calls[i] + names[i] + asked[i];
++    }
++
++    /** The next step of the run. */
++    take(event) {
++      const { site, operands, status } = event;
++      const frame = this.frames.at(-1);
++      const call = site.op === "call";
++      if (this.expected && this.expected !== site) throw new Error(`the count expected ${this.expected.name}, not ${site.name}`);
++      const last = call && (site.target === site.definition || this.goes) && frame.doing.every((d, i) => d.kind === "end" || i === frame.doing.length - 1);
++      const keeps = call && !last ? frame.names.length + frame.waits - operands.length : 0;
++      const covered = status === "paid" || status === "interrupted hold" || status === "interrupted commit";
++      const asked = !covered ? 0 : site.op === "entry" ? 1 : call ? (last ? 0 : 1 + keeps) : Number(event.price[1]);
++      const { rows, now } = this;
++      rows.values.push(now.values);
++      rows.calls.push(now.calls);
++      rows.names.push(now.names);
++      rows.asked.push(asked);
++      const sum = this.sum(rows.asked.length - 1);
++      if (asked > 0 && sum > this.peak) [this.peak, this.peakAt] = [sum, rows.asked.length];
++      if (status !== "paid") return;
++
++      if (site.op === "entry" || call) {
++        if (call) {
++          frame.doing.pop(); // its arguments go on to the names of the new call
++          frame.waits -= operands.length;
++          if (last) {
++            this.drop(frame.names);
++            this.frames.pop();
++          } else {
++            frame.kept = keeps;
++            now.names += keeps;
++          }
++        }
++        if (!last) now.calls++;
++        const target = call ? site.target : site.definition;
++        const names = [...operands];
++        this.frames.push({ names, doing: [], waits: 0, kept: 0 });
++        if (target.root) return void this.go(target.root);
++        const fits = event.then.find((note) => note.kind === "rule");
++        if (!fits) return; // the run has failed
++        const rule = target.rules[fits.rule];
++        rule.patterns.forEach((pattern, i) => {
++          for (const value of variables(pattern, operands[i], [])) {
++            this.hold(value);
++            names.push(value);
++          }
++        });
++        return void this.go(rule.body);
++      }
++
++      const { value } = event;
++      if (event.formation) {
++        if (site.op === "divmod" && operands[1].value > 0n) value.fields.forEach((field) => this.form(field));
++        this.form(value);
++      }
++      this.hold(value);
++      if (operands.length > 0) {
++        frame.doing.pop();
++        frame.waits -= operands.length;
++        this.drop(operands);
++      }
++      this.give(value);
++    }
++
++    /** Down to the next step. */
++    go(site) {
++      const { doing } = this.frames.at(-1);
++      for (;;) {
++        if (site.op === "let") doing.push({ kind: "let", site }), (site = site.initializer);
++        else if (site.op === "case_of") doing.push({ kind: "case_of", site }), (site = site.subject);
++        else if (site.operands.length > 0) doing.push({ kind: "operands", site, done: 0 }), (site = site.operands[0]);
++        else break;
++      }
++      this.expected = site;
++    }
++
++    /** A value, held once on its way, goes to whatever waits for it. */
++    give(value) {
++      for (;;) {
++        const frame = this.frames.at(-1);
++        const doing = frame.doing.at(-1);
++        if (!doing) {
++          this.drop(frame.names);
++          this.frames.pop();
++          this.now.calls--;
++          const caller = this.frames.at(-1);
++          if (!caller) {
++            this.drop([value]);
++            this.expected = null;
++            return;
++          }
++          this.now.names -= caller.kept;
++          caller.kept = 0;
++          continue;
++        }
++        const { kind, site } = doing;
++        if (kind === "operands") {
++          frame.waits++;
++          doing.done++;
++          if (doing.done === site.operands.length) this.expected = site;
++          else this.go(site.operands[doing.done]);
++          return;
++        }
++        frame.doing.pop();
++        if (kind === "end") this.drop([frame.names.pop()]);
++        else if (kind === "let") {
++          frame.names.push(value);
++          frame.doing.push({ kind: "end" });
++          return void this.go(site.body);
++        } else {
++          const mine = value.kind === "case" && value.choice === site.choice;
++          const arm = mine && site.arms.find((a) => a.number === value.number);
++          if (arm) {
++            this.hold(value.payload);
++            frame.names.push(value.payload);
++            frame.doing.push({ kind: "end" });
++          }
++          this.drop([value]);
++          if (mine) return void this.go(arm ? arm.body : site.otherwise);
++          value = this.run.none;
++        }
++      }
++    }
++  }
++
++  class Count {
++    constructor(run, limit = LIMIT) {
++      this.limit = limit;
++      this.steps = 0; // steps counted
++      this.full = false; // a step came after the limit
++      this.stays = new Way(run, false);
++      this.goes = new Way(run, true);
++    }
++
++    /** What the largest count so far may be called: only a run that gave its result, counted to the end, has a peak without an "until". */
++    heading(outcome) {
++      if (!outcome || this.full) return "Peak so far";
++      return outcome.kind === "result" ? "Peak" : "Peak up to where the run stopped";
++    }
++
++    /** To be told of every step, once and in order. */
++    take(event) {
++      if (this.steps >= this.limit) {
++        if (!this.full) for (const way of [this.stays, this.goes]) way.owners.clear(), (way.frames = []);
++        this.full = true;
++        return;
++      }
++      this.steps++;
++      this.stays.take(event);
++      this.goes.take(event);
++    }
++  }
++
++  return { Count, LIMIT };
++});
+diff --git a/playground/app.js b/playground/app.js
+index 16512a5e9622aa98717bd9d1202d71de6a19ff9c..30c42bf4c675b98c1ecd9e9172b8a20b149cb081 100644
+--- a/playground/app.js
++++ b/playground/app.js
+@@ -33,12 +33,13 @@
+   let source = null; // the text of the loaded document, or the error if a file has none
+   let start = null;
+   let run = null;
++  let count = null; // how much the run holds at once, for each step made (alive.js)
+   let at = 0; // steps shown; step `at` is the current one, 0 is before the first
+   let places = new Map(); // site -> its elements in the drawn program
+ 
+   // ------------------------------------------------------------ expressions
+ 
+-  const OPERATOR = { add: " + ", sub: " − " };
++  const OPERATOR = { add: " + ", sub: " − ", mul: " × " };
+   const HOLE = Symbol("the value that is awaited");
+   const short = (value) => Loom.show(value, SHORT);
+ 
+@@ -83,7 +84,7 @@
+       case "tuple": add(box, "⟨", ...operands(), "⟩"); break;
+       case "case": add(box, `${site.choice}.${site.number}(`, operand(0), ")"); break;
+       case "call": add(box, `${site.target.name}(`, ...operands(), ")"); break;
+-      case "add": case "sub": add(box, operand(0), OPERATOR[site.op], operand(1)); break;
++      case "add": case "sub": case "mul": add(box, operand(0), OPERATOR[site.op], operand(1)); break;
+       case "let": case "case_of": {
+         const body = depth === 0 ? indent : inner;
+         const lines = block(site, drawn, body, depth);
+@@ -141,9 +142,35 @@
+ 
+   const BUILDS = {
+     tuple: "the tuple and one slot per field", case: "the label and its content", compare: "a new case of order",
++    mul: "the binary digits of the answer", shl: "the binary digits of the answer", shr: "the binary digits of the answer",
++    and: "the binary digits of the answer", or: "the binary digits of the answer", xor: "the binary digits of the answer",
+     add: "the binary digits of the answer", sub: "the binary digits of the answer", length: "the binary digits of the answer",
+   };
+ 
++  const buildsText = ({ site, operands }) =>
++    site.op !== "divmod" ? BUILDS[site.op] : operands[1].value === 0n ? "the pair alone: 0 and the number itself are there already"
++      : "the binary digits of the quotient and of the remainder, and 3 for the pair";
++
++  /** What the operations of edition 4 give, said at the step that does one. */
++  const MEANS = {
++    mul: "the product", divmod: "the pair ⟨quotient, remainder⟩; dividing by 0 gives ⟨0, the number itself⟩",
++    shl: "the first number times 2 to the power of the second: as many binary digits 0 are put at its end",
++    shr: "the first number without its last binary digits, as many as the second says: divided by a power of 2, rounded down",
++    and: "each binary digit is 1 where both numbers have a 1", or: "each binary digit is 1 where at least one number has a 1",
++    xor: "each binary digit is 1 where exactly one number has a 1",
++  };
++
++  /** Where the working space in the work of an operation of edition 4 comes from (T in table E4-b). */
++  function spaceText({ site, operands: [x, y] }, space) {
++    const counters = site.op === "mul" || site.op === "divmod" ? 8n : 4n;
++    const digits = site.op === "mul" ? x.width + y.width : site.op === "divmod" && x.width >= y.width ? x.width + 2n : 0n;
++    const each = (space - digits) / counters;
++    const y1 = (1n << y.width) - 1n; // the largest number as long as the second one
++    const most = 2n * (2n + (site.op === "shr" ? x.width : site.op !== "shl" ? x.width + y.width : x.value === 0n ? 1n : x.width + y1));
++    const kept = digits === 0n ? "" : site.op === "mul" ? `, and ${digits} for the digits of the answer while they are found` : `, and ${digits} for the digits of the quotient and of the rest still to be divided`;
++    return `room for notes while it works: ${counters} counters of ${each} binary digits each, so that each can count to ${most}${kept}. Only the lengths of the two numbers, and whether one of them is 0, fix all this`;
++  }
++
+   const list = (items) => element("ul", "", ...items.map((item) => element("li", "", item)));
+ 
+   function capped(items, total) {
+@@ -157,9 +184,10 @@
+ 
+     row("Expression", drawOne(site), " ", element("span", "soft", `${site.name}, visit ${event.visit}`));
+     if (operands.length > 0) row("With values", drawOne(site, operands));
++    if (MEANS[site.op]) row("Means", operands.every((v) => v.kind === "natural") ? MEANS[site.op] : `${site.op} takes two numbers. For anything else it gives none, option.0(⟨⟩)`);
+     drawPrice(event, row);
+     if (event.status === "paid" || event.status === "interrupted commit") {
+-      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.formation ? ` (new value ${event.formation[1]})` : Array.isArray(run.name(event.value)) && run.name(event.value)[0] === "formed" ? ` (uses value ${run.name(event.value)[1]})` : "");
++      if (event.value) row("Gives", element("span", "code", Loom.show(event.value, 2000)), event.formation ? (site.op === "divmod" && operands[1].value > 0n ? ` (new value ${event.formation[1]}; its two numbers are new values ${event.formation[1] - 2n} and ${event.formation[1] - 1n})` : ` (new value ${event.formation[1]})`) : Array.isArray(run.name(event.value)) && run.name(event.value)[0] === "formed" ? ` (uses value ${run.name(event.value)[1]})` : "");
+       else row("Gives", `enters ${(site.target ?? site.definition).name}`);
+     } else row("Gives", "nothing, this step was not completed or paid");
+     if (event.then.length > 0) row("Then, free", list(event.then.map((note) => noteText(note, site))));
+@@ -176,21 +204,39 @@
+     const waiting = [];
+     let count = 0;
+     for (let frame = event.waiting; frame; frame = frame.up) if (++count <= LISTED) waiting.push(frameNode(frame));
+-    row("Waiting for it", count > 0 ? list(capped(waiting, count)) : "nothing: its value is the result");
++    row("Waiting for it", ...[count > 0 ? list(capped(waiting, count)) : "nothing: its value is the result", callsNote(event)].filter(Boolean));
+     $("step").replaceChildren(rows);
+   }
+ 
++  /**
++   * loom.js keeps a call in last place as its edition does: edition 3 lists each,
++   * edition 4 hands most over. The count of what is alive may take it otherwise.
++   */
++  function callsNote(event) {
++    if (event.number > count.steps || event.number === 1) return "";
++    let listed = 0;
++    for (let frame = event.waiting; frame; frame = frame.up) if (frame.kind === "call") listed++;
++    const more = way().rows.calls[event.number - 1] - 1 - listed; // without the first call, which is never listed
++    if (more > 0) return element("p", "note", `Not listed: ${more} more call${more === 1 ? "" : "s"} with nothing left to do but hand the answer on. Under “Alive” ${more === 1 ? "it counts" : "they count"} as waiting; whether that is right is the open question there.`);
++    if (more < 0) return element("p", "note", `${-more} of the calls listed ${more === -1 ? "does" : "do"} not count under “Alive”: ${$("goes").checked ? "the last thing the caller did was this call" : "there a definition called itself last, and such a caller doesn't wait"}.`);
++    return "";
++  }
++
+   function drawPrice(event, row) {
+     if (!event.price) {
+-      row("Price", "not worked out: the interruption came first");
++      row("Price", event.status === "incomplete" ? "not worked out: the page gave up first" : "not worked out: the interruption came first");
+       return;
+     }
+     const [work, construction] = event.price;
+-    const { parts } = Loom.quote(event.site.op, event.operands);
+-    row("Work", element("b", "", `${work}`), ` = ${parts.map(([label, amount]) => `${amount} (${label})`).join(" + ")}`);
+-    if (construction === null) row("Construction", `not measured, because work ran out first; between ${event.possible.low} and ${event.possible.high}`);
++    const { parts } = event.parts ? event : Loom.quote(event.site.op, event.operands, event.before[0]);
++    if (event.certified) row("Work", `more than ${event.before[0]}, which is all that is left. The width of the second number alone shows it, so the price is not worked out`);
++    else row("Work", element("b", "", `${work}`), ` = ${parts.map(([label, amount]) => `${amount} (${label})`).join(" + ")}`);
++    const space = MEANS[event.site.op] && parts.find(([label]) => label === "working space");
++    if (space && space[1] > 0n) row("Working space", spaceText(event, space[1]));
++    const { possible } = event;
++    if (construction === null) row("Construction", `not measured, because work ran out first; ${possible.members ? possible.members.join(" or ") : `between ${possible.low} and ${possible.high}`}`);
+     else if (construction === 0n) row("Construction", element("b", "", "0"), ", nothing new is built");
+-    else row("Construction", element("b", "", `${construction}`), `, for ${BUILDS[event.site.op]}`);
++    else row("Construction", element("b", "", `${construction}`), `, for ${buildsText(event)}`);
+   }
+ 
+   function noteText(note, site) {
+@@ -234,6 +280,73 @@
+     });
+   }
+ 
++  const way = () => ($("goes").checked ? count.goes : count.stays);
++  const PARTS = [
++    ["values", "values made and still held"], ["calls", "calls not finished"],
++    ["names", "names and parts kept by waiting calls"], ["asked", "added by this step"],
++  ];
++  const COLUMNS = 400; // at most this many columns in the curve
++
++  function drawAlive(event) {
++    const shown = way();
++    const { rows, peak, peakAt } = shown;
++    const { steps, limit } = count;
++    const i = at - 1;
++    const cut = `This page counts only the first ${limit} steps of a run, so that it doesn't come to a standstill.`;
++    if (!event) $("alive-now").textContent = "Nothing is alive before the first step.";
++    else if (at > steps) $("alive-now").textContent = `Step ${at} was not counted. ${cut}`;
++    else $("alive-now").replaceChildren(element("b", "", `Alive at step ${at}: ${shown.sum(i)}`), at === peakAt ? ", the peak" : peak > 0 && shown.sum(i) === peak ? `, as much as at the peak, step ${peakAt}` : "",
++      event.status !== "paid" && !rows.asked[i] ? ". This step was not covered, so what it would have added is not counted" : "", run.outcome?.kind === "result" && at === run.events.length ? ". With this step the result is out, and after it nothing is held" : "");
++    $("alive-parts").replaceChildren(...(event && at <= steps ? PARTS.map(([part, words]) => element("li", "", element("i", part), `${words}: ${rows[part][i]}${part === "asked" && event.site.op === "call" && rows.asked[i] > 1 ? ` (1 for the call, ${rows.asked[i] - 1} for what the caller keeps)` : ""}`)) : []));
++
++    $("course").hidden = $("to-peak").hidden = steps === 0;
++    $("to-peak").disabled = at === peakAt;
++    $("to-peak").textContent = at === peakAt ? "This is the peak" : "Go to the peak";
++    if (steps === 0) {
++      $("peak").textContent = "";
++      return;
++    }
++    const other = shown === count.goes ? count.stays : count.goes;
++    const consists = PARTS.map(([part]) => rows[part][peakAt - 1]).join(" + ");
++    $("peak").replaceChildren(...(peak === 0 ? ["Nothing was alive in any step."] : [element("b", "", `${count.heading(run.outcome)}: ${peak}`), ` at step ${peakAt} (${consists}). With the box below ${other === count.goes ? "ticked" : "not ticked"}: ${other.peak}.`]), count.full && at <= steps ? ` ${cut}` : "");
++    drawCurve(shown);
++    $("peak-mark").firstElementChild.style.left = `${((peakAt - 0.5) / steps) * 100}%`;
++    $("along").max = steps;
++    $("along").value = Math.min(Math.max(at, 1), steps);
++    $("along").setAttribute("aria-valuetext", at > 0 && at <= steps ? `step ${at}, ${shown.sum(i)} alive` : "before the first step");
++    $("axis-top").textContent = `▼ peak, ┆ this step; full height is ${peak}`;
++    $("axis-end").textContent = `step ${steps}`;
++    $("curve").setAttribute("aria-label", `Curve of what is alive over ${steps} steps. The largest is ${peak}, at step ${peakAt}. The numbers stand in the table of steps.`);
++  }
++
++  /** The four parts, one on the other. A column stands for one or more steps and shows the greatest of them. */
++  function drawCurve(shown) {
++    const { rows, peak } = shown;
++    const { steps } = count;
++    const columns = Math.min(steps, COLUMNS);
++    const greatest = Array.from({ length: columns }, (_, c) => {
++      let best = Math.floor((c * steps) / columns);
++      for (let i = best + 1; i < Math.floor(((c + 1) * steps) / columns); i++) if (shown.sum(i) > shown.sum(best)) best = i;
++      return best;
++    });
++    const svg = (tag, attributes) => {
++      const made = document.createElementNS("http://www.w3.org/2000/svg", tag);
++      for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, value);
++      return made;
++    };
++    const x = (c) => ((c * 1000) / columns).toFixed(2);
++    const y = (amount) => (100 - (amount * 100) / (peak || 1)).toFixed(2);
++    const below = greatest.map(() => 0);
++    const bands = PARTS.map(([part]) => {
++      const low = greatest.map((_, c) => `H${x(c + 1)}V${y(below[c])}H${x(c)}`).reverse().join("");
++      greatest.forEach((i, c) => (below[c] += rows[part][i]));
++      const high = greatest.map((_, c) => `V${y(below[c])}H${x(c + 1)}`).join("");
++      return svg("path", { class: part, d: `M0 100${high}${low}Z` });
++    });
++    const here = at > 0 && at <= steps ? [(((at - 0.5) * 1000) / steps).toFixed(2)] : [];
++    $("curve").replaceChildren(...bands, ...here.map((x1) => svg("line", { x1, x2: x1, y1: 0, y2: 100 })));
++  }
++
+   function drawOutcome() {
+     const box = $("outcome");
+     const { outcome, sample, events, observer } = run;
+@@ -245,16 +358,19 @@
+       lines.push(element("b", "", "Result: "), element("span", "code", Loom.show(outcome.value, LONG)));
+     } else if (outcome.kind === "failure") {
+       lines.push(element("b", "", "Failed: "), `no rule of ${outcome.definition} fits (${outcome.arguments.map((v) => short(v)).join(", ")}).`);
++    } else if (outcome.kind === "incomplete") {
++      lines.push(element("b", "", "Not finished: "), `${outcome.cause}. That is a limit of this page, not of Loom: no allowance ran out.`);
+     } else if (outcome.axis) {
+       const i = outcome.axis === "work" ? 0 : 1;
+-      lines.push(element("b", "", `Stopped: not enough ${outcome.axis}. `), `This step needs ${event.price[i]} and ${event.before[i]} is left. Nothing was taken for it.`);
++      lines.push(element("b", "", `Stopped: not enough ${outcome.axis}. `), event.certified ? `This step needs more than the ${event.before[0]} left. Nothing was taken for it.` : `This step needs ${event.price[i]} and ${event.before[i]} is left. Nothing was taken for it.`);
+     } else {
+       lines.push(element("b", "", "Interrupted: "), `${outcome.cause} (${event.status.replace("interrupted ", "at ")} of ${event.site.name}).`);
+     }
+-    const paid = `Paid in all: ${start.grant.get("W") - run.work} work and ${start.grant.get("C") - run.construction} construction.`;
+-    box.className = outcome.kind === "result" ? "good" : "bad";
++    const paid = `Paid ${outcome.kind === "incomplete" ? "so far" : "in all"}: ${start.grant.get("W") - run.work} work and ${start.grant.get("C") - run.construction} construction.`;
++    box.className = outcome.kind === "result" ? "good" : outcome.kind === "incomplete" ? "unfinished" : "bad";
+     box.replaceChildren(element("p", "", ...lines), element("p", "", paid));
+-    if (observer === "linked-exact") {
++    if (observer === "linked-exact" && outcome.kind === "incomplete") add(box, element("p", "", "The price of the selected step is reported only for a finished run."));
++    else if (observer === "linked-exact") {
+       const { definition, occurrence, visit } = start.selection;
+       add(box, element("p", "", `Selected step ${definition}.${occurrence}, visit ${visit}: paid ${sample.debit[0]} work and ${sample.debit[1]} construction. Left right after it, or at the end if it was never paid: ${sample.available[0]} work and ${sample.available[1]} construction.`));
+     }
+@@ -270,9 +386,9 @@
+       jump.setAttribute("aria-label", `Go to step ${event.number}`);
+       jump.addEventListener("click", () => goTo(event.number));
+       let gives = event.value ? short(event.value) : "";
+-      if (event.status !== "paid") gives = event.status;
++      if (event.status !== "paid") gives = event.status === "incomplete" ? "not finished" : event.status;
+       const [work, construction] = event.price ?? ["", ""];
+-      const numbers = [work, construction ?? "?", ...event.after].map((n) => element("td", "n", `${n}`));
++      const numbers = [work ?? "too much", construction ?? "?", ...event.after, event.number <= count.steps ? way().sum(event.number - 1) : "–"].map((n) => element("td", "n", `${n}`));
+       const line = element("tr", event.number === at ? "current" : "", element("td", "", jump), element("td", "", drawOne(event.site, event.operands)), element("td", "code", gives), ...numbers);
+       if (event.number === at) line.setAttribute("aria-current", "step");
+       return line;
+@@ -290,16 +406,24 @@
+     if (a.top < b.top + 40 || a.bottom > b.bottom) box.scrollTop += a.top - b.top - box.clientHeight / 2;
+   }
+ 
++  /** One step more, and counted; null after the last one. */
++  function advance() {
++    const event = run.next();
++    if (event) count.take(event);
++    return event;
++  }
++
+   function goTo(step) {
+-    while (run.events.length < step && run.next());
++    while (run.events.length < step && advance());
+     at = Math.min(step, run.events.length);
+     const event = run.events[at - 1];
+     const ended = run.outcome && at === run.events.length;
+ 
+-    $("position").textContent = at === 0 ? "Before the first step" : `Step ${at}${run.outcome ? ` of ${run.events.length}` : ""}`;
++    $("position").textContent = at === 0 ? "Before the first step" : `Step ${at}${!run.outcome ? "" : run.outcome.kind === "incomplete" ? ` of the ${run.events.length} made here` : ` of ${run.events.length}`}`;
+     $("first").disabled = $("back").disabled = at === 0;
+     $("forward").disabled = $("last").disabled = ended;
+     drawAllowances(event);
++    drawAlive(event);
+     if (event) drawStep(event);
+     else $("step").textContent = visible(`Press Forward to start ${start.program.entry.name} with the input ${short(start.input.value)}.`);
+     for (const marked of document.querySelectorAll("#program .current")) marked.classList.remove("current");
+@@ -313,7 +437,7 @@
+   function toTheEnd() {
+     const limit = at + JUMP;
+     const until = performance.now() + PAUSE;
+-    while (run.events.length < limit && performance.now() < until && run.next());
++    while (run.events.length < limit && performance.now() < until && advance());
+     goTo(run.outcome ? run.events.length : Math.min(limit, run.events.length));
+     if (!run.outcome) $("position").textContent += ". Still running: press again to go on.";
+   }
+@@ -335,15 +459,18 @@
+     at = step;
+     $("run").hidden = true;
+     $("problem").hidden = true;
++    $("edition").textContent = "";
+     try {
+       if (typeof source !== "string") throw source;
+       start = Loom.readStart(source);
++      $("edition").textContent = `Edition ${start.profile === "a4-pair" ? 4 : 3} (profile ${start.profile})`;
+       const admitted = Loom.admit(start, $("linked").checked ? "linked-exact" : "ordinary");
+       if (admitted.refused) {
+         problem("Refused before the start. Nothing ran and nothing was paid.", element("p", "", factList(admitted.refused)));
+         return;
+       }
+       run = admitted.run;
++      count = new LoomAlive.Count(run);
+     } catch (error) {
+       if (!(error instanceof Loom.DocumentError)) throw error;
+       const shown = error.grounds?.list.map(factList) ?? [];
+@@ -391,6 +518,12 @@
+     load(`From the file ${file.name}.`, await textOf(file));
+     $("file").value = "";
+   });
++  $("goes").addEventListener("change", () => goTo(at));
++  $("along").addEventListener("input", () => goTo(Number($("along").value)));
++  $("to-peak").addEventListener("click", () => {
++    goTo(way().peakAt);
++    $("along").focus(); // the button is off now, and must not take the keyboard with it
++  });
+   $("first").addEventListener("click", () => goTo(0));
+   $("back").addEventListener("click", () => goTo(at - 1));
+   $("forward").addEventListener("click", () => goTo(at + 1));
+diff --git a/playground/examples.js b/playground/examples.js
+index 7a37864eee0303375475812a4114bab97cfe9623..7f6b108e40745c225b71dbbee91ff19f205fe95a 100644
+--- a/playground/examples.js
++++ b/playground/examples.js
+@@ -306,5 +306,52 @@
+         selection: ["main", "use", 1],
+       }),
+     },
++    {
++      id: "edition4-divmod",
++      title: "18. Edition 4: quotient and remainder",
++      text: "17 divided by 5: the answer is the pair ⟨3,2⟩, since 17 = 3 × 5 + 2. The division costs 95 work and 7 construction: 2 for the binary digits of 3, 2 for those of 2, and 3 for the pair. Now open the start document below, change the 17 after \"number\" to 23, and press \"Run this document\". 23 has as many binary digits as 17, so the division costs 95 work again. But the quotient is now 4, one digit longer than 3, and construction rises to 8. Dividing by 0 (put 0 for the 5 after \"divisor\") gives ⟨0,17⟩ for only 10 work and 3 construction, since there is nothing to divide. Otherwise the work follows from the lengths of the two numbers alone; the construction is known only when the answer is.",
++      document: start("edition4-divmod", {
++        profile: "a4-pair",
++        pool: { number: 17, divisor: 5 },
++        input: "number",
++        grant: { W: 300, C: 40 },
++        definitions: {
++          main: {
++            parameters: ["x"],
++            root: "answer",
++            sites: { answer: ["prim", "divmod", ["left", "right"]], left: ["local", "main.x"], right: ["literal", "divisor"] },
++          },
++        },
++        selection: ["main", "answer", 1],
++      }),
++    },
++    {
++      id: "edition4-others",
++      title: "19. Edition 4: the six other new operations",
++      text: "A tuple of six answers for 13 and 3: the product, 13 shifted left by 3, 13 shifted right by 3, then and, or, xor. In binary 13 is 1101 and 3 is 11, so \"and\" keeps the last digit alone, the only place where both have a 1. The steps say what each operation does. Compare the prices of the six: the product costs the most work, and the long answer of the shift to the left the most construction.",
++      document: start("edition4-others", {
++        profile: "a4-pair",
++        pool: { number: 13, other: 3 },
++        input: "number",
++        grant: { W: 1000, C: 100 },
++        definitions: {
++          main: {
++            parameters: ["x"],
++            root: "answers",
++            sites: {
++              answers: ["tuple", ["product", "left", "right", "both", "either", "one"]],
++              ...Object.fromEntries(
++                [["product", "mul"], ["left", "shl"], ["right", "shr"], ["both", "and"], ["either", "or"], ["one", "xor"]].flatMap(([site, op]) => [
++                  [site, ["prim", op, [`${site}-1`, `${site}-2`]]],
++                  [`${site}-1`, ["local", "main.x"]],
++                  [`${site}-2`, ["literal", "other"]],
++                ]),
++              ),
++            },
++          },
++        },
++        selection: ["main", "product", 1],
++      }),
++    },
+   ];
+ });
+diff --git a/playground/index.html b/playground/index.html
+index 2abbededc54179bcac5fd589537c391c24aeb5bc..c7410e69c4a3f315a680bd94dc43c73779326a0c 100644
+--- a/playground/index.html
++++ b/playground/index.html
+@@ -9,7 +9,7 @@
+ <body>
+   <header>
+     <h1>Loom playground</h1>
+-    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (room for new values). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
++    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (what is newly built, added up over the run). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
+   </header>
+ 
+   <main>
+@@ -17,6 +17,17 @@
+       <h2 id="choose">Start</h2>
+       <p><label for="example">Example</label> <select id="example"></select></p>
+       <p id="about"></p>
++      <p id="edition" role="status">Edition: not yet read</p>
++      <details id="operations">
++        <summary>Editions, and the operations of each</summary>
++        <p>An edition is one fixed set of rules and prices. A document chooses it by its <code>"profile"</code>: <code>"a3a-pair"</code> is edition 3, <code>"a3b-pair"</code> is edition 3 with choices between cases and definitions by rules, <code>"a4-pair"</code> is edition 4, which has all of these and seven more operations. What a program costs in edition 3 it costs in edition 4 too.</p>
++        <p>Two numbers go into each of these. In a document they are written <code>["prim","add",[…,…]]</code>, with the names of two other expressions in the inner brackets.</p>
++        <ul>
++          <li>Both editions: <code>add</code>, <code>sub</code> (never below 0), <code>compare</code>.</li>
++          <li>Edition 4 only: <code>mul</code> (product), <code>divmod</code> (quotient and remainder, as a pair), <code>shl</code> and <code>shr</code> (times or divided by a power of 2), <code>and</code>, <code>or</code>, <code>xor</code> (binary digit by binary digit).</li>
++        </ul>
++        <p>Tuples have forms of their own in both: <code>["tuple",[…]]</code>, <code>["get",tuple,position]</code> and <code>["length",tuple]</code>. Here too <code>tuple</code> and <code>position</code> are names of other expressions, not numbers; the first position is 0. A constant stands in the <code>pool</code> under a name, and an expression <code>["literal",name]</code> reads it. Examples 18 and 19 are of edition 4.</p>
++      </details>
+       <details id="editor">
+         <summary>Start document (JSON): view, edit or open your own</summary>
+         <p>It holds the program, its input and the two allowances (<code>grant</code>: W is work, C is construction).</p>
+@@ -42,10 +53,33 @@
+ 
+       <div id="outcome" role="status" hidden></div>
+ 
+-      <section aria-labelledby="allowances-title">
+-        <h2 id="allowances-title">Allowances</h2>
+-        <div id="allowances"></div>
+-      </section>
++      <div class="columns">
++        <div>
++          <section aria-labelledby="allowances-title">
++            <h2 id="allowances-title">Allowances</h2>
++            <div id="allowances"></div>
++          </section>
++          <section id="alive-about" aria-labelledby="alive-words">
++            <h2 id="alive-words">What “alive” means</h2>
++            <p><b>Alive</b> is how much a run is holding at one moment: a count, not bytes, and what the input and the constants bring along is free. Four things are added up: the values that the run has made and still holds (1 for each binary digit of a number, 1 for a tuple and 1 for each of its fields, 2 for a labelled value), 1 for each call that has not finished, 1 for each name (read again or not) or finished part that a call keeps while it waits for another call, and what this step is about to add. The <b>peak</b> is the largest such count in the run. <b>No edition of Loom limits it yet</b>: the page only shows it, and all these rules of counting are a draft.</p>
++          </section>
++        </div>
++        <section aria-labelledby="alive-title">
++          <h2 id="alive-title">Alive</h2>
++          <p id="alive-now"></p>
++          <ul id="alive-parts"></ul>
++          <div id="course" hidden>
++            <div id="peak-mark" aria-hidden="true"><span>▼</span></div>
++            <svg id="curve" role="img" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
++            <input id="along" type="range" min="1" step="1" aria-label="Go to a step along the curve">
++            <p id="axis" class="note"><span>step 1</span><span id="axis-top"></span><span id="axis-end"></span></p>
++          </div>
++          <p id="peak"></p>
++          <p><button id="to-peak" type="button">Go to the peak</button></p>
++          <p><label><input id="goes" type="checkbox"> When the last thing a definition does is to call another one, count the caller as finished</label></p>
++          <p class="note"><b>An open question, not a rule.</b> Not ticked, such a caller still waits for the answer: it counts, and so do its names. Ticked, it is gone as soon as it has made that call. Nobody has decided which is right. The result and the prices are the same either way. This is about calls from one definition to another: one that calls <em>itself</em> last is gone in both.</p>
++        </section>
++      </div>
+ 
+       <div class="columns">
+         <section aria-labelledby="program-title">
+@@ -63,7 +97,7 @@
+         <h2 id="log-title">Steps so far</h2>
+         <div class="scroll">
+           <table id="log">
+-            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th></tr></thead>
++            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th><th class="n">Alive</th></tr></thead>
+             <tbody></tbody>
+           </table>
+         </div>
+@@ -73,6 +107,7 @@
+   </main>
+ 
+   <script src="loom.js"></script>
++  <script src="alive.js"></script>
+   <script src="examples.js"></script>
+   <script src="app.js"></script>
+ </body>
+diff --git a/playground/loom.js b/playground/loom.js
+index b740bd80e67c4462c42d6231c42cf50c3dcac359..965ebc55b65b5e500d00f18bace936c429533ffe 100644
+--- a/playground/loom.js
++++ b/playground/loom.js
+@@ -1,7 +1,8 @@
+ /*
+- * An evaluator for edition 3 of Loom, for the browser playground.
++ * An evaluator for editions 3 and 4 of Loom, for the browser playground.
+  *
+  * Written from the rules: compiler/m2/editions/E3/EDITION.md and REFERENCE.md,
++ * compiler/m2/editions/E4/EDITION.md (its tags begin with "E4-"),
+  * reference/ocaml/PROGRAM-INPUT.md and the pages in docs/spec/evaluator/.
+  * It is not a port of the OCaml evaluator. Short tags such as "E3-b" name the
+  * section of EDITION.md a piece of code follows; "PI" is PROGRAM-INPUT.md.
+@@ -18,8 +19,9 @@
+ })(typeof globalThis === "object" ? globalThis : this, function () {
+   "use strict";
+ 
+-  /** The document is not a start that edition 3 accepts. Nothing runs. */
++  /** The document is not a start that its edition accepts. Nothing runs. */
+   class DocumentError extends Error {}
++  let edition = 3; // of the document being read, for the messages
+ 
+   const refuse = (where, what) => {
+     throw new DocumentError(where ? `${where}: ${what}` : what);
+@@ -141,7 +143,7 @@
+   const aRecord = (v, where, required, optional = []) => {
+     aMap(v, where);
+     for (const name of v.keys()) {
+-      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition 3 has no member "${name}" here`);
++      if (!required.includes(name) && !optional.includes(name)) refuse(where, `edition ${edition} has no member "${name}" here`);
+     }
+     for (const name of required) if (!v.has(name)) refuse(where, `the member "${name}" is missing`);
+     return v;
+@@ -285,13 +287,20 @@
+ 
+   // ------------------------------------------------------------ the program
+ 
+-  const PRIMITIVES = ["add", "sub", "compare"];
++  const OLD_PRIMITIVES = ["add", "sub", "compare"];
++  const NEW_PRIMITIVES = ["mul", "divmod", "shl", "shr", "and", "or", "xor"];
++  const PRIMITIVES = [...OLD_PRIMITIVES, ...NEW_PRIMITIVES];
++  // Limits of this page for edition 4. They are no rule of the language. All
++  // steps are kept for stepping back: some 500 MB for a million small ones.
++  const E4_BITS = 1000000n; // digits of one new value
++  const E4_KEPT = 8000000000n; // digits of all new values and of the allowances after each step, 1 GB
++  const E4_EVENTS = 1000000; // steps
+   const STRUCTURAL = ["let", "case_of"]; // no event and no price of their own
+ 
+   /** One written site: its form, the sites it names, and where it stands. */
+-  function resolveSite(definition, occurrence, written) {
++  function resolveSite(definition, occurrence, written, profile) {
+     const name = `${definition.name}.${occurrence}`;
+-    const bad = () => refuse(name, "is not a form of edition 3");
++    const bad = () => refuse(name, `is not a form of edition ${edition}`);
+     const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}" in ${definition.name}`);
+     const node = definition.sites.get(occurrence);
+     const [form, a, b, c, d] = written;
+@@ -321,7 +330,11 @@
+       });
+       node.otherwise = d === null ? null : site(d);
+     } else if (form === "prim" && size === 3) {
+-      if (!PRIMITIVES.includes(a)) refuse(name, "the primitives of edition 3 are add, sub and compare");
++      if (profile === "a4-pair") {
++        if (!PRIMITIVES.includes(a)) refuse(name, `there is no primitive "${a}"; those of edition 4 are ${PRIMITIVES.join(", ")}`);
++      } else if (!OLD_PRIMITIVES.includes(a)) {
++        refuse(name, `the primitives of edition 3 are add, sub and compare${NEW_PRIMITIVES.includes(a) ? `; ${a} came with edition 4, which a start asks for with "profile": "a4-pair"` : `. There is no "${a}"; edition 4, "profile": "a4-pair", also has ${NEW_PRIMITIVES.join(", ")}`}`);
++      }
+       if (!Array.isArray(b) || b.length !== 2) refuse(name, `${a} takes two operands`);
+       node.op = a;
+       node.operands = b.map(site);
+@@ -352,7 +365,7 @@
+     return refuse(where, 'a pattern must be ["var", name] or ["con", choice, number, […]]');
+   }
+ 
+-  function resolveProgram(raw, pool) {
++  function resolveProgram(raw, pool, profile) {
+     aRecord(raw, "program", ["entry", "definitions"]);
+     const definitions = new Map();
+     for (const [name, written] of aMap(raw.get("definitions"), "definitions")) {
+@@ -377,7 +390,7 @@
+     for (const definition of definitions.values()) {
+       const { name, written } = definition;
+       const site = (label) => definition.sites.get(aString(label, name)) ?? refuse(name, `there is no site "${label}"`);
+-      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`));
++      for (const [occurrence, form] of written.get("sites")) resolveSite(definition, occurrence, aList(form, `${name}.${occurrence}`), profile);
+       if (written.has("root")) definition.root = site(written.get("root"));
+       else {
+         definition.rules = aList(written.get("rules"), `${name} rules`).map((r, i) => {
+@@ -462,7 +475,7 @@
+ 
+   const MEMBERS = ["batch", "start", "context", "pool", "admissions", "offered", "grant", "declarations", "program", "selection", "builtin_pool"];
+   const BUILT_IN = [["option", 2n], ["order", 3n], ["truth", 2n]];
+-  const PROFILES = ["a3a-pair", "a3b-pair"];
++  const PROFILES = ["a3a-pair", "a3b-pair", "a4-pair"];
+ 
+   function readDeclarations(raw) {
+     const pairs = raw instanceof Map ? [...raw] : aList(raw, "declarations");
+@@ -476,7 +489,10 @@
+ 
+   /** Text of a start document to a resolved start. Throws DocumentError. */
+   function readStart(text) {
+-    const document = aRecord(read(text), "document", MEMBERS);
++    const written = read(text);
++    const member = (v, name) => (v instanceof Map ? v.get(name) : undefined);
++    edition = member(member(member(written, "context"), "descriptors"), "profile") === "a4-pair" ? 4 : 3;
++    const document = aRecord(written, "document", MEMBERS);
+     const batch = aString(document.get("batch"), "batch");
+     const start = aString(document.get("start"), "start");
+     const context = aRecord(document.get("context"), "context", [
+@@ -487,7 +503,7 @@
+     for (const [name, value] of descriptors) aString(value, `descriptors ${name}`);
+     for (const [name, label] of [["canonical", "K0"], ["hash", "H0"]]) if (descriptors.get(name) !== label) refuse(`descriptors ${name}`, `must be "${label}"`);
+     const profile = descriptors.get("profile");
+-    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" is not an edition 3 profile (a3a-pair or a3b-pair)`);
++    if (!PROFILES.includes(profile)) refuse("profile", `"${profile}" belongs to neither edition 3 nor edition 4 (use a3a-pair, a3b-pair or a4-pair)`);
+     if (context.get("export") !== "b") refuse("context export", 'must be "b"');
+     if (context.get("scope") !== "serial-root") refuse("context scope", 'must be "serial-root"');
+ 
+@@ -501,7 +517,7 @@
+     const grant = aRecord(document.get("grant"), "grant", [], ["W", "C"]);
+     for (const [name, value] of grant) aNatural(value, `grant ${name}`);
+     const declarations = readDeclarations(document.get("declarations"));
+-    const program = resolveProgram(document.get("program"), pool);
++    const program = resolveProgram(document.get("program"), pool, profile);
+     const selection = aSelection(document.get("selection"), "selection");
+     const builtinPool = aList(document.get("builtin_pool"), "builtin_pool").map((l) => label(l, "builtin_pool"));
+ 
+@@ -757,7 +773,7 @@
+    * only be measured once the work is covered: construction is null, `possible`
+    * bounds it from the widths alone, and `size()` measures it.
+    */
+-  function quote(op, operands) {
++  function quote(op, operands, remainingWork = null) {
+     const price = (parts, construction, more) => ({
+       parts, construction, work: parts.reduce((sum, [, n]) => sum + n, 0n), ...more,
+     });
+@@ -790,6 +806,52 @@
+     const p = bits(2n * (a + b + 2n));
+     const sizes = ["binary digits of both numbers", a + b];
+     const scratch = ["working space for counters", 4n * p];
++    // E4-b numerical rows. BigInt for every allowance, width and price.
++    if (NEW_PRIMITIVES.includes(op)) {
++      const lower = () => b === 1n ? 0n : 1n << (b - 1n);
++      let R, T, gamma, c = null, possible, measure;
++      const set = (...xs) => ({ low: xs.reduce((u,v)=>u<v?u:v), high: xs.reduce(max), members: [...new Set(xs)] });
++      // No limit here: one on the length of a result comes after every refusal
++      // and after a stop at hold (E4-e). next() has it.
++      const computed = (f) => () => bits(f());
++      if (op === "mul") {
++        R=a+b; T=R+8n*p; gamma=a*b+2n*R;
++        possible=a===1n||b===1n?set(1n,m):set(a+b-1n,a+b);
++        measure=computed(()=>x.value*y.value);
++      } else if (op === "divmod") {
++        if(y.value===0n){ R=3n; T=0n; gamma=1n; c=3n; }
++        else if(a<b){ R=a+4n; T=8n*p; gamma=R; c=R; }
++        else {
++          const B=b+1n,K=max(1n,a-b+1n); R=a+4n; T=B+K+8n*p; gamma=B+K*(B+1n)+b+R;
++          possible=b===1n?range(R,R):range(max(5n,a-b+4n),R);
++          measure=()=>3n+bits(x.value/y.value)+bits(x.value%y.value);
++        }
++      } else if(op==="shl") {
++        if(x.value===0n){R=1n;T=4n*bits(2n*(R+2n));gamma=1n;c=1n;}
++        else {
++          if(remainingWork!==null && b>=bits(remainingWork)+2n) {
++            return { parts: [], work: null, construction: null, possible: { symbolic: true,
++              low: "2^"+(b-1n)+" + "+a, high:"2^"+b+" + "+a+" − 1" }, certified: true };
++          }
++          const u=(1n<<b)-1n; R=a+u;T=4n*bits(2n*(R+2n));gamma=b+R;
++          possible=range(a+lower(),a+u);measure=()=>a+y.value;
++        }
++      } else if(op==="shr") {
++        const near=b<=bits(a), l=near?lower():0n;
++        R=near?max(1n,a-l):1n;T=4n*bits(2n*(a+2n));gamma=near?b+R:1n;
++        // Far has a header-sized result; near uses the exact width.
++        possible=near?range(max(1n,a-((1n<<b)-1n)),max(1n,a-l)):range(1n,1n);
++        measure=()=>near?max(1n,a-y.value):1n;
++      } else {
++        R=op==="and"?(a<b?a:b):m; T=4n*p; gamma=R+1n;
++        if(op==="and")possible=a===b?set(a):range(1n,R);
++        else if(op==="or"||a!==b)possible=set(m);
++        else possible=range(1n,max(1n,a-1n));
++        measure=computed(()=>op==="and"?x.value&y.value:op==="or"?x.value|y.value:x.value^y.value);
++      }
++      const parts=[sizes,["room kept for the answer",R],["working space",T],["steps, digit by digit",gamma]];
++      return price(parts,c,c===null?{possible,size:measure}:undefined);
++    }
+     if (op === "compare") {
+       const parts = [sizes, ["set up the answer", 3n], scratch, ["compare the two sizes", 1n]];
+       if (a !== b) return price(parts, 2n);
+@@ -859,6 +921,8 @@
+       this.construction = start.grant.get("C");
+       this.events = [];
+       this.outcome = null;
++      this.kept = 0n; // digits of what the steps keep, for E4_KEPT
++      this.balances = bits(this.work) + bits(this.construction); // at most this for the two allowances of one step
+       this.sample = null; // linked-exact: the selected debit and what was left
+       this.activations = 0n;
+       this.visits = new Map();
+@@ -878,6 +942,11 @@
+         if (v.kind === "case" && v.choice === "option" && v.count === 2n && v.number === 0n &&
+             v.payload.kind === "tuple" && v.payload.fields.length === 0) this.none = v;
+       }
++      // E4-c: standing zero exists even if not supplied in the catalogue.
++      if (start.profile === "a4-pair") {
++        this.zero = [...pool.entries.values()].find(e=>e.value.kind==="natural" && e.value.value===0n)?.value ?? natural(0n);
++        this.names.set(this.zero, ["canonical", "natural-zero"]);
++      }
+       if (!this.empty) {
+         this.empty = tuple([]);
+         this.names.set(this.empty, ["builtin", "empty-tuple"]);
+@@ -905,6 +974,9 @@
+ 
+     next() {
+       if (this.outcome) return null;
++      if (this.start.profile === "a4-pair" && this.events.length >= E4_EVENTS) {
++        this.finish({ kind: "incomplete", cause: "this page makes at most 1,000,000 steps of a run" }); return null;
++      }
+       const { site, operands, env, activation, waiting } = this.ready;
+       const visit = (this.visits.get(site) ?? 0n) + 1n;
+       this.visits.set(site, visit);
+@@ -926,7 +998,11 @@
+       };
+ 
+       if (interrupt === "before-quote") return stop("interrupted before-quote", { kind: "stop", cause: schedule.cause });
+-      const { work, construction: known, possible, size } = quote(site.op, operands);
++      const quoted = quote(site.op, operands, this.work);
++      const { work, construction: known, possible, size, certified } = quoted;
++      if (this.start.profile === "a4-pair") { event.parts = quoted.parts; event.certified=!!certified; }
++      if (certified) { event.price=[null,null];event.possible=possible;
++        return stop("refused",{kind:"stop",axis:"work"}); }
+       // The widths alone may already fix the size of the answer.
+       event.price = [work, known ?? (possible.low === possible.high ? possible.low : null)];
+       event.possible = possible ?? null;
+@@ -936,6 +1012,13 @@
+       if (this.construction < construction) return stop("refused", { kind: "stop", axis: "construction" });
+       if (interrupt === "hold") return stop("interrupted hold", { kind: "stop", cause: schedule.cause });
+ 
++      // Result length limit is after logical work/construction refusals and hold-stop,
++      // but before committing or allocating a large result (E4-e).
++      if (this.start.profile === "a4-pair") {
++        if (NEW_PRIMITIVES.includes(site.op) && construction > E4_BITS) return stop("incomplete", { kind: "incomplete", cause: "the answer of this step has more than 1,000,000 binary digits" });
++        this.kept += construction + this.balances;
++        if (this.kept > E4_KEPT) return stop("incomplete", { kind: "incomplete", cause: "the values and allowances of this run take more than 1 GB" });
++      }
+       this.work -= work;
+       this.construction -= construction;
+       event.debit = event.price;
+@@ -972,6 +1055,19 @@
+         }
+         case "add": return numbers ? this.form(natural(x.value + y.value)) : plain(this.none);
+         case "sub": return numbers ? this.form(natural(difference(x, y))) : plain(this.none);
++        case "mul": return numbers ? this.form(natural(x.value*y.value)) : plain(this.none);
++        case "divmod": {
++          if (!numbers) return plain(this.none);
++          if (y.value===0n) return this.form(tuple([this.zero,x]));
++          const q=this.form(natural(x.value/y.value)).value;
++          const r=this.form(natural(x.value%y.value)).value;
++          return this.form(tuple([q,r]));
++        }
++        case "shl": return numbers ? this.form(natural(x.value===0n?0n:x.value<<y.value)) : plain(this.none);
++        case "shr": return numbers ? this.form(natural(y.value>=x.width?0n:x.value>>y.value)) : plain(this.none);
++        case "and": return numbers ? this.form(natural(x.value&y.value)) : plain(this.none);
++        case "or": return numbers ? this.form(natural(x.value|y.value)) : plain(this.none);
++        case "xor": return numbers ? this.form(natural(x.value^y.value)) : plain(this.none);
+         case "compare": {
+           if (!numbers) return plain(this.none);
+           const order = x.value < y.value ? 0n : x.value === y.value ? 1n : 2n;
+@@ -985,7 +1081,11 @@
+       const { site, operands } = event;
+       const target = site.op === "entry" ? site.definition : site.target;
+       const activation = this.activations;
+-      const frame = site.op === "entry" ? null : { kind: "call", site, activation, up: waiting };
++      // Last-place call has no intervening continuation; retain the opening call
++      // frame, but the committed call always increments the logical activation.
++      const tail = this.start.profile==="a4-pair" && site.op==="call" &&
++        (waiting?.kind==="call" || (waiting===null && target===site.definition));
++      const frame = site.op === "entry" ? null : tail ? waiting : { kind: "call", site, activation, up: waiting };
+       if (target.root) {
+         const env = target.parameters.reduce((e, binder, i) => bind(e, binder, operands[i]), null);
+         return this.go(event, target.root, env, activation, frame);
+@@ -1067,8 +1167,9 @@
+    */
+   function admit(start, observer = "ordinary") {
+     const found = grounds(start, observer);
++    edition = start.profile === "a4-pair" ? 4 : 3;
+     if (found.count > 1n) {
+-      const error = new DocumentError(`${found.count} independent faults; edition 3 reports a start only when it has exactly one`);
++      const error = new DocumentError(`${found.count} independent faults; edition ${edition} reports a start only when it has exactly one`);
+       error.grounds = found;
+       throw error;
+     }
+diff --git a/playground/style.css b/playground/style.css
+index 1f8134f7248e03d0a3deaf2d112c2d7abc996c30..a63985a34d1acc665305e338405ebb50db2f5e86 100644
+--- a/playground/style.css
++++ b/playground/style.css
+@@ -2,11 +2,13 @@
+   color-scheme: light dark;
+   --text: #1d2129; --soft: #59616e; --page: #f7f7f5; --card: #fff; --line: #d9dce1;
+   --work: #1f6fb2; --construction: #a85a00; --mark: #ffe9a8; --good: #1c7a43; --bad: #b3261e;
++  --values: #00b894; --calls: #6a4ce2; --names: #f2a600; --asked: #ee7fac;
+ }
+ @media (prefers-color-scheme: dark) {
+   :root {
+     --text: #e6e8ec; --soft: #a3abb8; --page: #15171b; --card: #1e2126; --line: #3a3f48;
+     --work: #6db3ee; --construction: #eea252; --mark: #5a4a12; --good: #6fce97; --bad: #ff9a91;
++    --values: #00a888; --calls: #9887ef; --names: #d28e05; --asked: #e24d8b;
+   }
+ }
+ * { box-sizing: border-box; }
+@@ -19,7 +21,7 @@ header p { max-width: 48rem; }
+ section, #outcome, #problem { margin: 0 0 1rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .5rem; }
+ section p { max-width: 48rem; margin: .5rem 0; }
+ .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 1rem; align-items: start; }
+-.columns > section { min-width: 0; }
++.columns > * { min-width: 0; }
+ pre, code, textarea, .code { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; }
+ pre { margin: 0; max-height: 26rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+ .code { overflow-wrap: anywhere; }
+@@ -41,12 +43,27 @@ nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap:
+ .construction .bar span { background: var(--construction); }
+ .allowance p { grid-column: 2; margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+ 
++#alive-parts { margin: .3rem 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
++#alive-parts i { display: inline-block; width: .7rem; height: .7rem; margin-right: .5rem; border-radius: .15rem; }
++.values { background: var(--values); fill: var(--values); } .calls { background: var(--calls); fill: var(--calls); }
++.names { background: var(--names); fill: var(--names); } .asked { background: var(--asked); fill: var(--asked); }
++#curve { display: block; width: 100%; height: 6rem; border-bottom: 1px solid var(--soft); }
++#curve line { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
++#peak-mark { position: relative; height: 1.2rem; font-size: .8rem; }
++#peak-mark span { position: absolute; transform: translateX(-50%); }
++#along { display: block; width: 100%; margin: .2rem 0 0; accent-color: var(--soft); }
++#axis { display: flex; justify-content: space-between; gap: .5rem; margin: 0; }
++#axis-top { text-align: center; }
++#axis span:not(#axis-top) { white-space: nowrap; }
++@media (max-width: 52rem) { .columns > div { display: contents; } #alive-about { order: 1; } #axis { flex-wrap: wrap; } #axis-top { order: 1; width: 100%; } }
++
+ dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem 1rem; margin: 0; }
+ dt { color: var(--soft); }
+ dd { margin: 0; overflow-wrap: anywhere; }
+ dd ul { margin: 0; padding-left: 1.1rem; }
+ .hole { color: var(--soft); }
+ #outcome.good { border-left: .4rem solid var(--good); }
++#outcome.unfinished { border-left: .4rem dashed var(--soft); }
+ #outcome.bad, #problem { border-left: .4rem solid var(--bad); }
+ #outcome p, #problem p { margin: .3rem 0; }
+ 
+diff --git a/playground/test/alive.mjs b/playground/test/alive.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..39ddc6fa15350edb0001d516a52f5575c560cef2
+--- /dev/null
++++ b/playground/test/alive.mjs
+@@ -0,0 +1,245 @@
++/*
++ * Tests playground/alive.js, the count of what a run holds at once.
++ *
++ *     node alive.mjs                              small runs, worked out by hand
++ *     node alive.mjs --reference EVALUATOR        and against docs/start/alive.py, which reads the evaluator's
++ *                                                 records: the shelf, the page's examples and 200 drawn programs
++ *     node alive.mjs --reference EVALUATOR --only drawn --draw 5000 --seed 7      one part alone: shelf, examples or drawn
++ *     ... --keep FOLDER                           also write each start there, with the tool's two peaks
++ *
++ * Against the tool every step is compared in its four numbers, both ways, and
++ * then the peak and its step. Exit code 0: no difference.
++ */
++import { spawnSync } from "node:child_process";
++import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
++import { createRequire } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const require = createRequire(import.meta.url);
++const Loom = require("../loom.js");
++const { Count } = require("../alive.js");
++const examples = require("../examples.js");
++const flag = (name, otherwise) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : otherwise);
++const repository = fileURLToPath(new URL("../../", import.meta.url));
++let wrong = 0;
++
++function count(text, limit) {
++  const { run, refused } = Loom.admit(Loom.readStart(text));
++  if (refused) return null;
++  const counted = new Count(run, limit);
++  for (let event; (event = run.next()); ) counted.take(event);
++  return { run, counted };
++}
++const document = (definitions, { W = 1000, C = 100, profile = "a4-pair", pool = { seven: 7, zero: 0, one: 1, three: 3 } } = {}) => {
++  const used = new Set(["seven", ...Object.values(definitions).flatMap(({ sites }) => Object.values(sites).filter(([op]) => op === "literal").map(([, name]) => name))]);
++  return JSON.stringify({
++    batch: "alive", start: "one", context: { admission: "A0", admission_map: "M0", build: "B0", descriptors: { canonical: "K0", hash: "H0", profile }, export: "b", program: "P0", schedule: "no-external-interruption", scope: "serial-root" },
++    pool: Object.fromEntries(Object.entries(pool).filter(([name]) => used.has(name))), admissions: { input: "seven" }, offered: ["input"], grant: { W, C }, declarations: [],
++    program: { entry: "main", definitions }, selection: ["main", Object.keys(definitions.main.sites)[0], 1], builtin_pool: [],
++  });
++};
++
++// ------------------------------------------------------------------ by hand
++// The sum at each step that asks for something: a waiting caller stays, and it goes.
++
++const x = ["local", "main.x"];
++const HAND = [
++  ["a shared number, in a pair twice, after its first pair", {
++    main: { parameters: ["x"], root: "t", sites: { t: ["let", "p", "u"], p: ["tuple", ["s", "x3"]], s: ["prim", "add", ["x1", "x2"]], x1: x, x2: x, x3: x, u: ["let", "g", "e"], g: ["get", "rt", "z"], rt: ["local", "main.t"], z: ["literal", "zero"], e: ["tuple", ["u1", "u2"]], u1: ["local", "main.u"], u2: ["local", "main.u"] } },
++  }, [1, 5, 8, 11], [1, 5, 8, 11]],
++  ["held by a waiting call; g in last place of f", {
++    main: { parameters: ["x"], root: "a", sites: { a: ["let", "o", "e"], o: ["tuple", ["x1"]], x1: x, e: ["tuple", ["c", "x2"]], c: ["call", "f", ["ra"]], ra: ["local", "main.a"], x2: x } },
++    f: { parameters: ["y"], root: "c", sites: { c: ["call", "g", ["p"]], p: ["tuple", ["y1", "y2"]], y1: ["local", "f.y"], y2: ["local", "f.y"] } },
++    g: { parameters: ["z"], root: "t", sites: { t: ["get", "r", "n"], r: ["local", "g.z"], n: ["literal", "zero"] } },
++  }, [1, 3, 6, 9, 11, 6], [1, 3, 6, 9, 6]],
++  ["a call in last place of a let and a branch", {
++    main: { parameters: ["x"], root: "t", sites: { t: ["let", "p", "k"], p: ["tuple", ["x1", "x2", "x3"]], x1: x, x2: x, x3: x, k: ["case_of", "c", "option", [[1, "g"]], "x5"], c: ["case", "option", 1, "x4"], x4: x, x5: x, g: ["call", "g", ["rp"]], rp: ["local", "main.k.b0"] } },
++    g: { parameters: ["y"], root: "c", sites: { c: ["call", "h", ["y1"]], y1: ["local", "g.y"] } },
++    h: { parameters: ["z"], root: "p", sites: { p: ["tuple", ["z1", "z2"]], z1: ["local", "h.z"], z2: ["local", "h.z"] } },
++  }, [1, 5, 7, 9, 11, 14], [1, 5, 7, 4]],
++  ["a rule's variable beside the hidden parameter", {
++    main: { parameters: ["x"], root: "r", sites: { r: ["call", "k", ["c"]], c: ["case", "option", 1, "o"], o: ["tuple", ["x1"]], x1: x } },
++    k: { parameters: ["p"], rules: [{ patterns: [["con", "option", 1, [["var", "v"]]]], body: "t" }, { patterns: [["var", "z"]], body: "e" }], sites: { t: ["tuple", ["v1", "m"]], m: ["call", "m", ["v2"]], v1: ["local", "k.r0.v"], v2: ["local", "k.r0.v"], e: ["local", "k.r1.z"] } },
++    m: { parameters: ["w"], root: "p", sites: { p: ["tuple", ["w1", "w2"]], w1: ["local", "m.w"], w2: ["local", "m.w"] } },
++  }, [1, 3, 5, 7, 11, 14, 13], [1, 3, 5, 9, 12, 11]],
++  ["a remainder that outlives its pair; the first answer waits", {
++    main: { parameters: ["x"], root: "r", sites: { r: ["let", "d", "e"], d: ["let", "q", "g"], q: ["prim", "divmod", ["s", "t"]], s: ["prim", "add", ["x1", "x2"]], x1: x, x2: x, t: ["literal", "three"], g: ["get", "rd", "n"], rd: ["local", "main.d"], n: ["literal", "one"], e: ["prim", "add", ["c1", "c2"]], c1: ["call", "f", ["r1"]], c2: ["call", "f", ["r2"]], r1: ["local", "main.r"], r2: ["local", "main.r"] } },
++    f: { parameters: ["y"], root: "s", sites: { s: ["prim", "add", ["y1", "y2"]], y1: ["local", "f.y"], y2: ["local", "f.y"] } },
++  }, [1, 5, 13, 6, 9, 10, 13, 13], [1, 5, 13, 6, 9, 10, 13, 13]],
++];
++function say(name, got, want) {
++  const ok = JSON.stringify(got) === JSON.stringify(want);
++  if (!ok) wrong++;
++  console.log(`${ok ? "agrees" : "WRONG "}  ${name}: ${JSON.stringify(got)}${ok ? "" : `, by hand ${JSON.stringify(want)}`}`);
++}
++const asking = (way) => way.rows.asked.flatMap((asked, i) => (asked ? [way.sum(i)] : []));
++const empty = (way) => [way.now.values, way.now.calls, way.now.names, way.owners.size];
++for (const [name, definitions, stays, goes] of HAND) {
++  const { counted } = count(document(definitions));
++  say(name, [asking(counted.stays), asking(counted.goes)], [stays, goes]);
++  say("  nothing is left at the end", [empty(counted.stays), empty(counted.goes)], [[0, 0, 0, 0], [0, 0, 0, 0]]);
++}
++{
++  // 14 needs 4 digits and only 3 are left: the request isn't counted.
++  const { run, counted } = count(document(HAND[0][1], { C: 3 }));
++  say("  what the page calls it: running, stopped", [counted.heading(null), counted.heading(run.outcome)], ["Peak so far", "Peak up to where the run stopped"]);
++  say("a step that is not covered", [run.outcome.axis, asking(counted.stays), counted.stays.peak], ["construction", [1], 1]);
++}
++{
++  // f(n) = f(n), and f(n) = let r = f(n) in r: the same steps and prices, 3 and 99.
++  const pair = (sites) => ({ main: { parameters: ["x"], root: "go", sites: { go: ["call", "f", ["a"]], a: x } }, f: { parameters: ["n"], root: Object.keys(sites)[0], sites } });
++  const again = { again: ["call", "f", ["m"]], m: ["local", "f.n"] };
++  const peaks = [again, { r: ["let", "again", "end"], ...again, end: ["local", "f.r"] }].map((sites) => count(document(pair(sites), { W: 100, C: 0 })).counted).flatMap(({ stays, goes }) => [stays.peak, goes.peak]);
++  say("same steps, other peaks", peaks, [3, 1, 99, 97]);
++}
++{
++  const { run, counted } = count(document(HAND[1][1]), 7);
++  say("  what the page calls it: past the limit, and a whole run", [counted.heading(run.outcome), count(document(HAND[1][1])).counted.heading(run.outcome)], ["Peak so far", "Peak"]);
++  say("a limit of 7 steps", [run.events.length, counted.steps, counted.full, counted.stays.peak, counted.stays.peakAt], [14, 7, true, 6, 5]);
++}
++
++// ------------------------------------------------------------- drawn programs
++// Every definition may call itself or a later one; the allowance ends what would not end.
++
++function draw(random) {
++  const pick = (list) => list[Math.floor(random() * list.length)];
++  const names = ["main", "f", "g", "h"];
++  const definitions = {};
++  names.forEach((d, at) => {
++    const sites = {};
++    let next = 0;
++    let left = 14;
++    const put = (site) => { sites[`s${next}`] = site; return `s${next++}`; };
++    const leaf = (scope) => (random() < 0.7 ? put(["local", pick(scope)]) : put(["literal", pick(["zero", "one", "three", "pair"])]));
++    function expression(depth, scope, last) {
++      if (depth === 0 || left-- <= 0) return leaf(scope);
++      const part = () => expression(depth - 1, scope, false);
++      const kind = pick(last ? ["let", "let", "case_of", "case_of", "call", "call", "call", "tuple"] : ["tuple", "tuple", "prim", "prim", "case", "get", "length", "let", "case_of", "call", "leaf"]);
++      if (kind === "tuple") return put(["tuple", Array.from({ length: Math.floor(random() * 4) }, part)]);
++      if (kind === "prim") return put(["prim", pick(["add", "sub", "mul", "divmod", "compare", "xor", "shr"]), [part(), part()]]);
++      if (kind === "case") return put(["case", "option", 1, part()]);
++      if (kind === "get") return put(["get", part(), part()]);
++      if (kind === "length") return put(["length", part()]);
++      if (kind === "call") {
++        const target = pick(names.slice(Math.max(1, at)));
++        return put(["call", target, target === "h" ? [part()] : [part(), part()]]);
++      }
++      if (kind === "let") {
++        const name = `s${next++}`;
++        const first = part();
++        sites[name] = ["let", first, expression(depth - 1, [...scope, `${d}.${name}`], last)];
++        return name;
++      }
++      if (kind === "case_of") {
++        const name = `s${next++}`;
++        const subject = random() < 0.6 ? put(["case", "option", 1, part()]) : put(["prim", "compare", [part(), part()]]);
++        const choice = sites[subject][0] === "case" ? "option" : "order";
++        const arm = pick([0, 1, 1]);
++        sites[name] = ["case_of", subject, choice, [[arm, expression(depth - 1, [...scope, `${d}.${name}.b0`], last)]], expression(depth - 1, scope, last)];
++        return name;
++      }
++      return leaf(scope);
++    }
++    if (d === "h") {
++      const rules = [
++        { patterns: [["con", "option", 1, [["var", "v"]]]], body: expression(3, ["h.r0.v"], true) },
++        random() < 0.8 ? { patterns: [["var", "w"]], body: expression(2, ["h.r1.w"], true) } : { patterns: [["con", "order", 1, []]], body: put(["literal", "zero"]) },
++      ];
++      definitions.h = { parameters: ["p"], rules, sites };
++    } else {
++      const parameters = d === "main" ? ["x"] : ["x", "y"];
++      definitions[d] = { parameters, root: expression(4, parameters.map((p) => `${d}.${p}`), true), sites };
++    }
++  });
++  const pool = { seven: 7, zero: 0, one: 1, three: 3, pair: ["tuple", ["three", "one"]] };
++  const [W, C] = [pick([60, 300, 1000, 2000]), pick([20, 100, 1000, 1000])];
++  return document(definitions, { W, C, pool: Object.fromEntries(Object.entries(pool)) });
++}
++/** Numbers from 0 to 1, the same ones for the same seed. */
++function numbers(seed) {
++  let a = seed >>> 0;
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0;
++    let t = Math.imul(a ^ (a >>> 15), a | 1);
++    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
++    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
++  };
++}
++
++// ----------------------------------------------------------- against the tool
++
++function compare(evaluator) {
++  const folder = mkdtempSync(join(tmpdir(), "alive-"));
++  const start = join(folder, "start.json");
++  const record = join(folder, "record.jsonl");
++  const kept = flag("--keep");
++  let written = 0;
++  /** "same", or what is different; null if the evaluator refuses the start. */
++  function one(text) {
++    const { batch, start: name } = JSON.parse(text);
++    const input = Buffer.from(text);
++    const wrote = spawnSync(evaluator, [`${batch}/${name}`, "ordinary", "program-stdin", `${input.length}`], { input, maxBuffer: 2 ** 30 });
++    if (wrote.status !== 0) return null;
++    writeFileSync(start, text);
++    writeFileSync(record, wrote.stdout);
++    const here = count(text);
++    if (!here) return /"kind":"pre-entry"/.test(wrote.stdout) ? { said: "same", facts: new Set(["refused before the run"]), peaks: [0, 0], steps: 0 } : { said: "only the page refuses it", facts: new Set() };
++    const { counted, run } = here;
++    const told = {};
++    const facts = new Set([run.outcome.kind === "stop" ? `stop: ${run.outcome.axis}` : run.outcome.kind]);
++    if (counted.full) facts.add("longer than the page counts");
++    if (counted.stays.peak !== counted.goes.peak) facts.add("another peak if the caller goes");
++    for (const [option, way] of [["keep", counted.stays], ["go", counted.goes]]) {
++      const tool = spawnSync("python3", ["-B", join(repository, "docs/start/alive.py"), start, record, "--last-call", option, "--table"], { encoding: "utf8", maxBuffer: 2 ** 30 });
++      if (tool.status !== 0) return { said: `the tool: ${tool.stderr.trim()}`, facts };
++      const lines = tool.stdout.split("\n");
++      const table = lines.slice(1).filter((line) => /^ *\d+  .* \d+ +\d+ +\d+ +\d+ +\d+(  |$)/.test(line)).map((line) => line.replace(/  (<- peak|refused or stopped).*$/, "").trim().split(/ +/).slice(-5).map(Number));
++      const mine = way.rows.asked.map((asked, i) => [way.rows.values[i], way.rows.calls[i], way.rows.names[i], asked, way.sum(i)]);
++      if (!counted.full && table.length !== mine.length) return { said: `${option}: ${table.length} steps, here ${mine.length}`, facts };
++      const other = mine.findIndex((row, i) => row.join() !== table[i].join());
++      if (other >= 0) return { said: `${option}: step ${other + 1} is ${table[other]}, here ${mine[other]}`, facts };
++      const [, peak, at] = tool.stdout.match(/^Peak: (\d+), at step (\d+) /m) ?? [0, 0, 0];
++      told[option] = [Number(peak), Number(at), run.events.length];
++      if (!counted.full && (Number(peak) !== way.peak || Number(at) !== way.peakAt)) return { said: `${option}: the peak is ${peak} at ${at}, here ${way.peak} at ${way.peakAt}`, facts };
++    }
++    if (kept) writeFileSync(join(kept, `${++written}.json`), JSON.stringify({ text, told }));
++    return { said: "same", facts, peaks: [counted.stays.peak, counted.goes.peak], steps: run.events.length };
++  }
++  function part(name, texts) {
++    const counts = { runs: 0, differ: 0, steps: 0 };
++    const facts = {};
++    for (const [label, text] of texts) {
++      const got = one(text);
++      if (!got) continue;
++      counts.runs++;
++      for (const fact of got.facts) facts[fact] = (facts[fact] ?? 0) + 1;
++      if (got.said !== "same") {
++        counts.differ++;
++        wrong++;
++        console.log(`DIFFERS ${label}: ${got.said}`);
++      } else {
++        counts.steps += got.steps;
++        if (name !== "drawn programs") console.log(`agrees  ${label}: ${got.steps} steps, peak ${got.peaks[0]}, or ${got.peaks[1]} if the caller goes`);
++      }
++      if (counts.runs === Number(flag("--draw", 200)) && name === "drawn programs") break;
++    }
++    console.log(`${name}: ${counts.runs} runs, ${counts.steps} steps, ${counts.differ} differ (${Object.entries(facts).map(([k, v]) => `${k} ${v}`).join(", ")})\n`);
++  }
++  const only = flag("--only", "shelf examples drawn").split(" ");
++  const shelf = join(folder, "shelf");
++  if (only.includes("shelf")) {
++    const made = spawnSync("python3", ["-B", join(repository, "examples/run.py"), "all", "--evaluator", evaluator, "--prepare", "--records", shelf], { encoding: "utf8" });
++    if (made.status !== 0) throw new Error(`examples/run.py: ${made.stderr}`);
++    part("the shelf", readdirSync(shelf).filter((f) => f.endsWith("start.json")).sort().map((f) => [f, readFileSync(join(shelf, f), "utf8")]));
++  }
++  if (only.includes("examples")) part("the page's examples", examples.map((e) => [e.title, e.document]));
++  const random = numbers(Number(flag("--seed", 1)));
++  if (only.includes("drawn")) part("drawn programs", (function* () { for (let i = 1; ; i++) yield [`drawn ${i}`, draw(random)]; })());
++  rmSync(folder, { recursive: true });
++}
++if (flag("--reference")) compare(flag("--reference"));
++
++console.log(wrong ? `${wrong} wrong` : "all as it should be");
++process.exit(wrong ? 1 : 0);
+diff --git a/playground/test/compare.mjs b/playground/test/compare.mjs
+index 6626bc6558e04a95bd50f1befb265cc43ebf8717..d53b39708d2a311f8d65c5d9306b9e79be70b1bc 100644
+--- a/playground/test/compare.mjs
++++ b/playground/test/compare.mjs
+@@ -18,6 +18,7 @@
+  * Exit code 0: no part has a difference.
+  */
+ import { spawnSync } from "node:child_process";
++import { createHash } from "node:crypto";
+ import { readFileSync, readdirSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { fileURLToPath } from "node:url";
+@@ -73,8 +74,11 @@ const freeNote = ({ kind, site, arm, outside, target, rule, binder }) => {
+ };
+ 
+ function reference({ bytes }, observer) {
+-  const { batch, start } = JSON.parse(bytes);
+-  const key = `${batch}/${start}`;
++  let key = "x/x"; // for a text that JSON.parse can't read
++  try {
++    const { batch, start } = JSON.parse(bytes);
++    if (typeof batch === "string" && typeof start === "string") key = `${batch}/${start}`;
++  } catch {}
+   const run = spawnSync(evaluator, [key, observer, "program-stdin", String(bytes.length)], { input: bytes, maxBuffer: 2 ** 30 });
+   // A document that is too long is refused unread, which closes the pipe early. Windows calls that EOF.
+   if (run.error && !["EPIPE", "EOF"].includes(run.error.code)) throw run.error;
+@@ -111,7 +115,7 @@ function recordNames(event) {
+   const phase = (name) => event.fragments.find((f) => f.phase === name);
+   const [quote, stage, publication] = [phase("Quote"), phase("Stage"), phase("Commit")?.publication];
+   const names = (p) => {
+-    if (!p?.reference) return null; // the entry and a call give no value
++    if (p?.reference === undefined) return null; // the entry and a call give no value; a label may be empty
+     const formed = "header" in p || "natural" in p || (event.event === "length" && p.route === "tuple");
+     return { value: p.reference, formed: formed ? (p.slots ?? []) : null };
+   };
+@@ -344,6 +348,19 @@ part("8. The starts for names of part 4 against names worked out by hand", nameC
+   return { ...ours, events: expected.map((names, i) => ({ ...events[i], stage: names, commit: names })) };
+ });
+ 
++// ---- Edition 4: its own sealed set, one document on each line.
++
++const E4 = file("compiler/m2/editions/E4/tests/starts.jsonl");
++const lines = [];
++for (let from = 0, end; (end = E4.indexOf(10, from)) >= 0; from = end + 1) lines.push(E4.subarray(from, end + 1));
++const rows = file("compiler/m2/editions/E4/tests/SET.tsv").toString().trimEnd().split("\n").slice(1).map((row) => row.split("\t"));
++const nameOf = new Map(rows.map((row) => [row.at(-1), row[0]]));
++part(
++  "9. Every start in compiler/m2/editions/E4/tests",
++  lines.map((bytes) => ({ name: nameOf.get(createHash("sha256").update(bytes).digest("hex")), bytes })),
++  reference,
++);
++
+ console.log("\nTotals\n------");
+ let bad = 0;
+ for (const [title, { starts, purchases, agree, differ }] of totals) {
+diff --git a/playground/test/edition4.mjs b/playground/test/edition4.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bed1a01e0eb7568856e9a39dc78d95731dfa289f
+--- /dev/null
++++ b/playground/test/edition4.mjs
+@@ -0,0 +1,163 @@
++/*
++ * Edition 4 without a reference evaluator: prices, possible sizes, limits of
++ * the page and messages, each worked out by hand from the edition's page.
++ *
++ *     node edition4.mjs [LOOM.js]
++ *
++ * Exit code 0: every line begins with "=".
++ */
++import { readFileSync } from "node:fs";
++import { createRequire } from "node:module";
++import { resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const engine = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../loom.js", import.meta.url));
++const Loom = createRequire(import.meta.url)(engine);
++const SOME = 10n ** 12n;
++
++function start({ op, x, y, pool = {}, sites = {}, definitions = {}, operands = ["left", "right"], W = SOME, C = SOME, schedule = "no-external-interruption", profile = "a4-pair" }) {
++  const document = {
++    batch: "edition4", start: "s",
++    context: { admission: "A", admission_map: "M", build: "B", descriptors: { canonical: "K0", hash: "H0", profile }, export: "b", program: "P", schedule, scope: "serial-root" },
++    pool: { x, ...(y !== undefined && { y }), ...pool }, admissions: { h: "x" }, offered: ["h"], builtin_pool: [], grant: { W, C }, declarations: [],
++    program: { entry: "d", definitions: { d: { parameters: ["p"], root: "n", sites: { n: ["prim", op, operands], left: ["local", "d.p"], ...(y !== undefined && { right: ["literal", "y"] }), ...sites } }, ...definitions } },
++    selection: ["d", "n", 1],
++  };
++  return JSON.stringify(document, (_, v) => (typeof v === "bigint" ? JSON.rawJSON(v.toString()) : v));
++}
++function run(given, L = Loom) {
++  try {
++    const { run: r, refused } = L.admit(L.readStart(start(given)));
++    if (refused) return { refused };
++    while (r.next());
++    return { r, last: r.events.at(-1), result: r.outcome.kind === "result" ? Loom.show(r.outcome.value, 100) : null };
++  } catch (error) {
++    if (error instanceof L.DocumentError) return { message: error.message };
++    throw error;
++  }
++}
++const text = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? Number(x) : x));
++let bad = 0;
++const check = (name, found, wanted) => {
++  const same = text(found) === text(wanted);
++  if (!same) bad++;
++  console.log(`${same ? "=" : "x"} ${name}${same ? "" : `: ${text(found)}, not ${text(wanted)}`}`);
++};
++/** Two equal numbers are one value of the pool, so one name is read twice. */
++const same = (op, x, y) => (x === y ? { op, x, operands: ["left", "left"] } : { op, x, y });
++const big = (digits) => (1n << BigInt(digits)) - 1n;
++
++// Answers and prices. The first six stand in E4-b and E4-i.
++for (const [op, x, y, result, price] of [
++  ["mul", 2, 2, "4", [56, 3]], ["mul", 3, 3, "9", [56, 4]], ["mul", 12, 5, "60", [87, 6]],
++  ["divmod", 1, 2, "⟨0,1⟩", [45, 5]], ["divmod", 13, 3, "⟨4,1⟩", [85, 7]], ["and", 13, 6, "4", [34, 3]],
++  ["divmod", 7, 0, "⟨0,7⟩", [8, 3]],
++  ["divmod", 4, 7, "⟨0,4⟩", [77, 7]], // equal widths: a funded division, though 4 < 7
++  ["shl", 0, 9, "0", [19, 1]], ["shl", 0, 2n ** 70n, "0", [86, 1]], ["shl", 1, 4, "16", [43, 5]],
++  ["shr", 5, 2, "1", [25, 1]], // near: 2 fits into the width of a = 3
++  ["shr", 5, 3, "0", [25, 1]], // near, though nothing is left
++  ["shr", 5, 4, "0", [24, 1]], // far
++  ["or", 5, 2, "7", [28, 3]], ["xor", 5, 4, "1", [33, 1]],
++]) {
++  const { last, result: got } = run(same(op, x, y));
++  check(`${x} ${op} ${y}`, [got, last.debit], [result, price]);
++}
++check("7 divided by a computed 0", (({ last, result }) => [result, last.debit])(run({ op: "divmod", x: 7, y: 3, pool: { five: 5 }, operands: ["left", "zero"], sites: { zero: ["prim", "sub", ["right", "five"]], five: ["literal", "five"] } })), ["⟨0,7⟩", [8, 3]]);
++check("a tuple divided by 0 is no pair", (({ last, result }) => [result, last.debit])(run({ op: "divmod", x: 0, operands: ["t", "left"], sites: { t: ["tuple", []] } })), ["option.0(⟨⟩)", [3, 0]]);
++
++// Refused for work, 3 units being gone for the entry and the reads: S of table E4-b.
++const possible = ({ last: { price, possible: p, certified } }) => [price, p.members ?? [p.low, p.high], !!certified];
++check("possible sizes, mul 1 by 5", possible(run({ op: "mul", x: 1, y: 5, W: 13 })), [[55, null], [1, 3], false]);
++check("possible sizes, mul 2 by 2", possible(run({ ...same("mul", 2, 2), W: 13 })), [[56, null], [3, 4], false]);
++check("possible sizes, 13 divided by 3", possible(run({ op: "divmod", x: 13, y: 3, W: 13 })), [[85, null], [6, 8], false]);
++check("possible sizes, 7 or 5: only one", possible(run({ op: "or", x: 7, y: 5, W: 13 })), [[33, 3], [3], false]);
++check("possible sizes, 5 xor 4: equal lengths", possible(run({ op: "xor", x: 5, y: 4, W: 13 })), [[33, null], [1, 2], false]);
++check("1 shifted by 4 with 2 left: a price", possible(run({ op: "shl", x: 1, y: 4, W: 5 })), [[43, null], [5, 8], false]);
++check("1 shifted by 4 with 1 left: none", possible(run({ op: "shl", x: 1, y: 4, W: 4 })), [[null, null], ["2^2 + 1", "2^3 + 1 − 1"], true]);
++
++// The limits of the page come after every refusal and after a stop at hold (E4-e).
++const ends = ({ r, last, result }) => [r.outcome.kind, r.outcome.axis ?? (r.outcome.kind === "incomplete" ? "" : r.outcome.cause ?? result), last.debit[0] > 0n];
++const hold = { selection: ["d", "n", 1], after: "hold", cause: "test" };
++for (const [op, x, y] of [["mul", big(600000), big(600000) - 1n], ["divmod", big(1100000), 5], ["or", big(1100000), 7], ["shl", 1, 1000001]]) {
++  check(`${op} over the limit, C = 5`, ends(run({ op, x, y, C: 5 })), ["stop", "construction", false]);
++  check(`${op} over the limit, stop at hold`, ends(run({ op, x, y, schedule: hold })), ["stop", "test", false]);
++  check(`${op} over the limit`, ends(run({ op, x, y })), ["incomplete", "", false]);
++}
++{
++  // A price with more than a million digits is refused like any other. (The page once gave up there.)
++  const y = big(1000004);
++  check("a shift with a very long price, W too small", ends(run({ op: "shl", x: 1, y, W: 1n << 1000003n })), ["stop", "work", false]);
++  check("the same, C too small", ends(run({ op: "shl", x: 1, y, W: 1n << 1000006n, C: 5 })), ["stop", "construction", false]);
++  // Every step notes what is left, so long allowances count towards the 1 GB: 3,400,000 digits a step here.
++  const f = { parameters: ["m"], root: "k", sites: { k: ["call", "f", ["l"]], l: ["local", "f.m"] } };
++  const { r } = run({ x: 1, y: 2, W: 1n << 3400000n, sites: { n: ["call", "f", ["left"]], right: undefined }, definitions: { f } });
++  check("a long allowance in a loop without end", [r.outcome.kind, r.events.length > 2000 && r.events.length < 2400], ["incomplete", true]);
++}
++check("a short answer from long numbers", ends(run({ op: "and", x: big(1100000), y: 7 })), ["result", "7", true]);
++{
++  // 12,000 turns: more than 100,000 steps, all in last place.
++  const sites = { n: ["call", "f", ["left", "right"]] };
++  const f = {
++    parameters: ["m", "s"], root: "k",
++    sites: {
++      k: ["case_of", "c", "order", [[2, "again"]], "end"], c: ["prim", "compare", ["i", "z"]], i: ["local", "f.m"], z: ["literal", "zero"], end: ["local", "f.s"],
++      again: ["call", "f", ["less", "more"]], less: ["prim", "sub", ["j", "o"]], j: ["local", "f.m"], o: ["literal", "one"], more: ["prim", "xor", ["t", "q"]], t: ["local", "f.s"], q: ["literal", "one"],
++    },
++  };
++  const { r, result, last } = run({ x: 12000, y: 6, pool: { zero: 0, one: 1 }, sites, definitions: { f } });
++  let waiting = 0;
++  for (let frame = last.waiting; frame; frame = frame.up) waiting++;
++  check("a loop of 120,008 steps", [result, r.events.length, r.activations, waiting <= 1], ["6", 120008, 12002, true]);
++}
++
++{
++  // f(x) inside an addition: while f's body runs, the page lists the call and the addition.
++  const inside = { sites: { left: ["call", "f", ["v"]], v: ["local", "d.p"] }, definitions: { f: { parameters: ["m"], root: "b", sites: { b: ["local", "f.m"] } } } };
++  const { r, result } = run({ op: "add", x: 4, y: 3, ...inside });
++  const kinds = [];
++  for (let frame = r.events.find((e) => e.site.name === "f.b").waiting; frame; frame = frame.up) kinds.push(frame.kind);
++  check("a call inside an addition waits, and so does the addition", [result, kinds], ["7", ["call", "operands"]]);
++  // Now f ends with a call of g, which takes f's place; the addition still gets the value.
++  const g = { parameters: ["k"], root: "h", sites: { h: ["local", "g.k"] } };
++  const handed = { ...inside, definitions: { f: { parameters: ["m"], root: "b", sites: { b: ["call", "g", ["m1"]], m1: ["local", "f.m"] } }, g } };
++  check("a call handed over inside an addition", run({ op: "add", x: 4, y: 3, ...handed }).result, "7");
++}
++{
++  // The quotient, the remainder and the pair are new values 1, 2 and 3.
++  const { r, last } = run({ op: "divmod", x: 13, y: 3 });
++  check("names of the three values of a division", [...last.value.fields, last.value].map((v) => r.name(v)), [["formed", 1], ["formed", 2], ["formed", 3]]);
++}
++
++{
++  // The borders of the three limits, on the engine read again with small ones. 1 shifted by 29 has 4 steps
++  // and 30 digits; what is left of W and C takes 20 digits a step, so 4 * 20 + 30 = 110 digits are kept.
++  const small = (limits) => {
++    let source = readFileSync(engine, "utf8");
++    for (const [name, value] of Object.entries(limits)) {
++      const cut = source.replace(new RegExp(`(const ${name} = )[0-9]+`), `$1${value}`);
++      if (cut === source) throw new Error(`no ${name} in loom.js`);
++      source = cut;
++    }
++    const module = { exports: {} };
++    new Function("module", source)(module);
++    const { r } = run({ op: "shl", x: 1, y: 29, W: 512, C: 512 }, module.exports);
++    return [r.outcome.kind, r.events.length];
++  };
++  check("30 digits, limit 30", small({ E4_BITS: 30 }), ["result", 4]);
++  check("30 digits, limit 29", small({ E4_BITS: 29 }), ["incomplete", 4]);
++  check("4 steps, limit 4", small({ E4_EVENTS: 4 }), ["result", 4]);
++  check("4 steps, limit 3", small({ E4_EVENTS: 3 }), ["incomplete", 3]);
++  check("110 digits kept, limit 110", small({ E4_KEPT: 110 }), ["result", 4]);
++  check("110 digits kept, limit 109", small({ E4_KEPT: 109 }), ["incomplete", 4]);
++}
++
++// Messages name the edition of the document and lead from 3 to 4.
++const says = (given, part) => { const { message = "" } = run(given); check(`message: ${part}`, message.includes(part) ? part : message, part); };
++says({ op: "mul", x: 2, y: 3, profile: "a3b-pair" }, 'mul came with edition 4, which a start asks for with "profile": "a4-pair"');
++says({ op: "div", x: 2, y: 3, profile: "a3b-pair" }, 'There is no "div"; edition 4, "profile": "a4-pair", also has mul, divmod, shl, shr, and, or, xor');
++says({ op: "pow", x: 2, y: 3 }, "there is no primitive \"pow\"; those of edition 4 are add, sub, compare, mul, divmod, shl, shr, and, or, xor");
++says({ op: "mul", x: 2, y: 3, sites: { left: ["read", "d.p"] } }, "is not a form of edition 4");
++says({ op: "add", x: 2, y: 3, sites: { left: ["read", "d.p"] }, profile: "a3a-pair" }, "is not a form of edition 3");
++
++console.log(bad ? `${bad} wrong` : "all as worked out by hand");
++process.exit(bad ? 1 : 0);

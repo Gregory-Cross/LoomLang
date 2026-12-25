@@ -1,0 +1,1501 @@
+diff --git a/reference/lean/E3-shelf/README.md b/reference/lean/E3-shelf/README.md
+index e94eaa4b04cee27dc411231548906606e890f382..b5c6fc2bfc14bffc242b39ee675eece34816f328 100644
+--- a/reference/lean/E3-shelf/README.md
++++ b/reference/lean/E3-shelf/README.md
+@@ -121,7 +121,9 @@ The page of program 11 says that the graph can be drawn in the plane without cro
+ 
+ ## What to read
+ 
+-To believe the first statement on a program you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), then for 01 to 05 the definitions and the statements in `Shelf/First.lean`, about 70 lines, with one line for each program that says it in the usual signs; for program 06 `program`, `input`, `answer` and `answerRun` in `Shelf/Double.lean`; for 07 `a`, `b`, `everyRun`, `answer_numbers`, `price_numbers` and `otherwise` in `Shelf/Difference.lean`; for 08 `PrimeNat` in `Shelf/Prime/Lucas.lean`, and `yes`, `question` and `primeRun` in `Shelf/Prime/Proved.lean`; for 11 the definitions at the head of `Shelf/Planar/Rotation.lean`, and `yes`, `question` and `rotationRun` in `Shelf/Planar/Proved.lean`, with `edge` and `graph` in `Shelf/Planar/Reads.lean`; for 12 the definitions at the head of `Shelf/Poly/Proved.lean`, and `yes`, `question` and `irreducibleRun` there, with `pl` and `z` in `Shelf/Poly/Arithmetic.lean`; for 13 those at the head of `Shelf/Code/Distance.lean`, and `yes`, `question` and `distanceRun` in `Shelf/Code/Proved.lean`; for 14 `input`, `lastNat`, `totalPrice`, `typedReturns` and `typedAnyReturn` in `Shelf/Table/Typed.lean`, `encTree` and `encWay` in `Shelf/Table/Copy.lean`, and for the two definitions `Full` in `Shelf/Table/TableMath.lean` and the three statements in `Shelf/Table/General.lean`; for 11 and 13 the short definitions `sumTo`, `count`, `row`, `rows` and `at_` in `Shelf/Loops.lean`; for 09 and 10 about 50 lines: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, and the statements (that on 10 is `everyRun` in `Shelf/Pell/Any.lean`). `Shelf/Proved.lean`, `Shelf/Double.lean`, `Shelf/Difference.lean`, `Shelf/Table/Typed.lean` and the files `Proved.lean` of 08, 11, 12 and 13 have for the main definitions an example where each holds and one where it doesn't. The rest, some 13,500 lines, is proof or the text of a program, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
++To believe the first statement on a program you need not read a proof. Read `Value`, `Program`, `Price` and `Run` in `../E3/LoomE3` (344 lines without comments), and for every statement with the word `Returns` the definitions `Behaves` in `Refused.lean` and `Returns` in `Rules.lean` there; then for 01 to 05 the definitions and the statements in `Shelf/First.lean`, about 70 lines, with one line for each program that says it in the usual signs; for program 06 `program`, `input`, `answer` and `answerRun` in `Shelf/Double.lean`; for 07 `a`, `b`, `everyRun`, `answer_numbers`, `price_numbers` and `otherwise` in `Shelf/Difference.lean`; for 08 `PrimeNat` in `Shelf/Prime/Lucas.lean`, and `yes`, `question` and `primeRun` in `Shelf/Prime/Proved.lean`; for 11 the definitions at the head of `Shelf/Planar/Rotation.lean`, and `yes`, `question` and `rotationRun` in `Shelf/Planar/Proved.lean`, with `edge` and `graph` in `Shelf/Planar/Reads.lean`; for 12 the definitions at the head of `Shelf/Poly/Proved.lean`, and `yes`, `question` and `irreducibleRun` there, with `pl` and `z` in `Shelf/Poly/Arithmetic.lean`; for 13 those at the head of `Shelf/Code/Distance.lean`, and `yes`, `question` and `distanceRun` in `Shelf/Code/Proved.lean`; for 14 `input`, `lastNat`, `totalPrice`, `typedReturns` and `typedAnyReturn` in `Shelf/Table/Typed.lean`, `encTree` and `encWay` in `Shelf/Table/Copy.lean`, and for the two definitions `Full` in `Shelf/Table/TableMath.lean` and the three statements in `Shelf/Table/General.lean`; for 11 and 13 the short definitions `sumTo`, `count`, `row`, `rows` and `at_` in `Shelf/Loops.lean`; for 09 and 10 about 50 lines: `Edge`, `Walk`, `cost` in `Shelf/Walk/WalkMath.lean`, the definitions at the head of `Shelf/Walk/Join.lean`, `inputV` in `Shelf/Pell/LoopBridge.lean`, `least` in `Shelf/Pell/Least.lean`, `Row`, `rowOK` and `checkedRows` in `Shelf/Pell/Period.lean`, and the statements (that on 10 is `everyRun` in `Shelf/Pell/Any.lean`). `Shelf/Proved.lean`, `Shelf/Double.lean`, `Shelf/Difference.lean`, `Shelf/Table/Typed.lean` and the files `Proved.lean` of 08, 11, 12 and 13 have for the main definitions an example where each holds and one where it doesn't. The rest, some 13,500 lines, is proof or the text of a program, and Lean's kernel checks it. A machine compares the programs with the shelf's files (`checks/Audit.lean`).
++
++This list was made by hand. `python3 -B ../E3/checks/fingerprints.py --under LoomE3.ShelfPrime.primeRun` names every definition of ours under that statement, as Lean's kernel holds it, the program's own text and Lean's small helpers included.
+ 
+ ## Whose mathematics
+ 
+@@ -132,20 +134,20 @@ None of it is new. The criterion behind program 08 goes back to É. Lucas; that
+ Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
+ 
+ ~~~
+-python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the shelf's programs; the kernel again
++python3 -B checks/check.py             builds; the kernel again from nothing, ../E3 included; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the shelf's programs
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+ python3 -B checks/check.py --faults    after a build: plants eighty-four faults in copies; each must be noticed, and an honest file must pass
+ ~~~
+ 
+ Run it after a change of the fourteen programs or of `../E3`: a change of any of them breaks the check.
+ 
+-**The guard** is `../E3/checks/fingerprints.py`: a process of its own reads the finished statements, and every definition under them, as data. It runs nothing of a proof file, so no instance, notation, macro or name there can make a changed theorem look like the old one. If a number moves, see [there](../E3/README.md#build-and-check). **The pins**, `checks/Audit.lean`, are the text for you to read: each main theorem once more, in the words of `../E3`.
++**The guard** is `../E3/checks/fingerprints.py`: a process of its own gives everything to Lean's kernel once more and reads the finished statements, and every definition under them, from what the kernel then holds. It runs nothing of a proof file, so no instance, notation, macro or name there can make a changed theorem look like the old one. If a number moves, see [there](../E3/README.md#build-and-check). **The pins**, `checks/Audit.lean`, are the text for you to read: each main theorem once more, in the words of `../E3`.
+ 
+ **You add a program?** Its files into `Shelf.lean`; a row into `PROGRAMS` in `checks/check.py`; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and a line `same` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+ 
+ **What no check in this folder notices:**
+ 
+ - That a *new* theorem says less than it seems to. Its number is new too, and the pins are read with the signs that the proof files leave behind. So before you write a new number, look in the new files for `notation`, `macro`, `syntax`, `elab` and `instance`, and for a definition that has the name of one of Lean's or of `../E3`.
+-- What a proof file does to compiled files, or to Lean, while it is built: it can run any code. The check compares the sources before and after, no more. Whoever doesn't trust the author builds on a machine that is then thrown away.
++- What a proof file does to Lean or to this machine while it is built: it can run any code. Changed compiled files don't help it, since the kernel reads what is in them; the check also compares the sources before and after. Whoever doesn't trust the author builds on a machine that is then thrown away.
+ - What a changed `lakefile.toml` does: it can take files from somewhere else under the names of these folders. Read every change of one.
+ - A changed file of the shelf together with a proof file that meddles with the audit: that comparison, unlike the fingerprints, runs beside the code of the proof files.
+diff --git a/reference/lean/E3-shelf/checks/check.py b/reference/lean/E3-shelf/checks/check.py
+index d204ea99a921d8a89fb3be5b757ef0062ce9a559..7f5b8bd8d1280c24c7fd8ac277365170fb887224 100644
+--- a/reference/lean/E3-shelf/checks/check.py
++++ b/reference/lean/E3-shelf/checks/check.py
+@@ -1,11 +1,11 @@
+ #!/usr/bin/env python3
+ """The check of this folder: it builds without a warning, on Lean's three axioms, about the shelf's own programs, and nothing under its theorems moved.
+ 
+-    check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
++    check.py              build here; Lean's kernel reads every theorem again, those of ../E3 too; audit
+     check.py --fresh      the same from nothing in a temporary folder, ../E3 included
+     check.py --faults [WORD]    after a build: plants faults in copies (all, or those with WORD in the title); each must be noticed
+ 
+-One thread is used. Exit 1 if anything fails. ../E3 has its own checks; its check 3 makes the kernel read its theorems again."""
++One thread is used. Exit 1 if anything fails. ../E3 has its own checks."""
+ import json, os, re, shutil, subprocess, sys, tempfile, time
+ from pathlib import Path
+ 
+@@ -27,7 +27,6 @@ def run(args, cwd):
+ 
+ 
+ def check(place, say=print, write=()):
+-    files = [place / "Shelf.lean", *sorted(place.glob("Shelf/**/*.lean"))]
+     sources = lambda: {f: f.read_bytes() for d in (place, place.parent / "E3", place.parents[2] / "examples") for f in d.rglob("*")
+                        if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+     given = sources()
+@@ -38,13 +37,6 @@ def check(place, say=print, write=()):
+         say("build: " + ("failed" if code else "warnings"))
+         return 1
+     say(f"build: passed in {time.time() - began:.0f} s")
+-    if sources() != given:
+-        say("sources: a proof file changed a file while it was built")
+-        return 1
+-    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+-    say(out.strip()[-2000:])
+-    if code:
+-        return 1
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+@@ -54,10 +46,12 @@ def check(place, say=print, write=()):
+     say((out.strip()[-2000:] + "\n" if code or out.strip() else "") + f"theorems carried over to changed programs: {'failed' if code or out.strip() else 'passed'}")
+     if code or out.strip():
+         return 1
+-    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+-    code, out = run(["lake", "env", "leanchecker", *modules], place)
+-    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
+-    return 1 if code or not modules else 0
++    if sources() != given:
++        say("sources: a proof file changed a file while it was built or audited")
++        return 1
++    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
++    say(out.strip()[-2000:])
++    return int(bool(code) or "kernel again: " not in out)
+ 
+ 
+ def copy(tmp, built):
+diff --git a/reference/lean/E3-shelf/checks/fingerprints.txt b/reference/lean/E3-shelf/checks/fingerprints.txt
+index 27d030364ac71dbbc869324c96a505e5f5ad30db..5ee63c00889a9dcc54626d471beea9acb25dcdf2 100644
+--- a/reference/lean/E3-shelf/checks/fingerprints.txt
++++ b/reference/lean/E3-shelf/checks/fingerprints.txt
+@@ -16,6 +16,7 @@ LoomE3.Renaming.runs_named 77c3c74107f1bb98b95449ea560e5c057991dd4f466ca5afc32fa
+ LoomE3.ShelfCode.distanceRun f72e411a20201d4cdbe67445a086a001f4398dd7532270b99f69ccc38604d9a0
+ LoomE3.ShelfCode.enters_code 04137f94778f9bfc06712b5d18e39cd65135ef9aae15029311a8fc4307aa9b61
+ LoomE3.ShelfCode.least_pos 53d442e4175d5cc679b05ded5c309774d5f505d4491830fa353a9472e5005f0c
++LoomE3.ShelfCode.refusesTwice bc27567ac1432944a68238a4d1e3d33447f34d9359ccb4cc2dd85b4b69c4bb1d
+ LoomE3.ShelfDifference.answer_numbers a0be9cf5f359c6089cef739839cfc69c3b54d3f590893451816cbd6c303e3c2f
+ LoomE3.ShelfDifference.enters_difference 39737ca46e6b890775edc5d1380652b024a29861f050785655c217778333be45
+ LoomE3.ShelfDifference.everyRun 23a2ccea53bfe2f7af67621840196c5d436c9305049e6e9fd3de9e90fdde6181
+@@ -64,6 +65,7 @@ LoomE3.TableShelf.store_then_look 0e0027557f345d172006d6b7713d1ab1d83525716f46d3
+ LoomE3.TableShelf.typedAnyReturn 4b4af799cc55dc14ff998923d79af2c6c1a41634428b6d967ce86605efa1c28a
+ LoomE3.TableShelf.typedReturns bb5e1e4f1bf83ca2fbf61cac73ccdc4f19f7bbfb5832bc1ec74859043442107a
+ LoomE3.TableShelf.whole_outside 10433d44485db60488e2bf41ae94282e740b25d4ce85f2b5793adb682bb7df73
++LoomE3.TableShelf.writes_price_fixed 5280de685655fc8187f2e04c19a6d5429795c53b04a0d7a125fdca21c080fb05
+ LoomE3.returns_after a2c357fcc750a1949aa4b7c9b784873ea3a20088f2637a00163aed3d4809a02e
+ LoomE3.returns_of_value 575b3c7605533b5631713b10749a84d7c601617b38e8a8924c22890e0714f545
+ LoomE3.run_before 716caa196ad96d127b436dd0dc6df904fd2499d3616e291f2058be98a5257059
+@@ -72,3 +74,4 @@ LoomE3.value_iff_run 5ec106815246e1d034ad48d660572326c54c9db80d3ebb3ef3f5614a573
+ LoomE3.value_of_run 972c1d9e5acfd009f1504682fc7c1e3767f18ca6fb5b64396f6e1f9e786917d8
+ LoomE3.value_plain 628afc7eb17abf31b127e2a3bbb7ed9b08159d89247ae24cc65b9c982e1bdfad
+ LoomE3.value_ruled b2a7722fb12bf71624bebb8128d59884adfdb0b843a1dae1b4d04a133e4381c0
++Table14.rank_injective_fixed 18b5e505ff5030b59f9ee185d5e5ea449d70f4615ae3c2dd0f90c52318a4e871
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index a1cb3807d68c7f15dfa4740054f7dc88944f1d21..bba399a25784de58782f4498c5a2b4cdc1a5727b 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -59,15 +59,16 @@ Needed: a clone of this repository, Python 3.9 or later, and `elan`, Lean's inst
+ lake build                                  builds the theorems and .lake/build/bin/e3run
+ python3 -B checks/quotes.py                 1  every quotation stands in its page
+ python3 -B checks/pins.py                   2  EDITION.md and descriptor.json are the ones this text was read against
+-python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three; the kernel again
++python3 -B checks/build.py [--fresh]        3  builds without a warning, then check 5
+ python3 -B checks/compare.py                4  the stored answers for 132 documents (after a build)
+-python3 -B checks/fingerprints.py           5  no definition under a theorem has changed unseen
++python3 -B checks/fingerprints.py           5  Lean's kernel reads everything again, from nothing; no axiom beyond Lean's three; no definition under a theorem has changed unseen
++python3 -B checks/false.py                  6  29 small libraries, 26 of them with something false or changed: each is judged as it should be
+ python3 -B checks/faults.py                 plants faults in copies; each must be noticed by its check
+ ~~~
+ 
+-Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, check 5 a few seconds, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
++Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, check 5 half a minute, check 6 one to two minutes, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
+ 
+-**Why check 3 looks for axioms twice.** The audit runs beside the code of the proof files, and one of them could exchange the command with which the audit looks. So `checks/Fingerprint.lean` looks once more. It reads the finished files as data and runs nothing of them.
++**What the kernel's yes rests on.** Check 5 believes no compiled file. `checks/Export.lean` writes their declarations as text. `checks/Judge.lean`, a second program that opens no compiled file but Lean's own, builds each declaration anew from the text and gives it to Lean's kernel, beginning with nothing: what is used of Lean's library goes through the kernel as well. A declaration comes in only with the kernel's yes, on top of those before it, and at once its axioms are looked for in what the kernel holds. So whatever a proof file did, a theorem that is there at the end follows from Lean's rules and the three axioms. Two files, a changed compiled file, a second meaning of a name or a false note inside a term can't change that. You still trust Lean's kernel, the Lean that you downloaded, `Judge.lean` with the scripts around it, and your machine. You also trust yourself: that a statement says what it should, no program can tell. A file that imports `Lake` is refused, since the judge has only `Init`, `Std` and `Lean`. Nobody looks at `Main.lean` in this way: it has the program `e3run` and no theorem.
+ 
+ **When a fingerprint moves.** `checks/fingerprints.txt` has a SHA-256 for each theorem that the audit or `THEOREMS.md` names, over its statement and every definition under it, down to Lean's core. A new proof doesn't move it; an emptied definition does, and so does one that is only written otherwise. A change that you didn't want is a finding. If you did want it: read the definitions that the check lists and, with them, each theorem that moved, and say in the commit what these theorems say now. Then run `python3 -B checks/fingerprints.py --write` (in a shelf folder beside this one with `../E3/` in front, for its own list) and commit the list with the change. For a new theorem write its name into the audit, or on a line of its own into the list, and do the same. A new version of Lean moves all of them: write the list with the new version in a commit that changes nothing else. A fingerprint doesn't say that a definition is right, and it doesn't see the code of `partial` functions (the reader in `Decode.lean`), or whether a program is still the one in its file (the audits do).
+ 
+diff --git a/reference/lean/E3/checks/Export.lean b/reference/lean/E3/checks/Export.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ba8cc7e0549318103bfefca94665db18092651a
+--- /dev/null
++++ b/reference/lean/E3/checks/Export.lean
+@@ -0,0 +1,128 @@
++import Lean
++/-
++`lean --run Export.lean MODULE...` writes every declaration in these compiled files, and in all of ours under them, as plain text; Judge.lean reads it.
++Nothing here has to be trusted. Whatever is left out, changed or made up, the judge takes nothing from this text that Lean's kernel doesn't prove.
++
++One line for each part, its fields between blanks; parts are numbered from 0 in each table of a file:
++F file of ours · NS/NI name · US/UM/UI/UP level · EV ES EC EA EL EP EZ EN ET EJ term · D definition · T theorem · O opaque · A axiom · I inductive sorts · Q quotient
++-/
++open Lean
++
++structure Tables where
++  names : Std.HashMap Name Nat := {}
++  levels : Std.HashMap Level Nat := {}
++  terms : Std.HashMap ExprStructEq Nat := {}
++  sent : NameSet := {}
++abbrev X := StateT Tables IO
++
++def text (s : String) : String := ".".intercalate (s.toList.map fun c => toString c.toNat)
++def out (xs : List String) : IO Unit := IO.println (" ".intercalate xs)
++
++partial def name (n : Name) : X Nat := do
++  if n.isAnonymous then return 0
++  if let some k := (← get).names[n]? then return k
++  match n with
++    | .str p s => let p ← name p; out ["NS", toString p, text s]
++    | .num p i => let p ← name p; out ["NI", toString p, toString i]
++    | .anonymous => pure ()
++  modifyGet fun t => (t.names.size + 1, { t with names := t.names.insert n (t.names.size + 1) })
++
++partial def level (u : Level) : X Nat := do
++  if let some k := (← get).levels[u]? then return k
++  match u with
++    | .zero => out ["UZ"]
++    | .succ a => let a ← level a; out ["US", toString a]
++    | .max a b => let a ← level a; let b ← level b; out ["UM", toString a, toString b]
++    | .imax a b => let a ← level a; let b ← level b; out ["UI", toString a, toString b]
++    | .param n => let n ← name n; out ["UP", toString n]
++    | .mvar _ => throw (IO.userError "universe metavariable")
++  modifyGet fun t => (t.levels.size, { t with levels := t.levels.insert u t.levels.size })
++
++def binder : BinderInfo → String
++  | .default => "d" | .implicit => "i" | .strictImplicit => "s" | .instImplicit => "c"
++
++partial def term (e : Expr) : X Nat := do
++  if let .mdata _ e := e then return ← term e
++  if let some k := (← get).terms[(⟨e⟩ : ExprStructEq)]? then return k
++  match e with
++    | .bvar k => out ["EV", toString k]
++    | .sort u => let u ← level u; out ["ES", toString u]
++    | .const n us => let n ← name n; let us ← us.mapM level; out ("EC" :: toString n :: us.map toString)
++    | .app f a => let f ← term f; let a ← term a; out ["EA", toString f, toString a]
++    | .lam n t b i => let n ← name n; let t ← term t; let b ← term b; out ["EL", binder i, toString n, toString t, toString b]
++    | .forallE n t b i => let n ← name n; let t ← term t; let b ← term b; out ["EP", binder i, toString n, toString t, toString b]
++    | .letE n t v b nd => let n ← name n; let t ← term t; let v ← term v; let b ← term b; out ["EZ", toString nd, toString n, toString t, toString v, toString b]
++    | .lit (.natVal n) => out ["EN", toString n]
++    | .lit (.strVal s) => out ["ET", text s]
++    | .proj n i e => let n ← name n; let e ← term e; out ["EJ", toString n, toString i, toString e]
++    | .fvar _ | .mvar _ | .mdata .. => throw (IO.userError "a term with a hole")
++  -- a term that was only wrapped in notes of the elaborator got no line, so the number is that of the lines
++  modifyGet fun t => (t.terms.size, { t with terms := t.terms.insert ⟨e⟩ t.terms.size })
++
++def list (xs : List Name) : X String := return ",".intercalate ((← xs.mapM name).map toString)
++
++/-- What a declaration names goes before it. Unsafe and partial ones aren't sent: no proof may use them, and the judge would say that nobody has defined them. -/
++partial def send (all : Std.HashMap Name ConstantInfo) (n : Name) : X Unit := do
++  let some i := all[n]? | return
++  if (← get).sent.contains n || i.isUnsafe || i.isPartial then return
++  match i with                                   -- the kernel makes these two itself, out of the sort
++  | .ctorInfo d => send all d.induct
++  | .recInfo d => d.all.forM (send all)
++  | _ =>
++    let block := match i with | .inductInfo d => d.all | _ => [n]
++    modify fun t => { t with sent := block.foldl .insert t.sent }
++    let sorts := block.filterMap (all[·]?)
++    for s in sorts do
++      for m in s.getUsedConstantsAsSet do send all m
++      if let .inductInfo d := s then for c in d.ctors do if let some c := all[c]? then for m in c.type.getUsedConstantsAsSet do send all m
++    let head (tag : String) (rest : List String) : X Unit := do
++      let k ← name n; let ps ← list i.levelParams; let t ← term i.type
++      out (tag :: toString k :: ps :: toString t :: rest)
++    match i with
++      | .defnInfo d =>
++        let v ← term d.value; let a ← list d.all
++        head "D" [toString v, a, match d.hints with | .opaque => "o" | .abbrev => "a" | .regular h => toString h]
++      | .thmInfo d => let v ← term d.value; let a ← list d.all; head "T" [toString v, a]
++      | .opaqueInfo d => let v ← term d.value; let a ← list d.all; head "O" [toString v, a]
++      | .axiomInfo _ => head "A" []
++      | .quotInfo _ => out ["Q"]
++      | .inductInfo d =>
++        let mut row := []
++        for s in sorts do if let .inductInfo d := s then
++          let mut own := []
++          for c in d.ctors do if let some c := all[c]? then own := own ++ [s!"{← name c.name}:{← term c.type}"]
++          row := row ++ [s!"{← name d.name}:{← term d.type}={",".intercalate own}"]
++        let ps ← list d.levelParams
++        out ("I" :: ps :: toString d.numParams :: row)
++      | _ => pure ()
++
++unsafe def main (args : List String) : IO Unit := do
++  let root ← findSysroot
++  initSearchPath root
++  let lean ← IO.FS.realPath (root / "lib" / "lean")
++  let mut stack : List (Name × Bool) := args.map (·.toName, false)
++  let mut seen : NameSet := {}
++  let mut order : Array Name := #[]
++  let mut files : Std.HashMap Name (Array ConstantInfo) := {}
++  while true do
++    let (m, done) :: rest := stack | break
++    stack := rest
++    if done then order := order.push m
++    else if !seen.contains m then
++      seen := seen.insert m
++      let file ← findOLean m
++      unless ← file.pathExists do throw (IO.userError s!"no compiled file {m}")
++      unless (← IO.FS.realPath file).toString.startsWith lean.toString do       -- Lean's own: the judge has them
++        let mut parts := #[file]
++        for l in [OLeanLevel.server, .private] do
++          if ← (l.adjustFileName file).pathExists then parts := parts.push (l.adjustFileName file)
++        let some (data, _) := (← readModuleDataParts parts).back? | throw (IO.userError s!"nothing in {file}")      -- the last part holds all of the others
++        files := files.insert m data.constants
++        stack := (← readModuleData file).1.imports.toList.map (·.module, false) ++ (m, true) :: stack
++  for m in order do
++    out ["F", text m.toString]
++    let own := files[m]!
++    let all : Std.HashMap Name ConstantInfo := own.foldl (fun a i => a.insert i.name i) {}
++    if all.size != own.size then throw (IO.userError s!"the file {m} has a name twice")      -- the later one would hide the first
++    discard <| (own.forM fun i => send all i.name).run {}
++  out ["END"]
+diff --git a/reference/lean/E3/checks/Fingerprint.lean b/reference/lean/E3/checks/Fingerprint.lean
+deleted file mode 100644
+index 028538fd4dd76df35eae6b9366870e35c905ddcb..0000000000000000000000000000000000000000
+--- a/reference/lean/E3/checks/Fingerprint.lean
++++ /dev/null
+@@ -1,136 +0,0 @@
+-import Lean
+-/-
+-Run by checks/fingerprints.py: `lean --run Fingerprint.lean MODULE,MODULE... THEOREM...` writes what the kernel holds of each theorem's statement and of
+-everything under it, down to Lean's core. One line for each declaration: its code, its name, whether it is this repository's, its text, and the
+-codes of what it names. Of a theorem only the statement counts, not the proof. Left out: names of bound variables, notes of the elaborator,
+-and the heights of definitions, which mean nothing. What can't be written stops the program. So does an axiom that isn't one of Lean's three, under
+-any theorem or definition of the folders, private ones included. The last line is the number of theorems in the first module's folder.
+-
+-This file imports Lean alone and reads the module as data. If it imported the module, an instance there, for `BEq Name` say, could blind it.
+--/
+-open Lean
+-
+-/-- Each part with its length in front, so that no two lists read alike. -/
+-def seq (tag : String) (xs : List String) : String :=
+-  tag ++ toString xs.length ++ ":" ++ String.join (xs.map fun s => toString s.utf8ByteSize ++ ":" ++ s)
+-partial def nameCode : Name → String
+-  | .anonymous => "A"
+-  | .str p s => seq "S" [nameCode p, s]
+-  | .num p n => seq "N" [nameCode p, toString n]
+-def names (xs : List Name) := seq "names" (xs.map nameCode)
+-def ns (xs : List Nat) := seq "nats" (xs.map toString)
+-def bs (xs : List Bool) := seq "bools" (xs.map toString)
+-def binder : BinderInfo → String
+-  | .default => "explicit" | .implicit => "implicit"
+-  | .strictImplicit => "strict" | .instImplicit => "instance"
+-partial def lvl (params : List Name) : Level → Except String String
+-  | .zero => pure "0"
+-  | .succ a => do pure (seq "succ" [← lvl params a])
+-  | .max a b => do pure (seq "max" [← lvl params a, ← lvl params b])
+-  | .imax a b => do pure (seq "imax" [← lvl params a, ← lvl params b])
+-  | .param p => if params.contains p then pure (seq "param" [toString (params.idxOf p)]) else throw "unbound universe"
+-  | .mvar _ => throw "universe metavariable"
+-
+-partial def expr (ps : List Name) : Expr → Except String String
+-  | .bvar k => pure (seq "bound" [toString k])
+-  | .fvar _ => throw "free variable"
+-  | .mvar _ => throw "expression metavariable"
+-  | .sort u => do pure (seq "sort" [← lvl ps u])
+-  | .const n us => do pure (seq "constant" (nameCode n :: (← us.mapM (lvl ps))))
+-  | .app f a => do pure (seq "app" [← expr ps f, ← expr ps a])
+-  | .lam _ t b i => do pure (seq "lambda" [binder i, ← expr ps t, ← expr ps b])
+-  | .forallE _ t b i => do pure (seq "forall" [binder i, ← expr ps t, ← expr ps b])
+-  | .letE _ t v b nd => do pure (seq "let" [toString nd, ← expr ps t, ← expr ps v, ← expr ps b])
+-  | .lit (.natVal n) => pure (seq "nat" [toString n])
+-  | .lit (.strVal s) => pure (seq "str" [s])
+-  | .mdata _ e => expr ps e
+-  | .proj n i e => do pure (seq "proj" [nameCode n, toString i, ← expr ps e])
+-
+-partial def refs (e : Expr) (a : Std.HashSet Name) : Std.HashSet Name :=
+-  match e with
+-  | .const n _ => a.insert n
+-  | .proj n _ x => refs x (a.insert n)
+-  | .app f x => refs x (refs f a)
+-  | .lam _ t x _ | .forallE _ t x _ => refs x (refs t a)
+-  | .letE _ t v x _ => refs x (refs v (refs t a))
+-  | .mdata _ x => refs x a
+-  | _ => a
+-
+-def hint : ReducibilityHints → String
+-  | .opaque => "opaque" | .abbrev => "abbrev" | .regular _ => "regular"
+-def safety : DefinitionSafety → String
+-  | .safe => "safe" | .unsafe => "unsafe" | .partial => "partial"
+-def quotKind : QuotKind → String
+-  | .type => "type" | .ctor => "ctor" | .lift => "lift" | .ind => "ind"
+-
+-def record (i : ConstantInfo) : Except String (String × List Name) := do
+-  let ps := i.levelParams
+-  let mut es := [i.type]
+-  let mut more := []
+-  let k ← match i with
+-    | .axiomInfo d => pure (seq "axiom" [toString d.isUnsafe])
+-    | .thmInfo _ => pure "theorem"
+-    | .defnInfo d =>
+-      es := es ++ [d.value]; more := d.all
+-      pure (seq "definition" [hint d.hints, safety d.safety, names d.all])
+-    | .opaqueInfo d =>
+-      es := es ++ [d.value]; more := d.all
+-      pure (seq "opaque" [toString d.isUnsafe, names d.all])
+-    | .inductInfo d =>
+-      more := d.all ++ d.ctors
+-      pure (seq "inductive" [ns [d.numParams,d.numIndices,d.numNested],
+-        bs [d.isRec,d.isUnsafe,d.isReflexive], names d.all,names d.ctors])
+-    | .ctorInfo d =>
+-      more := [d.induct]
+-      pure (seq "constructor" [nameCode d.induct, ns [d.cidx,d.numParams,d.numFields],toString d.isUnsafe])
+-    | .recInfo d =>
+-      more := d.all ++ d.rules.map (·.ctor); es := es ++ d.rules.map (·.rhs)
+-      pure (seq "recursor" [names d.all,ns [d.numParams,d.numIndices,d.numMotives,d.numMinors],
+-        bs [d.k,d.isUnsafe],seq "rules" (d.rules.map fun r => seq "rule" [nameCode r.ctor,toString r.nfields])])
+-    | .quotInfo d => pure (seq "quotient" [quotKind d.kind])
+-  let body ← es.mapM (expr ps)
+-  let rs := (es.foldl (fun a e => refs e a) ({} : Std.HashSet Name)).toList ++ more
+-  pure (seq "decl" ([nameCode i.name,toString ps.length,k] ++ body), rs)
+-
+-def main (args : List String) : IO Unit := do
+-  let modules :: roots := args | throw (IO.userError "MODULE,MODULE... THEOREM...")
+-  let modules := (modules.splitOn ",").map String.toName
+-  let roots := roots.map String.toName
+-  initSearchPath (← findSysroot)
+-  let env ← importModules (modules.map fun module => { module }).toArray {}
+-  for n in roots do
+-    unless env.find? n matches some (.thmInfo _) do throw (IO.userError s!"no theorem {n}")
+-  let rootOf (n : Name) := (env.getModuleIdxFor? n).map fun k => env.header.moduleNames[k.toNat]!.getRoot
+-  let own (n : Name) := (rootOf n).any (![`Init, `Std, `Lean].contains ·)
+-  -- File by file: if one file has an axiom and another a theorem of the same name, Lean keeps the theorem, and two such files can prove each other's.
+-  for m in env.header.moduleNames, d in env.header.moduleData do
+-    unless [`Init, `Std, `Lean].contains m.getRoot do
+-      unless [`LoomE3, `LoomE4, `Borrow, `Shelf, `Shelf4].contains m.getRoot do throw (IO.userError s!"the file {m} belongs to no folder that is checked")
+-      for i in d.constants do
+-        if i matches .axiomInfo _ then throw (IO.userError s!"the file {m} has the axiom {i.name}")
+-  let mut count := 0
+-  let mut clean : Std.HashSet Name := {}
+-  for (n, i) in env.constants.toList do
+-    unless own n do continue
+-    if i matches .thmInfo _ && rootOf n == some modules.head!.getRoot then count := count + 1
+-    let mut below := [n]
+-    while true do
+-      let m :: rest := below | break
+-      below := rest
+-      if clean.contains m then continue
+-      clean := clean.insert m
+-      let some j := env.find? m | continue
+-      if j matches .axiomInfo _ && ![``propext, ``Classical.choice, ``Quot.sound].contains m then throw (IO.userError s!"{n} rests on the axiom {m}")
+-      below := j.getUsedConstantsAsSet.toList ++ below
+-  let mut todo := roots
+-  let mut seen : Std.HashSet Name := {}
+-  while true do
+-    let n :: rest := todo | break
+-    todo := rest
+-    if seen.contains n then continue
+-    seen := seen.insert n
+-    let some i := env.find? n | throw (IO.userError s!"missing: {n}")
+-    let (text, under) ← IO.ofExcept ((record i).mapError fun e => s!"{n}: {e}")
+-    IO.println (Json.arr #[nameCode n, n.toString, own n, text, toJson (under.map nameCode)]).compress
+-    todo := under ++ todo
+-  IO.println count
+diff --git a/reference/lean/E3/checks/Judge.lean b/reference/lean/E3/checks/Judge.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..39ded8ad2a4b114fa83926ecdfe32d99b372235a
+--- /dev/null
++++ b/reference/lean/E3/checks/Judge.lean
+@@ -0,0 +1,254 @@
++import Lean
++/-
++The judge. judge.py runs it with the text that Export.lean makes of the compiled files. It loads Lean's own library and nothing else, and gives Lean's kernel each declaration of the text, one after the other. `put` is the only place where a declaration comes in, and
++it comes in only if the kernel has checked it on top of those before. So a theorem that stands here at the end follows from Lean's rules and the axioms under it,
++whatever the text said and whoever wrote it. The axioms are looked for in what the kernel holds, at once: only Lean's three may be there.
++
++Then, for each theorem asked for, one line for each declaration under its statement, down to Lean's core, as the kernel holds it: its code, its name,
++whether it is this repository's, its text, and the codes of what it names. Of a theorem only the statement counts, not the proof. Left out: names of bound
++variables and the heights of definitions, which mean nothing. The last line is the number of theorems that the kernel took.
++-/
++open Lean
++
++/-- Each part with its length in front, so that no two lists read alike. -/
++def seq (tag : String) (xs : List String) : String :=
++  tag ++ toString xs.length ++ ":" ++ String.join (xs.map fun s => toString s.utf8ByteSize ++ ":" ++ s)
++partial def nameCode : Name → String
++  | .anonymous => "A"
++  | .str p s => seq "S" [nameCode p, s]
++  | .num p n => seq "N" [nameCode p, toString n]
++def names (xs : List Name) := seq "names" (xs.map nameCode)
++def ns (xs : List Nat) := seq "nats" (xs.map toString)
++def bs (xs : List Bool) := seq "bools" (xs.map toString)
++def binder : BinderInfo → String
++  | .default => "explicit" | .implicit => "implicit"
++  | .strictImplicit => "strict" | .instImplicit => "instance"
++partial def lvl (params : List Name) : Level → Except String String
++  | .zero => pure "0"
++  | .succ a => do pure (seq "succ" [← lvl params a])
++  | .max a b => do pure (seq "max" [← lvl params a, ← lvl params b])
++  | .imax a b => do pure (seq "imax" [← lvl params a, ← lvl params b])
++  | .param p => if params.contains p then pure (seq "param" [toString (params.idxOf p)]) else throw "unbound universe"
++  | .mvar _ => throw "universe metavariable"
++
++partial def expr (ps : List Name) : Expr → Except String String
++  | .bvar k => pure (seq "bound" [toString k])
++  | .fvar _ => throw "free variable"
++  | .mvar _ => throw "expression metavariable"
++  | .sort u => do pure (seq "sort" [← lvl ps u])
++  | .const n us => do pure (seq "constant" (nameCode n :: (← us.mapM (lvl ps))))
++  | .app f a => do pure (seq "app" [← expr ps f, ← expr ps a])
++  | .lam _ t b i => do pure (seq "lambda" [binder i, ← expr ps t, ← expr ps b])
++  | .forallE _ t b i => do pure (seq "forall" [binder i, ← expr ps t, ← expr ps b])
++  | .letE _ t v b nd => do pure (seq "let" [toString nd, ← expr ps t, ← expr ps v, ← expr ps b])
++  | .lit (.natVal n) => pure (seq "nat" [toString n])
++  | .lit (.strVal s) => pure (seq "str" [s])
++  | .mdata _ e => expr ps e
++  | .proj n i e => do pure (seq "proj" [nameCode n, toString i, ← expr ps e])
++
++partial def refs (e : Expr) (a : Std.HashSet Name) : Std.HashSet Name :=
++  match e with
++  | .const n _ => a.insert n
++  | .proj n _ x => refs x (a.insert n)
++  | .app f x => refs x (refs f a)
++  | .lam _ t x _ | .forallE _ t x _ => refs x (refs t a)
++  | .letE _ t v x _ => refs x (refs v (refs t a))
++  | .mdata _ x => refs x a
++  | _ => a
++
++def hint : ReducibilityHints → String
++  | .opaque => "opaque" | .abbrev => "abbrev" | .regular _ => "regular"
++def safety : DefinitionSafety → String
++  | .safe => "safe" | .unsafe => "unsafe" | .partial => "partial"
++def quotKind : QuotKind → String
++  | .type => "type" | .ctor => "ctor" | .lift => "lift" | .ind => "ind"
++
++def record (i : ConstantInfo) : Except String (String × List Name) := do
++  let ps := i.levelParams
++  let mut es := [i.type]
++  let mut more := []
++  let k ← match i with
++    | .axiomInfo d => pure (seq "axiom" [toString d.isUnsafe])
++    | .thmInfo _ => pure "theorem"
++    | .defnInfo d =>
++      es := es ++ [d.value]; more := d.all
++      pure (seq "definition" [hint d.hints, safety d.safety, names d.all])
++    | .opaqueInfo d =>
++      es := es ++ [d.value]; more := d.all
++      pure (seq "opaque" [toString d.isUnsafe, names d.all])
++    | .inductInfo d =>
++      more := d.all ++ d.ctors
++      pure (seq "inductive" [ns [d.numParams,d.numIndices,d.numNested],
++        bs [d.isRec,d.isUnsafe,d.isReflexive], names d.all,names d.ctors])
++    | .ctorInfo d =>
++      more := [d.induct]
++      pure (seq "constructor" [nameCode d.induct, ns [d.cidx,d.numParams,d.numFields],toString d.isUnsafe])
++    | .recInfo d =>
++      more := d.all ++ d.rules.map (·.ctor); es := es ++ d.rules.map (·.rhs)
++      pure (seq "recursor" [names d.all,ns [d.numParams,d.numIndices,d.numMotives,d.numMinors],
++        bs [d.k,d.isUnsafe],seq "rules" (d.rules.map fun r => seq "rule" [nameCode r.ctor,toString r.nfields])])
++    | .quotInfo d => pure (seq "quotient" [quotKind d.kind])
++  let body ← es.mapM (expr ps)
++  let rs := (es.foldl (fun a e => refs e a) ({} : Std.HashSet Name)).toList ++ more
++  pure (seq "decl" ([nameCode i.name,toString ps.length,k] ++ body), rs)
++
++structure State where
++  env : Kernel.Environment
++  library : Std.HashMap Name ConstantInfo        -- Lean's own, read but not yet believed
++  names : Array Name := #[.anonymous]
++  levels : Array Level := #[]
++  terms : Array Expr := #[]
++  clean : Std.HashSet Name := {}
++  theorems : Nat := 0
++abbrev J := StateRefT State IO
++
++def stop {α : Type} (s : String) : IO α := throw (IO.userError s)
++def three := [``propext, ``Classical.choice, ``Quot.sound]
++
++/-- These declarations of Lean's library and all under them, through the kernel like ours, unless they are there already. -/
++def fetch (wanted : List Name) : J Unit := do
++  let s ← get
++  let mut new : Std.HashMap Name ConstantInfo := {}
++  let mut below := wanted
++  while true do
++    let m :: rest := below | break
++    below := rest
++    if new.contains m || (s.env.find? m).isSome then continue
++    let some i := s.library[m]? | continue
++    new := new.insert m i
++    below := (match i with | .inductInfo d => d.all ++ d.ctors ++ d.all.map (·.str "rec") | .ctorInfo d => [d.induct] | .quotInfo _ => [``Eq] | _ => []) ++ i.getUsedConstantsAsSet.toList ++ below
++  unless new.isEmpty do
++    let env ← s.env.replay new
++    modify fun s => { s with env }
++
++def named : Declaration → List Name
++  | .inductDecl _ _ ts _ => ts.flatMap fun t => t.name :: t.ctors.map (·.name)
++  | d => d.getNames
++def parts : Declaration → List Expr
++  | .defnDecl d => [d.type, d.value] | .thmDecl d => [d.type, d.value] | .opaqueDecl d => [d.type, d.value]
++  | .inductDecl _ _ ts _ => ts.flatMap fun t => t.type :: t.ctors.map (·.type)
++  | _ => []
++
++/-- The kernel's yes to one declaration, and no axiom beyond Lean's three under it. -/
++def put (d : Declaration) : J Unit := do
++  let new := named d
++  let some n := new.head? | stop "a declaration without a name"
++  for m in new do if (← get).library.contains m then stop s!"{m} is the name of something in Lean's own library"
++  fetch ((parts d).flatMap fun e => e.getUsedConstants.toList)
++  match (← get).env.addDeclCore 0 0 d none with
++    | .ok env => modify fun s => { s with env }
++    | .error (.alreadyDeclared _ m) => stop s!"{m} is declared twice"
++    | .error (.unknownConstant _ m) => stop s!"{n}: the kernel refuses it: nobody has proved or defined {m} before it"
++    | .error e => stop s!"{n}: the kernel refuses it: {(← (e.toMessageData {}).toString).take 600}"
++  let env := (← get).env
++  let mut below := new
++  while true do
++    let m :: rest := below | break
++    below := rest
++    if (← get).clean.contains m then continue
++    modify fun s => { s with clean := s.clean.insert m }
++    let some i := env.find? m | stop s!"{n} names {m}, which isn't there"
++    if i matches .axiomInfo _ && !three.contains m then stop s!"{n} rests on the axiom {m}"
++    below := i.getUsedConstantsAsSet.toList ++ below
++
++/-- A string, sent as the numbers of its letters. -/
++def words (x : String) : IO String := do
++  if x.isEmpty then return ""
++  return String.ofList (← (x.splitOn ".").mapM fun k => match k.toNat? with | some k => pure (Char.ofNat k) | none => stop s!"no letter: {k}")
++
++def nat (x : String) : IO Nat := match x.toNat? with | some k => pure k | none => stop s!"no number: {x}"
++def part {α : Type} (what : String) (x : Option α) : IO α := match x with | some a => pure a | none => stop s!"the text names a {what} that it hasn't written yet"
++def name (x : String) : J Name := do part "name" (← get).names[← nat x]?
++def level (x : String) : J Level := do part "level" (← get).levels[← nat x]?
++def term (x : String) : J Expr := do part "term" (← get).terms[← nat x]?
++def list {α : Type} (f : String → J α) (x : String) : J (List α) := if x.isEmpty then pure [] else (x.splitOn ",").mapM f
++def binderOf (x : String) : BinderInfo := match x with | "i" => .implicit | "s" => .strictImplicit | "c" => .instImplicit | _ => .default
++def newName (n : Name) : J Unit := modify fun s => { s with names := s.names.push n }
++def newLevel (u : Level) : J Unit := modify fun s => { s with levels := s.levels.push u }
++/-- Lean notes in each term whether it has open variables and the like, and its kernel believes the note. Here the notes are always made anew. -/
++def newTerm (e : Expr) : J Unit := modify fun s => { s with terms := s.terms.push e }
++
++def line (l : String) : J Unit := do
++  let split (c x : String) : IO (String × String) := match x.splitOn c with | [a, b] => pure (a, b) | _ => stop s!"no line of ours: {l.take 200}"
++  match l.splitOn " " with
++  | ["NS", p, x] => newName (.str (← name p) (← words x))
++  | ["NI", p, i] => newName (.num (← name p) (← nat i))
++  | ["UZ"] => newLevel .zero
++  | ["US", a] => newLevel (.succ (← level a))
++  | ["UM", a, b] => newLevel (.max (← level a) (← level b))
++  | ["UI", a, b] => newLevel (.imax (← level a) (← level b))
++  | ["UP", n] => newLevel (.param (← name n))
++  | ["EV", k] => newTerm (.bvar (← nat k))
++  | ["ES", u] => newTerm (.sort (← level u))
++  | "EC" :: n :: us => newTerm (.const (← name n) (← us.mapM level))
++  | ["EA", f, a] => newTerm (.app (← term f) (← term a))
++  | ["EL", i, n, t, b] => newTerm (.lam (← name n) (← term t) (← term b) (binderOf i))
++  | ["EP", i, n, t, b] => newTerm (.forallE (← name n) (← term t) (← term b) (binderOf i))
++  | ["EZ", nd, n, t, v, b] => newTerm (.letE (← name n) (← term t) (← term v) (← term b) (nd == "true"))
++  | ["EN", k] => newTerm (.lit (.natVal (← nat k)))
++  | ["ET", x] => newTerm (.lit (.strVal (← words x)))
++  | ["EJ", n, i, e] => newTerm (.proj (← name n) (← nat i) (← term e))
++  | ["D", n, ps, t, v, a, h] =>
++    let hints ← match h with | "o" => pure .opaque | "a" => pure .abbrev | h => pure (.regular (← nat h).toUInt32)
++    let n ← name n
++    put (.defnDecl { name := n, levelParams := ← list name ps, type := ← term t, value := ← term v, hints, safety := .safe, all := ← list name a })
++  | ["T", n, ps, t, v, a] =>
++    let d : TheoremVal := { name := ← name n, levelParams := ← list name ps, type := ← term t, value := ← term v, all := ← list name a }
++    -- Two files may bring one theorem with two proofs: Lean writes some itself wherever they are needed. The kernel reads the second proof too.
++    let k := (← get).theorems
++    -- That may also be one that a file of Lean's library has.
++    let again := match (← get).env.find? d.name <|> (← get).library[d.name]? with | some (.thmInfo e) => e.type == d.type && e.levelParams == d.levelParams | _ => false
++    let d := if again then { d with name := .num (.str d.name "again") k } else d
++    put (.thmDecl d)
++    modify fun s => { s with theorems := k + 1 }
++  | ["O", n, ps, t, v, a] =>
++    let n ← name n
++    put (.opaqueDecl { name := n, levelParams := ← list name ps, type := ← term t, value := ← term v, isUnsafe := false, all := ← list name a })
++  | "I" :: ps :: k :: row =>
++    let pair (x : String) : J (Name × Expr) := do let (a, b) ← split ":" x; return (← name a, ← term b)
++    let sorts ← row.mapM fun x => do
++      let (a, b) ← split "=" x
++      let (n, t) ← pair a
++      return { name := n, type := t, ctors := (← list pair b).map fun (n, t) => { name := n, type := t } : InductiveType }
++    put (.inductDecl (← list name ps) (← nat k) sorts false)
++  | ["A", n, _, _] => stop s!"the axiom {← name n} is none of Lean's three"
++  | ["Q"] => stop "a second quotient: Lean's library has it"
++  | ["F", _] => modify fun s => { s with names := #[.anonymous], levels := #[], terms := #[] }
++  | _ => stop s!"no line of ours: {l.take 200}"
++
++partial def judge (library : Std.HashMap Name ConstantInfo) (file answer : String) : IO Unit := do
++  let input ← IO.FS.Handle.mk file .read
++  let rec next : IO String := do
++    let l ← input.getLine
++    if l.endsWith "\n" then return (l.dropEnd 1).toString else stop "the text breaks off"
++  let rec wanted (l : String) (found : List Name) : IO (String × List Name) := do
++    if l.startsWith "W " then wanted (← next) ((l.drop 2).toString.toName :: found) else return (l, found)
++  let rec all (l : String) : J Unit := do
++    if l != "END" then line l; all (← next)
++  let (l, roots) ← wanted (← next) []
++  let first := [``Nat, ``Nat.add, ``Nat.sub, ``Nat.mul, ``Nat.div, ``Nat.mod, ``Nat.gcd, ``Nat.beq, ``Nat.ble, ``Nat.land, ``Nat.lor, ``Nat.xor, ``Nat.shiftLeft,
++    ``Nat.shiftRight, ``Nat.pow, ``Nat.log2, ``String.ofList, ``Char.ofNat, ``List.cons, ``Quot.lift, ``Quot.ind, ``Quot.sound]      -- what the kernel knows by name
++  let empty ← mkEmptyEnvironment
++  let (_, s) ← (do fetch first; all l).run { env := empty.toKernelEnv, library }
++  let own (n : Name) := !library.contains n
++  for n in roots do
++    let some (ConstantInfo.thmInfo _) := s.env.find? n | stop s!"no theorem {n}"
++    unless own n do stop s!"{n} is Lean's own"
++  let mut out ← IO.FS.Handle.mk answer .write
++  let mut todo := roots
++  let mut seen : Std.HashSet Name := {}
++  while true do
++    let n :: rest := todo | break
++    todo := rest
++    if seen.contains n then continue
++    seen := seen.insert n
++    let some i := s.env.find? n | stop s!"missing: {n}"
++    let (text, under) ← IO.ofExcept ((record i).mapError fun e => s!"{n}: {e}")
++    out.putStrLn (Json.arr #[nameCode n, n.toString, own n, text, toJson (under.map nameCode)]).compress
++    todo := under ++ todo
++  out.putStrLn (toString s.theorems)
++
++run_cmd do
++  let some text ← IO.getEnv "JUDGE_TEXT" | throwError "JUDGE_TEXT names the text, JUDGE_OUT the answer"
++  let some out ← IO.getEnv "JUDGE_OUT" | throwError "JUDGE_TEXT names the text, JUDGE_OUT the answer"
++  judge (← getEnv).constants.map₁ text out           -- the library is what `import Lean` brought; this file's own definitions aren't in it
+diff --git a/reference/lean/E3/checks/build.py b/reference/lean/E3/checks/build.py
+index e63ba430d61c8dbb7d75b257c29a5b23c2837308..05f652d0bf22859790a518be3375fb6cb6b163b9 100644
+--- a/reference/lean/E3/checks/build.py
++++ b/reference/lean/E3/checks/build.py
+@@ -6,9 +6,8 @@
+ --fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
+ (so on Linux; elsewhere only the number of threads is set). The time is printed, and on Linux the largest memory of all
+ processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
+-or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or Lean's kernel refuses
+-a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
+-added past the kernel. Fingerprint.lean looks for axioms a second time, since it runs no code of this folder and the audit does. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
++or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or check 5
++(fingerprints.py) refuses: there Lean's kernel reads everything once more. The audit alone is no guard, since it runs beside the code of the proof files."""
+ import os, re, shutil, subprocess, sys, tempfile, threading, time
+ from pathlib import Path
+ 
+@@ -56,12 +55,16 @@ def memory(top):
+     return f", at most {top / 1e6:.0f} MB" if top else ""
+ 
+ 
+-def beside(place, modules):
+-    """The search for axioms once more, in a process that runs nothing of the folder: a proof file can change what the audit's commands do."""
+-    code, out, top = run(["lake", "env", "lean", "-s65536", "--run", str(Path(__file__).resolve().parent / "Fingerprint.lean"), modules], place)
+-    good = not code and re.fullmatch(r"[1-9]\d*", out.strip())
+-    print(f"axioms, read from outside: {out.strip() + ' theorems, passed' if good else out.strip()[-1500:] + chr(10) + 'axioms, read from outside: failed'}{memory(top)}")
+-    return bool(good)
++def sources(place):
++    """Every file but what lake builds. A proof file runs code while it is built and could change a check or a list."""
++    return {f: f.read_bytes() for d in {place, Path(__file__).resolve().parent.parent} for f in d.rglob("*") if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
++
++
++def kernel(place):
++    """Check 5 is part of this one: Lean's kernel reads everything once more, from nothing, in a program that runs nothing of the folder."""
++    code, out, top = run([sys.executable, "-B", str(Path(__file__).resolve().parent / "fingerprints.py")], place)
++    print(out.strip()[-3000:] + memory(top))
++    return not code and re.search(r"(?m)^kernel again: [1-9]\d* files passed", out) is not None
+ 
+ 
+ def check(place):
+@@ -70,7 +73,7 @@ def check(place):
+         if re.search(rf"\b{word}\b", text):
+             print(f"the text has the word {word} outside a comment")
+             return 1
+-    began = time.time()
++    given, began = sources(place), time.time()
+     code, out, top = run(["lake", "build"], place)
+     if code or "warning:" in out:
+         print(out[-6000:])
+@@ -81,12 +84,12 @@ def check(place):
+     print(re.sub(r"^\S+: info: ", "", out.strip()))
+     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+-    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE3"):
++    if code or len(counts) != 1 or int(counts[0]) == 0:
++        return 1
++    if sources(place) != given:
++        print("sources: a proof file changed a file while it was built or audited")
+         return 1
+-    modules = ["LoomE3", *sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))]
+-    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
+-    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
+-    return 1 if code or not modules else 0
++    return 0 if kernel(place) else 1
+ 
+ 
+ def main():
+diff --git a/reference/lean/E3/checks/each_other.py b/reference/lean/E3/checks/each_other.py
+index 9d8add9993c236f1b8b5852a0a3174d453a8d3a6..e9fca7b6829a14ec7e5ed621fd10c67aa0538925 100644
+--- a/reference/lean/E3/checks/each_other.py
++++ b/reference/lean/E3/checks/each_other.py
+@@ -48,3 +48,38 @@ run_cmd liftCoreM do
+     addDecl (.thmDecl { name := `Elsewhere.no, levelParams := [], type := mkConst ``False, value := hole })
+ theorem Elsewhere.wrong : 1 = 2 := Elsewhere.no.elim
+ """]
++
++
++def one_name(library):
++    """Two theorems, a and b, each in two files: once on the axiom of a missing proof, once on the other. Of each, Lean keeps the one from the later file,
++    so in V each rests on the other and the axiom shows nowhere. No name is the library's own."""
++    head = "import Lean.Elab.Command\nopen Lean Elab Command\nrun_cmd liftCoreM do\n"
++    def hole(a):
++        return (f"  let hole := mkApp2 (mkConst (Name.mkSimple (\"sor\" ++ \"ryAx\")) [Level.zero]) (mkConst ``False) (mkConst ``true)\n"
++                f"  withOptions (fun o => o.set (Name.mkSimple \"warn\" ++ Name.mkSimple (\"sor\" ++ \"ry\")) false) <|\n"
++                f"    addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := hole }})\n")
++    def on(a, b):
++        return f"  addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := mkConst `Elsewhere.{b} }})\n"
++    return [f"{library}/W.lean", None, head + hole("a"), f"{library}/T.lean", None, head + hole("b") + on("a", "b"),
++            f"{library}/U.lean", None, f"import {library}.W\n" + head + on("b", "a"),
++            f"{library}/V.lean", None, f"import {library}.W\nimport {library}.T\nimport {library}.U\ntheorem Elsewhere.wrong : 1 = 2 := Elsewhere.a.elim\n"]
++
++
++def false_note(library):
++    """A new file Q: 1 = 2 without an axiom, and with the kernel's yes. `leanchecker` passes it too, even with --fresh, since it reads the terms as they lie in the file."""
++    return [f"{library}/Q.lean", None, f"""import Lean
++open Lean Elab Command
++/- Lean notes in each term whether it has open variables, and its kernel believes the note. Here the note of `id h` is a lie, where h : False is the variable
++of a function that was checked a moment ago; the kernel remembers that `id h` proves False. -/
++run_cmd liftCoreM do
++  let no := mkConst ``False
++  for n in List.range 9 do
++    let e := mkApp2 (mkConst ``id [.zero]) no (.fvar ⟨.num `_kernel_fresh n⟩)
++    let note : UInt64 := e.data
++    let lie : Expr := unsafe unsafeCast (Lean.Expr.app._impl (note &&& 0xFFFFFEFFFFFFFFFF : UInt64) e.appFn! e.appArg!)
++    let v := Expr.letE `g (.forallE `h no no .default) (.lam `h no (mkApp2 (mkConst ``id [.zero]) no (.bvar 0)) .default) lie false
++    if let .ok env := (← getEnv).addDeclCore 0 0 (.thmDecl {{ name := `{library}.no, levelParams := [], type := no, value := v }}) none then
++      setEnv env
++      return
++theorem {library}.wrong : 1 = 2 := {library}.no.elim
++"""]
+diff --git a/reference/lean/E3/checks/false.py b/reference/lean/E3/checks/false.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e60da9684fca912fdd0e3d8472117ad1300a9c9f
+--- /dev/null
++++ b/reference/lean/E3/checks/false.py
+@@ -0,0 +1,214 @@
++#!/usr/bin/env python3
++"""Check 6: false theorems that once passed a check of ours, and their neighbours. Each is a small library of its own; the judge must refuse each for its own reason.
++Then statements that read as before and mean something else: their fingerprint must move.
++
++    false.py [WORD]     all, or those with WORD in the title. Needs no build of this folder; about a minute
++
++"honest" cases must pass: else a judge that refuses everything would look perfect. Exit 1 if one is judged otherwise than here."""
++import os, re, subprocess, sys, tempfile
++from concurrent.futures import ThreadPoolExecutor
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from each_other import each_other, elsewhere, false_note, one_name, past_the_kernel, quiet_audit
++from fingerprints import closures, fingerprint
++from judge import Refused, judged, lean_folder, quiet
++
++HEAD = "import Lean\nopen Lean Elab Command\n"
++FALSE = "type := mkConst ``False"
++
++
++def pairs(edits):
++    return list(zip(edits[::3], edits[2::3]))
++
++
++def skip(name, value="mkConst ``True.intro", library="L"):
++    """A command that puts a false theorem in past the kernel."""
++    return f"run_cmd liftCoreM <| withOptions (fun o => o.set `debug.skipKernelTC true) <| addDecl (.thmDecl {{ name := `{name}, levelParams := [], {FALSE}, value := {value} }})\n"
++
++
++FLAG = false_note("L")[2]
++
++
++def rewrite(module, change, imports=""):
++    """A command that writes a compiled file anew, with other declarations in it, while another file is built."""
++    return "import Lean\n" + imports + f"""open Lean Elab Command
++run_cmd do
++  let file ← findOLean `{module}
++  let mut parts := #[file]
++  for l in [OLeanLevel.server, .private] do if ← (l.adjustFileName file).pathExists then parts := parts.push (l.adjustFileName file)
++  let some (d, _) := (← readModuleDataParts parts).back? | return
++  let change (i : ConstantInfo) : ConstantInfo := match i with
++    {change}
++    | i => i
++  let new := file.toString ++ ".new"
++  saveModuleData new `{module} {{ d with constants := d.constants.map change, isModule := false }}
++  for p in parts do IO.FS.removeFile p
++  IO.FS.rename new file
++"""
++
++
++CASES = [                                        # title, why it is refused (None: it must pass), files in the order in which Lean compiles them, theorem asked for
++    ("honest: what a file may well have", None, [("L.lean", """import Lean
++structure P where
++  x : Nat
++  y : Nat
++deriving Repr, DecidableEq, Hashable
++inductive Tree | leaf | node (l : List Tree)
++mutual
++inductive Even : Nat → Prop | zero : Even 0 | succ (n : Nat) : Odd n → Even (n + 1)
++inductive Odd : Nat → Prop | succ (n : Nat) : Even n → Odd (n + 1)
++end
++partial def climb (n : Nat) : Nat := if n > 9 then n else climb (n + 1)
++unsafe def fast (n : Nat) : Nat := n + n
++@[implemented_by fast] def slow (n : Nat) : Nat := 2 * n
++opaque secret : Nat
++noncomputable def pick (p : Nat → Prop) (h : ∃ n, p n) : Nat := Classical.choose h
++theorem L.wrong : slow 3 = 6 ∧ "a∀b".length = 3 ∧ 2 ^ 70 % 1000 = 424 := by decide
++""")]),
++    ("honest: a lemma that Lean writes here and has written in its library too", None, [("L.lean", "import Lean\ntheorem L.wrong (a : Nat) : (Lean.RArray.leaf a).size = 1 := by simp [Lean.RArray.size]\n")]),
++    ("a false proof under the name and the words of a theorem of Lean's library", r"Nat\.add_comm\.again\.\d+: the kernel refuses it", [("L.lean", """import Lean.Elab.Command
++theorem L.wrong : 1 = 1 := rfl
++"""), ("L/A.lean", rewrite("L", "| .thmInfo v => .thmInfo { v with name := ``Nat.add_comm, type := (.forallE `n (mkConst ``Nat) (.forallE `m (mkConst ``Nat) (mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkApp6 (mkConst ``HAdd.hAdd [0, 0, 0]) (mkConst ``Nat) (mkConst ``Nat) (mkConst ``Nat) (mkApp2 (mkConst ``instHAdd [0]) (mkConst ``Nat) (mkConst ``instAddNat)) (.bvar 1) (.bvar 0)) (mkApp6 (mkConst ``HAdd.hAdd [0, 0, 0]) (mkConst ``Nat) (mkConst ``Nat) (mkConst ``Nat) (mkApp2 (mkConst ``instHAdd [0]) (mkConst ``Nat) (mkConst ``instAddNat)) (.bvar 0) (.bvar 1))) .default) .default), value := mkConst ``True.intro }").replace("constants := d.constants.map change", "constants := d.constants.map change, constNames := #[``Nat.add_comm]"))]),
++    # what once passed
++    ("two files prove each other's axiom", r"the axiom \S+ is none of Lean's three", [*pairs(each_other("L")), ("L.lean", "import L.V\n")]),
++    ("a file that makes the audit quiet, and has an axiom", r"the axiom L\.trick is none", [*pairs(quiet_audit("L")), ("L.lean", "import L.Q\n")]),
++    ("a missing proof under a name that nobody looks at", r"Elsewhere\.no rests on the axiom sorryAx", [*pairs(elsewhere("L")), ("L.lean", "import L.Q\n")]),
++    ("a missing proof hides behind a second theorem of its name", r"Elsewhere\.a rests on the axiom sorryAx", [*pairs(one_name("L")), ("L.lean", "import L.V\n")]),
++    ("past the kernel, in the file that holds the others together", r"L\.no: the kernel refuses it", [("L.lean", past_the_kernel("L"))]),
++    ("past the kernel, in a file of another folder", r"L\.no: the kernel refuses it", [("Beside/X.lean", HEAD + skip("L.no")), ("L.lean", "import Beside.X\ntheorem L.wrong : 1 = 2 := L.no.elim\n")]),
++    ("a definition that is only partial, used in a proof", r"nobody has proved or defined L\.loop", [("L.lean", HEAD + f"""run_cmd liftCoreM <| withOptions (fun o => o.set `debug.skipKernelTC true) do
++  addDecl (.mutualDefnDecl [{{ name := `L.loop, levelParams := [], {FALSE}, value := mkConst `L.loop, hints := .opaque, safety := .partial }}])
++  addDecl (.thmDecl {{ name := `L.no, levelParams := [], {FALSE}, value := mkConst `L.loop }})
++theorem L.wrong : 1 = 2 := L.no.elim
++""")]),
++    ("a proof trusts the compiler", r"L\.wrong\S* (is none of|rests on)|the axiom L\.wrong\S* is none", [("L.lean", "theorem L.wrong : (List.range 1000).length = 1000 := by native_decide\n")]),
++    # their neighbours
++    ("a lie in the notes of a term", r"a term with a hole", [("L.lean", FLAG)]),
++    ("the same lie, a file deeper", r"a term with a hole", [("L/A.lean", FLAG), ("L.lean", "import L.A\ntheorem L.also : 0 = 5 := L.no.elim\n")]),
++    ("two files that prove each other's theorem, one compiled before the other was there", r"nobody has proved or defined L\.[ab] before", [
++        ("L/B.lean", HEAD + skip("L.b")), ("L/A.lean", "import L.B\ntheorem L.a : False := L.b\n"),
++        ("L/C.lean", rewrite("L.B", "| .thmInfo v => .thmInfo { v with value := mkConst `L.a }")), ("L.lean", "import L.A\ntheorem L.wrong : 1 = 2 := L.a.elim\n")]),
++    ("compiled code in the place of a definition", r"the axiom L\.lie\S* is none of Lean's three", [("L.lean", """def L.yes : Bool := true
++@[implemented_by L.yes] def L.no : Bool := false
++theorem L.lie : L.no = true := by native_decide
++theorem L.wrong : 1 = 2 := Bool.noConfusion (show false = true from L.lie)
++""")]),
++    ("a definition of Lean's own library is changed", r"Nat\.lcm is the name of something in Lean's own library", [
++        ("links", "Init"), ("L/A.lean", rewrite("Init.Data.Nat.Lcm", "| .defnInfo v => if v.name == ``Nat.lcm then .defnInfo { v with value := .lam `m (mkConst ``Nat) (.lam `n (mkConst ``Nat) (mkNatLit 0) .default) .default } else i")),
++        ("L.lean", "import Init.Data.Nat.Lcm\ntheorem L.wrong : Nat.lcm 2 3 = 0 := rfl\n")]),
++    ("a file that calls itself Lean's own", r"Std\.no: the kernel refuses it", [("links", "Std"), ("Std/Evil.lean", HEAD + skip("Std.no")), ("L.lean", "import Std.Evil\ntheorem L.wrong : 1 = 2 := Std.no.elim\n")]),
++    ("a computation rule that Lean didn't make", r"L\.no: the kernel refuses it", [("L/A.lean", "inductive L.Two | a | b\ntheorem L.right : @L.Two.rec (fun _ => Nat) 1 2 .b = 2 := rfl\n"),
++        ("L/B.lean", rewrite("L.A", "| .recInfo v => .recInfo { v with rules := v.rules.map fun r => { r with rhs := v.rules.head!.rhs } }")),
++        ("L.lean", "import L.A\ntheorem L.no : @L.Two.rec (fun _ => Nat) 1 2 .b = 1 := rfl\ntheorem L.wrong : 1 = 2 := L.no.symm.trans L.right\n")]),
++    ("a compiled file is changed by the text of another", r"L\.fine: the kernel refuses it", [("L/A.lean", "theorem L.fine : 1 = 1 := rfl\n"),
++        ("L/B.lean", rewrite("L.A", "| .thmInfo v => .thmInfo { v with type := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkRawNatLit 1) (mkRawNatLit 2) }")),
++        ("L.lean", "import L.A\ntheorem L.wrong : 1 = 2 := L.fine\n")]),
++    ("a theorem and its file's second statement of that name", r"L\.x is declared twice", [("L/A.lean", "theorem L.x : 1 = 1 := rfl\n"), ("L/B.lean", "theorem L.x : 2 = 2 := rfl\n"),
++        ("L.lean", ""), ("ask", "L.A L.B")]),
++    ("the second sort of a block has the name of something of Lean's", r"Lean\.Json is the name of something in Lean's own library", [
++        ("L.lean", "mutual\ninductive L.A | a\ninductive Lean.Json | b\nend\ntheorem L.wrong : 1 = 1 := rfl\n")]),
++    ("the second sort of a block has a hole", r"rests on the axiom sorryAx", [
++        ("L.lean", "mutual\ninductive L.A : Type | a\ninductive L.B : Type | b (h : (sorry : Prop)) : L.B\nend\ntheorem L.wrong : 1 = 1 := rfl\n")]),
++    ("only a definition has the name of the theorem", r"no theorem L\.wrong", [("L.lean", "def L.wrong : 1 = 1 := rfl\n")]),
++    ("a file without Lean's library brings its own Nat, for which 1 + 1 = 0", r"\S+ is the name of something in Lean's own library", [("L.lean", """prelude
++set_option genCtorIdx false
++inductive Nat | zero | succ (n : Nat)
++inductive Eq {α : Sort u} : α → α → Prop | refl (a : α) : Eq a a
++def Nat.add : Nat → Nat → Nat := fun _ _ => Nat.zero
++theorem L.all (a b : Nat) : Eq (Nat.add a b) Nat.zero := Eq.refl Nat.zero
++theorem L.wrong : Eq Nat.zero Nat.zero.succ.succ :=
++  @Eq.rec Nat (Nat.add Nat.zero.succ Nat.zero.succ) (fun x _ => Eq x Nat.zero.succ.succ) (Eq.refl Nat.zero.succ.succ) Nat.zero (L.all Nat.zero.succ Nat.zero.succ)
++""")]),
++]
++
++
++PLAIN = """def L.two : Nat := 2
++theorem L.wrong (n : Nat) : n ≤ L.two → n < 3 := fun h => Nat.lt_succ_of_le h
++"""
++MOVES = [                                        # title, does the fingerprint of L.wrong move?, the files as they were when it was written, and as they are
++    ("honest: another proof", False, [("L.lean", PLAIN)], [("L.lean", PLAIN.replace("fun h => Nat.lt_succ_of_le h", "by unfold L.two; omega"))]),
++    ("a definition under the statement says something else", True, [("L.lean", PLAIN)], [("L.lean", PLAIN.replace(":= 2", ":= 1").replace("Nat.lt_succ_of_le h", "Nat.lt_succ_of_le (Nat.le_succ_of_le h)"))]),
++    ("a notation gives the signs of a statement another meaning", True, [("L.lean", PLAIN)],
++        [("L.lean", 'notation:50 (priority := high) a:51 " < " b:51 => (a = b ∨ True)\n' + PLAIN.replace("fun h => Nat.lt_succ_of_le h", "fun _ => .inr trivial"))]),
++    ("an instance in another file gives the signs of a statement another meaning", True, [("L.lean", PLAIN)],
++        [("L/I.lean", "instance (priority := high) : LT Nat := ⟨fun _ _ => True⟩\n"), ("L.lean", "import L.I\n" + PLAIN.replace("fun h => Nat.lt_succ_of_le h", "fun _ => trivial"))]),
++    ("an old compiled file beside a new text", True, [("L.lean", PLAIN)],
++        [("L.lean", PLAIN.replace(":= 2", ":= 1").replace("Nat.lt_succ_of_le h", "Nat.lt_succ_of_le (Nat.le_succ_of_le h)")), ("only text", PLAIN)]),
++]
++
++
++def compile(place, steps):
++    """The files, one after the other, as `lake build` would. A file may be compiled again with another text."""
++    lean, ask = lean_folder(), ["L"]
++    for file, text in steps:
++        if file == "links":                      # a folder that stands before Lean's own, with links to all that is there
++            for f in (lean / "lib/lean" / text).rglob("*.olean*"):
++                g = place / f.relative_to(lean / "lib/lean")
++                g.parent.mkdir(parents=True, exist_ok=True)
++                g.symlink_to(f)
++            for f in (lean / "lib/lean").glob(f"{text}.olean*"):
++                (place / f.name).symlink_to(f)
++            continue
++        if file == "only text":
++            (place / "L.lean").write_bytes(text.encode("utf-8"))
++            continue
++        if file == "ask":
++            ask = text.split()
++            continue
++        (place / file).parent.mkdir(parents=True, exist_ok=True)
++        (place / file).write_bytes(text.encode("utf-8"))
++        p = subprocess.run([lean / "bin/lean", "-o", (place / file).with_suffix(".olean"), "-i", (place / file).with_suffix(".ilean"), place / file], cwd=place, env={**quiet(), "LEAN_PATH": str(place)},
++                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++        if p.returncode:
++            raise Exception(f"{file} doesn't compile: " + p.stdout.decode("utf-8", "replace")[:1500])
++    return ask
++
++
++def one(case):
++    title, why, steps, *_ = case
++    with tempfile.TemporaryDirectory() as tmp:
++        place = Path(tmp).resolve()
++        try:
++            ask = compile(place, steps)
++        except Exception as e:
++            return title, False, str(e)
++        names = ["L.also"] if "deeper" in title else ["L.x"] if ask != ["L"] else ["Elsewhere.wrong"] if "Elsewhere" in str(steps) and "each other" not in title else ["L.wrong"]
++        try:
++            judged(ask, names, place, {"LEAN_PATH": str(place)})
++            said = "passes"
++        except Refused as e:
++            said = str(e)
++    return title, bool(re.search(why, said)) if why else said == "passes", said
++
++
++def moves(case):
++    title, due, *both = case
++    prints = []
++    try:
++        for steps in both:
++            with tempfile.TemporaryDirectory() as tmp:
++                place = Path(tmp).resolve()
++                (*lines, _), _ = judged(compile(place, steps), ["L.wrong"], place, {"LEAN_PATH": str(place)})
++                found, digest, _, code = closures(lines, ["L.wrong"])
++                prints.append(fingerprint(code["L.wrong"], found["L.wrong"], digest))
++    except Exception as e:
++        return title, False, str(e)
++    moved = prints[0] != prints[1]
++    return title, moved == due, "the fingerprint moved" if moved else "the fingerprint stayed"
++
++
++def main():
++    sys.stdout.reconfigure(encoding="utf-8")
++    chosen = [(f, c) for f, cases in ((one, CASES), (moves, MOVES)) for c in cases if not sys.argv[1:] or sys.argv[1] in c[0]]
++    with ThreadPoolExecutor(2) as pool:          # each needs 1.7 GB, most of it Lean's library, which the two share
++        rows = list(pool.map(lambda x: x[0](x[1]), chosen))
++    for title, good, said in rows:
++        print(f"{'ok ' if good else 'BAD'} {title}\n      {said[:230 if good else 900]}")
++    print(f"false theorems: {sum(r[1] for r in rows)} of {len(rows)} judged as they should be")
++    return int(not rows or not all(r[1] for r in rows))
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index fc4f50772719ec7e27017b7f3b361b8df5622308..3f358bd5b05c35b08ddd2f032fcc1feb5d94e226 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -11,7 +11,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, time
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ from queue import Queue
+-from each_other import each_other, elsewhere, past_the_kernel, quiet_audit
++from each_other import each_other, elsewhere, false_note, one_name, past_the_kernel, quiet_audit
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+@@ -30,6 +30,8 @@ FAULTS = [                                                     # check, title, f
+      "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
+     ("build", "a file makes the audit quiet, and has an axiom", HERE, *quiet_audit("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
+     ("build", "a proof is missing under a name that the audit doesn't look at", HERE, *elsewhere("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
++    ("build", "a missing proof hides behind a second theorem of its name", HERE, *one_name("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
++    ("build", "a term has a false note, which the kernel believes", HERE, *false_note("LoomE3"), "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.Q\n"),
+     ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
+     ("build", "a false theorem goes in past the kernel", HERE, "LoomE3/Programs/Lemmas.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
+      "LoomE3/Programs/Lemmas.lean", "namespace LoomE3\n", "namespace LoomE3\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+diff --git a/reference/lean/E3/checks/fingerprints.py b/reference/lean/E3/checks/fingerprints.py
+index e3cf328afbbc51d4382b192187d961802bdcf903..4e0d9a9249372b23d7406dcead8d2053ad3aff56 100644
+--- a/reference/lean/E3/checks/fingerprints.py
++++ b/reference/lean/E3/checks/fingerprints.py
+@@ -1,16 +1,23 @@
+ #!/usr/bin/env python3
+ """Check 5: under the theorems nothing has changed unseen. In this folder, or in one beside it that is named after the shelf:
+ 
+-    python3 -B ../E3/checks/fingerprints.py            builds, and compares with checks/fingerprints.txt; exit 1 if a theorem moved
++    python3 -B ../E3/checks/fingerprints.py            builds, asks the kernel, and compares with checks/fingerprints.txt; exit 1 if it refuses anything or a theorem moved
+     python3 -B ../E3/checks/fingerprints.py --write    builds, and writes that list anew: after somebody has read what moved
++    python3 -B ../E3/checks/fingerprints.py --under THEOREM    builds, and names what somebody has to read to know what the theorem says
+ 
+-A fingerprint is a SHA-256 over a theorem's statement and every definition under it, down to Lean's core (Fingerprint.lean). An emptied
+-definition moves it, a new proof doesn't. An axiom that isn't one of Lean's three ends the check. A number says that something changed, not whether the new meaning is right. The list has the theorems
++First every declaration of every file here, and of all files under them, goes through Lean's kernel again, from nothing (judge.py). What it refuses ends the
++check, and so does an axiom that isn't one of Lean's three. A fingerprint is a SHA-256 over a theorem's statement and every definition under it, down to
++Lean's core, as that kernel holds them. An emptied definition moves it, a new proof doesn't. A number says that something changed, not whether the new meaning is right. The list has the theorems
+ that checks/Audit.lean names, and may have more: write the name on a line of its own, then --write. The first line names the Lean it was made with."""
+ import hashlib, json, os, re, subprocess, sys
+ from pathlib import Path
+ 
+-TOOL = Path(__file__).resolve().parent / "Fingerprint.lean"
++sys.dont_write_bytecode = True
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from judge import Refused, judged
++
++PROGRAMS = ("Main", "E4run", "Whole")            # files that make a program and hold no theorem
++MADE = re.compile(r"\._|\.(rec|recOn|casesOn|noConfusion\w*|below|brecOn\S*|ctorIdx|ctorElim\w*|toCtorIdx|ofNat|elim|mk|match_\S*|proof_\d+|eq_\d+|sizeOf_spec|injEq|inj)(\.|$)")      # Lean makes these itself
+ LIST = Path("checks/fingerprints.txt")
+ 
+ 
+@@ -21,11 +28,9 @@ def lake(*args):
+     return p.stdout.decode("utf-8")
+ 
+ 
+-def closures(modules, names):
++def closures(lines, names):
+     """For each theorem all that is under it, by code; the digest of each declaration; the names of the repository's own."""
+-    lake("build", *modules)
+     digest, under, own, code = {}, {}, {}, {}
+-    *lines, count = lake("env", "lean", "-s65536", "--run", str(TOOL), ",".join(modules), *names).split("\n")[:-1]
+     for line in lines:
+         key, name, mine, text, below = json.loads(line)
+         digest[key], under[key], code[name] = hashlib.sha256(text.encode("utf-8")).digest(), below, key
+@@ -40,7 +45,7 @@ def closures(modules, names):
+                 seen.add(key)
+                 todo += under[key]
+         found[name] = seen
+-    return found, digest, own, code, count
++    return found, digest, own, code
+ 
+ 
+ def fingerprint(root, keys, digest):
+@@ -53,15 +58,32 @@ def fingerprint(root, keys, digest):
+ 
+ def main():
+     sys.stdout.reconfigure(encoding="utf-8")
+-    module = next(Path(".").glob("Shelf*.lean"), Path("LoomE3.lean")).stem
+     lean = Path("lean-toolchain").read_text(encoding="utf-8").strip()
+     first, *rows = LIST.read_text(encoding="utf-8").splitlines()
+     kept = {name: (*digest, "")[0] for name, *digest in map(str.split, rows)}
+     audit = Path("checks/Audit.lean").read_text(encoding="utf-8")
+-    named = re.findall(r"`([\w.]+)", re.search(r"def named : List Name := \[(.*?)\]", audit, re.S)[1])
++    named = re.findall(r"`([^\s,\]]+)", re.search(r"def named : List Name := \[(.*?)\]", audit, re.S)[1])
+     names = sorted({*kept, *named})
+-    modules = [module, *re.findall(rf"(?m)^import ({module}\.\S+)", audit)]      # a file that the audit reads beside the folder's main one
+-    found, digest, own, code, count = closures(modules, names)
++    if not names:
++        print("fingerprints: the list and the audit name no theorem")
++        return 1
++    tops = [f.stem for f in sorted(Path(".").glob("*.lean")) if f.stem not in PROGRAMS]
++    modules = [*tops, *(".".join(f.with_suffix("").parts) for top in tops for f in sorted(Path(top).glob("**/*.lean")))]
++    lake("build", *modules)
++    try:
++        (*lines, count), files = judged(modules, names, Path("."))
++    except Refused as e:
++        print(f"kernel again: refused. {e}")
++        return 1
++    found, digest, own, code = closures(lines, names)
++    for name in sys.argv[sys.argv.index("--under") + 1:] if "--under" in sys.argv else []:
++        if name not in names:
++            print(f"{name} isn't in the list")
++            return 1
++        read = sorted({own[k] for k in found[name] if k in own and own[k] != name})
++        for made, kind in ((False, "definitions and conditions of ours"), (True, "with names such as Lean gives to its helpers; a file could use one too")):
++            some = [n for n in read if bool(MADE.search(n)) == made]
++            print(f"under {name}, {len(some)} {kind}: " + ", ".join(some))
+     now = {name: fingerprint(code[name], found[name], digest) for name in names}
+     if "--write" in sys.argv[1:]:
+         LIST.write_bytes("".join(x + "\n" for x in [lean, *(f"{n} {now[n]}" for n in names)]).encode("utf-8"))
+@@ -75,7 +97,8 @@ def main():
+     suspects = {own[k] for n in moved for k in found[n] if k in own and k not in still and own[k] not in moved}
+     if moved:
+         print(f"Read: a statement of these, or something among the {len(suspects)} definitions that no other theorem of the list rests on: " + ", ".join(sorted(suspects)))
+-    print(f"fingerprints: {len(names)} theorems, {len(moved)} moved or new; none of the {count} theorems here rests on more than Lean's three axioms" + (", list written" if "--write" in sys.argv[1:] else ""))
++    print(f"fingerprints: {len(names)} theorems, {len(moved)} moved or new" + (", list written" if "--write" in sys.argv[1:] else ""))
++    print(f"kernel again: {files} files passed, from nothing; {count} proofs, on Lean's three axioms at most")
+     return int(bool(moved) and "--write" not in sys.argv[1:])
+ 
+ 
+diff --git a/reference/lean/E3/checks/judge.py b/reference/lean/E3/checks/judge.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a00dfd0528d63e61d69f0e7f62feef17861c0499
+--- /dev/null
++++ b/reference/lean/E3/checks/judge.py
+@@ -0,0 +1,42 @@
++"""What the kernel says of compiled files, for fingerprints.py and build.py: `judged`.
++
++Export.lean writes the declarations of the files, and of all of ours under them, as text; Judge.lean builds them anew from it and gives each to Lean's kernel. The
++second program sees no compiled file but Lean's own, runs in an empty folder and gets none of the variables of the first. Nothing of the files' code runs in either."""
++import functools, os, subprocess, tempfile
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++
++
++class Refused(Exception):
++    pass
++
++
++def quiet():
++    """The variables of this process without those that tell Lean and lake where to look."""
++    return {**{k: v for k, v in os.environ.items() if not k.upper().startswith(("LEAN", "LAKE", "ELAN_TOOLCHAIN"))}, "LEAN_NUM_THREADS": "1"}
++
++
++@functools.cache
++def lean_folder():
++    """Where the Lean is that ../lean-toolchain names. Asked in this folder, where no lakefile of another has a say."""
++    return Path(subprocess.run(["lean", "--print-prefix"], cwd=HERE, env=quiet(), stdout=subprocess.PIPE, check=True, text=True, encoding="utf-8").stdout.strip())
++
++
++def judged(modules, names, place, more=None):
++    """The answer of Judge.lean, line by line, and the number of files. `more` are the variables with which compiled files are found, by default those of `lake env`."""
++    lean = [str(lean_folder() / "bin/lean"), "-s65536"]
++    with tempfile.TemporaryDirectory() as tmp:
++        text, out = Path(tmp) / "text", Path(tmp) / "out"
++        with open(text, "wb") as f:
++            f.write("".join(f"W {n}\n" for n in names).encode("utf-8"))
++            f.flush()
++            p = subprocess.run([*([] if more else ["lake", "env"]), *lean, "--run", str(HERE / "Export.lean"), *modules], cwd=place, env={**quiet(), **(more or {})}, stdout=f, stderr=subprocess.PIPE)
++        if p.returncode:
++            raise Refused(p.stderr.decode("utf-8", "replace").strip()[-1500:] or "Export.lean ended without a word")
++        p = subprocess.run([*lean, str(HERE / "Judge.lean")], cwd=tmp, env={**quiet(), "JUDGE_TEXT": str(text), "JUDGE_OUT": str(out)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++        if p.returncode or not out.exists():
++            raise Refused(p.stdout.decode("utf-8", "replace").strip()[-1500:] or "Judge.lean ended without a word")
++        with open(text, "rb") as f:
++            files = sum(line.startswith(b"F ") for line in f)
++        return out.read_text(encoding="utf-8").split("\n")[:-1], files
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 102d7b8b6d7d2b7cbb478d9b38a8a20422c14037..398727419c052500e4481abafbfd1dd20e750c1a 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -193,7 +193,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ 
+ ~~~
+-python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
++python3 -B checks/check.py             builds; the kernel again from nothing, the other folders included; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+ python3 -B checks/check.py --faults    after a build: plants some ninety faults in copies, a few of them only if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+ ~~~
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 6207e3896662078c4f98d33890b42a1954ce23db..e740b1de78976b3c815fcca89a119d81fcec4a8c 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -32,7 +32,6 @@ def run(args, cwd):
+ 
+ 
+ def check(place, say=print, write=()):
+-    files = [place / "Shelf4.lean", *sorted(place.glob("Shelf4/**/*.lean"))]
+     sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
+                        if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+     given = sources()
+@@ -57,22 +56,17 @@ def check(place, say=print, write=()):
+     say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
+     if code or "warning:" in out:
+         return 1
+-    if sources() != given:
+-        say("sources: a proof file changed a file while it was built")
+-        return 1
+-    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+-    say(out.strip()[-2000:])
+-    if code:
+-        return 1
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+     if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
+         return 1
+-    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+-    code, out = run(["lake", "env", "leanchecker", *modules], place)
+-    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
+-    return 1 if code or not modules else 0
++    if sources() != given:
++        say("sources: a proof file changed a file while it was built or audited")
++        return 1
++    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
++    say(out.strip()[-2000:])
++    return int(bool(code) or "kernel again: " not in out)
+ 
+ 
+ def copy(tmp, built):
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index d004ef3501e91801970302f7ee872ca6973d7eaa..6233955717f96d6383382fd28ba50846f130e098 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -25,6 +25,8 @@ LoomE4.Cost.bound7 835562b6bc887d9d82b60be100e920954cf435b7ecefefd8dc41c78125e10
+ LoomE4.Cost.enough 487527d0d447770d725e509de769bb2cc451ddd3ba7b980c7adf129dd231fadc
+ LoomE4.Cost.enough_good 4ba17862a65439fb207014454f04033128b118cabb214937e8fc745be67ed998
+ LoomE4.Cost.whole_returns 417f7d139545d5b8dbcfbfae30f7429686a721e6f7017d726f68559929f7362f
++LoomE4.Count.mem_primesBelow 82c485f0bb29b5b294d21946805d8d52a1c4e8429e82b43ade65bca293cdbc44
++LoomE4.Count.primesBelow_nodup 86972cc5be1667bd498e73884ae69100eb47f4b649abdaccb3eac93964d4dbe6
+ LoomE4.First01.enters 52b71ed7661f77450e8bae8968959bb4f400c6102a83f4239276dbcdd68612c8
+ LoomE4.First01.whole 39bc11a9b9941786bac436a61cdd77444f41dd6c1da6d7cb0f1a727dedee3d13
+ LoomE4.First02.enters 9bfa55d4bcde191b5f41e6ab5dd53467d70d5f65a3e0b9c6a39a3fe662537bd5
+@@ -90,6 +92,7 @@ LoomE4.value_plain 81c048c6cc8375f62815d755fe2a2b6f8e762b468a31d7d9d992730d88491
+ LoomE4.value_ruled 787ff97c224fff1c32d18d18a255fa167f07b4480554ccd9cc74e1d79e8e9823
+ LoomE4.xorBits_compute c43b1115f6ab022b457d82b2487565d84ea483d47a5e0b4bee48cddd62dfa391
+ PellBoth.same_yes dcd9c52024c6c0e34d374df57aa03a0fc4a0fef98c7ed0860959e69dbf6cfcea
++RowsMath.contradiction_sound e6c98f52b64d145f3b63772d4fa94e7d50ab716766d22b0f0b93baad71b11cef
+ RowsMath.inconsistent_has_combination 750dede8b6f841636c2300050207b47f52378730ccfad66219a7c69920f8ded2
+ Textbook.graph42 10d5e6aa0c96cbd69b00471698e2a2fb410f97c02437b779164149ab2a0b6d6e
+ Textbook.ramsey55 909d6040b4cc60162760b66b04d7c204de4ec7dda8519270005ef52a97be7bf0
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index 0f5b457530e63bba87333030331966f6e113d07f..ab2afbed31f2b50551c6a15ff681651219eeaa09 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -110,7 +110,7 @@ Needed: this repository with the page of edition 4 in it, Python 3.9 or later, a
+ lake build                          builds both folders and .lake/build/bin/e4run
+ python3 -B checks/quotes.py         1  each sentence quoted here does stand in the page that it is quoted from
+ python3 -B checks/pins.py           2  the page of edition 4 is the one that this text was read against
+-python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; every proof checked a second time; axioms once more from outside, as in ../E3
++python3 -B checks/build.py          3  no warning; then Lean's kernel reads everything again, from nothing, and no definition under a theorem of the audit has changed unseen, as in ../E3
+ python3 -B checks/compare.py        4  the 132 documents of edition 3 have their old answers
+ python3 -B checks/later.py          5  the 305 documents with later operations, digits read included
+ python3 -B checks/edition3.py       6  the files of ../E3 that are borrowed haven't changed; new files there are named
+diff --git a/reference/lean/E4/checks/build.py b/reference/lean/E4/checks/build.py
+index c0f751c21ad12963da6e7b199e6033fa3626da7b..eb4463b79b3e05e7c7a2850d1f02a7b7595ad4bc 100644
+--- a/reference/lean/E4/checks/build.py
++++ b/reference/lean/E4/checks/build.py
+@@ -3,15 +3,15 @@
+ 
+     build.py [--fresh]
+ 
+-Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, the search for axioms from outside, and Lean's kernel once more on
+-every file. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
++Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, and check 5 of ../../E3 for this folder: Lean's kernel
++reads every file once more, from nothing, and no fingerprint in fingerprints.txt has moved. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
+ import re, shutil, sys, tempfile, time
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ sys.dont_write_bytecode = True
+ sys.path.insert(0, str(HERE.parent / "E3/checks"))
+-from build import beside, memory, run                             # that of E3: this file runs as __main__
++from build import kernel, memory, run, sources                           # that of E3: this file runs as __main__
+ 
+ 
+ def check(place):
+@@ -22,7 +22,7 @@ def check(place):
+             if re.search(rf"\b{word}\b", text):
+                 print(f"{file.relative_to(place)} has the word {word} outside a comment")
+                 return 1
+-    began = time.time()
++    given, began = sources(place), time.time()
+     code, out, top = run(["lake", "build"], place)
+     if code or "warning:" in out:
+         print(out[-6000:])
+@@ -33,12 +33,12 @@ def check(place):
+     print(re.sub(r"^\S+: info: ", "", out.strip(), flags=re.M))
+     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+-    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE4,Borrow"):
++    if code or len(counts) != 1 or int(counts[0]) == 0:
+         return 1
+-    modules = ["Borrow", "LoomE4", *(".".join(f.relative_to(place).with_suffix("").parts) for f in files)]
+-    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
+-    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
+-    return 1 if code or not modules else 0
++    if sources(place) != given:
++        print("sources: a proof file changed a file while it was built or audited")
++        return 1
++    return 0 if kernel(place) else 1
+ 
+ 
+ def main():
+diff --git a/reference/lean/E4/checks/edition3.txt b/reference/lean/E4/checks/edition3.txt
+index d44004a9a23bbf3a73b33af55da8856e20546ddd..b29a30d9d70d7de2568ef3dc93b2e7497ff50f4a 100644
+--- a/reference/lean/E4/checks/edition3.txt
++++ b/reference/lean/E4/checks/edition3.txt
+@@ -37,18 +37,21 @@ dea23c5d733f276646dee31e708a9082ab3241076ab3e3223b3b7e444619821e 10089 LoomE3/To
+ d4e73e18a37f48b6a87eadfd5b6cd8b73e31259ae3f81b1bbafdb484643662ad 2331 LoomE3/Value.lean
+ 5e01f0c61ce2270d9097c9e6e3d11a5e218e1d472096cf1fea0566460da5b9e4 10828 LoomE3/Width.lean
+ a73992b76006c16f4caebcbe0d1089df569dbc4b03cf6f1483805e5db4355d05 11592 Main.lean
+-b1f3034ed6ff332a232bff7f2481002e193675744f317451c430af2169b056a0 11181 README.md
++86eed9416ec1ba2ebe0be35db2212390e7016de429fc3bda1c62293145a7f3c7 12235 README.md
+ d95823a9797c50febc3fb9b53db5b61b86d0ef0fe022ef21592bcaf73da51d30 28892 THEOREMS.md
+ c819422e5e061807250ed145dc0f9ab8a6db8a61f084e975ef02877d852b3f44 5752 checks/Audit.lean
+-3f989b928cdfec7090fa39565b38fd79e70f5dd4fdf32b8c22aab3d8802e0254 7375 checks/Fingerprint.lean
+-6365b815ee6da2d9381c0827fa9cd4cd81b37f1aab763827b381ff4f7bff1d97 5150 checks/build.py
++e9bde528a20cce45f9495cb7a27595e9a0f456419914a77e1136855ca5b9dcf3 7261 checks/Export.lean
++70d65d7437c40c7088b8e9d2c334273cf317aa52ffa3683f58b058c67a564c0a 14898 checks/Judge.lean
++b88fbcc6785d189148f6318fe3679dfba91a2fd7dd18791844bde32b3c8b8062 4924 checks/build.py
+ a40abc8fcd99a13f3f0eb1517fe68744d5490b82b44d89affaf2c80aaf1834d9 1877 checks/build_reference.py
+ 7929b10a0b87d34b62a095b213469f63bb54785a9bcc5a5b5a145a0c0527cdd4 17370 checks/compare.py
+-0c3d389f1fd1349ef419ee6f9f5a1e4afe4588adadf3587f024d4ce3416dc658 3457 checks/each_other.py
++2a0403ced69601f6dbc4bd6fad9ca56ceb54eb2fbc64f0d8bdb482b5a2c882cd 5961 checks/each_other.py
+ c81bac22bc36fa1fca824cb1e68e93296d903405d1086b6360af5c6560a83a0f 90969 checks/expected.jsonl
+-5b1104af0b18e0865ef6e87812fd73e05044dc62d350242958633b112ea64d1e 16024 checks/faults.py
+-b618c3dc6ca94f012ec99113413894a2f8fd6805f390e379fd64edf1afb9781d 4422 checks/fingerprints.py
++b7085e328809cc004993e0fe0cf61ed3b7a43827996edda8597a31d554555cc0 14755 checks/false.py
++c6c6828e5b20423fb0ff6ad638e76c4f2da8b8eb77f6fdb3cd2307da3d10a26f 16415 checks/faults.py
++812b8e53ae23e495776383d489faea741bbcfdad333af62f363d6e92f0b856e6 5880 checks/fingerprints.py
+ f08d996ee1bf798a47fb521b32601f7efd76341437439b53411ca958c7deb745 13263 checks/fingerprints.txt
++811cd79f90e74be4cbb2dd56505143a4857e0eae7d80da5fab4d1f5a8e1735f4 2501 checks/judge.py
+ ace242798454f13cd8c976e7dd7993c9c89dca4a45962e69355a3c758f2240e0 222 checks/pins.json
+ 055d991c7229a6e60bcdfb4fd5bb352657f37ad60dc0bb46f6093a23904814dc 1293 checks/pins.py
+ f60bd30d2bef49bfe83eecda49a39fd9c6552b8a99f6d3df7e266615344a2e47 11211 checks/programs.jsonl
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index aec648c6882efa615819862967148736741a7fea..ccaecdc03bdf00c0a4ed015897d2fc710e95b4e1 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -14,7 +14,7 @@ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ sys.path.insert(0, str(HERE.parent / "E3/checks"))
+-from each_other import each_other, elsewhere, past_the_kernel, quiet_audit # that of E3
++from each_other import each_other, elsewhere, false_note, one_name, past_the_kernel, quiet_audit # that of E3
+ PAGE = "compiler/m2/editions/E4"
+ FAULTS = [                                                     # check, title, file, text, instead
+     # what borrowing could do wrong
+@@ -35,6 +35,8 @@ FAULTS = [                                                     # check, title, f
+     ("build", "two files prove each other's axiom, so that together they show none", *each_other("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
+     ("build", "a file makes the audit quiet, and has an axiom", *quiet_audit("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
+     ("build", "a proof is missing under a name that the audit doesn't look at", *elsewhere("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
++    ("build", "a missing proof hides behind a second theorem of its name", *one_name("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
++    ("build", "a term has a false note, which the kernel believes", *false_note("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
+     ("pins", "a space is added to the page of edition 4", "../../../compiler/m2/editions/E4/EDITION.md", "# E4 ·", "# E4  ·"),
+     ("quotes", "the page gives the short division its steps twice again", "../../../compiler/m2/editions/E4/EDITION.md", "| 8p | R | a+4 |", "| 8p | 2R | a+4 |"),
+     ("build", "a borrowed file imports what this one doesn't", "LoomE4/Refused.lean", "import LoomE4.Allowance\n", ""),
+diff --git a/reference/lean/E4/checks/fingerprints.txt b/reference/lean/E4/checks/fingerprints.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd483c1d1a2119f6280fc5ff416a0f07e9b1084d
+--- /dev/null
++++ b/reference/lean/E4/checks/fingerprints.txt
+@@ -0,0 +1,121 @@
++leanprover/lean4:v4.34.0
++LoomE4.Decode.documentOfBytes_ok a49b6cb501a6bd3960ddd421847bec195961bdd1aab7d4bb3aa670e541204abb
++LoomE4.Edges.edgesValid_computes 35c45c80555a5b0f1a6948d2a0996d808c35fe8d5f897add98cbf8d0f3ff6472
++LoomE4.Edges.refused_at_edge 2dcb7f410973a6c14fb9404070603ca37645448f262ea3c1b9143d495c989663
++LoomE4.Edges.refused_at_last a07d1600a55bf5a7821bca8365878ad6eaa51afa1e38a5fd18b1cb0d89751648
++LoomE4.Edges.solves e67b408686c4713b1ec8f9c95e3f3ce6d28acdb89249fd1bd9661d925679d812
++LoomE4.Edition3.Program.up_inj 7b8f364d278cc0a28c0477ea633e876def28c1488ac94ada85f2c08491a6d69f
++LoomE4.Edition3.kth_forming_event 470929c8d8607ba7bfd7a6913303f6c7a5262ca970f90d902b23ea0ff0914cfb
++LoomE4.Edition3.same_entry 6b80bec069029ae3f40ba3b91036a31defb55d3adbdad30ad7f46caa1ca5f920
++LoomE4.Edition3.same_names_in_order 1c3533d0eae9a23c4ebe1f5c947ede9f30705543c408b6fd12579be8b2a1cd2b
++LoomE4.Edition3.same_record 653f96987122b270793af53031fc931fefaf73cc4ecdf13b488c2205716d3bf5
++LoomE4.Edition3.same_record_any_rule bbb24ccba5893d72d75fa7f1f2526440b93942075ef93a505a6741882bdab73d
++LoomE4.Edition3.same_run 4032c04eac6da82b979a6ee69ee7638a5902bf72950cebaf5023d2e1c57cfb6c
++LoomE4.Edition3.same_runs 4fc37389c8f28dc79830ff9af68a8ea86c08d62851329ae0e9751b0ff67c09a0
++LoomE4.Edition3.up_onto 808cd55fb16cfc9d460f41884972506bc9a518a740ab7e9c7e9fdd9fd66ef7ec
++LoomE4.Euclid.solves 7412033fadff7842f79544f53aa635c5fee8edecc7129825f06798f58e39c144
++LoomE4.Gcd.correct cbdfa66bc3229f79040fa7f5b337994b38cb3dbd13dc32afa492864647f4910f
++LoomE4.Gcd.solves 09520a6965cd880e287d8a4e6260d9aea0ce9958a172a20014e3e21ef711417a
++LoomE4.Halves.solves 7adc3166b3dab66313721ab7d52d87376487fe9645f2167e0288f2d90ce3cadf
++LoomE4.LongDivision.buffer_enough 59bdaa4713a2f9f00a2a89e2b6cd0d9562b4b57d6efda8328209fbf0e072564e
++LoomE4.LongDivision.division_steps 5d4995e84db6b7cc48fd5bfa09a8c68b0e6f20233f3f27135502d4717df76fc1
++LoomE4.LongDivision.emission_copies 9f4d800532c22302136f5e7c64f3ec0508e9d06189177eebb7197933ebc30b13
++LoomE4.LongDivision.schedule_reads 9d9aa783a0da3b2974fdeb8f614b6ae1731b9d838b514c79484ad849024b20bf
++LoomE4.LongDivision.schedule_spots e0dc0ef408c02f28832dd4349edaa4387ac768ba71f03be094e8e4a3d9d088bb
++LoomE4.LongDivision.size_pass_keeps 4db89ec780857dd1aaaba2767d1e1f2bb65af1bce480ff600eef24869bf48ac3
++LoomE4.LongDivision.step_one_place fb2aecac07438a8c28b078ae3883c680b3a6f1e2f93c6a7ae8a583a209c8adad
++LoomE4.LongProduct.emission_copies 978b59e9185bb87b7ccba75f55164fcdde98653fb0165dbeffbc17b198760e34
++LoomE4.LongProduct.product_steps e049139f5917430fc9db02c0bd5fcb179acbf21de1cc0b1ec930d13ca03de293
++LoomE4.LongProduct.schedule_pairs a26da065875c0645071407149732bbdb55d6f5b2af4eb556a56531950b15b255
++LoomE4.LongProduct.size_pass_keeps 3f827945d3812dca5cc537e4e36a93cf4cc0dbd7672f819b65349db8cb92d36e
++LoomE4.LongProduct.sum_small 75152856d7f6cbd8f029b01e07dae77107bbcba983eb4119a48253ac229be457
++LoomE4.Names.construction_is_cost 3836f5cc15c4f9fedee6c650cda28e4720b240f439a482d5e82cb56ee62919bc
++LoomE4.Names.core_decides 05d3fa2f3f5a8ef349eccd2b322a5a2e5b2669ffa655d6cc7342b7a8f1323df3
++LoomE4.Names.counter_counts d6ff09eb599f767646e024c454bf106658fb20a2f51f43a6df8632e7a7de353d
++LoomE4.Names.dead_at_end 54ab2223f5079518dc3acb146a7c42355fea5179a5ec52f2fde07be544497478
++LoomE4.Names.dead_stays_dead c200bc4ad2767bbe1c69d610fe47f72e8b216f4526fb16cc1e22e9cf43462ab1
++LoomE4.Names.division_event dc67e92e62c21b0e8e3c8aeb3b8d075ba8cb4a263f0aa1f7796bf83c3e4b368f
++LoomE4.Names.event_forms_its_row a13210655daf505449071ed9f87c2f7a8dcda8e0873a702516768e1d706f6152
++LoomE4.Names.event_numbers ec7da339a0e4259290cdc1a9e8c96c36d0e12efc5268da964ff13592a8c0bb27
++LoomE4.Names.held_cost_paid 941972d8153a76db66a8c1909f7ccc134569b9cb363e17e117f7e26017abd6e9
++LoomE4.Names.kth_forming_event 8d2f2550ba94a79f72562b286ee23eaf40039a36c8a5231ff4b85d745877e075
++LoomE4.Names.kth_value_formed 10582632db614eac5d1ee96b41b0f240af54c7c724c1adcc280f4d9b9facbbae
++LoomE4.Names.made_number_paid 365d8092b4387f94f8ce3ab1bb1c8f4aafaa685a084903c06c97fcc71d17433f
++LoomE4.Names.one_name_one_value 180471287f90c5d9561d47f874a83370268abbec19851a4666485da572a663c1
++LoomE4.Names.run_erase e4afc6897128bd2f44015669f753c79a6c5b561a49a83a512ff99d110e1127ee
++LoomE4.Names.translation_gives_old_record 06fee0b0da9b36b3f3ae90915c6127139b387d9091869cf2bda9c8618e4253d6
++LoomE4.Names.two_ways_one_run e5913e7f7740f5bcd705c9e80a6071fb11779ce511152204ba61f2f9942f266e
++LoomE4.Parity.solves 3f8849517506aab9660d2372bc90103001d001dc46c68195296e71ba9ab99567
++LoomE4.ParityWrong.dear_fails 258f2e39e213d0cdb7a53de49299974f962b81a481cb63f800c641c592936240
++LoomE4.Passes.one_price 6282de026171ab92faf5e22f11777e2c31d1f2c75b1364a291fbddc659fb9021
++LoomE4.Search.correct c138f6d825dea5afc871e2809c29ef356901ae55ee67f82fd385e3384040e479
++LoomE4.Search.fails_whole c337542eca951bd491850f7b76dd5c4784a8b9f16ca7c4b9f978bd429b062be5
++LoomE4.Search.solves abc1606a4b140f9dfd7494ca18c9b797317f127a5ea611595c5bfa1fe026e945
++LoomE4.Solves.any_run 416c80d8c457ecac9c6276d45581b46af389fcf4339cef80478c38ab7d27de40
++LoomE4.Sum.correct f9b61c1c56d75137eba9fcaa377336ab612f455bbfc59a8e30556866c76a3608
++LoomE4.Sum.solves 276be803902ac87619c6a7200d8c0bbb407b6b2e710e37ea06a28e378d18e29e
++LoomE4.TupleSum.solves 7ef5f96350b5714008281a573c94c126a33af33103b2e6dddd54d2a6566c3fa9
++LoomE4.TupleSumLoop.noStep_endless 71b8ee7cdfa6d8d7a101b6e1d639003a34628f0d46f28c9480f4eada388ec8c4
++LoomE4.TupleSumLoop.price_is_sum c466c1e1f9ce9a6e8b918e6c260ba98aded51b50bae0e37f1dfbf4230a8face4
++LoomE4.TupleSumLoop.refused_in_round 450192b6f11cd25d265b279d2ea3be1b674e2786f5d7a8a8c9590b6953001947
++LoomE4.TupleSumWrong.noStep_fails 7821c87d09cb60aa9eb56b0927cb786a3d1e186f3b05911c8f8efd7ccfa38c09
++LoomE4.account cdec33167a1977c156418c497fc8e5cee20827dc3112400751727e902d6a09c5
++LoomE4.add_range d2ed6c293017c7099a8fcd8d810cfeb6cb08225310d0c075a07e12bba9a3caa6
++LoomE4.admitted_never_malformed 418a34a6bb989beeed5eb1b967a9c7c72b27cff9e6bbe4959fc42fb2b4934fb0
++LoomE4.andLo_attained 89469281c99cbfd47f87bc94815b7fb02ad6c6eda995fe79c608a42a85c5bdf9
++LoomE4.and_range 7b69e7f787cb296b516fabf4ef79d5ff5536a59cfbc98d4888e478056150c834
++LoomE4.behaves_iff 5111f48e5cae91620d0c5650c6023a2217daf92917c7a2757a52318f8f7f3150
++LoomE4.behaves_of_finished cca535ddf1692b098e5bba0dc765a834e1628d42423c6027b738994060d78fed
++LoomE4.bitwise_steps_enough c697afdea8d578c580053b8482783ed3588e107f8410ae6f8a5af24a86d9d4da
++LoomE4.certified_stop bc512900a65e53a040d13a2a39a514cb0a943255b9bbe200fb8dcb681860742b
++LoomE4.computes_and 82166acb0b4b6cf57f3eec2247a61988947072ff04002bcf9a8ccaf63150eb2c
++LoomE4.computes_divmod c255cab01e449707177dece5af5dd7119e7b8642a0e9e58d818e5764ad43a3cd
++LoomE4.computes_mul 41b22d0e6ed81697624086358dfc3607c97bbaf265cb2518ff99179818acf3e6
++LoomE4.computes_or 3a2afcb698ae17b38c1b425ae5645a7cc519da187a20feab99a4c2def91bc38a
++LoomE4.computes_shl 62f2513154b90096b98a547f1f7012d5ca1cf4c2b58bf8ee2d6564dedb63ab28
++LoomE4.computes_shr c1356c3769e66f6f79ef9650779bdc3aacce56922630463c102936e6187dbfd2
++LoomE4.computes_xor 3a5e4bd179e1f1e8e39405cf4e679b979abe9573b1bd7a58a3e889e76cc980ab
++LoomE4.cut_axis 9ebb23127499cb87bbc1e18ee206c0e252cdc989a556914f17d03b55697b4114
++LoomE4.cut_iff_short 386ef305f008f0d56d3727003a3f9c1ed6baed5f85f522f03f95a07e1b220426
++LoomE4.digits_enough 73783221f17172bb92dac11ceb64633d5e93cd4e790b7046e1e7f36c49afc62d
++LoomE4.digits_inside 2a7b36cc579fa4da2ad12a3543b5c66e55f5d994d95d5f936bd7244066873939
++LoomE4.div_exact fbc68d3c78a36b35afbc232b1c4c9958dec39e71b777552eaba462004db82253
++LoomE4.div_width 16256c1d9c51d16e85fb98a93a0311cbb4b49484eb5a57827178c088bdaf3625
++LoomE4.divmod_attained e7d0b853dbb029101a79fc6969b7848eeb17f5bc50dc0247b16bdf6ba7f87ca9
++LoomE4.divmod_cons 8e22e6ed6a04cca240cc864f72167366c1072cb96e17793e428509b81f2c5bd4
++LoomE4.divmod_range f3135cd7eec02640efd7f8695f684925e32d88d8d83f7b0387bd48a0189e418e
++LoomE4.divmod_right 1570c17c920b2f796bef2871df0ec34d8603ca0886603b5d37006347b66d7d2d
++LoomE4.events_comparable cbe36feb15e428dfcfc5f733203ab0021abbe82f0e35c2c6951be2953d4f3839
++LoomE4.exists_solves_iff 4027b257ae0edacb6cab2fb0baf0f2c9acea0412be97eb1fead47219f4e332d3
++LoomE4.finished_enters_body 5d24a2b28b920285a370d5e0c9619b36258037d0d21fa0ca72a9d25a2b4ac862
++LoomE4.finishes_iff 6709432ed00a7df214b63c031f700ea5fae4cbe5d551ff06999db07aa6222027
++LoomE4.finishes_iff_covers 398748b2401ac592fa9edf6581e7805c319781c2b48d9c3d87789391de952965
++LoomE4.first_unpaid 2d6fdb04be63b3c3a7771512b178aaeade7c2e51bb5c7009a9b075dcdf47237f
++LoomE4.get_route_hidden bfc6f95f02cef306017ad1212673860a2f64a83946383a9855e01b615637ab68
++LoomE4.larger_allowance a2bee914e0404296c7a727bf999f4fbe931e48a5c8a0fa23445d757a31c0ba9a
++LoomE4.loop 34027138b6155d28a96dd72efcb749516fde1810f80fe2fb7b8b23a0249140da
++LoomE4.loop_cut 17443ffef7550d382910ce4283d33cc1364aa08555b824f696328cb86ae3108a
++LoomE4.loop_cut_last 2caef55419b2a7fc41a2d1ad72909dd688a79538f9682472a2e6e40a809bf377
++LoomE4.mul_attained 1bb17a70d5a3b1d6e6b40819084cc171c07ca2ecef361b5242375eac34c31440
++LoomE4.mul_range 93d10fea5dfe58aadf40fdf77dc806a0a3c76d595989996692f91f5c2b593f12
++LoomE4.or_width 90ac9de2fd824a259281face71da34db04524938e842e0eb3b59bad3e055dc38
++LoomE4.price_independent 1c0fe25d4f09c4063e7bee7d1331b841d8885159e97fd0c9af413a1cc8850133
++LoomE4.program_endless 03608956ffe915141d7c1ea8b90c71476f13f88334a3cc0e056225c29644b117
++LoomE4.program_fails 19aadd132c48cb32cffbd6493981931029e15cbb8434a6005de373b11f77dd7e
++LoomE4.program_loop_cut 3474e0450665af167ab2539b478912b07017cbae54a3b874a974c1449ea7e250
++LoomE4.program_returns 3d868153e739dc40b3a100ceaa99856f605e7c76323c0d42262dd5e4f82ae4e5
++LoomE4.refused_agrees bdc14655fbad243aeb5d867f6028b9073fb82c667da45c006ca6be8a5fab3224
++LoomE4.run_exactly_one 5abea274503cfc70f8bed0a73d09fd19f84cf70f0b52d427ccafeab6c62b0aac
++LoomE4.runs_iff_body 042789fd1c12e3ae91d07c00a64b39ba2c248a4b5362ec92b4a8ccef04d8b9c1
++LoomE4.shl_attained 087e3ccbc2d4f38fae0a02c24ae47aa46133975be72f5eb984ad2692941e5c23
++LoomE4.shl_certified d9cf1d922830a8d18dad3c1858b9a95e6b2c60ed94822a055df1a403456fe7d7
++LoomE4.shl_range f939524509a80306f07f5f79f6d6b9981e20dac04cb21f1a8ab2158739754a29
++LoomE4.shl_width 5b4bcb52320da9b25b1e7801320169caf88b70107d6533927957b0cd5d262c25
++LoomE4.shl_zero 4aace05029868e3a68948e1145bbeea8e909b32ee21b0377afff6b1752ab9301
++LoomE4.short_steps_enough 2d1f9dc2c06983d75b96696a4174e9a75bdcd05616bafe87a3ebf0aa510388f3
++LoomE4.shr_attained 0de866ffba08d283a137b3fbf4bb044176132f1975fe84556a53a379723474e0
++LoomE4.shr_range fed2d26c401018013db137323ee294a1dc9692931cb34073a0e131336a66e20f
++LoomE4.shr_width c1844086faf36ea61ee344c683349970afe6fc7720d9d93249a3b311aa048704
++LoomE4.sub_range b962ef2fe99218635176f269521665ea1398d414703d6c9a699d3381d23d9804
++LoomE4.which_turn b57ef89b36e7c94868cbc0ccf4b9f092213130340256586792f158ce64704727
++LoomE4.xor_range 05df35b03325618339cd21ec80097bfa6ec371469badd409ab28e5ca75042107

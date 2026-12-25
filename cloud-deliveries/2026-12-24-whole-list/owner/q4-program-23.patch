@@ -1,0 +1,423 @@
+diff --git a/examples/23-refutation/answers.json b/examples/23-refutation/answers.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..41d47613d35f3b833582a03e4b364eba91812461
+--- /dev/null
++++ b/examples/23-refutation/answers.json
+@@ -0,0 +1,35 @@
++[
++  {
++    "input": "input-1.json",
++    "sha256": "464295339ee7f302efbcf2715f4a96dcad68a421c89d01872aca3ebf1155fdab",
++    "ending": {
++      "result": 1
++    },
++    "paid": [
++      63368,
++      5948
++    ]
++  },
++  {
++    "input": "input-2.json",
++    "sha256": "849eac4bbfbf5d144e20cf5a60544cf9fb9d42cc7342b995e743aa41d8ce5cd8",
++    "ending": {
++      "result": "⟨38⟩"
++    },
++    "paid": [
++      26590,
++      2587
++    ]
++  },
++  {
++    "input": "input-3.json",
++    "sha256": "a450f8fa49c1b50e68ae2e02084bfc0e9292532dc27380b973ee3dc6dd3faa0d",
++    "ending": {
++      "result": 1
++    },
++    "paid": [
++      63984,
++      5360
++    ]
++  }
++]
+diff --git a/examples/23-refutation/eight.cnf b/examples/23-refutation/eight.cnf
+new file mode 100644
+index 0000000000000000000000000000000000000000..b27bcd0eee1b92d518417431535f493fb24bf8e9
+--- /dev/null
++++ b/examples/23-refutation/eight.cnf
+@@ -0,0 +1,10 @@
++c Eight clauses in four variables. Each is false for 2 of the 16 choices, and no two for the same.
++p cnf 4 8
++1 2 -3 0
++-1 -2 3 0
++2 3 -4 0
++-2 -3 4 0
++-1 -3 -4 0
++1 3 4 0
++-1 2 4 0
++1 -2 -4 0
+diff --git a/examples/23-refutation/eight.drup b/examples/23-refutation/eight.drup
+new file mode 100644
+index 0000000000000000000000000000000000000000..069bdba4ac6d08dfa0f18048f0f878c0aa2887b0
+--- /dev/null
++++ b/examples/23-refutation/eight.drup
+@@ -0,0 +1,6 @@
++-1 2 0
++-1 -2 0
++-1 0
++1 -2 0
++1 2 0
++0
+diff --git a/examples/23-refutation/eight.lrat b/examples/23-refutation/eight.lrat
+new file mode 100644
+index 0000000000000000000000000000000000000000..d305e826ff8ae8b4a39b1d8253b6a234be623f5f
+--- /dev/null
++++ b/examples/23-refutation/eight.lrat
+@@ -0,0 +1,7 @@
++12 -1 2 0 7 3 5 0
++15 -1 -2 0 2 4 5 0
++18 -1 0 12 15 0
++21 1 -2 0 8 4 6 0
++22 d 2 7 0
++24 1 2 0 1 3 6 0
++27 0 18 21 24 0
+diff --git a/examples/23-refutation/from_solver.py b/examples/23-refutation/from_solver.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae9021166646f8aeebfbe22ac966eb0b08e3aa08
+--- /dev/null
++++ b/examples/23-refutation/from_solver.py
+@@ -0,0 +1,109 @@
++#!/usr/bin/env python3
++"""Turn a formula in DIMACS form and a proof from a SAT solver into an input of program 23.
++
++    python3 examples/23-refutation/from_solver.py FORMULA.cnf PROOF > my-input.json
++
++PROOF is an LRAT file (each step names the clauses behind it) or a DRUP or DRAT file in text form (it doesn't: they are looked for here, which can take long).
++Lines that delete a clause are left out: with more clauses at hand a step stays right. A step of the kind RAT is refused. It may take solutions away, as long
++as one is left, and doesn't follow from the clauses before it; program 23 couldn't take it. Nothing here has to be trusted but that the clauses are copied:
++the program checks the steps, and the clauses stand in the input as they stood in the file."""
++import json, sys
++
++
++def stop(words):
++    sys.exit("Nothing written: " + words)
++
++
++def numbers(line, where):
++    try: return [int(x) for x in line.split()]
++    except ValueError: stop(f"{where}: this isn't a list of whole numbers: {line[:60]}")
++
++
++def formula(text):
++    head, xs = None, []
++    for n, line in enumerate(text.splitlines(), 1):
++        if line.startswith("%"): break                 # some collections end a file so
++        if not line.strip() or line.startswith("c"): continue
++        if line.startswith("p"):
++            head = line.split()
++            if len(head) != 4 or head[1] != "cnf" or not (head[2] + head[3]).isdecimal(): stop("the first line isn't: p cnf VARIABLES CLAUSES")
++        elif not head: stop("no line p cnf before the first clause")
++        else: xs += numbers(line, f"formula, line {n}")
++    if not head: stop("no line p cnf")
++    if xs and xs[-1]: stop("the last clause of the formula doesn't end with 0")
++    clauses, c = [], []
++    for x in xs:
++        if x: c.append(x)
++        else: clauses.append(c); c = []
++    if len(clauses) != int(head[3]): stop(f"the formula says {head[3]} clauses and has {len(clauses)}")
++    if any(abs(x) > int(head[2]) for c in clauses for x in c): stop(f"a variable above {head[2]}")
++    return clauses
++
++
++def lrat(clauses, lines):
++    place, steps = {i + 1: i for i in range(len(clauses))}, []
++    for n, line in lines:
++        words = line.split()
++        if len(words) > 1 and words[1] == "d": continue
++        xs = numbers(line, f"proof, line {n}")
++        if len(xs) < 3 or xs[-1] or 0 not in xs[1:-1]: stop(f"proof, line {n}: not NUMBER CLAUSE 0 NUMBERS 0")
++        cut = xs.index(0, 1); c, hints = xs[1:cut], xs[cut + 1:-1]
++        if any(h < 0 for h in hints): stop(f"proof, line {n}: a step of the kind RAT")
++        if any(h not in place for h in hints): stop(f"proof, line {n}: it names a clause that isn't there yet")
++        if xs[0] in place: stop(f"proof, line {n}: number {xs[0]} is taken")
++        place[xs[0]] = len(clauses) + len(steps); steps.append([c, [place[h] for h in hints]])
++        if not c: return steps
++    stop("the proof has no empty clause")
++
++
++def behind(clauses, c):
++    """The numbers of clauses that give a contradiction if every literal of c is false, in order; None if there are none."""
++    true, why, order, go = {-x for x in c}, {}, [], True
++    while go:
++        go = False
++        for i, d in enumerate(clauses):
++            if any(x in true for x in d): continue
++            free = {x for x in d if -x not in true}
++            if len(free) > 1: continue
++            if free:
++                x, = free; true.add(x); why[x] = i; order.append(x); go = True; continue
++            need, used = {-x for x in d}, [i]
++            for x in reversed(order):
++                if x in need: used.append(why[x]); need |= {-y for y in clauses[why[x]] if y != x}
++            return used[::-1]
++    return None
++
++
++def drup(clauses, lines):
++    clauses, steps, first = list(clauses), [], len(clauses)
++    for n, line in lines:
++        if line.split()[0] == "d": continue
++        xs = numbers(line, f"proof, line {n}")
++        if xs[-1] or 0 in xs[:-1]: stop(f"proof, line {n}: not CLAUSE 0")
++        c = xs[:-1]
++        if any(-x in c for x in c): continue        # x or not x: says nothing, and no step needs it
++        hints = behind(clauses, c)
++        if hints is None: stop(f"proof, line {n}: this clause doesn't follow by unit propagation. It may be a step of the kind RAT, or wrong")
++        steps.append([c, hints]); clauses.append(c)
++        if not c: break
++    else: stop("the proof has no empty clause")
++    keep, need = [], {len(clauses) - 1}                 # only the steps that the last one needs
++    for i in range(len(clauses) - 1, first - 1, -1):
++        if i in need: keep.append(i); need |= set(steps[i - first][1])
++    new = {**{i: i for i in range(first)}, **{i: first + k for k, i in enumerate(reversed(keep))}}
++    return [[steps[i - first][0], [new[h] for h in steps[i - first][1]]] for i in reversed(keep)]
++
++
++def main():
++    if len(sys.argv) != 3: sys.exit(__doc__)
++    try: text = [open(f, encoding="utf-8").read() for f in sys.argv[1:]]
++    except (OSError, UnicodeDecodeError) as e: stop(f"{e}. A proof in binary form isn't read: let the solver write text")
++    clauses = formula(text[0]); lines = [(n, l) for n, l in enumerate(text[1].splitlines(), 1) if l.strip() and not l.startswith("c")]
++    if not lines: stop("the proof is empty")
++    named = any(l.split()[1:2] == ["d"] or l.split().count("0") == 2 for _, l in lines)
++    steps = (lrat if named else drup)(clauses, lines)
++    row = lambda xs: "[\n" + ",\n".join("  " + json.dumps(x) for x in xs) + "]"
++    print('{"data": {"question": {"clauses": ' + row(clauses) + '},\n "evidence": {"steps": ' + row(steps) + '}},\n "grant": {"W": 10000000, "C": 10000000}}')
++
++
++if __name__ == "__main__": main()
+diff --git a/examples/23-refutation/input-1.json b/examples/23-refutation/input-1.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f345c69cf393e428394c796860f06c0a5409f90
+--- /dev/null
++++ b/examples/23-refutation/input-1.json
+@@ -0,0 +1,58 @@
++{
++  "data": {
++    "question": {
++      "clauses": [
++        [1, 2, 3],
++        [4, 5, 6],
++        [7, 8, 9],
++        [10, 11, 12],
++        [13, 14, 15],
++        [16, 17, 18],
++        [-1, -4],
++        [-2, -5],
++        [-3, -6],
++        [-1, -7],
++        [-2, -8],
++        [-3, -9],
++        [-1, -10],
++        [-2, -11],
++        [-3, -12],
++        [-1, -13],
++        [-2, -14],
++        [-3, -15],
++        [-1, -16],
++        [-2, -17],
++        [-3, -18],
++        [-4, -7],
++        [-5, -8],
++        [-6, -9],
++        [-7, -10],
++        [-8, -11],
++        [-9, -12],
++        [-10, -13],
++        [-11, -14],
++        [-12, -15],
++        [-13, -16],
++        [-14, -17],
++        [-15, -18],
++        [-4, -16],
++        [-5, -17],
++        [-6, -18]
++      ]
++    },
++    "evidence": {
++      "steps": [
++        [[1, 2, 4], [0, 8, 11, 14, 17, 20, 1, 22, 34, 2, 5, 24, 30, 3, 4, 28]],
++        [[1, 2, -4], [0, 11, 14, 17, 20, 21, 33, 2, 5, 25, 31, 3, 4, 27]],
++        [[1, 2], [36, 37]],
++        [[-2, 4], [7, 10, 13, 16, 19, 1, 23, 35, 2, 5, 24, 30, 3, 4, 29]],
++        [[-2, -4], [10, 13, 16, 19, 21, 33, 2, 5, 26, 32, 3, 4, 27]],
++        [[1], [38, 39, 40]],
++        [[-1, 5], [6, 9, 12, 15, 18, 1, 23, 35, 2, 5, 25, 31, 3, 4, 29]],
++        [[-1, -5], [9, 12, 15, 18, 22, 34, 2, 5, 26, 32, 3, 4, 28]],
++        [[], [41, 42, 43]]
++      ]
++    }
++  },
++  "grant": {"W": 100000, "C": 10000}
++}
+diff --git a/examples/23-refutation/input-2.json b/examples/23-refutation/input-2.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7108d943111458ed06e3ddfc5bde0cc3d41c382c
+--- /dev/null
++++ b/examples/23-refutation/input-2.json
+@@ -0,0 +1,58 @@
++{
++  "data": {
++    "question": {
++      "clauses": [
++        [1, 2, 3],
++        [4, 5, 6],
++        [7, 8, 9],
++        [10, 11, 12],
++        [13, 14, 15],
++        [16, 17, 18],
++        [-1, -4],
++        [-2, -5],
++        [-3, -6],
++        [-1, -7],
++        [-2, -8],
++        [-3, -9],
++        [-1, -10],
++        [-2, -11],
++        [-3, -12],
++        [-1, -13],
++        [-2, -14],
++        [-3, -15],
++        [-1, -16],
++        [-2, -17],
++        [-3, -18],
++        [-4, -7],
++        [-5, -8],
++        [-6, -9],
++        [-7, -10],
++        [-8, -11],
++        [-9, -12],
++        [-10, -13],
++        [-11, -14],
++        [-12, -15],
++        [-13, -16],
++        [-14, -17],
++        [-15, -18],
++        [-4, -16],
++        [-5, -17],
++        [-6, -18]
++      ]
++    },
++    "evidence": {
++      "steps": [
++        [[1, 2, 4], [0, 8, 11, 14, 17, 20, 1, 22, 34, 2, 5, 24, 30, 3, 4, 28]],
++        [[1, 2, -4], [0, 11, 14, 17, 20, 21, 33, 2, 5, 25, 31, 3, 4, 27]],
++        [[1, 2], [36]],
++        [[-2, 4], [7, 10, 13, 16, 19, 1, 23, 35, 2, 5, 24, 30, 3, 4, 29]],
++        [[-2, -4], [10, 13, 16, 19, 21, 33, 2, 5, 26, 32, 3, 4, 27]],
++        [[1], [38, 39, 40]],
++        [[-1, 5], [6, 9, 12, 15, 18, 1, 23, 35, 2, 5, 25, 31, 3, 4, 29]],
++        [[-1, -5], [9, 12, 15, 18, 22, 34, 2, 5, 26, 32, 3, 4, 28]],
++        [[], [41, 42, 43]]
++      ]
++    }
++  },
++  "grant": {"W": 100000, "C": 10000}
++}
+diff --git a/examples/23-refutation/input-3.json b/examples/23-refutation/input-3.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b933307412508fd5470f956d3d1c5b9d50e9f41
+--- /dev/null
++++ b/examples/23-refutation/input-3.json
+@@ -0,0 +1,85 @@
++{
++  "data": {
++    "question": {
++      "clauses": [
++        [-1, -2, -6],
++        [1, 2, 6],
++        [-1, -3, -7],
++        [1, 3, 7],
++        [-1, -4, -8],
++        [1, 4, 8],
++        [-1, -5, -9],
++        [1, 5, 9],
++        [-2, -3, -10],
++        [2, 3, 10],
++        [-2, -4, -11],
++        [2, 4, 11],
++        [-2, -5, -12],
++        [2, 5, 12],
++        [-3, -4, -13],
++        [3, 4, 13],
++        [-3, -5, -14],
++        [3, 5, 14],
++        [-4, -5, -15],
++        [4, 5, 15],
++        [-6, -7, -10],
++        [6, 7, 10],
++        [-6, -8, -11],
++        [6, 8, 11],
++        [-6, -9, -12],
++        [6, 9, 12],
++        [-7, -8, -13],
++        [7, 8, 13],
++        [-7, -9, -14],
++        [7, 9, 14],
++        [-8, -9, -15],
++        [8, 9, 15],
++        [-10, -11, -13],
++        [10, 11, 13],
++        [-10, -12, -14],
++        [10, 12, 14],
++        [-11, -12, -15],
++        [11, 12, 15],
++        [-13, -14, -15],
++        [13, 14, 15]
++      ]
++    },
++    "evidence": {
++      "steps": [
++        [[-2, -3, -5], [8, 12, 16, 35]],
++        [[1, 4, 5], [5, 7, 19, 30]],
++        [[-2, -3, -4], [8, 10, 14, 33]],
++        [[1, -2, -3], [40, 41, 42]],
++        [[-2, -4, -5], [10, 12, 18, 37]],
++        [[1, 3, 5], [3, 7, 17, 28]],
++        [[1, -2, 3, -4], [44, 45]],
++        [[1, 3, 4], [3, 5, 15, 26]],
++        [[1, -2], [43, 46, 47]],
++        [[-3, -4, -5], [14, 16, 18, 39]],
++        [[1, 2, 5], [1, 7, 13, 24]],
++        [[1, 2, -3, -4], [49, 50]],
++        [[1, 2, 4], [1, 5, 11, 22]],
++        [[1, 2, -3], [51, 52]],
++        [[1, 2, 3], [1, 3, 9, 20]],
++        [[1], [48, 53, 54]],
++        [[2, 3, 5], [9, 13, 17, 34]],
++        [[-1, -4, -5], [4, 6, 18, 31]],
++        [[2, 3, 4], [9, 11, 15, 32]],
++        [[-1, 2, 3], [56, 57, 58]],
++        [[2, 4, 5], [11, 13, 19, 36]],
++        [[-1, -3, -5], [2, 6, 16, 29]],
++        [[-1, 2, -3, 4], [60, 61]],
++        [[-1, -3, -4], [2, 4, 14, 27]],
++        [[-1, 2], [59, 62, 63]],
++        [[3, 4, 5], [15, 17, 19, 38]],
++        [[-1, -2, -5], [0, 6, 12, 25]],
++        [[-1, -2, 3, 4], [65, 66]],
++        [[-1, -2, -4], [0, 4, 10, 23]],
++        [[-1, -2, 3], [67, 68]],
++        [[-1, -2, -3], [0, 2, 8, 21]],
++        [[], [55, 64, 69, 70]]
++      ]
++    }
++  },
++  "grant": {"W": 100000, "C": 10000}
++}
+diff --git a/examples/23-refutation/program.json b/examples/23-refutation/program.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e709c5ced6e469b02c294da9abf838a00d580b88
+--- /dev/null
++++ b/examples/23-refutation/program.json
+@@ -0,0 +1 @@
++{"declarations": [], "builtin_pool": [], "pool": {"n0": 0, "empty": ["tuple", []], "truth1": ["case", "truth", 2, 1, "empty"], "n1": 1, "n2": 2, "truth0": ["case", "truth", 2, 0, "empty"]}, "program": {"entry": "main", "definitions": {"clauses": {"parameters": ["T", "i"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "clauses.i"], "s3": ["literal", "n0"], "s4": ["literal", "truth1"], "s5": ["let", "s6", "s9"], "s6": ["prim", "sub", ["s7", "s8"]], "s7": ["local", "clauses.i"], "s8": ["literal", "n1"], "s9": ["let", "s10", "s13"], "s10": ["get", "s11", "s12"], "s11": ["local", "clauses.T"], "s12": ["local", "clauses.s5"], "s13": ["case_of", "s14", "order", [[1, "s18"]], "s32"], "s14": ["prim", "compare", ["s15", "s17"]], "s15": ["length", "s16"], "s16": ["local", "clauses.s9"], "s17": ["literal", "n2"], "s18": ["case_of", "s19", "order", [[0, "s28"]], "s29"], "s19": ["prim", "compare", ["s20", "s27"]], "s20": ["prim", "or", ["s21", "s24"]], "s21": ["get", "s22", "s23"], "s22": ["local", "clauses.s9"], "s23": ["literal", "n0"], "s24": ["get", "s25", "s26"], "s25": ["local", "clauses.s9"], "s26": ["literal", "n1"], "s27": ["literal", "n0"], "s28": ["literal", "truth0"], "s29": ["call", "clauses", ["s30", "s31"]], "s30": ["local", "clauses.T"], "s31": ["local", "clauses.s5"], "s32": ["literal", "truth0"]}}, "follows": {"parameters": ["T", "k", "c", "j", "p", "q"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["get", "s2", "s3"], "s2": ["local", "follows.c"], "s3": ["local", "follows.j"], "s4": ["case_of", "s5", "order", [[0, "s8"]], "s86"], "s5": ["prim", "compare", ["s6", "s7"]], "s6": ["local", "follows.s0"], "s7": ["local", "follows.k"], "s8": ["let", "s9", "s12"], "s9": ["get", "s10", "s11"], "s10": ["local", "follows.T"], "s11": ["local", "follows.s0"], "s12": ["let", "s13", "s22"], "s13": ["let", "s14", "s17"], "s14": ["get", "s15", "s16"], "s15": ["local", "follows.s8"], "s16": ["literal", "n0"], "s17": ["prim", "xor", ["s18", "s19"]], "s18": ["local", "follows.s13"], "s19": ["prim", "and", ["s20", "s21"]], "s20": ["local", "follows.s13"], "s21": ["local", "follows.p"], "s22": ["let", "s23", "s32"], "s23": ["let", "s24", "s27"], "s24": ["get", "s25", "s26"], "s25": ["local", "follows.s8"], "s26": ["literal", "n1"], "s27": ["prim", "xor", ["s28", "s29"]], "s28": ["local", "follows.s23"], "s29": ["prim", "and", ["s30", "s31"]], "s30": ["local", "follows.s23"], "s31": ["local", "follows.q"], "s32": ["case_of", "s33", "order", [[1, "s36"]], "s61"], "s33": ["prim", "compare", ["s34", "s35"]], "s34": ["local", "follows.s12"], "s35": ["literal", "n0"], "s36": ["case_of", "s37", "order", [[1, "s40"]], "s41"], "s37": ["prim", "compare", ["s38", "s39"]], "s38": ["local", "follows.s22"], "s39": ["literal", "n0"], "s40": ["literal", "truth1"], "s41": ["case_of", "s42", "order", [[1, "s49"]], "s60"], "s42": ["prim", "compare", ["s43", "s48"]], "s43": ["prim", "and", ["s44", "s45"]], "s44": ["local", "follows.s22"], "s45": ["prim", "sub", ["s46", "s47"]], "s46": ["local", "follows.s22"], "s47": ["literal", "n1"], "s48": ["literal", "n0"], "s49": ["call", "follows", ["s50", "s51", "s52", "s53", "s56", "s59"]], "s50": ["local", "follows.T"], "s51": ["local", "follows.k"], "s52": ["local", "follows.c"], "s53": ["prim", "add", ["s54", "s55"]], "s54": ["local", "follows.j"], "s55": ["literal", "n1"], "s56": ["prim", "or", ["s57", "s58"]], "s57": ["local", "follows.p"], "s58": ["local", "follows.s22"], "s59": ["local", "follows.q"], "s60": ["literal", "truth0"], "s61": ["case_of", "s62", "order", [[1, "s65"]], "s85"], "s62": ["prim", "compare", ["s63", "s64"]], "s63": ["local", "follows.s22"], "s64": ["literal", "n0"], "s65": ["case_of", "s66", "order", [[1, "s73"]], "s84"], "s66": ["prim", "compare", ["s67", "s72"]], "s67": ["prim", "and", ["s68", "s69"]], "s68": ["local", "follows.s12"], "s69": ["prim", "sub", ["s70", "s71"]], "s70": ["local", "follows.s12"], "s71": ["literal", "n1"], "s72": ["literal", "n0"], "s73": ["call", "follows", ["s74", "s75", "s76", "s77", "s80", "s81"]], "s74": ["local", "follows.T"], "s75": ["local", "follows.k"], "s76": ["local", "follows.c"], "s77": ["prim", "add", ["s78", "s79"]], "s78": ["local", "follows.j"], "s79": ["literal", "n1"], "s80": ["local", "follows.p"], "s81": ["prim", "or", ["s82", "s83"]], "s82": ["local", "follows.q"], "s83": ["local", "follows.s12"], "s84": ["literal", "truth0"], "s85": ["literal", "truth0"], "s86": ["literal", "truth0"]}}, "steps": {"parameters": ["T", "k"], "root": "s0", "sites": {"s0": ["let", "s1", "s4"], "s1": ["get", "s2", "s3"], "s2": ["local", "steps.T"], "s3": ["local", "steps.k"], "s4": ["let", "s5", "s8"], "s5": ["get", "s6", "s7"], "s6": ["local", "steps.s0"], "s7": ["literal", "n0"], "s8": ["let", "s9", "s12"], "s9": ["get", "s10", "s11"], "s10": ["local", "steps.s0"], "s11": ["literal", "n1"], "s12": ["call", "next", ["s13", "s20", "s21", "s22"]], "s13": ["call", "follows", ["s14", "s15", "s16", "s17", "s18", "s19"]], "s14": ["local", "steps.T"], "s15": ["local", "steps.k"], "s16": ["local", "steps.s0"], "s17": ["literal", "n2"], "s18": ["local", "steps.s4"], "s19": ["local", "steps.s8"], "s20": ["local", "steps.T"], "s21": ["local", "steps.k"], "s22": ["prim", "or", ["s23", "s24"]], "s23": ["local", "steps.s4"], "s24": ["local", "steps.s8"]}}, "next": {"parameters": ["said", "T", "k", "c"], "rules": [{"patterns": [["con", "truth", 1, []], ["var", "T"], ["var", "k"], ["var", "c"]], "body": "s0"}, {"patterns": [["var", "said"], ["var", "T"], ["var", "k"], ["var", "c"]], "body": "s10"}], "sites": {"s0": ["case_of", "s1", "order", [[1, "s4"]], "s5"], "s1": ["prim", "compare", ["s2", "s3"]], "s2": ["local", "next.r0.c"], "s3": ["literal", "n0"], "s4": ["literal", "n1"], "s5": ["call", "steps", ["s6", "s7"]], "s6": ["local", "next.r0.T"], "s7": ["prim", "add", ["s8", "s9"]], "s8": ["local", "next.r0.k"], "s9": ["literal", "n1"], "s10": ["tuple", ["s11"]], "s11": ["local", "next.r1.k"]}}, "begin": {"parameters": ["said", "T", "m"], "rules": [{"patterns": [["con", "truth", 1, []], ["var", "T"], ["var", "m"]], "body": "s0"}, {"patterns": [["var", "said"], ["var", "T"], ["var", "m"]], "body": "s3"}], "sites": {"s0": ["call", "steps", ["s1", "s2"]], "s1": ["local", "begin.r0.T"], "s2": ["local", "begin.r0.m"], "s3": ["literal", "n0"]}}, "main": {"parameters": ["x"], "root": "s0", "sites": {"s0": ["case_of", "s1", "order", [[1, "s5"]], "s19"], "s1": ["prim", "compare", ["s2", "s4"]], "s2": ["length", "s3"], "s3": ["local", "main.x"], "s4": ["literal", "n2"], "s5": ["call", "begin", ["s6", "s13", "s16"]], "s6": ["call", "clauses", ["s7", "s10"]], "s7": ["get", "s8", "s9"], "s8": ["local", "main.x"], "s9": ["literal", "n1"], "s10": ["get", "s11", "s12"], "s11": ["local", "main.x"], "s12": ["literal", "n0"], "s13": ["get", "s14", "s15"], "s14": ["local", "main.x"], "s15": ["literal", "n1"], "s16": ["get", "s17", "s18"], "s17": ["local", "main.x"], "s18": ["literal", "n0"], "s19": ["literal", "n0"]}}}}}

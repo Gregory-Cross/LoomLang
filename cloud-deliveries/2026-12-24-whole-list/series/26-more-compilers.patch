@@ -1,0 +1,212 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index f23c35822f5c422bba62e00537754cea4e8b0e5f..18e96d28c097e28a8743e026b33491d65096d554 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -3,30 +3,52 @@
+ 
+   python3 compiler/linux-compile.py START.json NEW_FOLDER --evaluator ../loom-linux/evaluator
+ 
+-A trial build with this machine's gcc. It does NOT show that the compiler is correct, that the Windows build behaves the
++A trial build with this machine's gcc, or with --cc clang. It does NOT show that the compiler is correct, that the Windows build behaves the
+ same, or that anything is accepted: machine code, stack and launcher are not checked. SAME speaks of this one start.
+ Compiling runs a C compiler and its output: use it on starts that you trust."""
+-import argparse, hashlib, json, os, pathlib, re, resource, select, signal, subprocess, sys, tempfile, time
++import argparse, hashlib, json, os, pathlib, re, resource, select, shutil, signal, subprocess, sys, tempfile, time
+ sys.dont_write_bytecode = True
+ M2 = pathlib.Path(__file__).resolve().parent / "m2"
+ sys.path.insert(0, str(M2 / "machine"))
+ FLAGS = "-std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror".split()
++TRIED = {"gcc": (9, 13, 14), "clang": (14, 18, 20)}            # Ubuntu 24.04 on x86-64: branch claude/cloud-2026-12-24-many-compilers
++STACK = 2 << 20                                              # a1_bundle.STACK_RESERVE: the bundle shares out this much
+ BLOCK, REFUSED = 1 << 20, (b"refused:", b"program:", b"document:", b"reader:")
+ 
+-def build(raw, folder):
+-    """Two steps: gcc reports the frames of a first program, and from them the bundle works out how many calls may be open."""
++def frames(report, called):
++    """The stack that each printed function takes, from the compiler's own report. gcc counts the return address. clang doesn't, and its lines have no
++    column. A function that nothing calls may be left out: clang does so at -O0 too. No other may be missing, or the room for calls would be a guess."""
++    said = {name: int(size) + (0 if column else 8) for column, name, size in re.findall(r"(?m)^[^:\s]+:\d+(:\d+)?:(\w+)\t(\d+)\tstatic$", report)}
++    met, new = set(), {"root"}
++    while new: met |= new; new = {g for f in new for g in called[f]} - met
++    if lost := sorted(met - said.keys()): raise ValueError("this compiler gives no fixed stack size for " + ", ".join(lost))
++    return {f: said.get(f, 1) for f in called}
++
++def build(raw, folder, compiler="gcc"):
++    """Two steps: the compiler reports the frames of a first program, and from them the bundle works out how many calls may be open."""
+     import a1_bundle, a1_emit
+     a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
+-    def gcc(units, *more):
++    def cc(units, *more):
+         for name, text in units.items(): (folder / name).write_bytes(text)
+-        subprocess.run(["gcc", *FLAGS, "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
++        subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
+     units, _ = a1_bundle.bundle(raw, "production", None, 0); folder.mkdir()
+-    gcc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
+-    frame = dict(re.findall(r"(?m)^\S+:(\w+)\t(\d+)\t", (folder / "program.su").read_text()))
+-    units, meta = a1_bundle.finish(raw, "production", None, {f: int(frame[f]) for f in a1_bundle.generated(raw)}, 0)
+-    gcc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
++    cc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
++    if not (folder / "program.su").is_file(): raise ValueError(compiler + " doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang")
++    units, meta = a1_bundle.finish(raw, "production", None, frames((folder / "program.su").read_text(), a1_bundle.generated(raw)), 0)
++    cc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
++    if not (folder / "program").is_file(): raise ValueError(compiler + " says that all is well and has made no program")
+     return meta["stack"]["D"]
+ 
++def known(compiler):
++    """Its name for the first lines, and a word of warning if its records were never compared."""
++    try: said = subprocess.run([compiler, "-dM", "-E", "-x", "c", "/dev/null"], capture_output=True, text=True).stdout
++    except OSError: sys.exit("There is no compiler " + compiler)
++    number = lambda name: int((re.search(r"(?m)^#define %s (\d+)$" % name, said) or [0, 0])[1])
++    name, n, tried = ("clang", number("__clang_major__"), TRIED["clang"]) if number("__clang_major__") else ("gcc", number("__GNUC__"), TRIED["gcc"])
++    if not n or "#define __PCC__" in said: return compiler + ", which is neither gcc nor clang: never tried"
++    if not all("#define %s 1\n" % x in said for x in ("__x86_64__", "__LP64__")): return "%s %d: never tried on this kind of machine, only on x86-64" % (name, n)
++    return "%s %d%s" % (name, n, "" if n in tried else ": this version was never tried, others were")
++
+ class Side:
+     """A started program: what it wrote is counted and digested, not kept."""
+     words = REFUSED
+@@ -61,12 +83,20 @@ def compare(a, b, seconds):
+                 if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: s.read()
+                 else: cut = True
+         n = min(len(a.held), len(b.held))
+-        if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i])
++        if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i]); break
+         if not n and not (a.open and b.open): break           # one record has ended, or both
+         at, a.held, b.held = at + n, a.held[n:], b.held[n:]
++    full = wrong is not None and not guarded(a, wrong - at, stop) and guarded(b, wrong - at, stop)      # a program may name such a cause itself
+     longer = bool(a.held or b.held)
+     for s in (a, b): s.end(cut or wrong is not None or bool(s.held), stop)
+-    return verdict(a, b, at, wrong, cut, longer), at if wrong is None else wrong
++    return "BROKEN OFF: no room for more, " + full if full else verdict(a, b, at, wrong, cut, longer), at if wrong is None else wrong
++
++def guarded(s, i, stop):
++    """The guard that ended the compiled program, if the line that differs says so. The edition calls such a run incomplete and no other answer."""
++    while s.open and b"\n" not in s.held[i:] and time.time() < stop:
++        if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: held = s.held; s.read(); s.held = held + s.held
++    found = re.search(rb'"stop":\{"after":"[a-z-]+","cause":"(stack guard|memory guard)"', s.held[i:].split(b"\n")[0])
++    return found and found[1].decode()
+ 
+ def verdict(a, b, at, wrong, cut, longer):
+     if wrong is not None: return "DIFFERENT"
+@@ -88,6 +118,7 @@ def main():
+     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
+     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
++    p.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
+     p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
+     o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9"); folder = o.folder.resolve()
+     print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
+@@ -95,11 +126,17 @@ def main():
+     if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
+     if not o.start.is_file(): sys.exit("There is no file " + str(o.start))
+     if not (o.evaluator.is_file() and os.access(o.evaluator, os.X_OK)): sys.exit("There is no evaluator that can run at " + str(o.evaluator))
+-    raw = o.start.read_bytes()
+-    try: print("Compiled:", folder / "program", "with room for", build(raw, folder), "open calls")
++    if not (cc := shutil.which(o.cc)): sys.exit("There is no compiler " + o.cc)
++    cc = os.path.abspath(cc)                                  # it is called in the new folder
++    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
++    if 0 <= soft < STACK:                                     # -1 is no limit
++        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
++        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
++    print("Compiler:", known(cc)); raw = o.start.read_bytes()
++    try: print("Compiled:", folder / "program", "with room for", build(raw, folder, cc), "open calls")
+     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as e: sys.exit("NOT COMPILED, nothing compared: " + str(e))
+     a, b = evaluator(o.evaluator.resolve(), raw, o.observer), compiled(folder, raw, o.observer); word, at = compare(a, b, o.seconds)
+-    print(word + ":" if word == "SAME" else word + ".", at, "bytes agree" if word != "DIFFERENT" else "bytes agree before the first difference")
++    print(word + ":" if word == "SAME" else word + ".", at, "bytes agree" + {"SAME": ", for this one start and this one compiler", "DIFFERENT": " before the first difference"}.get(word, ""))
+     for name, s in (("evaluator", a), ("compiled ", b)):
+         print("  %s exit %s, %d bytes, %.1f s, %s" % (name, s.exit, s.size, s.cpu, "; ".join(filter(None, (s.ending, s.said.decode(errors="replace").strip()[:200]))) or "no ending"))
+     sys.exit(0 if word == "SAME" else 1)
+diff --git a/compiler/linux/windows.h b/compiler/linux/windows.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffe36be233a25605f706de6a583c11075f68332d
+--- /dev/null
++++ b/compiler/linux/windows.h
+@@ -0,0 +1,10 @@
++/* The stand-in of edition 3's test set, which is frozen, with one repair: Linux may write a part of a block, for example after Ctrl-Z and fg.
++   Windows writes the whole block, and the runtime takes a part for a broken stream. So WriteFile goes on here until all is written. */
++#ifndef LOOM_LINUX_WRITE_H
++#define LOOM_LINUX_WRITE_H
++#define WriteFile write_part
++#include "../m2/editions/E3/tests/linux/windows.h"
++#undef WriteFile
++static inline __attribute__((unused)) BOOL WriteFile(HANDLE h, const void *b, DWORD n, DWORD *sent, void *o)
++{ DWORD k=0; *sent=0; do { if (!write_part(h,(const char *)b+*sent,n-*sent,&k,o)) return 0; *sent+=k; } while (k && *sent<n); return 1; }
++#endif
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index cb0cb65364536ea8169876d16c3c94c89d7fa85f..cc8d7db814d04b02e2bda116f87a223f521b03c1 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -1,6 +1,6 @@
+ """Tests of linux-compile.py: python3 compiler/linux_compile_test.py [EVALUATOR]
+ The first are made-up children, so they need no Loom program. With an evaluator, three starts are compiled as well, and the command itself is run."""
+-import importlib.util, json, pathlib, subprocess, sys, tempfile, time
++import importlib.util, json, pathlib, resource, shutil, subprocess, sys, tempfile, time
+ HERE = pathlib.Path(__file__).resolve().parent; sys.dont_write_bytecode = True
+ spec = importlib.util.spec_from_file_location("lc", HERE / "linux-compile.py"); lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
+ end = lambda **x: (json.dumps({"kind": "public-projection", "projection": x}) + "\n").encode()
+@@ -10,13 +10,16 @@ def child(out, code=0, said=b"", wait=0):
+     return lc.Side([sys.executable, "-I", "-c", "import os,sys,time\nos.write(1,%r); os.write(2,%r); time.sleep(%r); os._exit(%d)" % (out, said, wait, code)], b"")
+ CASES = [("equal results", "SAME", (one + good,), (one + good,)), ("equal stops", "SAME", (one + stop,), (one + stop,)),
+     ("a step differs before two equal stops", "DIFFERENT", (one + stop,), (two + stop,)), ("another result", "DIFFERENT", (good,), (end(result="2"),)),
+-    ("ends early with exit 0", "DIFFERENT", (one + good,), (one,)), ("breaks off after right steps", "BROKEN OFF", (one + good,), (one, 3)),
++    ("ends early with exit 0", "DIFFERENT", (one + good,), (one,)), ("a whole record, and then another", "DIFFERENT", (one + good,), (one + good + good,)), ("breaks off after right steps", "BROKEN OFF", (one + good,), (one, 3)),
+     ("breaks off after a wrong step", "DIFFERENT", (one + good,), (two, 3)), ("nothing written", "BROKEN OFF", (b"",), (b"",)),
+     ("whole record, wrong exit", "BROKEN OFF", (good,), (good, 3)), ("one refuses", "DIFFERENT", (one + good,), (b"", 2, b"document: x\n")),
+     ("a late step differs", "DIFFERENT", (long + good,), (late + good,)), ("equal failures", "SAME", (end(failure={}),), (end(failure={}),)),
+     ("equal reports before the run", "SAME", (early,), (early,)), ("both refuse", "BOTH REFUSED", no, no), ("exit 2 for another reason", "BROKEN OFF", (b"", 2, b"x"), (b"", 2, b"x")),
+     ("no last line feed", "BROKEN OFF", (good[:-1],), (good[:-1],)), ("words on standard error", "BROKEN OFF", (good,), (good, 0, b"x")), ("a refusal with another exit", "BROKEN OFF", (b"", 1, b"document: x\n"), (b"", 1, b"document: x\n")),
+     ("too slow", "CUT OFF", (one, 0, b"", 9), (one, 0, b"", 9))]
++full = b'{"step":2,"stop":{"after":"hold","cause":"stack guard","x":1}}\n'
++CASES += [("no room for another call", "BROKEN OFF: no room for more, stack guard", (one + one + good,), (one + full + stop,)), ("a program that names this cause itself", "DIFFERENT", (one + full + stop,), (one + full.replace(b"2", b"3") + stop,)),
++    ("the guard only in a later line", "DIFFERENT", (one + one + good,), (one + two + full + stop,))]
+ bad = 0
+ def report(name, want, got):
+     global bad; ok = got.startswith(want); bad += not ok; print("ok  " if ok else "FAIL", name, "|", got)
+@@ -24,6 +27,22 @@ begun = time.time()
+ for name, want, a, b in CASES: report(name, want, lc.compare(child(*a), child(*b), 1 if want == "CUT OFF" else 20)[0])
+ report("place of a late difference", "98997", str(lc.compare(child(long + good), child(late + good), 20)[1]))
+ report("a slow child is ended", "True", str(time.time() - begun < 8))
++GCC = "program.c:5:44:root\t400\tstatic\nprogram.c:9:46:definition_1\t544\tstatic\n"; CLANG = "program.c:5:root\t392\tstatic\nprogram.c:9:definition_1\t536\tstatic\n"
++def frames(text, called):
++    try: return str(sorted(lc.frames(text, called).items()))
++    except ValueError as e: return "refused: " + str(e)
++two_, dead = {"root": ["definition_1"], "definition_1": ["definition_1"]}, {"root": ["definition_1"], "definition_1": [], "definition_2": ["definition_1"]}; both = "[('definition_1', 544), ('root', 400)]"
++report("gcc's report", both, frames(GCC, two_)); report("clang's report, without the return address", both, frames(CLANG, two_))
++report("a function that nothing calls is left out", "[('definition_1', 544), ('definition_2', 1), ('root', 400)]", frames(CLANG, dead))
++report("a copy under another name", "refused", frames(GCC.replace("definition_1", "definition_1.constprop"), two_)); report("a size that isn't fixed", "refused", frames(GCC.replace("544\tstatic", "544\tdynamic"), two_))
++with tempfile.TemporaryDirectory() as t:
++    pathlib.Path(t, "w.c").write_text("""#include <windows.h>
++ssize_t half(int f, const void *b, size_t n) { (void)f; return (ssize_t)fwrite(b,1,n>3?n/2:n,stdout); }
++int main(void) { DWORD sent=0; BOOL ok=WriteFile((HANDLE)1,"0123456789",10,&sent,NULL); return ok && sent==10 ? 0 : 1; }""")
++    for cc in filter(shutil.which, ("gcc", "clang")):
++        subprocess.run([cc, *lc.FLAGS, "-Dwrite=half", "-isystem", str(HERE / "linux"), "w.c", "-o", "w"], cwd=t, check=True); p = subprocess.run([t + "/w"], capture_output=True)
++        report("a block written in parts, " + cc, "0 b'0123456789'", "%d %s" % (p.returncode, p.stdout))
++        report("the name of " + cc, cc, lc.known(cc))
+ if len(sys.argv) > 1:
+     start = HERE.parent / "docs/start"; ev = pathlib.Path(sys.argv[1]).resolve()
+     with tempfile.TemporaryDirectory() as t:
+@@ -32,7 +51,23 @@ if len(sys.argv) > 1:
+             for observer in ("ordinary", "linked-exact"):
+                 a, b = lc.evaluator(ev, raw, observer), lc.compiled(folder, raw, observer); word, at = lc.compare(a, b, 60); report("%s %s, %s, %d bytes" % (name, observer, b.ending, at), "SAME", word)
+         no = json.loads((start / "first.json").read_bytes()); no["admissions"]["input"] = "nothing"; pathlib.Path(t, "no.json").write_text(json.dumps(no))
++        literal, cells = ["literal", "one"], ["b%d" % i for i in range(70)]        # 300 open calls with frames of about 2,000 bytes: more than 512 KiB of stack
++        sites = {"look": ["case_of", "test", "order", [[1, "end"], [0, "never"]], "more"], "test": ["prim", "compare", ["x1", "z"]], "x1": ["local", "f.x"], "z": ["literal", "zero"], "end": ["literal", "zero"], "never": ["tuple", cells],
++            "more": ["prim", "add", ["c", "o"]], "o": literal, "c": ["call", "f", ["m"]], "m": ["prim", "sub", ["y", "p"]], "y": ["local", "f.x"], "p": literal, **{c: literal for c in cells}}
++        d = json.loads((start / "first.json").read_bytes()); d.update(pool={"zero": 0, "one": 1, "n": 300}, admissions={d["offered"][0]: "n"}, grant={"W": 10**9, "C": 10**9}, selection=["main", "r", 1],
++            program={"entry": "main", "definitions": {"main": {"parameters": ["p"], "root": "r", "sites": {"q": ["local", "main.p"], "r": ["call", "f", ["q"]]}}, "f": {"parameters": ["x"], "root": "look", "sites": sites}}})
++        d["context"]["descriptors"]["profile"] = "a4-pair"; deep = pathlib.Path(t, "deep.json"); deep.write_text(json.dumps(d)); hard = resource.getrlimit(resource.RLIMIT_STACK)[1]
++        for cc in filter(shutil.which, ("gcc", "clang")):
++            for name, limits, want in (("a small soft stack limit", (512 << 10, hard), "0 True False"), ("a small hard one", (512 << 10, 512 << 10), "1 False True")):
++                p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(deep), str(pathlib.Path(t, name + cc)), "--cc", cc, "--evaluator", str(ev)], capture_output=True, text=True, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_STACK, limits))
++                report("%s, %s" % (name, cc), want, "%d %s %s" % (p.returncode, "SAME" in p.stdout, "stack limit here" in p.stderr))
+         fake = pathlib.Path(t, "fake evaluator"); fake.write_text("#!/bin/sh\nprintf '%s\\n' '" + good.decode().strip() + "'\n"); fake.chmod(0o755)
++        def tool(name, text): f = pathlib.Path(t, name); f.write_text("#!/bin/sh\n" + text); f.chmod(0o755); return str(f)
++        one_step = tool("one step", 'for a in "$@"; do [ "$a" = -c ] && exec gcc "$@"; done; [ "$1" = -dM ] && exec gcc "$@"; exit 0\n'); tool("my gcc", 'exec gcc "$@"\n')
++        for name, cc, want in (("makes no program", one_step, "1 False True"), ("stands in this folder", "./my gcc", "0 True False"), ("isn't there", "no gcc", "1 False False")):
++            p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(start / "first.json"), str(pathlib.Path(t, "with " + name)), "--cc", cc, "--evaluator", str(ev)], cwd=t, capture_output=True, text=True)
++            report("a compiler that " + name, want, "%d %s %s" % (p.returncode, "SAME" in p.stdout, "no program" in p.stderr)); report("  in plain words", "True", str("Traceback" not in p.stderr))
++        report("a compiler for another machine", "gcc 13: never tried on this kind of machine", lc.known(tool("arm", "printf '#define __GNUC__ 13\\n#define __aarch64__ 1\\n#define __LP64__ 1\\n'\n")))
+         for name, program, file, want in (("true", ev, start / "first.json", "0 True"), ("false", fake, start / "first.json", "1 False"), ("true, refusing", ev, pathlib.Path(t, "no.json"), "1 False")):
+             p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(file), str(pathlib.Path(t, "by " + name)), "--evaluator", str(program)], capture_output=True, text=True)
+             report("the command, with a %s evaluator" % name, want, "%d %s" % (p.returncode, "SAME" in p.stdout))

@@ -1,0 +1,1136 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 45014435da6f82f94755c25b82ee76e0fd8d3255..72d5e7e8e406ad4c37491bd3db5ecd374c8d48c8 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -1,6 +1,6 @@
+ # Proofs about programs of edition 4
+ 
+-[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of twelve programs mean: five that both editions run, and seven written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the seven, three are programs of edition 3 written anew, and take the same inputs:
++[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of thirteen programs mean: five that both editions run, and eight written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the eight, three are programs of edition 3 written anew, and take the same inputs:
+ 
+ - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+@@ -8,14 +8,31 @@
+ 
+ For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+-Four are written for edition 4 alone:
++Five are written for edition 4 alone:
+ 
+ - 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
+ - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
+ - 18, does a sorting network sort every input: `data/18-sorting-network.json`
+ - 19, how many primes are below n: `data/19-primes-below.json`
++- 20, a graph with no s points all joined and no t all apart: `data/20-ramsey-graph.json`
+ 
+-If the shelf has one of these four programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
++If the shelf has one of these five programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
++
++## From a program to its theorem
++
++Lean is a program that checks mathematical proofs. In the files, look for the word `theorem` and the name. Are these theorems about the files of the shelf, and not about other programs? [checks/Audit.lean](checks/Audit.lean) reads each file, at its end, and compares it whole with the program of the theorems; `python3 -B checks/check.py` runs that.
++
++| Program | Theorems that say what its answer means | File |
++|---|---|---|
++| 01 to 05 | `First01.whole` to `First05.whole` | [Shelf4/First.lean](Shelf4/First.lean) |
++| 08 | `primeRun` | [Shelf4/Prime/Proved.lean](Shelf4/Prime/Proved.lean) |
++| 10 | `smallestRun` | [Shelf4/Pell/Acceptance.lean](Shelf4/Pell/Acceptance.lean) |
++| 13 | `distanceRun` | [Shelf4/Code/Proved.lean](Shelf4/Code/Proved.lean) |
++| 16 | `prothRun` | [Shelf4/Proth/Proved.lean](Shelf4/Proth/Proved.lean) |
++| 17 | `sat_any_iff`, `unsat_any_iff` | [Shelf4/Rows/Whole.lean](Shelf4/Rows/Whole.lean) |
++| 18 | `check_run_sound` | [Shelf4/Network/Sound.lean](Shelf4/Network/Sound.lean) |
++| 19 | `countRun` | [Shelf4/Count/Proved.lean](Shelf4/Count/Proved.lean) |
++| 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
+ 
+ ## What is proved
+ 
+@@ -66,6 +83,12 @@ If the shelf has one of these four programs, or 10 in edition 4, its file there
+ - If a run on n returns anything, it returns the number of the primes below n (`ShelfCount.countRun`). *The primes below n* are a list that holds each q < n with `PrimeNat q`, the word of program 08, and holds it once (`mem_primesBelow`, `primesBelow_nodup`). This holds for every n, 0 included, every allowance and every schedule. On an input that isn't a number a run returns `option.0(⟨⟩)` or nothing.
+ - For every n there is an allowance with which, without a schedule, the run returns that number (`countReturns`), and the edition lets every n in (`entersCount`).
+ 
++**Program 20.** The input is ⟨n, s, t, rows⟩. The points of the graph are 0 to n − 1, and row i has binary digit j = 1 if i and j are joined. `Graph n rows` says: there are n rows, each below 2^n, no point is joined to itself, and i is joined to j as j to i.
++
++- If a run returns `ramsey.0(⟨⟩)`, then the input has this form, s and t are at least 1, `Graph` holds, there are no s points of which each two are joined, and no t points of which no two are. If it returns `ramsey.1(w)`, the digits of w name s points that are all joined; if `ramsey.2(w)`, t points of which no two are (`ShelfGraph.graphRun`). This holds for every input, allowance and schedule.
++- Every graph with s and t at least 1 gets one of the three answers at some price, without a schedule, and it is `ramsey.0(⟨⟩)` exactly if there are no such points (`graphReturns`).
++- The graph on 42 points of the shelf's page gets `ramsey.0(⟨⟩)` for s = t = 5 at some price (`returns42`). And with no word of Loom: if every graph on n points, given by any relation that goes both ways, has five points all joined or five all apart, then n is at least 43 (`Textbook.graph42`). That such an n exists is Ramsey's theorem and isn't proved here. For these two Lean's kernel has done the search itself.
++
+ **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+ 
+ Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+@@ -128,7 +151,7 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
+ - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+ - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+ - What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 and 19 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
++- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18, 19 and 20 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+ 
+ ## What to read
+ 
+@@ -144,6 +167,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes
+ | `Shelf4/Rows` | program 17: `Math.lean`, `Existence.lean` and `Plain.lean` without Loom, then the program, both directions (`Main.lean`, `Whole.lean`) and the prices (`Allowance.lean`) |
+ | `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |
+ | `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof |
++| `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
+ | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+ 
+ ## Check
+@@ -153,9 +177,9 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+ ~~~
+ python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+ python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+-python3 -B checks/check.py --faults    after a build: plants sixty-three faults in copies, and five more if the shelf has the five programs; each must be noticed, and an honest file must pass
++python3 -B checks/check.py --faults    after a build: plants sixty-seven faults in copies, and six more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+ ~~~
+ 
+-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 19 of the shelf.
++Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 20 of the shelf.
+ 
+ The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index f1f6842d5b986ca88d4b1b469de5e003a02935f5..5af2fde212eb5b97e79da29116aacdb4f252bb02 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -9,4 +9,5 @@ import Shelf4.Rows.Plain
+ import Shelf4.Rows.Allowance
+ import Shelf4.Network.Answered
+ import Shelf4.Count.Proved
++import Shelf4.Graph.Answered
+ import Shelf4.First
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Answered.lean b/reference/lean/E4-shelf/Shelf4/Graph/Answered.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..bde21925f19d949849b33aa79fa92f96895b4eb1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Answered.lean
+@@ -0,0 +1,40 @@
++import Shelf4.Graph.FortyTwo
++/-! What the answers of program 20 say, with "joined" and "apart" in place of the program's modes 0 and 1. -/
++namespace LoomE4.ShelfGraph
++open RamseyMath
++
++/-- `xs` names k of the points below n, in rising order, each two of them joined. -/
++def Joined (n k : Nat) (rs xs : List Nat) : Prop := xs.length = k ∧ (∀ v ∈ xs, v < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true
++/-- The same, and no two of them joined. -/
++def Apart (n k : Nat) (rs xs : List Nat) : Prop := xs.length = k ∧ (∀ v ∈ xs, v < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false
++
++theorem joined_iff {n k rs xs} : Spoil n rs 0 k xs ↔ Joined n k rs xs := by simp [Spoil, Joined, permitted]
++theorem apart_iff {n k rs xs} : Spoil n rs 1 k xs ↔ Apart n k rs xs := by simp [Spoil, Apart, permitted]
++
++/-- Every run, with any allowance and schedule: a yes is right, and a set of points that it names is one. -/
++theorem graphRun {σ v k o a} (h : Runs program σ v k o) (hr : o.result = .returned a) (ha : IsAnswer a) :
++    ∃ n s t rs, v = input n s t rs ∧ 0 < s ∧ 0 < t ∧ Graph n rs ∧
++      (a = yes → (¬ ∃ xs, Joined n s rs xs) ∧ ¬ ∃ xs, Apart n t rs xs) ∧
++      (∀ w, a = found 0 w → ∃ xs, Joined n s rs xs ∧ w = maskOf xs) ∧
++      (∀ w, a = found 1 w → ∃ xs, Apart n t rs xs ∧ w = maskOf xs) := by
++  obtain ⟨n, s, t, rs, hv, hs, ht, hg, h0, h1, h2⟩ := run_answer h hr ha
++  simp only [Bad, joined_iff, apart_iff] at h0 h1 h2
++  exact ⟨n, s, t, rs, hv, hs, ht, hg, fun e => (h0 e).1, h1, h2⟩
++
++/-- A graph with neither gets the yes, at some price; every other graph gets a set of points. -/
++theorem graphReturns (n s t : Nat) (rs : List Nat) (hg : Graph n rs) (hs : 0 < s) (ht : 0 < t) :
++    ∃ a p, Returns program (input n s t rs) a p ∧ IsAnswer a ∧ (a = yes ↔ (¬ ∃ xs, Joined n s rs xs) ∧ ¬ ∃ xs, Apart n t rs xs) := by
++  obtain ⟨p, h⟩ := typed_returns n s t rs hg hs ht
++  refine ⟨_, p, h, ?_, ?_⟩
++  · unfold answer; split
++    · split
++      · exact .inl rfl
++      · exact .inr ⟨1, _, Nat.le_refl _, rfl⟩
++    · exact .inr ⟨0, _, by decide, rfl⟩
++  · constructor
++    · intro e; simpa only [Bad, joined_iff, apart_iff] using (answer_sound n s t rs).1 e
++    · rintro ⟨hj, hp⟩
++      have r0 : redSearch n s rs = 0 := (no_spoiler rs n 0 s).2 (by simpa only [joined_iff] using hj)
++      have b0 : blueSearch n t rs = 0 := (no_spoiler rs n 1 t).2 (by simpa only [apart_iff] using hp)
++      simp [answer, r0, b0]
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/FortyTwo.lean b/reference/lean/E4-shelf/Shelf4/Graph/FortyTwo.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..11d14de037bbf983486a2ba829d475ac1fbb2a34
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/FortyTwo.lean
+@@ -0,0 +1,26 @@
++import Shelf4.Graph.Proved
++import Shelf4.Graph.Valid
++import Shelf4.Graph.Textbook
++/-! The graph of `examples/20-ramsey-graph/graph-42.start.json`: the kernel runs the search on it. -/
++namespace RamseyMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def rows42 : List Nat := [2280274621574, 162502732045, 325005464091, 650010928166, 1300021856324, 2600043712648, 802040914192, 1604081828641, 3208163657410, 2018280803716, 4034414123785, 3675076703762, 2952106888229, 1506167261259, 3012334522519, 1626622533934, 3253245198941, 2108443952314, 4216887904629, 4035729298154, 3673412085205, 2948777659307, 1499500418903, 2998996643503, 1599980330334, 3199977437885, 2001908364666, 4003816729333, 3609586947562, 2820053642197, 1243671386027, 2488416512855, 570196582062, 1153278066013, 2315146066618, 232245622132, 464491244265, 928982488530, 1308209163172, 2341540419400, 285034327696, 570068655393]
++theorem red42 : search rows42 42 5 0 (2^42-1) 0 0 = 0 := by decide +kernel
++theorem blue42 : search rows42 42 5 0 (2^42-1) 0 1 = 0 := by decide +kernel
++theorem bad42 : Bad 42 5 5 rows42 := ⟨(no_spoiler rows42 42 0 5).1 red42, (no_spoiler rows42 42 1 5).1 blue42⟩
++theorem valid42 : Graph 42 rows42 := by rw [graph_fin]; decide +kernel
++end RamseyMath
++namespace Textbook
++open RamseyMath
++/-- If every graph on n points has five points all joined or five all apart, then n ≥ 43. -/
++theorem graph42 (n : Nat) (h : Holds 5 5 n) : 43 ≤ n := lower_bound rows42 42 5 5 n valid42 bad42 (property 5 5 n h)
++theorem ramsey55 (r : Nat) (h : Least 5 5 r) : 43 ≤ r := graph42 r h.1
++end Textbook
++namespace LoomE4.ShelfGraph
++open RamseyMath
++set_option maxRecDepth 100000
++theorem returns42 : ∃ p, Returns program (input 42 5 5 rows42) yes p := by
++  have h := typed_returns 42 5 5 rows42 valid42 (by decide) (by decide)
++  simpa only [answer, redSearch, blueSearch, red42, blue42, ite_true] using h
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Frames.lean b/reference/lean/E4-shelf/Shelf4/Graph/Frames.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..886225a756682d932f927ed98b45629554217df4
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Frames.lean
+@@ -0,0 +1,40 @@
++import Shelf4.Graph.Program
++/- Written by a script from Program.lean: what each definition does with values. -/
++namespace LoomE4.ShelfGraph
++set_option linter.unusedVariables false
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def onOrder (wanted:Nat) (w:Value) (a:Value→Option Value) (b:Option Value):Option Value := match w with | .case c j p => if c=⟨"order",3⟩ then if wanted=j then a p else b else some .none | _=>some .none
++noncomputable def frame_eq (v0 v1:Value):Option Value := ((some v0).bind fun as1_0 => (some v1).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => some (.nat 1)) (some (.nat 0))
++theorem sem_eq (v0 v1:Value):program.value 0 [v0,v1]=frame_eq v0 v1 := by
++  rw [eq_value,body_eq,frame_eq]
++  rfl
++noncomputable def frame_lt (v0 v1:Value):Option Value := ((some v0).bind fun as1_0 => (some v1).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 0 ws0 (fun ps0 => some (.nat 1)) (some (.nat 0))
++theorem sem_lt (v0 v1:Value):program.value 1 [v0,v1]=frame_lt v0 v1 := by
++  rw [lt_value,body_lt,frame_lt]
++  rfl
++noncomputable def frame_bit (v0 v1:Value):Option Value := ((some v0).bind fun as1_0 => (some v1).bind fun as1_1 => some (primEvent .shr as1_0 as1_1).2).bind fun as0_0 => (some (.nat 1)).bind fun as0_1 => some (primEvent .band as0_0 as0_1).2
++theorem sem_bit (v0 v1:Value):program.value 2 [v0,v1]=frame_bit v0 v1 := by
++  rw [bit_value,body_bit,frame_bit]
++  rfl
++noncomputable def frame_neighbors (v0 v1 v2:Value):Option Value := ((((some v2).bind fun as2_0 => ((some (.nat 0)).bind fun as2_1 => (some []).bind fun zs2_1 => some (as2_1::zs2_1)).bind fun zs2_0 => some (as2_0::zs2_0)).bind (program.value 0)).bind fun as1_0 => (some (.nat 1)).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => some v1) ((((some (.nat 1)).bind fun as9_0 => (some v0).bind fun as9_1 => some (primEvent .shl as9_0 as9_1).2).bind fun as8_0 => (some (.nat 1)).bind fun as8_1 => some (primEvent .sub as8_0 as8_1).2).bind fun as7_0 => (some v1).bind fun as7_1 => some (primEvent .bxor as7_0 as7_1).2)
++theorem sem_neighbors (v0 v1 v2:Value):program.value 3 [v0,v1,v2]=frame_neighbors v0 v1 v2 := by
++  rw [neighbors_value,body_neighbors,frame_neighbors]
++  rfl
++noncomputable def frame_sym (v0 v1 v2 v3:Value):Option Value := ((((some v3).bind fun as2_0 => ((some v1).bind fun as2_1 => (some []).bind fun zs2_1 => some (as2_1::zs2_1)).bind fun zs2_0 => some (as2_0::zs2_0)).bind (program.value 1)).bind fun as1_0 => (some (.nat 1)).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => (((((((some v0).bind fun as10_0 => (some v2).bind fun as10_1 => some (getEvent as10_0 as10_1).2).bind fun as9_0 => ((some v3).bind fun as9_1 => (some []).bind fun zs9_1 => some (as9_1::zs9_1)).bind fun zs9_0 => some (as9_0::zs9_0)).bind (program.value 2)).bind fun as8_0 => (((((some v0).bind fun as15_0 => (some v3).bind fun as15_1 => some (getEvent as15_0 as15_1).2).bind fun as14_0 => ((some v2).bind fun as14_1 => (some []).bind fun zs14_1 => some (as14_1::zs14_1)).bind fun zs14_0 => some (as14_0::zs14_0)).bind (program.value 2)).bind fun as8_1 => (some []).bind fun zs8_1 => some (as8_1::zs8_1)).bind fun zs8_0 => some (as8_0::zs8_0)).bind (program.value 0)).bind fun as7_0 => (some (.nat 1)).bind fun as7_1 => some (primEvent .compare as7_0 as7_1).2).bind fun ws6 => onOrder 1 ws6 (fun ps6 => ((some v0).bind fun as20_0 => ((some v1).bind fun as20_1 => ((some v2).bind fun as20_2 => (((some v3).bind fun as24_0 => (some (.nat 1)).bind fun as24_1 => some (primEvent .add as24_0 as24_1).2).bind fun as20_3 => (some []).bind fun zs20_3 => some (as20_3::zs20_3)).bind fun zs20_2 => some (as20_2::zs20_2)).bind fun zs20_1 => some (as20_1::zs20_1)).bind fun zs20_0 => some (as20_0::zs20_0)).bind (program.value 4)) (some (.nat 0))) (some (.nat 1))
++theorem sem_sym (v0 v1 v2 v3:Value):program.value 4 [v0,v1,v2,v3]=frame_sym v0 v1 v2 v3 := by
++  rw [sym_value,body_sym,frame_sym]
++  rfl
++noncomputable def frame_validRows (v0 v1 v2:Value):Option Value := ((((some v2).bind fun as2_0 => ((some v1).bind fun as2_1 => (some []).bind fun zs2_1 => some (as2_1::zs2_1)).bind fun zs2_0 => some (as2_0::zs2_0)).bind (program.value 1)).bind fun as1_0 => (some (.nat 1)).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => (((((some v0).bind fun as9_0 => (some v2).bind fun as9_1 => some (getEvent as9_0 as9_1).2).bind fun as8_0 => (((some (.nat 1)).bind fun as12_0 => (some v1).bind fun as12_1 => some (primEvent .shl as12_0 as12_1).2).bind fun as8_1 => (some []).bind fun zs8_1 => some (as8_1::zs8_1)).bind fun zs8_0 => some (as8_0::zs8_0)).bind (program.value 1)).bind fun as7_0 => (some (.nat 1)).bind fun as7_1 => some (primEvent .compare as7_0 as7_1).2).bind fun ws6 => onOrder 1 ws6 (fun ps6 => (((((((some v0).bind fun as20_0 => (some v2).bind fun as20_1 => some (getEvent as20_0 as20_1).2).bind fun as19_0 => ((some v2).bind fun as19_1 => (some []).bind fun zs19_1 => some (as19_1::zs19_1)).bind fun zs19_0 => some (as19_0::zs19_0)).bind (program.value 2)).bind fun as18_0 => ((some (.nat 0)).bind fun as18_1 => (some []).bind fun zs18_1 => some (as18_1::zs18_1)).bind fun zs18_0 => some (as18_0::zs18_0)).bind (program.value 0)).bind fun as17_0 => (some (.nat 1)).bind fun as17_1 => some (primEvent .compare as17_0 as17_1).2).bind fun ws16 => onOrder 1 ws16 (fun ps16 => ((((some v0).bind fun as28_0 => ((some v1).bind fun as28_1 => ((some v2).bind fun as28_2 => ((some (.nat 0)).bind fun as28_3 => (some []).bind fun zs28_3 => some (as28_3::zs28_3)).bind fun zs28_2 => some (as28_2::zs28_2)).bind fun zs28_1 => some (as28_1::zs28_1)).bind fun zs28_0 => some (as28_0::zs28_0)).bind (program.value 4)).bind fun as27_0 => (some (.nat 1)).bind fun as27_1 => some (primEvent .compare as27_0 as27_1).2).bind fun ws26 => onOrder 1 ws26 (fun ps26 => ((some v0).bind fun as34_0 => ((some v1).bind fun as34_1 => (((some v2).bind fun as37_0 => (some (.nat 1)).bind fun as37_1 => some (primEvent .add as37_0 as37_1).2).bind fun as34_2 => (some []).bind fun zs34_2 => some (as34_2::zs34_2)).bind fun zs34_1 => some (as34_1::zs34_1)).bind fun zs34_0 => some (as34_0::zs34_0)).bind (program.value 5)) (some (.nat 0))) (some (.nat 0))) (some (.nat 0))) (some (.nat 1))
++theorem sem_validRows (v0 v1 v2:Value):program.value 5 [v0,v1,v2]=frame_validRows v0 v1 v2 := by
++  rw [validRows_value,body_validRows,frame_validRows]
++  rfl
++noncomputable def frame_search (v0 v1 v2 v3 v4 v5 v6:Value):Option Value := ((((some v2).bind fun as2_0 => ((some (.nat 0)).bind fun as2_1 => (some []).bind fun zs2_1 => some (as2_1::zs2_1)).bind fun zs2_0 => some (as2_0::zs2_0)).bind (program.value 0)).bind fun as1_0 => (some (.nat 1)).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => (some v5).bind fun as6_0 => (some (.nat 1)).bind fun as6_1 => some (primEvent .add as6_0 as6_1).2) (((((some v3).bind fun as11_0 => ((some v1).bind fun as11_1 => (some []).bind fun zs11_1 => some (as11_1::zs11_1)).bind fun zs11_0 => some (as11_0::zs11_0)).bind (program.value 1)).bind fun as10_0 => (some (.nat 1)).bind fun as10_1 => some (primEvent .compare as10_0 as10_1).2).bind fun ws9 => onOrder 1 ws9 (fun ps9 => (((((some v1).bind fun as18_0 => (some v3).bind fun as18_1 => some (primEvent .sub as18_0 as18_1).2).bind fun as17_0 => ((some v2).bind fun as17_1 => (some []).bind fun zs17_1 => some (as17_1::zs17_1)).bind fun zs17_0 => some (as17_0::zs17_0)).bind (program.value 1)).bind fun as16_0 => (some (.nat 1)).bind fun as16_1 => some (primEvent .compare as16_0 as16_1).2).bind fun ws15 => onOrder 1 ws15 (fun ps15 => some (.nat 0)) ((((((some v4).bind fun as27_0 => (some v3).bind fun as27_1 => some (primEvent .shr as27_0 as27_1).2).bind fun as26_0 => ((some (.nat 0)).bind fun as26_1 => (some []).bind fun zs26_1 => some (as26_1::zs26_1)).bind fun zs26_0 => some (as26_0::zs26_0)).bind (program.value 0)).bind fun as25_0 => (some (.nat 1)).bind fun as25_1 => some (primEvent .compare as25_0 as25_1).2).bind fun ws24 => onOrder 1 ws24 (fun ps24 => some (.nat 0)) (((((((some v4).bind fun as36_0 => ((some v3).bind fun as36_1 => (some []).bind fun zs36_1 => some (as36_1::zs36_1)).bind fun zs36_0 => some (as36_0::zs36_0)).bind (program.value 2)).bind fun as35_0 => ((some (.nat 1)).bind fun as35_1 => (some []).bind fun zs35_1 => some (as35_1::zs35_1)).bind fun zs35_0 => some (as35_0::zs35_0)).bind (program.value 0)).bind fun as34_0 => (some (.nat 1)).bind fun as34_1 => some (primEvent .compare as34_0 as34_1).2).bind fun ws33 => onOrder 1 ws33 (fun ps33 => (((some v0).bind fun as42_0 => ((some v1).bind fun as42_1 => (((some v2).bind fun as45_0 => (some (.nat 1)).bind fun as45_1 => some (primEvent .sub as45_0 as45_1).2).bind fun as42_2 => (((some v3).bind fun as48_0 => (some (.nat 1)).bind fun as48_1 => some (primEvent .add as48_0 as48_1).2).bind fun as42_3 => (((some v4).bind fun as51_0 => (((some v1).bind fun as53_0 => (((some v0).bind fun as55_0 => (some v3).bind fun as55_1 => some (getEvent as55_0 as55_1).2).bind fun as53_1 => ((some v6).bind fun as53_2 => (some []).bind fun zs53_2 => some (as53_2::zs53_2)).bind fun zs53_1 => some (as53_1::zs53_1)).bind fun zs53_0 => some (as53_0::zs53_0)).bind (program.value 3)).bind fun as51_1 => some (primEvent .band as51_0 as51_1).2).bind fun as42_4 => (((some v5).bind fun as59_0 => ((some (.nat 1)).bind fun as61_0 => (some v3).bind fun as61_1 => some (primEvent .shl as61_0 as61_1).2).bind fun as59_1 => some (primEvent .bor as59_0 as59_1).2).bind fun as42_5 => ((some v6).bind fun as42_6 => (some []).bind fun zs42_6 => some (as42_6::zs42_6)).bind fun zs42_5 => some (as42_5::zs42_5)).bind fun zs42_4 => some (as42_4::zs42_4)).bind fun zs42_3 => some (as42_3::zs42_3)).bind fun zs42_2 => some (as42_2::zs42_2)).bind fun zs42_1 => some (as42_1::zs42_1)).bind fun zs42_0 => some (as42_0::zs42_0)).bind (program.value 6)).bind fun ps41 => ((((some ps41).bind fun as67_0 => ((some (.nat 0)).bind fun as67_1 => (some []).bind fun zs67_1 => some (as67_1::zs67_1)).bind fun zs67_0 => some (as67_0::zs67_0)).bind (program.value 0)).bind fun as66_0 => (some (.nat 1)).bind fun as66_1 => some (primEvent .compare as66_0 as66_1).2).bind fun ws65 => onOrder 1 ws65 (fun ps65 => ((some v0).bind fun as71_0 => ((some v1).bind fun as71_1 => ((some v2).bind fun as71_2 => (((some v3).bind fun as75_0 => (some (.nat 1)).bind fun as75_1 => some (primEvent .add as75_0 as75_1).2).bind fun as71_3 => ((some v4).bind fun as71_4 => ((some v5).bind fun as71_5 => ((some v6).bind fun as71_6 => (some []).bind fun zs71_6 => some (as71_6::zs71_6)).bind fun zs71_5 => some (as71_5::zs71_5)).bind fun zs71_4 => some (as71_4::zs71_4)).bind fun zs71_3 => some (as71_3::zs71_3)).bind fun zs71_2 => some (as71_2::zs71_2)).bind fun zs71_1 => some (as71_1::zs71_1)).bind fun zs71_0 => some (as71_0::zs71_0)).bind (program.value 6)) (some ps41)) (((some v0).bind fun as82_0 => ((some v1).bind fun as82_1 => ((some v2).bind fun as82_2 => (((some v3).bind fun as86_0 => (some (.nat 1)).bind fun as86_1 => some (primEvent .add as86_0 as86_1).2).bind fun as82_3 => ((some v4).bind fun as82_4 => ((some v5).bind fun as82_5 => ((some v6).bind fun as82_6 => (some []).bind fun zs82_6 => some (as82_6::zs82_6)).bind fun zs82_5 => some (as82_5::zs82_5)).bind fun zs82_4 => some (as82_4::zs82_4)).bind fun zs82_3 => some (as82_3::zs82_3)).bind fun zs82_2 => some (as82_2::zs82_2)).bind fun zs82_1 => some (as82_1::zs82_1)).bind fun zs82_0 => some (as82_0::zs82_0)).bind (program.value 6))))) (some (.nat 0)))
++theorem sem_search (v0 v1 v2 v3 v4 v5 v6:Value):program.value 6 [v0,v1,v2,v3,v4,v5,v6]=frame_search v0 v1 v2 v3 v4 v5 v6 := by
++  rw [search_value,body_search,frame_search]
++  rfl
++noncomputable def frame_main (v0:Value):Option Value := (((((some v0).bind fun as3_0 => some (lengthEvent as3_0).2).bind fun as2_0 => ((some (.nat 4)).bind fun as2_1 => (some []).bind fun zs2_1 => some (as2_1::zs2_1)).bind fun zs2_0 => some (as2_0::zs2_0)).bind (program.value 0)).bind fun as1_0 => (some (.nat 1)).bind fun as1_1 => some (primEvent .compare as1_0 as1_1).2).bind fun ws0 => onOrder 1 ws0 (fun ps0 => ((some v0).bind fun as8_0 => (some (.nat 0)).bind fun as8_1 => some (getEvent as8_0 as8_1).2).bind fun ps7 => ((some v0).bind fun as12_0 => (some (.nat 1)).bind fun as12_1 => some (getEvent as12_0 as12_1).2).bind fun ps11 => ((some v0).bind fun as16_0 => (some (.nat 2)).bind fun as16_1 => some (getEvent as16_0 as16_1).2).bind fun ps15 => ((some v0).bind fun as20_0 => (some (.nat 3)).bind fun as20_1 => some (getEvent as20_0 as20_1).2).bind fun ps19 => (((((some ps19).bind fun as26_0 => some (lengthEvent as26_0).2).bind fun as25_0 => ((some ps7).bind fun as25_1 => (some []).bind fun zs25_1 => some (as25_1::zs25_1)).bind fun zs25_0 => some (as25_0::zs25_0)).bind (program.value 0)).bind fun as24_0 => (some (.nat 1)).bind fun as24_1 => some (primEvent .compare as24_0 as24_1).2).bind fun ws23 => onOrder 1 ws23 (fun ps23 => ((((some (.nat 0)).bind fun as32_0 => ((some ps11).bind fun as32_1 => (some []).bind fun zs32_1 => some (as32_1::zs32_1)).bind fun zs32_0 => some (as32_0::zs32_0)).bind (program.value 1)).bind fun as31_0 => (some (.nat 1)).bind fun as31_1 => some (primEvent .compare as31_0 as31_1).2).bind fun ws30 => onOrder 1 ws30 (fun ps30 => ((((some (.nat 0)).bind fun as38_0 => ((some ps15).bind fun as38_1 => (some []).bind fun zs38_1 => some (as38_1::zs38_1)).bind fun zs38_0 => some (as38_0::zs38_0)).bind (program.value 1)).bind fun as37_0 => (some (.nat 1)).bind fun as37_1 => some (primEvent .compare as37_0 as37_1).2).bind fun ws36 => onOrder 1 ws36 (fun ps36 => ((((some ps19).bind fun as44_0 => ((some ps7).bind fun as44_1 => ((some (.nat 0)).bind fun as44_2 => (some []).bind fun zs44_2 => some (as44_2::zs44_2)).bind fun zs44_1 => some (as44_1::zs44_1)).bind fun zs44_0 => some (as44_0::zs44_0)).bind (program.value 5)).bind fun as43_0 => (some (.nat 1)).bind fun as43_1 => some (primEvent .compare as43_0 as43_1).2).bind fun ws42 => onOrder 1 ws42 (fun ps42 => (((some (.nat 1)).bind fun as51_0 => (some ps7).bind fun as51_1 => some (primEvent .shl as51_0 as51_1).2).bind fun as50_0 => (some (.nat 1)).bind fun as50_1 => some (primEvent .sub as50_0 as50_1).2).bind fun ps49 => (((some ps19).bind fun as56_0 => ((some ps7).bind fun as56_1 => ((some ps11).bind fun as56_2 => ((some (.nat 0)).bind fun as56_3 => ((some ps49).bind fun as56_4 => ((some (.nat 0)).bind fun as56_5 => ((some (.nat 0)).bind fun as56_6 => (some []).bind fun zs56_6 => some (as56_6::zs56_6)).bind fun zs56_5 => some (as56_5::zs56_5)).bind fun zs56_4 => some (as56_4::zs56_4)).bind fun zs56_3 => some (as56_3::zs56_3)).bind fun zs56_2 => some (as56_2::zs56_2)).bind fun zs56_1 => some (as56_1::zs56_1)).bind fun zs56_0 => some (as56_0::zs56_0)).bind (program.value 6)).bind fun ps55 => ((((some ps55).bind fun as66_0 => ((some (.nat 0)).bind fun as66_1 => (some []).bind fun zs66_1 => some (as66_1::zs66_1)).bind fun zs66_0 => some (as66_0::zs66_0)).bind (program.value 0)).bind fun as65_0 => (some (.nat 1)).bind fun as65_1 => some (primEvent .compare as65_0 as65_1).2).bind fun ws64 => onOrder 1 ws64 (fun ps64 => (((some ps19).bind fun as71_0 => ((some ps7).bind fun as71_1 => ((some ps15).bind fun as71_2 => ((some (.nat 0)).bind fun as71_3 => ((some ps49).bind fun as71_4 => ((some (.nat 0)).bind fun as71_5 => ((some (.nat 1)).bind fun as71_6 => (some []).bind fun zs71_6 => some (as71_6::zs71_6)).bind fun zs71_5 => some (as71_5::zs71_5)).bind fun zs71_4 => some (as71_4::zs71_4)).bind fun zs71_3 => some (as71_3::zs71_3)).bind fun zs71_2 => some (as71_2::zs71_2)).bind fun zs71_1 => some (as71_1::zs71_1)).bind fun zs71_0 => some (as71_0::zs71_0)).bind (program.value 6)).bind fun ps70 => ((((some ps70).bind fun as81_0 => ((some (.nat 0)).bind fun as81_1 => (some []).bind fun zs81_1 => some (as81_1::zs81_1)).bind fun zs81_0 => some (as81_0::zs81_0)).bind (program.value 0)).bind fun as80_0 => (some (.nat 1)).bind fun as80_1 => some (primEvent .compare as80_0 as80_1).2).bind fun ws79 => onOrder 1 ws79 (fun ps79 => some (.case ⟨"ramsey", 3⟩ 0 (.tuple []))) (((some ps70).bind fun as87_0 => (some (.nat 1)).bind fun as87_1 => some (primEvent .sub as87_0 as87_1).2).bind fun as86_0 => some (.case ⟨"ramsey",3⟩ 2 as86_0))) (((some ps55).bind fun as91_0 => (some (.nat 1)).bind fun as91_1 => some (primEvent .sub as91_0 as91_1).2).bind fun as90_0 => some (.case ⟨"ramsey",3⟩ 1 as90_0))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))) (some (.case ⟨"truth", 2⟩ 0 (.tuple [])))
++theorem sem_main (v0:Value):program.value 7 [v0]=frame_main v0 := by
++  rw [main_value,body_main,frame_main]
++  rfl
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Main.lean b/reference/lean/E4-shelf/Shelf4/Graph/Main.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb7e1b75d8c8bda2d87afbe70307ec45f20d8c4a
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Main.lean
+@@ -0,0 +1,50 @@
++import Shelf4.Graph.Raw
++import Shelf4.Graph.Threshold
++namespace LoomE4.ShelfGraph
++open _root_.RamseyMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def redSearch (n s:Nat)(rs:List Nat):Nat:=_root_.RamseyMath.search rs n s 0 (2^n-1) 0 0
++def blueSearch (n t:Nat)(rs:List Nat):Nat:=_root_.RamseyMath.search rs n t 0 (2^n-1) 0 1
++def answer (n s t:Nat)(rs:List Nat):Value :=
++ if redSearch n s rs=0 then
++   if blueSearch n t rs=0 then yes else found 1 (blueSearch n t rs-1)
++ else found 0 (redSearch n s rs-1)
++theorem main_typed (n s t:Nat)(rs:List Nat)(hr:rs.length=n)(hs:0<s)(ht:0<t)
++ (hv:program.value 5 [rowsV rs,.nat n,.nat 0]=some (.nat 1)):
++ program.value 7 [input n s t rs]=some (answer n s t rs) := by
++ have hred:=search_sem rs n s 0 (2^n-1) 0 0 hr
++ have hblue:=search_sem rs n t 0 (2^n-1) 0 1 hr
++ unfold rowsV at hv hred hblue
++ rw [sem_main,frame_main]
++ simp [input,rowsV,lengthEvent,getEvent,hr,eq_sem,lt_sem,eqV,ltV,guard_nat,hs,ht,hv,hred,hblue,
++   shl_nat,one_shl,sub_nat,answer,redSearch,blueSearch,yes,found]
++ split <;> try simp_all
++ split <;> simp_all
++theorem answer_sound (n s t:Nat)(rs:List Nat):
++ (answer n s t rs=yes→Bad n s t rs) ∧
++ (∀ w,answer n s t rs=found 0 w→∃ xs,Spoil n rs 0 s xs∧w=maskOf xs) ∧
++ (∀ w,answer n s t rs=found 1 w→∃ xs,Spoil n rs 1 t xs∧w=maskOf xs) := by
++ unfold answer
++ by_cases hr:redSearch n s rs=0
++ · by_cases hb:blueSearch n t rs=0
++   · simp [hr,hb,yes,found]
++     exact ⟨(no_spoiler rs n 0 s).1 hr,(no_spoiler rs n 1 t).1 hb⟩
++   · simp only [hr,hb,ite_true,ite_false]
++     refine ⟨?_,?_,?_⟩
++     · intro h;simp [yes,found] at h
++     · intro w h;simp [found] at h
++     · intro w h
++       have hw:blueSearch n t rs-1=w:=by simpa [found] using h
++       obtain ⟨xs,hx,hmask⟩:=found_spoiler rs n 1 t hb
++       exact ⟨xs,hx,by unfold blueSearch at hw;omega⟩
++ · simp only [hr,ite_false]
++   refine ⟨?_,?_,?_⟩
++   · intro h;simp [yes,found] at h
++   · intro w h
++     have hw:redSearch n s rs-1=w:=by simpa [found] using h
++     obtain ⟨xs,hx,hmask⟩:=found_spoiler rs n 0 s hr
++     exact ⟨xs,hx,by unfold redSearch at hw;omega⟩
++   · intro w h;simp [found] at h
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Math.lean b/reference/lean/E4-shelf/Shelf4/Graph/Math.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..3216b115c8885f763632e2db40d44ab935dc1823
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Math.lean
+@@ -0,0 +1,192 @@
++import Init
++namespace RamseyMath
++set_option linter.unusedSimpArgs false
++set_option maxRecDepth 100000
++def read (rs:List Nat) (i:Nat):Nat := rs[i]?.getD 0
++def adj (rs:List Nat) (i j:Nat):Bool := (read rs i).testBit j
++def Graph (n:Nat) (rs:List Nat):Prop :=
++ rs.length=n ∧ ∀ i,i<n→read rs i<2^n ∧ adj rs i i=false ∧ ∀ j,j<n→adj rs i j=adj rs j i
++def permitted (rs:List Nat)(mode i j:Nat):Bool :=
++ if mode=0 then adj rs i j else !adj rs i j
++def neighbors (n:Nat)(r mode:Nat):Nat := if mode=0 then r else (2^n-1)^^^r
++def maskOf : List Nat→Nat
++ | []=>0
++ | i::is=>(2^i)|||maskOf is
++def ChoiceSet (n:Nat)(rs:List Nat)(mode k i C:Nat)(xs:List Nat):Prop :=
++ xs.length=k ∧ (∀ v∈xs,i≤v∧v<n∧C.testBit v=true) ∧
++ xs.Pairwise (fun a b=>a<b ∧ permitted rs mode a b=true)
++def Spoil (n:Nat)(rs:List Nat)(mode k:Nat)(xs:List Nat):Prop :=
++ xs.length=k ∧ (∀ v∈xs,v<n) ∧ xs.Pairwise (fun a b=>a<b ∧ permitted rs mode a b=true)
++def search (rs:List Nat)(n k i C A mode:Nat):Nat :=
++ if k=0 then A+1
++ else if n≤i ∨ n-i<k ∨ C>>>i=0 then 0
++ else if C.testBit i then
++  let out:=search rs n (k-1) (i+1) (C&&&neighbors n (read rs i) mode) (A|||2^i) mode
++  if out=0 then search rs n k (i+1) C A mode else out
++ else search rs n k (i+1) C A mode
++termination_by n-i
++decreasing_by all_goals omega
++
++theorem all_mask_bit (n j:Nat)(h:j<n):(2^n-1).testBit j=true := by
++ rw [Nat.testBit_two_pow_sub_one]
++ simp [h]
++theorem neighbor_bit (rs:List Nat)(n mode i j:Nat)(hj:j<n):
++ (neighbors n (read rs i) mode).testBit j=permitted rs mode i j := by
++ by_cases h:mode=0
++ · simp [neighbors,permitted,h,adj]
++ · simp [neighbors,permitted,h,adj,Nat.testBit_xor,all_mask_bit n j hj]
++theorem maskOf_bit (xs:List Nat)(j:Nat): (maskOf xs).testBit j=true ↔ j∈xs := by
++ induction xs with
++ | nil=>simp [maskOf]
++ | cons x xs ih=>
++   simp [maskOf,Nat.testBit_or,Nat.testBit_two_pow,ih]
++   exact or_congr eq_comm Iff.rfl
++theorem length_interval (xs:List Nat)(i n:Nat)
++ (h:∀ v∈xs,i≤v∧v<n) (hp:xs.Pairwise (·<·)):xs.length≤n-i := by
++ induction xs generalizing i with
++ | nil=>simp
++ | cons a xs ih=>
++   obtain ⟨hia,han⟩:=h a (by simp)
++   have ha:=List.pairwise_cons.mp hp
++   have ht:∀ v∈xs,a+1≤v∧v<n:=fun v hv=>⟨by have :=ha.1 v hv;omega,(h v (by simp [hv])).2⟩
++   have hh:=ih (a+1) ht ha.2
++   simp;omega
++theorem choice_bound {rs:List Nat}{n mode k i C:Nat}{xs:List Nat}
++ (h:ChoiceSet n rs mode k i C xs):k≤n-i := by
++ have hh:=length_interval xs i n (fun v hv=>⟨(h.2.1 v hv).1,(h.2.1 v hv).2.1⟩)
++   (h.2.2.imp fun hab=>hab.1)
++ simpa [h.1] using hh
++theorem no_choices_zero {rs:List Nat}{n mode k i C:Nat}(hk:k≠0)(hc:C>>>i=0):
++ ¬∃ xs,ChoiceSet n rs mode k i C xs := by
++ rintro ⟨xs,h⟩
++ cases xs with
++ | nil=>simp [ChoiceSet] at h;omega
++ | cons a xs=>
++   have ha:=h.2.1 a (by simp)
++   have hx:(C>>>i).testBit (a-i)=true:=by
++      rw [Nat.testBit_shiftRight,show i+(a-i)=a by omega]; exact ha.2.2
++   simp [hc] at hx
++
++theorem choice_include (rs:List Nat)(n mode k i C:Nat)(hi:i<n)(hk:0<k)(hc:C.testBit i=true)
++ (xs:List Nat):
++ ChoiceSet n rs mode (k-1) (i+1) (C&&&neighbors n (read rs i) mode) xs →
++ ChoiceSet n rs mode k i C (i::xs) := by
++ rintro ⟨hl,hmem,hp⟩
++ refine ⟨by simp;omega,?_,?_⟩
++ · intro v hv
++   rcases List.mem_cons.mp hv with rfl|hv
++   · exact ⟨Nat.le_refl _,hi,hc⟩
++   · have hh:=hmem v hv
++     have hb:=hh.2.2
++     rw [Nat.testBit_and,Bool.and_eq_true] at hb
++     exact ⟨by omega,hh.2.1,hb.1⟩
++ · refine List.pairwise_cons.mpr ⟨?_,hp⟩
++   intro v hv
++   have hh:=hmem v hv
++   have hb:=hh.2.2
++   rw [Nat.testBit_and,Bool.and_eq_true,neighbor_bit rs n mode i v hh.2.1] at hb
++   exact ⟨by omega,hb.2⟩
++theorem choice_skip (rs:List Nat)(n mode k i C:Nat)(xs:List Nat):
++ ChoiceSet n rs mode k (i+1) C xs→ChoiceSet n rs mode k i C xs := by
++ rintro ⟨hl,hm,hp⟩
++ exact ⟨hl,fun v hv=>⟨by have :=(hm v hv).1;omega,(hm v hv).2⟩,hp⟩
++theorem choice_split (rs:List Nat)(n mode k i C:Nat)(hk:0<k)(xs:List Nat)
++ (h:ChoiceSet n rs mode k i C xs):
++ (∃ ys,xs=i::ys ∧ C.testBit i=true ∧ ChoiceSet n rs mode (k-1) (i+1) (C&&&neighbors n (read rs i) mode) ys) ∨
++ ChoiceSet n rs mode k (i+1) C xs := by
++ rcases xs with _|⟨a,ys⟩
++ · simp [ChoiceSet] at h;omega
++ · have ha:=h.2.1 a (by simp)
++   have hp:=List.pairwise_cons.mp h.2.2
++   by_cases he:a=i
++   · subst a
++     refine Or.inl ⟨ys,rfl,ha.2.2,?_,?_,hp.2⟩
++     · have hh:=h.1; simp at hh;omega
++     · intro v hv
++       have hmem:=h.2.1 v (by simp [hv])
++       have hpv:=hp.1 v hv
++       refine ⟨by omega,hmem.2.1,?_⟩
++       rw [Nat.testBit_and,neighbor_bit rs n mode i v hmem.2.1,hmem.2.2,hpv.2]
++       rfl
++   · refine Or.inr ⟨h.1,?_,h.2.2⟩
++     intro v hv
++     have hh:=h.2.1 v hv
++     rcases List.mem_cons.mp hv with rfl|hv
++     · exact ⟨by omega,hh.2⟩
++     · have hpv:=hp.1 v hv
++       exact ⟨by omega,hh.2⟩
++
++theorem search_correct (rs:List Nat)(n k i C A mode:Nat):
++ (search rs n k i C A mode=0 ↔ ¬∃ xs,ChoiceSet n rs mode k i C xs) ∧
++ (search rs n k i C A mode≠0→∃ xs,ChoiceSet n rs mode k i C xs ∧
++   search rs n k i C A mode=(A|||maskOf xs)+1) := by
++ rw [search]
++ by_cases hk:k=0
++ · subst k
++   simp only [ite_true]
++   have hn:ChoiceSet n rs mode 0 i C []:=by simp [ChoiceSet]
++   exact ⟨⟨by omega,fun h=>False.elim (h ⟨[],hn⟩)⟩,fun _=>⟨[],hn,by simp [maskOf]⟩⟩
++ · simp only [hk,ite_false]
++   by_cases hp:n≤i ∨ n-i<k ∨ C>>>i=0
++   · simp only [hp,ite_true,ne_eq,not_true_eq_false,false_implies,and_true,true_iff]
++     rintro ⟨xs,hh⟩
++     rcases hp with h|h|h
++     · have :=choice_bound hh;omega
++     · have :=choice_bound hh;omega
++     · exact no_choices_zero hk h ⟨xs,hh⟩
++   · simp only [hp,ite_false]
++     have hi:i<n:=by omega
++     have hs:=search_correct rs n k (i+1) C A mode
++     by_cases hc:C.testBit i=true
++     · simp only [hc,ite_true]
++       have ht:=search_correct rs n (k-1) (i+1) (C&&&neighbors n (read rs i) mode) (A|||2^i) mode
++       by_cases he:search rs n (k-1) (i+1) (C&&&neighbors n (read rs i) mode) (A|||2^i) mode=0
++       · simp only [he,ite_true]
++         constructor
++         · constructor
++           · intro h; rintro ⟨xs,hx⟩
++             rcases choice_split rs n mode k i C (by omega) xs hx with ⟨ys,_,_,hy⟩|hy
++             · exact (ht.1.1 he) ⟨ys,hy⟩
++             · exact (hs.1.1 h) ⟨xs,hy⟩
++           · intro h;apply hs.1.2
++             rintro ⟨xs,hx⟩;exact h ⟨xs,choice_skip rs n mode k i C xs hx⟩
++         · intro h
++           obtain ⟨xs,hx,hmask⟩:=hs.2 h
++           exact ⟨xs,choice_skip rs n mode k i C xs hx,hmask⟩
++       · simp only [he,ite_false]
++         obtain ⟨xs,hx,hmask⟩:=ht.2 he
++         have hsel:=choice_include rs n mode k i C hi (by omega) hc xs hx
++         refine ⟨⟨fun h=>False.elim h,fun h=>False.elim (h ⟨_,hsel⟩)⟩,fun _=>⟨_,hsel,?_⟩⟩
++         simpa [maskOf,Nat.or_assoc] using hmask
++     · simp only [hc,ite_false]
++       constructor
++       · constructor
++         · intro h; rintro ⟨xs,hx⟩
++           rcases choice_split rs n mode k i C (by omega) xs hx with ⟨_,_,hb,_⟩|hy
++           · exact hc hb
++           · exact (hs.1.1 h) ⟨xs,hy⟩
++         · intro h;apply hs.1.2
++           rintro ⟨xs,hx⟩;exact h ⟨xs,choice_skip rs n mode k i C xs hx⟩
++       · intro h
++         obtain ⟨xs,hx,hmask⟩:=hs.2 h
++         exact ⟨xs,choice_skip rs n mode k i C xs hx,hmask⟩
++termination_by n-i
++decreasing_by all_goals omega
++
++theorem spoiled_iff_choice (rs:List Nat)(n mode k:Nat)(xs:List Nat):
++ ChoiceSet n rs mode k 0 (2^n-1) xs↔Spoil n rs mode k xs := by
++ constructor
++ · rintro ⟨hl,hm,hp⟩
++   exact ⟨hl,fun v hv=>(hm v hv).2.1,hp⟩
++ · rintro ⟨hl,hm,hp⟩
++   exact ⟨hl,fun v hv=>⟨Nat.zero_le _,hm v hv,all_mask_bit n v (hm v hv)⟩,hp⟩
++theorem no_spoiler (rs:List Nat)(n mode k:Nat) :
++ search rs n k 0 (2^n-1) 0 mode=0↔¬∃ xs,Spoil n rs mode k xs := by
++ rw [(search_correct rs n k 0 (2^n-1) 0 mode).1]
++ simp only [spoiled_iff_choice]
++theorem found_spoiler (rs:List Nat)(n mode k:Nat)
++ (h:search rs n k 0 (2^n-1) 0 mode≠0):
++ ∃ xs,Spoil n rs mode k xs ∧ search rs n k 0 (2^n-1) 0 mode=maskOf xs+1 := by
++ obtain ⟨xs,hx,hr⟩:=(search_correct rs n k 0 (2^n-1) 0 mode).2 h
++ exact ⟨xs,(spoiled_iff_choice rs n mode k xs).1 hx,by simpa using hr⟩
++end RamseyMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Program.lean b/reference/lean/E4-shelf/Shelf4/Graph/Program.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..12665a956eae9d829c7edc4985c6b4e71ff4bf7b
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Program.lean
+@@ -0,0 +1,31 @@
++import Shelf4.Graph.Read
++/- Written by a script from the document in data. The audit compares the two. -/
++namespace LoomE4.ShelfGraph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++def body_eq : Expr := (.caseOf ⟨"eq","s0"⟩ (.prim ⟨"eq","s1"⟩ .compare (.loc ⟨"eq","s2"⟩ 0) (.loc ⟨"eq","s3"⟩ 1)) order [(1,(.lit ⟨"eq","s4"⟩ (.nat 1)))] (some (.lit ⟨"eq","s5"⟩ (.nat 0))))
++def def_eq: Def := ⟨"eq",2,.plain body_eq⟩
++def body_lt : Expr := (.caseOf ⟨"lt","s0"⟩ (.prim ⟨"lt","s1"⟩ .compare (.loc ⟨"lt","s2"⟩ 0) (.loc ⟨"lt","s3"⟩ 1)) order [(0,(.lit ⟨"lt","s4"⟩ (.nat 1)))] (some (.lit ⟨"lt","s5"⟩ (.nat 0))))
++def def_lt: Def := ⟨"lt",2,.plain body_lt⟩
++def body_bit : Expr := (.prim ⟨"bit","s0"⟩ .band (.prim ⟨"bit","s1"⟩ .shr (.loc ⟨"bit","s2"⟩ 0) (.loc ⟨"bit","s3"⟩ 1)) (.lit ⟨"bit","s4"⟩ (.nat 1)))
++def def_bit: Def := ⟨"bit",2,.plain body_bit⟩
++def body_neighbors : Expr := (.caseOf ⟨"neighbors","s0"⟩ (.prim ⟨"neighbors","s1"⟩ .compare (.call ⟨"neighbors","s2"⟩ 0 [(.loc ⟨"neighbors","s3"⟩ 2), (.lit ⟨"neighbors","s4"⟩ (.nat 0))]) (.lit ⟨"neighbors","s5"⟩ (.nat 1))) order [(1,(.loc ⟨"neighbors","s6"⟩ 2))] (some (.prim ⟨"neighbors","s7"⟩ .bxor (.prim ⟨"neighbors","s8"⟩ .sub (.prim ⟨"neighbors","s9"⟩ .shl (.lit ⟨"neighbors","s10"⟩ (.nat 1)) (.loc ⟨"neighbors","s11"⟩ 0)) (.lit ⟨"neighbors","s12"⟩ (.nat 1))) (.loc ⟨"neighbors","s13"⟩ 1))))
++def def_neighbors: Def := ⟨"neighbors",3,.plain body_neighbors⟩
++def body_sym : Expr := (.caseOf ⟨"sym","s0"⟩ (.prim ⟨"sym","s1"⟩ .compare (.call ⟨"sym","s2"⟩ 1 [(.loc ⟨"sym","s3"⟩ 3), (.loc ⟨"sym","s4"⟩ 1)]) (.lit ⟨"sym","s5"⟩ (.nat 1))) order [(1,(.caseOf ⟨"sym","s6"⟩ (.prim ⟨"sym","s7"⟩ .compare (.call ⟨"sym","s8"⟩ 0 [(.call ⟨"sym","s9"⟩ 2 [(.get ⟨"sym","s10"⟩ (.loc ⟨"sym","s11"⟩ 1) (.loc ⟨"sym","s12"⟩ 3)), (.loc ⟨"sym","s13"⟩ 4)]), (.call ⟨"sym","s14"⟩ 2 [(.get ⟨"sym","s15"⟩ (.loc ⟨"sym","s16"⟩ 1) (.loc ⟨"sym","s17"⟩ 4)), (.loc ⟨"sym","s18"⟩ 3)])]) (.lit ⟨"sym","s19"⟩ (.nat 1))) order [(1,(.call ⟨"sym","s20"⟩ 4 [(.loc ⟨"sym","s21"⟩ 2), (.loc ⟨"sym","s22"⟩ 3), (.loc ⟨"sym","s23"⟩ 4), (.prim ⟨"sym","s24"⟩ .add (.loc ⟨"sym","s25"⟩ 5) (.lit ⟨"sym","s26"⟩ (.nat 1)))]))] (some (.lit ⟨"sym","s27"⟩ (.nat 0)))))] (some (.lit ⟨"sym","s28"⟩ (.nat 1))))
++def def_sym: Def := ⟨"sym",4,.plain body_sym⟩
++def body_validRows : Expr := (.caseOf ⟨"validRows","s0"⟩ (.prim ⟨"validRows","s1"⟩ .compare (.call ⟨"validRows","s2"⟩ 1 [(.loc ⟨"validRows","s3"⟩ 2), (.loc ⟨"validRows","s4"⟩ 1)]) (.lit ⟨"validRows","s5"⟩ (.nat 1))) order [(1,(.caseOf ⟨"validRows","s6"⟩ (.prim ⟨"validRows","s7"⟩ .compare (.call ⟨"validRows","s8"⟩ 1 [(.get ⟨"validRows","s9"⟩ (.loc ⟨"validRows","s10"⟩ 1) (.loc ⟨"validRows","s11"⟩ 3)), (.prim ⟨"validRows","s12"⟩ .shl (.lit ⟨"validRows","s13"⟩ (.nat 1)) (.loc ⟨"validRows","s14"⟩ 2))]) (.lit ⟨"validRows","s15"⟩ (.nat 1))) order [(1,(.caseOf ⟨"validRows","s16"⟩ (.prim ⟨"validRows","s17"⟩ .compare (.call ⟨"validRows","s18"⟩ 0 [(.call ⟨"validRows","s19"⟩ 2 [(.get ⟨"validRows","s20"⟩ (.loc ⟨"validRows","s21"⟩ 2) (.loc ⟨"validRows","s22"⟩ 4)), (.loc ⟨"validRows","s23"⟩ 4)]), (.lit ⟨"validRows","s24"⟩ (.nat 0))]) (.lit ⟨"validRows","s25"⟩ (.nat 1))) order [(1,(.caseOf ⟨"validRows","s26"⟩ (.prim ⟨"validRows","s27"⟩ .compare (.call ⟨"validRows","s28"⟩ 4 [(.loc ⟨"validRows","s29"⟩ 3), (.loc ⟨"validRows","s30"⟩ 4), (.loc ⟨"validRows","s31"⟩ 5), (.lit ⟨"validRows","s32"⟩ (.nat 0))]) (.lit ⟨"validRows","s33"⟩ (.nat 1))) order [(1,(.call ⟨"validRows","s34"⟩ 5 [(.loc ⟨"validRows","s35"⟩ 4), (.loc ⟨"validRows","s36"⟩ 5), (.prim ⟨"validRows","s37"⟩ .add (.loc ⟨"validRows","s38"⟩ 6) (.lit ⟨"validRows","s39"⟩ (.nat 1)))]))] (some (.lit ⟨"validRows","s40"⟩ (.nat 0)))))] (some (.lit ⟨"validRows","s41"⟩ (.nat 0)))))] (some (.lit ⟨"validRows","s42"⟩ (.nat 0)))))] (some (.lit ⟨"validRows","s43"⟩ (.nat 1))))
++def def_validRows: Def := ⟨"validRows",3,.plain body_validRows⟩
++def body_search : Expr := (.caseOf ⟨"search","s0"⟩ (.prim ⟨"search","s1"⟩ .compare (.call ⟨"search","s2"⟩ 0 [(.loc ⟨"search","s3"⟩ 2), (.lit ⟨"search","s4"⟩ (.nat 0))]) (.lit ⟨"search","s5"⟩ (.nat 1))) order [(1,(.prim ⟨"search","s6"⟩ .add (.loc ⟨"search","s7"⟩ 6) (.lit ⟨"search","s8"⟩ (.nat 1))))] (some (.caseOf ⟨"search","s9"⟩ (.prim ⟨"search","s10"⟩ .compare (.call ⟨"search","s11"⟩ 1 [(.loc ⟨"search","s12"⟩ 3), (.loc ⟨"search","s13"⟩ 1)]) (.lit ⟨"search","s14"⟩ (.nat 1))) order [(1,(.caseOf ⟨"search","s15"⟩ (.prim ⟨"search","s16"⟩ .compare (.call ⟨"search","s17"⟩ 1 [(.prim ⟨"search","s18"⟩ .sub (.loc ⟨"search","s19"⟩ 2) (.loc ⟨"search","s20"⟩ 4)), (.loc ⟨"search","s21"⟩ 3)]) (.lit ⟨"search","s22"⟩ (.nat 1))) order [(1,(.lit ⟨"search","s23"⟩ (.nat 0)))] (some (.caseOf ⟨"search","s24"⟩ (.prim ⟨"search","s25"⟩ .compare (.call ⟨"search","s26"⟩ 0 [(.prim ⟨"search","s27"⟩ .shr (.loc ⟨"search","s28"⟩ 5) (.loc ⟨"search","s29"⟩ 4)), (.lit ⟨"search","s30"⟩ (.nat 0))]) (.lit ⟨"search","s31"⟩ (.nat 1))) order [(1,(.lit ⟨"search","s32"⟩ (.nat 0)))] (some (.caseOf ⟨"search","s33"⟩ (.prim ⟨"search","s34"⟩ .compare (.call ⟨"search","s35"⟩ 0 [(.call ⟨"search","s36"⟩ 2 [(.loc ⟨"search","s37"⟩ 5), (.loc ⟨"search","s38"⟩ 4)]), (.lit ⟨"search","s39"⟩ (.nat 1))]) (.lit ⟨"search","s40"⟩ (.nat 1))) order [(1,(.letIn ⟨"search","s41"⟩ (.call ⟨"search","s42"⟩ 6 [(.loc ⟨"search","s43"⟩ 2), (.loc ⟨"search","s44"⟩ 3), (.prim ⟨"search","s45"⟩ .sub (.loc ⟨"search","s46"⟩ 4) (.lit ⟨"search","s47"⟩ (.nat 1))), (.prim ⟨"search","s48"⟩ .add (.loc ⟨"search","s49"⟩ 5) (.lit ⟨"search","s50"⟩ (.nat 1))), (.prim ⟨"search","s51"⟩ .band (.loc ⟨"search","s52"⟩ 6) (.call ⟨"search","s53"⟩ 3 [(.loc ⟨"search","s54"⟩ 3), (.get ⟨"search","s55"⟩ (.loc ⟨"search","s56"⟩ 2) (.loc ⟨"search","s57"⟩ 5)), (.loc ⟨"search","s58"⟩ 8)])), (.prim ⟨"search","s59"⟩ .bor (.loc ⟨"search","s60"⟩ 7) (.prim ⟨"search","s61"⟩ .shl (.lit ⟨"search","s62"⟩ (.nat 1)) (.loc ⟨"search","s63"⟩ 5))), (.loc ⟨"search","s64"⟩ 8)]) (.caseOf ⟨"search","s65"⟩ (.prim ⟨"search","s66"⟩ .compare (.call ⟨"search","s67"⟩ 0 [(.loc ⟨"search","s68"⟩ 0), (.lit ⟨"search","s69"⟩ (.nat 0))]) (.lit ⟨"search","s70"⟩ (.nat 1))) order [(1,(.call ⟨"search","s71"⟩ 6 [(.loc ⟨"search","s72"⟩ 4), (.loc ⟨"search","s73"⟩ 5), (.loc ⟨"search","s74"⟩ 6), (.prim ⟨"search","s75"⟩ .add (.loc ⟨"search","s76"⟩ 7) (.lit ⟨"search","s77"⟩ (.nat 1))), (.loc ⟨"search","s78"⟩ 8), (.loc ⟨"search","s79"⟩ 9), (.loc ⟨"search","s80"⟩ 10)]))] (some (.loc ⟨"search","s81"⟩ 0)))))] (some (.call ⟨"search","s82"⟩ 6 [(.loc ⟨"search","s83"⟩ 1), (.loc ⟨"search","s84"⟩ 2), (.loc ⟨"search","s85"⟩ 3), (.prim ⟨"search","s86"⟩ .add (.loc ⟨"search","s87"⟩ 4) (.lit ⟨"search","s88"⟩ (.nat 1))), (.loc ⟨"search","s89"⟩ 5), (.loc ⟨"search","s90"⟩ 6), (.loc ⟨"search","s91"⟩ 7)]))))))))] (some (.lit ⟨"search","s92"⟩ (.nat 0))))))
++def def_search: Def := ⟨"search",7,.plain body_search⟩
++def body_main : Expr := (.caseOf ⟨"main","s0"⟩ (.prim ⟨"main","s1"⟩ .compare (.call ⟨"main","s2"⟩ 0 [(.len ⟨"main","s3"⟩ (.loc ⟨"main","s4"⟩ 0)), (.lit ⟨"main","s5"⟩ (.nat 4))]) (.lit ⟨"main","s6"⟩ (.nat 1))) order [(1,(.letIn ⟨"main","s7"⟩ (.get ⟨"main","s8"⟩ (.loc ⟨"main","s9"⟩ 1) (.lit ⟨"main","s10"⟩ (.nat 0))) (.letIn ⟨"main","s11"⟩ (.get ⟨"main","s12"⟩ (.loc ⟨"main","s13"⟩ 2) (.lit ⟨"main","s14"⟩ (.nat 1))) (.letIn ⟨"main","s15"⟩ (.get ⟨"main","s16"⟩ (.loc ⟨"main","s17"⟩ 3) (.lit ⟨"main","s18"⟩ (.nat 2))) (.letIn ⟨"main","s19"⟩ (.get ⟨"main","s20"⟩ (.loc ⟨"main","s21"⟩ 4) (.lit ⟨"main","s22"⟩ (.nat 3))) (.caseOf ⟨"main","s23"⟩ (.prim ⟨"main","s24"⟩ .compare (.call ⟨"main","s25"⟩ 0 [(.len ⟨"main","s26"⟩ (.loc ⟨"main","s27"⟩ 0)), (.loc ⟨"main","s28"⟩ 3)]) (.lit ⟨"main","s29"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s30"⟩ (.prim ⟨"main","s31"⟩ .compare (.call ⟨"main","s32"⟩ 1 [(.lit ⟨"main","s33"⟩ (.nat 0)), (.loc ⟨"main","s34"⟩ 3)]) (.lit ⟨"main","s35"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s36"⟩ (.prim ⟨"main","s37"⟩ .compare (.call ⟨"main","s38"⟩ 1 [(.lit ⟨"main","s39"⟩ (.nat 0)), (.loc ⟨"main","s40"⟩ 3)]) (.lit ⟨"main","s41"⟩ (.nat 1))) order [(1,(.caseOf ⟨"main","s42"⟩ (.prim ⟨"main","s43"⟩ .compare (.call ⟨"main","s44"⟩ 5 [(.loc ⟨"main","s45"⟩ 3), (.loc ⟨"main","s46"⟩ 6), (.lit ⟨"main","s47"⟩ (.nat 0))]) (.lit ⟨"main","s48"⟩ (.nat 1))) order [(1,(.letIn ⟨"main","s49"⟩ (.prim ⟨"main","s50"⟩ .sub (.prim ⟨"main","s51"⟩ .shl (.lit ⟨"main","s52"⟩ (.nat 1)) (.loc ⟨"main","s53"⟩ 7)) (.lit ⟨"main","s54"⟩ (.nat 1))) (.letIn ⟨"main","s55"⟩ (.call ⟨"main","s56"⟩ 6 [(.loc ⟨"main","s57"⟩ 5), (.loc ⟨"main","s58"⟩ 8), (.loc ⟨"main","s59"⟩ 7), (.lit ⟨"main","s60"⟩ (.nat 0)), (.loc ⟨"main","s61"⟩ 0), (.lit ⟨"main","s62"⟩ (.nat 0)), (.lit ⟨"main","s63"⟩ (.nat 0))]) (.caseOf ⟨"main","s64"⟩ (.prim ⟨"main","s65"⟩ .compare (.call ⟨"main","s66"⟩ 0 [(.loc ⟨"main","s67"⟩ 0), (.lit ⟨"main","s68"⟩ (.nat 0))]) (.lit ⟨"main","s69"⟩ (.nat 1))) order [(1,(.letIn ⟨"main","s70"⟩ (.call ⟨"main","s71"⟩ 6 [(.loc ⟨"main","s72"⟩ 7), (.loc ⟨"main","s73"⟩ 10), (.loc ⟨"main","s74"⟩ 8), (.lit ⟨"main","s75"⟩ (.nat 0)), (.loc ⟨"main","s76"⟩ 2), (.lit ⟨"main","s77"⟩ (.nat 0)), (.lit ⟨"main","s78"⟩ (.nat 1))]) (.caseOf ⟨"main","s79"⟩ (.prim ⟨"main","s80"⟩ .compare (.call ⟨"main","s81"⟩ 0 [(.loc ⟨"main","s82"⟩ 0), (.lit ⟨"main","s83"⟩ (.nat 0))]) (.lit ⟨"main","s84"⟩ (.nat 1))) order [(1,(.lit ⟨"main","s85"⟩ (.case ⟨"ramsey",3⟩ 0 (.tuple []))))] (some (.cas ⟨"main","s86"⟩ ⟨"ramsey",3⟩ 2 (.prim ⟨"main","s87"⟩ .sub (.loc ⟨"main","s88"⟩ 0) (.lit ⟨"main","s89"⟩ (.nat 1))))))))] (some (.cas ⟨"main","s90"⟩ ⟨"ramsey",3⟩ 1 (.prim ⟨"main","s91"⟩ .sub (.loc ⟨"main","s92"⟩ 0) (.lit ⟨"main","s93"⟩ (.nat 1)))))))))] (some (.lit ⟨"main","s94"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))))] (some (.lit ⟨"main","s95"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))))] (some (.lit ⟨"main","s96"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))))] (some (.lit ⟨"main","s97"⟩ (.case ⟨"truth",2⟩ 0 (.tuple []))))))))))] (some (.lit ⟨"main","s98"⟩ (.case ⟨"truth",2⟩ 0 (.tuple [])))))
++def def_main: Def := ⟨"main",1,.plain body_main⟩
++def program : Program := ⟨[⟨"ramsey",3⟩],[def_eq,def_lt,def_bit,def_neighbors,def_sym,def_validRows,def_search,def_main],7⟩
++theorem eq_value (vs:List Value) : program.value 0 vs=ev program.value vs body_eq := value_plain (d:=def_eq) rfl rfl
++theorem lt_value (vs:List Value) : program.value 1 vs=ev program.value vs body_lt := value_plain (d:=def_lt) rfl rfl
++theorem bit_value (vs:List Value) : program.value 2 vs=ev program.value vs body_bit := value_plain (d:=def_bit) rfl rfl
++theorem neighbors_value (vs:List Value) : program.value 3 vs=ev program.value vs body_neighbors := value_plain (d:=def_neighbors) rfl rfl
++theorem sym_value (vs:List Value) : program.value 4 vs=ev program.value vs body_sym := value_plain (d:=def_sym) rfl rfl
++theorem validRows_value (vs:List Value) : program.value 5 vs=ev program.value vs body_validRows := value_plain (d:=def_validRows) rfl rfl
++theorem search_value (vs:List Value) : program.value 6 vs=ev program.value vs body_search := value_plain (d:=def_search) rfl rfl
++theorem main_value (vs:List Value) : program.value 7 vs=ev program.value vs body_main := value_plain (d:=def_main) rfl rfl
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Proved.lean b/reference/lean/E4-shelf/Shelf4/Graph/Proved.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e55987f753c36306e19c5351890ea2065d39bd20
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Proved.lean
+@@ -0,0 +1,33 @@
++import Shelf4.Graph.Main
++import Shelf4.Graph.Rows
++namespace LoomE4.ShelfGraph
++open _root_.RamseyMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++theorem raw_answer (v o:Value)(h:program.value 7 [v]=some o)(ha:IsAnswer o):
++ ∃ n s t rs, v=input n s t rs ∧ 0<s ∧ 0<t ∧ Graph n rs ∧ o=answer n s t rs := by
++ obtain ⟨n,s,t,vs,hv,hs,ht,hl,hval⟩:=raw_prefix v (by rw [h,is_some];exact ha)
++ obtain ⟨rs,hrows,hg⟩:=valid_raw vs n hl hval
++ have hv':v=input n s t rs:=by rw [hv,hrows];rfl
++ have hmain:=main_typed n s t rs hg.1 hs ht (valid_complete rs n hg)
++ rw [hv',hmain] at h
++ exact ⟨n,s,t,rs,hv',hs,ht,hg,(Option.some.inj h).symm⟩
++theorem run_answer {σ v k o a} (h : Runs program σ v k o)(hr:o.result=.returned a)(ha:IsAnswer a):
++ ∃ n s t rs, v=input n s t rs ∧ 0<s ∧ 0<t ∧ Graph n rs ∧
++ (a=yes→Bad n s t rs ∧ ∀ r,IsRamseyNumber s t r→n<r) ∧
++ (∀ w,a=found 0 w→∃ xs,Spoil n rs 0 s xs∧w=maskOf xs) ∧
++ (∀ w,a=found 1 w→∃ xs,Spoil n rs 1 t xs∧w=maskOf xs) := by
++ obtain ⟨n,s,t,rs,hv,hs,ht,hg,he⟩:=raw_answer v a (value_of_run h hr) ha
++ have hsound:=answer_sound n s t rs
++ refine ⟨n,s,t,rs,hv,hs,ht,hg,?_,?_,?_⟩
++ · intro hh
++   have hb:=hsound.1 (he.symm.trans hh)
++   exact ⟨hb,fun r hR=>ramsey_lower rs n s t r hg hb hR⟩
++ · intro w hw
++   exact hsound.2.1 w (he.symm.trans hw)
++ · intro w hw
++   exact hsound.2.2 w (he.symm.trans hw)
++theorem typed_returns (n s t:Nat)(rs:List Nat)(hg:Graph n rs)(hs:0<s)(ht:0<t):
++ ∃ p,Returns program (input n s t rs) (answer n s t rs) p :=
++ returns_of_value (main_typed n s t rs hg.1 hs ht (valid_complete rs n hg))
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Raw.lean b/reference/lean/E4-shelf/Shelf4/Graph/Raw.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecd40bb088faf3e356349c3821b23c5e9183ea64
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Raw.lean
+@@ -0,0 +1,46 @@
++import Shelf4.Graph.Search
++namespace LoomE4.ShelfGraph
++set_option maxRecDepth 100000
++set_option maxHeartbeats 40000000
++set_option linter.unusedSimpArgs false
++def invalid :Value := .case ⟨"truth",2⟩ 0 (.tuple [])
++def yes:Value:=.case ⟨"ramsey",3⟩ 0 (.tuple [])
++def found (mode w:Nat):Value:=.case ⟨"ramsey",3⟩ (mode+1) (.nat w)
++def IsAnswer (v:Value):Prop:=v=yes∨∃ mode w, mode≤1∧v=found mode w
++theorem ans_not_none : ¬IsAnswer .none := by
++ simp [IsAnswer,yes,found,Value.none,option]
++theorem ans_not_invalid : ¬IsAnswer invalid := by
++ simp [IsAnswer,yes,found,invalid]
++theorem is_guard {S:Value→Prop} (hn:¬S .none) (hi:¬S invalid) (v:Value) (a:Option Value):
++ Is S (onOrder 1 (primEvent .compare v (.nat 1)).2 (fun _=>a) (some (.case ⟨"truth",2⟩ 0 (.tuple [])))) ↔
++ v=.nat 1∧Is S a := by
++ cases v with
++ | nat n=>
++   rw [guard_nat]
++   by_cases h:n=1 <;> simp [h,is_some,hi,←show invalid=.case ⟨"truth",2⟩ 0 (.tuple []) by rfl]
++ | tuple xs=>
++   simp [onOrder,primEvent,is_some,Value.none,option]
++   exact hn
++ | case c j p=>
++   simp [onOrder,primEvent,is_some,Value.none,option]
++   exact hn
++theorem eqV_yes (x y:Value):eqV x y=.nat 1↔∃ n:Nat,x=.nat n∧y=.nat n := by
++ cases x <;> cases y <;> simp [eqV,Value.none,option]
++ exact eq_comm
++theorem ltV_yes (x y:Value):ltV x y=.nat 1↔∃ m n:Nat,x=.nat m∧y=.nat n∧m<n := by
++ cases x <;> cases y <;> simp [ltV,Value.none,option]
++theorem raw_prefix (v:Value) (h:Is IsAnswer (program.value 7 [v])):
++ ∃ n s t vs, v=.tuple [.nat n,.nat s,.nat t,.tuple vs] ∧ 0<s ∧ 0<t ∧ vs.length=n ∧
++ program.value 5 [.tuple vs,.nat n,.nat 0]=some (.nat 1) := by
++ rw [sem_main,frame_main] at h
++ change Is IsAnswer _ at h
++ simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,is_guard ans_not_none ans_not_invalid,eqV_yes,ltV_yes,is_bind,is_some,
++   Value.nat.injEq, length_nat, exists_and_left,exists_eq_left',exists_eq_left, and_true, true_and] at h
++ rcases h with ⟨⟨len,⟨xs,rfl,hxs⟩,hlen⟩,⟨n,⟨vs,hvs,hvn⟩,hn⟩,⟨s,hs,hsp⟩,⟨t,ht,htp⟩,w,hh,rfl,_⟩
++ have hz:xs.length=4:=by omega
++ obtain ⟨a,b,c,d,rfl⟩:∃ a b c d,xs=[a,b,c,d] := by
++   rcases xs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,_|⟨e,rest⟩⟩⟩⟩⟩ <;> simp at hz ⊢
++ simp only [getEvent,List.getElem?_cons_zero,List.getElem?_cons_succ] at hn hs ht hvs hh
++ subst a b c d
++ exact ⟨n,s,t,vs,rfl,hsp,htp,hvn,hh⟩
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Read.lean b/reference/lean/E4-shelf/Shelf4/Graph/Read.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..1283e79b6023b41af360907e55ff7ef5ed313fb3
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Read.lean
+@@ -0,0 +1,60 @@
++import Shelf4.Reading
++namespace LoomE4.ShelfGraph
++def tr (j:Nat):Value := .case ⟨"truth",2⟩ j (.tuple [])
++def ask (i j k:Nat) (x y:Value) : Option Value := cmp x y (some (tr i)) (some (tr j)) (some (tr k))
++theorem ev_two {call:Nat→List Value→Option Value} {env:List Value} {s:Site} {e a b:Expr} :
++ ev call env (.caseOf s e ⟨"truth",2⟩ [(0,a),(1,b)] none) =
++ (ev call env e).bind (fun w=>onCase ⟨"truth",2⟩ w (fun v j=>
++ if 0=j then ev call (v::env) a else if 1=j then ev call (v::env) b else none)) := by rw [ev_on];rfl
++macro "reads" : tactic => `(tactic| simp (config := {maxSteps := 2000000}) (disch := decide) only [ev_loc, ev_lit, ev_let, ev_call, ev_tup, ev_prim, ev_len, ev_get,
++  ev_two, ev_onLoc, ev_onCall, ev_cmp, ev_test, evs, evArms, Option.bind_some, List.getElem?_cons_zero, List.getElem?_cons_succ])
++theorem ev_ask {x y:Value} : cmp x y (some (tr i)) (some (tr j)) (some (tr k))=ask i j k x y := rfl
++theorem eq_ask {m n:Nat}:ask 0 1 0 (.nat m) (.nat n)=some (if m=n then tr 1 else tr 0) := by
++  by_cases h:m<n
++  · simp [ask,cmp_nat,h,Nat.ne_of_lt h]
++  · by_cases he:m=n <;> simp [ask,cmp_nat,h,he]
++theorem get_inside {vs:List Value} {i:Nat} {v:Value} (h:vs[i]?=some v): (getEvent (.tuple vs) (.nat i)).2=v := by simp [get_nat,h]
++theorem list_of {vs:List Value} {f:Nat→Value} {Q:Nat→Nat→Prop}
++ (h:∀ i,i<vs.length→∃ r,vs[i]?=some (f r)∧Q i r) :
++ ∃ rs:List Nat,vs=rs.map f∧∀ i r,rs[i]?=some r→Q i r := by
++ induction vs generalizing Q with
++ | nil=>exact ⟨[],rfl,by simp⟩
++ | cons v vs ih=>
++   obtain ⟨r,hr,hq⟩:=h 0 (by simp)
++   simp at hr
++   subst v
++   obtain ⟨rs,he,hs⟩:=ih (Q:=fun i r=>Q (i+1) r) (fun i hi=>by simpa using h (i+1) (by simp;omega))
++   refine ⟨r::rs,by simp [he],?_⟩
++   intro i x hx
++   cases i with
++   | zero=>simp at hx; simpa [← hx] using hq
++   | succ i=>exact hs i x (by simpa using hx)
++theorem is_if {S:Value→Prop} (hS:¬S .none) {o a b:Option Value} :
++ Is S (o.bind fun w=>onCase ⟨"truth",2⟩ w fun _ j=>if 0=j then a else if 1=j then b else none) ↔
++ ((Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) o ∧ Is S a) ∨ (Is Yes o ∧ Is S b)) := by
++ simp only [is_bind,is_onCase hS]
++ constructor
++ · rintro ⟨_,ho,j,v,rfl,h⟩
++   split at h
++   · rename_i hj; subst j; exact Or.inl ⟨⟨_,ho,v,rfl⟩,h⟩
++   · split at h
++     · rename_i hj; subst j; exact Or.inr ⟨⟨_,ho,v,rfl⟩,h⟩
++     · exact False.elim (is_none h)
++ · rintro (⟨⟨_,ho,v,rfl⟩,h⟩|⟨⟨_,ho,v,rfl⟩,h⟩)
++   · exact ⟨_,ho,0,v,rfl,h⟩
++   · exact ⟨_,ho,1,v,rfl,h⟩
++theorem eq_yes {x y:Value}:Is Yes (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m=n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem le_yes {x y:Value}:Is Yes (ask 1 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≤n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes,Nat.le_iff_lt_or_eq]
++theorem lt_yes {x y:Value}:Is Yes (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m<n := by
++ simp [ask,is_cmp not_yes_none,is_some,tr,not_yes_no,yes_yes]
++theorem eq_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 0 1 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧m≠n := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++theorem lt_no {x y:Value}:Is (fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) (ask 1 0 0 x y) ↔ ∃ m n,x=.nat m∧y=.nat n∧n≤m := by
++ have hn:¬(∃ p,Value.none=Value.case ⟨"truth",2⟩ 0 p):=by simp [Value.none,option]
++ simp [ask,is_cmp (S:=fun w=>∃ p,w=Value.case ⟨"truth",2⟩ 0 p) hn,is_some,tr]
++ constructor <;> rintro ⟨m,n,hx,hy,h⟩ <;> exact ⟨m,n,hx,hy,by omega⟩
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Rows.lean b/reference/lean/E4-shelf/Shelf4/Graph/Rows.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec9cbdb5368d319540303ce1fd9394b88307037d
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Rows.lean
+@@ -0,0 +1,116 @@
++import Shelf4.Graph.Search
++namespace LoomE4.ShelfGraph
++open _root_.RamseyMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++theorem sym_yes (rs:List Nat)(n i j:Nat)(hr:rs.length=n)(hi:i<n):
++ program.value 4 [rowsV rs,.nat n,.nat i,.nat j]=some (.nat 1) ↔
++ ∀ q,j≤q→q<n→adj rs i q=adj rs q i := by
++ frame20 sem_sym frame_sym
++ by_cases hj:j<n
++ · simp only [hj,ite_true,Option.bind_some,Nat.reduceEqDiff,get_row rs i (by omega),get_row rs j (by omega),bit_sem,eq_sem,eqV,guard_nat]
++   by_cases he:adj rs i j=adj rs j i
++   · have he':bitNat ((read rs i).testBit j)=bitNat ((read rs j).testBit i):=congrArg bitNat he
++     simp only [he',ite_true,Option.bind_some,Nat.reduceEqDiff,add_nat]
++     rw [sym_yes rs n i (j+1) hr hi]
++     constructor
++     · intro h q hq hn
++       by_cases hq':q=j
++       · subst q;exact he
++       · exact h q (by omega) hn
++     · intro h q hq hn;exact h q (by omega) hn
++   · have he':bitNat ((read rs i).testBit j)≠bitNat ((read rs j).testBit i):=fun h=>he ((bitNat_inj _ _).mp h)
++     simp only [he',ite_false,Nat.reduceEqDiff]
++     constructor
++     · intro h;cases h
++     · intro h;exact False.elim (he (h j (by omega) hj))
++ · simp only [hj,ite_false,Nat.reduceEqDiff,Option.bind_some]
++   constructor
++   · intro _ q hq hn;omega
++   · intro _;trivial
++termination_by n-j
++decreasing_by all_goals omega
++
++theorem guard_one (v:Value)(a:Option Value):
++ onOrder 1 (primEvent .compare v (.nat 1)).2 (fun _=>a) (some (.nat 0))=some (.nat 1) ↔
++ v=.nat 1∧a=some (.nat 1) := by
++ cases v with
++ | nat n => rw [guard_nat];by_cases h:n=1 <;> simp [h]
++ | tuple vs => simp [onOrder,primEvent,Value.none,option]
++ | case c j v => simp [onOrder,primEvent,Value.none,option]
++theorem ltV_one (a b:Value):ltV a b=.nat 1 ↔ ∃ x y:Nat,a=.nat x∧b=.nat y∧x<y := by
++ cases a <;> cases b <;> simp [ltV,Value.none,option]
++theorem bind_one {a:Option Value}{f:Value→Option Value}:
++ a.bind f=some (.nat 1) ↔ ∃ v,a=some v∧f v=some (.nat 1) := by
++ cases a <;> simp
++theorem raw_row_each (vs:List Value)(n i:Nat)(hr:vs.length=n)
++ (h:program.value 5 [.tuple vs,.nat n,.nat i]=some (.nat 1)) :
++ ∀ q,i≤q→q<n→∃ r:Nat,vs[q]?=some (.nat r) ∧ r<2^n := by
++ intro q hi hq
++ have hn:i<n:=by omega
++ rw [sem_validRows,frame_validRows] at h
++ have hlt:ltV (.nat i) (.nat n)=.nat 1:=by simp [ltV,hn]
++ simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,hlt,guard_nat,ite_true,shl_nat,one_shl,add_nat,guard_one,ltV_one,bind_one] at h
++ obtain ⟨⟨r,z,hget,hz,hw⟩,_,_,_,_,_,_,hrec⟩:=h
++ cases hz
++ by_cases he:q=i
++ · subst q
++   have hi':i<vs.length:=by omega
++   simp [get_nat,List.getElem?_eq_getElem hi'] at hget
++   exact ⟨r,by simpa [List.getElem?_eq_getElem hi'] using hget,hw⟩
++ · exact raw_row_each vs n (i+1) hr hrec q (by omega) hq
++termination_by n-i
++decreasing_by all_goals omega
++theorem diagEq (r i:Nat):
++ eqV (.nat (bitNat (r.testBit i))) (.nat 0)=.nat 1 ↔ r.testBit i=false := by
++ cases h:r.testBit i <;> simp [eqV,bitNat,h]
++theorem valid_typed (rs:List Nat)(n i:Nat)(hr:rs.length=n):
++ program.value 5 [rowsV rs,.nat n,.nat i]=some (.nat 1) ↔
++ ∀ q,i≤q→q<n→read rs q<2^n ∧ adj rs q q=false ∧ ∀ j,j<n→adj rs q j=adj rs j q := by
++ rw [sem_validRows,frame_validRows]
++ by_cases hi:i<n
++ · have hlt:ltV (.nat i) (.nat n)=.nat 1:=by simp [ltV,hi]
++   simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,hlt,guard_nat,ite_true,shl_nat,one_shl,add_nat,guard_one,bind_one,get_row rs i (by omega),bit_sem,diagEq]
++   have hwiff:ltV (.nat (read rs i)) (.nat (2^n))=.nat 1 ↔ read rs i<2^n:=by simp [ltV]
++   rw [hwiff]
++   constructor
++   · rintro ⟨hw,hd,v,hsv,rfl,hrec⟩
++     have hsym:=(sym_yes rs n i 0 hr hi).1 hsv
++     have htail:=(valid_typed rs n (i+1) hr).1 hrec
++     intro q hq hn
++     by_cases he:q=i
++     · subst q
++       exact ⟨hw,hd,fun j hj=>hsym j (by omega) hj⟩
++     · exact htail q (by omega) hn
++   · intro h
++     obtain ⟨hw,hd,hs⟩:=h i (by omega) hi
++     refine ⟨hw,hd,.nat 1,(sym_yes rs n i 0 hr hi).2 (fun j _ hj=>hs j hj),rfl,?_⟩
++     exact (valid_typed rs n (i+1) hr).2 (fun q hq hn=>h q (by omega) hn)
++ · simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,ltV,guard_nat,hi,ite_false,Nat.reduceEqDiff]
++   exact ⟨fun _ q hq hn=>False.elim (by omega),fun _=>trivial⟩
++termination_by n-i
++decreasing_by all_goals omega
++theorem nat_list (vs:List Value)(h:∀ a∈vs,∃ r:Nat,a=.nat r):∃ rs:List Nat,vs=rs.map Value.nat := by
++ induction vs with
++ | nil=>exact ⟨[],rfl⟩
++ | cons a vs ih=>
++   obtain ⟨r,rfl⟩:=h a (by simp)
++   obtain ⟨rs,he⟩:=ih (fun a ha=>h a (by simp [ha]))
++   exact ⟨r::rs,by simp [he]⟩
++theorem valid_raw (vs:List Value) (n:Nat) (hLen:vs.length=n)
++ (h:program.value 5 [.tuple vs,.nat n,.nat 0]=some (.nat 1)) :
++ ∃ rs:List Nat, .tuple vs=rowsV rs ∧ RamseyMath.Graph n rs := by
++ have hh:∀ a∈vs,∃ r:Nat,a=.nat r := by
++   intro a ha
++   obtain ⟨i,hi,hget⟩:=List.mem_iff_getElem.mp ha
++   obtain ⟨r,hr,_⟩:=raw_row_each vs n 0 hLen h i (by omega) (by omega)
++   rw [List.getElem?_eq_getElem hi,hget] at hr
++   exact ⟨r,Option.some.inj hr⟩
++ obtain ⟨rs,rfl⟩:=nat_list vs hh
++ have hl:rs.length=n:=by simpa using hLen
++ exact ⟨rs,rfl,hl,fun i hi=>(valid_typed rs n 0 hl).1 h i (by omega) hi⟩
++theorem valid_complete (rs:List Nat)(n:Nat)(h:RamseyMath.Graph n rs):
++ program.value 5 [rowsV rs,.nat n,.nat 0]=some (.nat 1) :=
++ (valid_typed rs n 0 h.1).2 (fun q _ hq=>h.2 q hq)
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Search.lean b/reference/lean/E4-shelf/Shelf4/Graph/Search.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..819b3fd6fa186002d2dc6509f5c2b4c9d9c75a29
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Search.lean
+@@ -0,0 +1,86 @@
++import Shelf4.Graph.Frames
++import Shelf4.Graph.Math
++namespace LoomE4.ShelfGraph
++open _root_.RamseyMath
++set_option maxRecDepth 100000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def eqV (a b:Value):Value:=match a,b with | .nat a,.nat b=>.nat (if a=b then 1 else 0) | _,_=>.none
++def ltV (a b:Value):Value:=match a,b with | .nat a,.nat b=>.nat (if a<b then 1 else 0) | _,_=>.none
++theorem eq_sem (a b:Value):program.value 0 [a,b]=some (eqV a b) := by
++ rw [sem_eq,frame_eq]
++ cases a <;> cases b <;> try rfl
++ rename_i m n
++ by_cases h:m<n
++ · simp [primEvent,orderOf,onOrder,order,eqV,h,Nat.ne_of_lt h]
++ · by_cases he:m=n <;> simp [primEvent,orderOf,onOrder,order,eqV,h,he]
++theorem lt_sem (a b:Value):program.value 1 [a,b]=some (ltV a b) := by
++ rw [sem_lt,frame_lt]
++ cases a <;> cases b <;> try rfl
++ rename_i m n
++ by_cases h:m<n
++ · simp [primEvent,orderOf,onOrder,order,ltV,h]
++ · by_cases he:m=n <;> simp [primEvent,orderOf,onOrder,order,ltV,h,he]
++theorem guard_nat (a:Nat)(yes no:Option Value):
++ onOrder 1 (primEvent .compare (.nat a) (.nat 1)).2 (fun _=>yes) no=if a=1 then yes else no := by
++ by_cases h:a<1
++ · simp [primEvent,orderOf,onOrder,order,h,Nat.ne_of_lt h]
++ · by_cases he:a=1 <;> simp [primEvent,orderOf,onOrder,order,h,he]
++theorem and_nat (a b:Nat):(primEvent .band (.nat a) (.nat b)).2=.nat (a&&&b):=rfl
++theorem or_nat (a b:Nat):(primEvent .bor (.nat a) (.nat b)).2=.nat (a|||b):=rfl
++theorem xor_nat (a b:Nat):(primEvent .bxor (.nat a) (.nat b)).2=.nat (a^^^b):=rfl
++theorem shr_nat (a b:Nat):(primEvent .shr (.nat a) (.nat b)).2=.nat (a>>>b):=rfl
++theorem shl_nat (a b:Nat):(primEvent .shl (.nat a) (.nat b)).2=.nat (a<<<b):=rfl
++theorem one_shl (n:Nat):1<<<n=2^n:=by rw [Nat.shiftLeft_eq];simp
++def bitNat (b:Bool):Nat:=if b then 1 else 0
++theorem bitNat_eq (r i:Nat): bitNat (r.testBit i)=((r>>>i)&&&1) := by
++ rw [←Nat.add_zero i,←Nat.testBit_shiftRight]
++ generalize r>>>i=z
++ by_cases h:z%2=1 <;> simp [bitNat,Nat.testBit_zero,Nat.and_one_is_mod,h] <;> omega
++theorem bit_sem (r i:Nat):program.value 2 [.nat r,.nat i]=some (.nat (bitNat (r.testBit i))) := by
++ rw [sem_bit,frame_bit]
++ simp [shr_nat,and_nat,bitNat_eq]
++theorem bitNat_inj (a b:Bool):bitNat a=bitNat b↔a=b := by cases a <;> cases b <;> decide
++theorem neighbors_sem (n r mode:Nat):program.value 3 [.nat n,.nat r,.nat mode]=some (.nat (_root_.RamseyMath.neighbors n r mode)) := by
++ rw [sem_neighbors,frame_neighbors]
++ simp only [Option.bind_some,eq_sem,eqV,guard_nat,shl_nat,one_shl,sub_nat,xor_nat]
++ by_cases h:mode=0 <;> simp [_root_.RamseyMath.neighbors,h,Nat.reduceEqDiff,Nat.xor_comm]
++def rowsV (rs:List Nat):Value:=.tuple (rs.map .nat)
++def input (n s t:Nat)(rs:List Nat):Value:=.tuple [.nat n,.nat s,.nat t,rowsV rs]
++theorem get_row (rs:List Nat)(i:Nat)(hi:i<rs.length):
++ (getEvent (rowsV rs) (.nat i)).2=.nat (_root_.RamseyMath.read rs i) := by
++ apply get_inside
++ simp [rowsV,_root_.RamseyMath.read,hi]
++macro "frame20" sem:ident fr:ident : tactic => `(tactic|
++ (rw [$sem:ident,$fr:ident]; simp only [Option.bind_some,Option.bind_assoc,eq_sem,lt_sem,eqV,ltV,guard_nat,bit_sem,neighbors_sem,and_nat,or_nat,xor_nat,shr_nat,shl_nat,one_shl,add_nat,sub_nat]))
++theorem search_sem (rs:List Nat)(n k i C A mode:Nat)(hr:rs.length=n):
++ program.value 6 [rowsV rs,.nat n,.nat k,.nat i,.nat C,.nat A,.nat mode]=some (.nat (_root_.RamseyMath.search rs n k i C A mode)) := by
++ frame20 sem_search frame_search
++ rw [_root_.RamseyMath.search]
++ by_cases hk:k=0
++ · simp [hk]
++ · simp only [hk,ite_false,Nat.reduceEqDiff,Option.bind_some]
++   by_cases hn:i<n
++   · simp only [hn,ite_true,Option.bind_some,Nat.reduceEqDiff]
++     by_cases hp:n-i<k
++     · simp [hp]
++     · simp only [hp,ite_false,Nat.reduceEqDiff,Option.bind_some]
++       by_cases hz:C>>>i=0
++       · simp [hz,hp,show ¬n≤i by omega]
++       · simp only [hz,ite_false,Nat.reduceEqDiff,Option.bind_some,show ¬n≤i by omega,hp,or_false,false_or]
++         have hidx:i<rs.length:=by omega
++         by_cases hb:C.testBit i=true
++         · simp only [hb,bitNat,ite_true,Option.bind_some,get_row rs i hidx,neighbors_sem,and_nat,or_nat,shl_nat,one_shl,add_nat,sub_nat]
++           rw [search_sem rs n (k-1) (i+1) (C&&&_root_.RamseyMath.neighbors n (_root_.RamseyMath.read rs i) mode) (A|||2^i) mode hr]
++           simp only [Option.bind_some,eq_sem,eqV,guard_nat]
++           split
++           · simp only [ite_true,Option.bind_some]
++             exact search_sem rs n k (i+1) C A mode hr
++           · simp
++         · have hbf:C.testBit i=false:=by cases he:C.testBit i <;> simp_all
++           simp only [hbf,bitNat,ite_false,Nat.reduceEqDiff,Option.bind_some]
++           exact search_sem rs n k (i+1) C A mode hr
++   · simp [hn,show n≤i by omega]
++termination_by n-i
++decreasing_by all_goals omega
++end LoomE4.ShelfGraph
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Textbook.lean b/reference/lean/E4-shelf/Shelf4/Graph/Textbook.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc4cea455244309d83481cab4ef97b1b6bcdf1d0
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Textbook.lean
+@@ -0,0 +1,44 @@
++import Shelf4.Graph.Threshold
++/-! The Ramsey number as in a textbook, with no rows of digits: a graph on n points is any symmetric relation on Fin n
++(its diagonal is never read). `Holds s t n`: every one has s points joined pairwise or t points apart pairwise. -/
++namespace Textbook
++def Kind (n k : Nat) (R : Fin n → Fin n → Prop) : Prop :=
++  ∃ f : Fin k → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → R (f a) (f b)
++def Holds (s t n : Nat) : Prop :=
++  ∀ J : Fin n → Fin n → Prop, (∀ a b, J a b → J b a) → Kind n s J ∨ Kind n t (fun a b => ¬ J a b)
++def Least (s t r : Nat) : Prop := Holds s t r ∧ ∀ q, q < r → ¬ Holds s t q
++open RamseyMath
++/-- An injective choice of k points, sorted, is one of the increasing lists of `Spoil`. -/
++theorem sorted_list (n : Nat) (P : Nat → Prop) : ∀ (k : Nat) (l : List Nat), l.length = k → l.Nodup → (∀ v ∈ l, v < n ∧ P v) →
++    ∃ xs : List Nat, xs.length = k ∧ (∀ v ∈ xs, v ∈ l) ∧ xs.Pairwise (· < ·) := by
++  intro k l hl hn _
++  refine ⟨l.mergeSort (fun a b => decide (a ≤ b)), by simp [hl], fun v hv => by simpa using hv, ?_⟩
++  have hs : (l.mergeSort (fun a b => decide (a ≤ b))).Pairwise (fun a b => decide (a ≤ b) = true) :=
++    List.pairwise_mergeSort (by intro a b c h1 h2; simp at *; omega) (by intro a b; simp; omega) l
++  have hd : (l.mergeSort (fun a b => decide (a ≤ b))).Nodup := (List.mergeSort_perm l _).nodup_iff.2 hn
++  exact (hs.and hd).imp (by intro a b h; have := h.1; have := h.2; simp at *; omega)
++theorem spoil_of_kind (rs : List Nat) (n k mode : Nat) (R : Fin n → Fin n → Prop)
++    (h : ∀ a b : Fin n, a ≠ b → R a b → permitted rs mode a b = true) (hk : Kind n k R) : ∃ xs, Spoil n rs mode k xs := by
++  obtain ⟨f, hi, hR⟩ := hk
++  let l := (List.finRange k).map (fun a => (f a).val)
++  have hn : l.Nodup := by
++    refine List.pairwise_map.2 ((List.nodup_finRange k).imp ?_)
++    intro a b hab he; exact hi a b hab (Fin.ext he)
++  obtain ⟨xs, hx, hm, hp⟩ := sorted_list n (fun _ => True) k l (by simp [l]) hn (by intro v hv; simp [l] at hv; obtain ⟨a, rfl⟩ := hv; exact ⟨(f a).isLt, trivial⟩)
++  refine ⟨xs, hx, ?_, ?_⟩
++  · intro v hv; have := hm v hv; simp [l] at this; obtain ⟨a, rfl⟩ := this; exact (f a).isLt
++  · refine List.Pairwise.imp_of_mem ?_ hp
++    intro a b ha hb hab
++    have h1 := hm a ha; have h2 := hm b hb; simp [l] at h1 h2
++    obtain ⟨i, rfl⟩ := h1; obtain ⟨j, rfl⟩ := h2
++    have hij : i ≠ j := by intro e; subst e; omega
++    exact ⟨hab, h _ _ (hi i j hij) (hR i j hij)⟩
++/-- The textbook's property gives that of the rows, so a lower bound for the rows holds for the textbook's number. -/
++theorem property (s t n : Nat) (h : Holds s t n) : RamseyProperty s t n := by
++  intro rs hg
++  have hsym : ∀ a b : Fin n, adj rs a b = true → adj rs b a = true := by
++    intro a b hab; rw [← (hg.2 a a.isLt).2.2 b b.isLt]; exact hab
++  rcases h (fun a b => adj rs a b = true) hsym with hk | hk
++  · exact Or.inl (spoil_of_kind rs n s 0 _ (by intro a b _ hr; simpa [permitted] using hr) hk)
++  · exact Or.inr (spoil_of_kind rs n t 1 _ (by intro a b _ hr; simpa [permitted] using hr) hk)
++end Textbook
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Threshold.lean b/reference/lean/E4-shelf/Shelf4/Graph/Threshold.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..294b8702d5c3c53a8a4eb7b43cbac7b515563f76
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Threshold.lean
+@@ -0,0 +1,63 @@
++import Shelf4.Graph.Math
++namespace RamseyMath
++def Bad (n s t:Nat)(rs:List Nat):Prop :=
++ (¬∃ xs,Spoil n rs 0 s xs) ∧ (¬∃ xs,Spoil n rs 1 t xs)
++def RamseyProperty (s t n:Nat):Prop :=
++ ∀ rs:List Nat,Graph n rs→(∃ xs,Spoil n rs 0 s xs)∨(∃ xs,Spoil n rs 1 t xs)
++/-- Ordinary Ramsey number, defined by least positive order with the universal property.
++We prove a lower bound for every order with that property; no existence theorem needed. -/
++def IsRamseyNumber (s t r:Nat):Prop :=
++ RamseyProperty s t r ∧ ∀ q,q<r→¬RamseyProperty s t q
++def restrict (rs:List Nat)(r:Nat):List Nat:=(rs.take r).map fun x=>x%2^r
++theorem restrict_read (rs:List Nat)(r i:Nat)(hi:i<r)(h:i<rs.length):
++ read (restrict rs r) i = read rs i %2^r := by
++ simp [read,restrict,List.getElem?_take_of_lt hi,h]
++theorem restrict_adj (rs:List Nat)(r i j:Nat)(h:r≤rs.length)(hi:i<r)(hj:j<r):
++ adj (restrict rs r) i j=adj rs i j := by
++ unfold adj
++ rw [restrict_read rs r i hi (by omega),Nat.testBit_mod_two_pow]
++ simp [hj]
++theorem restrict_graph (rs:List Nat)(n r:Nat)(h:Graph n rs)(hr:r≤n):
++ Graph r (restrict rs r) := by
++ have hlen:=h.1
++ refine ⟨?_,?_⟩
++ · simp [restrict,List.length_take,h.1,hr]
++ · intro i hi
++   have hiN:i<n:=by omega
++   have hh:=h.2 i hiN
++   refine ⟨?_,?_,?_⟩
++   · rw [restrict_read rs r i hi (by omega)]
++     exact Nat.mod_lt _ (Nat.two_pow_pos _)
++   · rw [restrict_adj rs r i i (by omega) hi hi]
++     exact hh.2.1
++   · intro j hj
++     rw [restrict_adj rs r i j (by omega) hi hj,restrict_adj rs r j i (by omega) hj hi]
++     exact hh.2.2 j (by omega)
++theorem lift_spoil (rs:List Nat)(n r mode k:Nat)(hr:r≤n)(h:n=rs.length)
++ (xs:List Nat)(hs:Spoil r (restrict rs r) mode k xs):Spoil n rs mode k xs := by
++ refine ⟨hs.1,fun v hv=>by have :=hs.2.1 v hv;omega,?_⟩
++ have hh:=hs.2.2
++ have hm:=hs.2.1
++ clear hs
++ induction xs with
++ | nil=>exact List.Pairwise.nil
++ | cons a xs ih=>
++   have ha:=List.pairwise_cons.mp hh
++   refine List.pairwise_cons.mpr ⟨?_,?_⟩
++   · intro b hb
++     have h1:=hm a (by simp)
++     have h2:=hm b (by simp [hb])
++     have he:=ha.1 b hb
++     exact ⟨he.1,by simpa [permitted,restrict_adj rs r a b (by omega) h1 h2] using he.2⟩
++   · exact ih ha.2 (fun v hv=>hm v (by simp [hv]))
++theorem lower_bound (rs:List Nat)(n s t r:Nat)(hg:Graph n rs)(hb:Bad n s t rs)
++ (hp:RamseyProperty s t r):n<r := by
++ by_cases hr:r≤n
++ · exfalso
++   rcases hp (restrict rs r) (restrict_graph rs n r hg hr) with ⟨xs,hx⟩|⟨xs,hx⟩
++   · exact hb.1 ⟨xs,lift_spoil rs n r 0 s hr hg.1.symm xs hx⟩
++   · exact hb.2 ⟨xs,lift_spoil rs n r 1 t hr hg.1.symm xs hx⟩
++ · omega
++theorem ramsey_lower (rs:List Nat)(n s t r:Nat)(hg:Graph n rs)(hb:Bad n s t rs)
++ (h:IsRamseyNumber s t r):n<r := lower_bound rs n s t r hg hb h.1
++end RamseyMath
+diff --git a/reference/lean/E4-shelf/Shelf4/Graph/Valid.lean b/reference/lean/E4-shelf/Shelf4/Graph/Valid.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8919073979bc481e1addc58e2a9a53345f9b743
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Graph/Valid.lean
+@@ -0,0 +1,14 @@
++import Shelf4.Graph.Threshold
++namespace RamseyMath
++theorem graph_fin (n:Nat)(rs:List Nat):
++ Graph n rs ↔ rs.length=n ∧ ∀ i:Fin n,read rs i<2^n ∧ adj rs i i=false ∧ ∀ j:Fin n,adj rs i j=adj rs j i := by
++ constructor
++ · rintro ⟨hl,h⟩
++   refine ⟨hl,fun i=>?_⟩
++   obtain ⟨h1,h2,h3⟩:=h i i.isLt
++   exact ⟨h1,h2,fun j=>h3 j j.isLt⟩
++ · rintro ⟨hl,h⟩
++   refine ⟨hl,fun i hi=>?_⟩
++   obtain ⟨h1,h2,h3⟩:=h ⟨i,hi⟩
++   exact ⟨h1,h2,fun j hj=>h3 ⟨j,hj⟩⟩
++end RamseyMath
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index cc567003ea1ef0cb7a2644c51ad6c44fe0577d5c..78ebccf255d3e914a76d020f8b7ed1d62bc35c7f 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -31,6 +31,7 @@ def named : List Name := [
+   /- 18 -/ `LoomE4.Network.check_run_sound, `LoomE4.Network.typed_returns, `LoomE4.Network.malformed_no_claim, `LoomE4.Network.zeroOne,
+     `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two,
+   /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
++  /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
+   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
+     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
+ 
+@@ -412,6 +413,41 @@ example (n : Nat) : ∃ (p : Pair) (ps : List Nat), Returns LoomE4.ShelfCount.pr
+ example (n : Nat) : LoomE4.ShelfCount.program.enters none (.nat n) = true := entersCount n
+ end
+ 
++/-! 20. The points of a graph are 0 to n − 1. Row i is a number, and i is joined to j if its digit j is 1. -/
++section
++open LoomE4.ShelfGraph RamseyMath
++example (rs : List Nat) (i j : Nat) : adj rs i j = (rs[i]?.getD 0).testBit j := rfl
++example (n : Nat) (rs : List Nat) : Graph n rs ↔ rs.length = n ∧ ∀ i, i < n → rs[i]?.getD 0 < 2 ^ n ∧ adj rs i i = false ∧ ∀ j, j < n → adj rs i j = adj rs j i := Iff.rfl
++example : maskOf [] = 0 := rfl
++example (i : Nat) (xs : List Nat) : maskOf (i :: xs) = 2 ^ i ||| maskOf xs := rfl
++/-- The yes: there are no s points of which each two are joined, and no t points of which no two are. -/
++example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 0 (.tuple []))) :
++    ∃ (n s t : Nat) (rs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ 0 < s ∧ 0 < t ∧ Graph n rs ∧
++      (¬ ∃ xs : List Nat, xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true) ∧
++      ¬ ∃ xs : List Nat, xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false :=
++  let ⟨n, s, t, rs, hv, hs, ht, hg, h0, _⟩ := graphRun h hr (.inl rfl); ⟨n, s, t, rs, hv, hs, ht, hg, (h0 rfl).1, (h0 rfl).2⟩
++example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (w : Nat) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 1 (.nat w))) :
++    ∃ (n s t : Nat) (rs xs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ Graph n rs ∧ w = maskOf xs ∧
++      xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true :=
++  let ⟨n, s, t, rs, hv, _, _, hg, _, h1, _⟩ := graphRun h hr (.inr ⟨0, w, by decide, rfl⟩); let ⟨xs, hx, e⟩ := h1 w rfl; ⟨n, s, t, rs, xs, hv, hg, e, hx⟩
++example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (w : Nat) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 2 (.nat w))) :
++    ∃ (n s t : Nat) (rs xs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ Graph n rs ∧ w = maskOf xs ∧
++      xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false :=
++  let ⟨n, s, t, rs, hv, _, _, hg, _, _, h2⟩ := graphRun h hr (.inr ⟨1, w, by decide, rfl⟩); let ⟨xs, hx, e⟩ := h2 w rfl; ⟨n, s, t, rs, xs, hv, hg, e, hx⟩
++/-- The other way round, for every graph: without a schedule there is an answer, and it is the yes exactly if there are no such points. -/
++example (n s t : Nat) (rs : List Nat) (hg : Graph n rs) (hs : 0 < s) (ht : 0 < t) :
++    ∃ (a : Value) (p : Pair), Returns LoomE4.ShelfGraph.program (.tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)]) a p ∧
++      (a = .case ⟨"ramsey", 3⟩ 0 (.tuple []) ↔
++        (¬ ∃ xs : List Nat, xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true) ∧
++        ¬ ∃ xs : List Nat, xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false) :=
++  let ⟨a, p, h, _, e⟩ := graphReturns n s t rs hg hs ht; ⟨a, p, h, e⟩
++/-- The graph of the page gets the yes; and with no word of Loom, for any relation J that goes both ways: five points all joined or all apart need 43 points. -/
++example : ∃ p, Returns LoomE4.ShelfGraph.program (.tuple [.nat 42, .nat 5, .nat 5, .tuple (rows42.map .nat)]) (.case ⟨"ramsey", 3⟩ 0 (.tuple [])) p := returns42
++example (n : Nat) (h : ∀ J : Fin n → Fin n → Prop, (∀ a b, J a b → J b a) →
++    (∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → J (f a) (f b)) ∨
++    ∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → ¬ J (f a) (f b)) : 43 ≤ n := Textbook.graph42 n h
++end
++
+ /-! The programs -/
+ 
+ open LoomE4.Decode in
+@@ -469,6 +505,7 @@ run_cmd do
+   same4 "17-binary-equations" LoomE4.ShelfRows.program
+   same4 "18-sorting-network" LoomE4.Network.program
+   same4 "19-primes-below" LoomE4.ShelfCount.program
++  same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
+   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
+   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
+   same3 "13-code-distance" LoomE3.ShelfCode.program
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index b5f643d79e5a4b1468ec508df7664681fb047cd4..3050a56319e19992ddf93423cc5a11c5315b3feb 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -14,7 +14,8 @@ ROOT = HERE.parents[2]
+ PROGRAMS = {                                     # and in each one operation, as definition and site, here and in edition 3: a fault exchanges its operands
+     "08-prime-proof-tree": (("rows", "s117"), ("rows", "s117")), "10-pell-least-solution": (("pair", "s1"), ("pair", "s7")),
+     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
+-NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8")}     # edition 4 only
++NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
++       "20-ramsey-graph": ("lt", "s1")}     # edition 4 only
+ SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+ SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
+@@ -177,6 +178,9 @@ theorem countRun (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value
+ theorem countReturns (n : Nat) : ∃ p, Returns program (.nat n) (.nat (answers n).length) p := by rw [answers_length]; exact countReturns0 n
+ end LoomE4.ShelfCount
+ """),
++    ("the program of 20 in Lean takes or for and", "Shelf4/Graph/Program.lean", '⟨"bit","s0"⟩ .band', '⟨"bit","s0"⟩ .bor'),
++    ("the theorem on 20 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Graph/Answered.lean", "theorem graphRun {σ v k o a} (h :", "theorem graphRun {σ v k o a} (_ : σ = none) (h :", ""),
++    ("in the graph on 42 points a point is joined to itself", "Shelf4/Graph/FortyTwo.lean", "[2280274621574,", "[2280274621575,"),
+     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
+     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 7e4a572cf19c64b815d9ab87bf73a5d324cd4981..d2bfab725e3d4d523d70ab6110c6a5a80537716a 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -44,6 +44,9 @@ LoomE4.ShelfCode.sample_yes 344d2e93cfd110693d408b086990c11fccf87195aab4df8cf99f
+ LoomE4.ShelfCount.countReturns 7f915680166868f053d9e5a1fb653949dfe308b34ef7c74687e547b96e812b77
+ LoomE4.ShelfCount.countRun 2cc1d4346c35fed32ab996fbfda678155078944a3997d589b1f37a5deb557766
+ LoomE4.ShelfCount.entersCount 8ad5d6957a11be7c584b9120e600e375c4f05a68afe725fa3f301d1446394022
++LoomE4.ShelfGraph.graphReturns f96c553c624cc147be199c23a5c6c4feac8c09d4cf0b5626eff0e9326aa666e5
++LoomE4.ShelfGraph.graphRun 953ef16e3b479aee2c308ee70abb4de17ed152afc32553d243388f5c620a7d78
++LoomE4.ShelfGraph.returns42 e651b78e6a8dc18a117afbfb0e93172fe9a615e00c899a553ef61ad72c956357
+ LoomE4.ShelfPell.acceptsLeast 0a382a8c3415f77c4dd86a7b891e14601c94b55ec66ffc5391de10d974630f5a
+ LoomE4.ShelfPell.entersPell a1445bb840917e4b346b8372194e6147d1f9be122f5b550a252da8342d930c2a
+ LoomE4.ShelfPell.positive_iff 6b93a9ee84cde5dd70c001eb74c10bb2b5424dd6f5325645687c6edb336580c9
+@@ -75,3 +78,5 @@ LoomE4.value_ruled 787ff97c224fff1c32d18d18a255fa167f07b4480554ccd9cc74e1d79e8e9
+ LoomE4.xorBits_compute c43b1115f6ab022b457d82b2487565d84ea483d47a5e0b4bee48cddd62dfa391
+ PellBoth.same_yes dcd9c52024c6c0e34d374df57aa03a0fc4a0fef98c7ed0860959e69dbf6cfcea
+ RowsMath.inconsistent_has_combination 750dede8b6f841636c2300050207b47f52378730ccfad66219a7c69920f8ded2
++Textbook.graph42 10d5e6aa0c96cbd69b00471698e2a2fb410f97c02437b779164149ab2a0b6d6e
++Textbook.ramsey55 909d6040b4cc60162760b66b04d7c204de4ec7dda8519270005ef52a97be7bf0
+diff --git a/reference/lean/E4-shelf/data/20-ramsey-graph.json b/reference/lean/E4-shelf/data/20-ramsey-graph.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6bb9262a97d9325116ec01543acd6729cf16b7bd
+--- /dev/null
++++ b/reference/lean/E4-shelf/data/20-ramsey-graph.json
+@@ -0,0 +1 @@
++{"declarations":[["ramsey",3]],"builtin_pool":[],"pool":{"n0":0,"n1":1,"n2":2,"n3":3,"n4":4,"empty":["tuple",[]],"bad":["case","truth",2,0,"empty"],"yes":["case","ramsey",3,0,"empty"]},"program":{"entry":"main","definitions":{"eq":{"parameters":["a","b"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s4"]],"s5"],"s1":["prim","compare",["s2","s3"]],"s2":["local","eq.a"],"s3":["local","eq.b"],"s4":["literal","n1"],"s5":["literal","n0"]}},"lt":{"parameters":["a","b"],"root":"s0","sites":{"s0":["case_of","s1","order",[[0,"s4"]],"s5"],"s1":["prim","compare",["s2","s3"]],"s2":["local","lt.a"],"s3":["local","lt.b"],"s4":["literal","n1"],"s5":["literal","n0"]}},"bit":{"parameters":["a","i"],"root":"s0","sites":{"s0":["prim","and",["s1","s4"]],"s1":["prim","shr",["s2","s3"]],"s2":["local","bit.a"],"s3":["local","bit.i"],"s4":["literal","n1"]}},"neighbors":{"parameters":["n","row","mode"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s6"]],"s7"],"s1":["prim","compare",["s2","s5"]],"s2":["call","eq",["s3","s4"]],"s3":["local","neighbors.mode"],"s4":["literal","n0"],"s5":["literal","n1"],"s6":["local","neighbors.row"],"s7":["prim","xor",["s8","s13"]],"s8":["prim","sub",["s9","s12"]],"s9":["prim","shl",["s10","s11"]],"s10":["literal","n1"],"s11":["local","neighbors.n"],"s12":["literal","n1"],"s13":["local","neighbors.row"]}},"sym":{"parameters":["rows","n","i","j"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s6"]],"s28"],"s1":["prim","compare",["s2","s5"]],"s2":["call","lt",["s3","s4"]],"s3":["local","sym.j"],"s4":["local","sym.n"],"s5":["literal","n1"],"s6":["case_of","s7","order",[[1,"s20"]],"s27"],"s7":["prim","compare",["s8","s19"]],"s8":["call","eq",["s9","s14"]],"s9":["call","bit",["s10","s13"]],"s10":["get","s11","s12"],"s11":["local","sym.rows"],"s12":["local","sym.i"],"s13":["local","sym.j"],"s14":["call","bit",["s15","s18"]],"s15":["get","s16","s17"],"s16":["local","sym.rows"],"s17":["local","sym.j"],"s18":["local","sym.i"],"s19":["literal","n1"],"s20":["call","sym",["s21","s22","s23","s24"]],"s21":["local","sym.rows"],"s22":["local","sym.n"],"s23":["local","sym.i"],"s24":["prim","add",["s25","s26"]],"s25":["local","sym.j"],"s26":["literal","n1"],"s27":["literal","n0"],"s28":["literal","n1"]}},"validRows":{"parameters":["rows","n","i"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s6"]],"s43"],"s1":["prim","compare",["s2","s5"]],"s2":["call","lt",["s3","s4"]],"s3":["local","validRows.i"],"s4":["local","validRows.n"],"s5":["literal","n1"],"s6":["case_of","s7","order",[[1,"s16"]],"s42"],"s7":["prim","compare",["s8","s15"]],"s8":["call","lt",["s9","s12"]],"s9":["get","s10","s11"],"s10":["local","validRows.rows"],"s11":["local","validRows.i"],"s12":["prim","shl",["s13","s14"]],"s13":["literal","n1"],"s14":["local","validRows.n"],"s15":["literal","n1"],"s16":["case_of","s17","order",[[1,"s26"]],"s41"],"s17":["prim","compare",["s18","s25"]],"s18":["call","eq",["s19","s24"]],"s19":["call","bit",["s20","s23"]],"s20":["get","s21","s22"],"s21":["local","validRows.rows"],"s22":["local","validRows.i"],"s23":["local","validRows.i"],"s24":["literal","n0"],"s25":["literal","n1"],"s26":["case_of","s27","order",[[1,"s34"]],"s40"],"s27":["prim","compare",["s28","s33"]],"s28":["call","sym",["s29","s30","s31","s32"]],"s29":["local","validRows.rows"],"s30":["local","validRows.n"],"s31":["local","validRows.i"],"s32":["literal","n0"],"s33":["literal","n1"],"s34":["call","validRows",["s35","s36","s37"]],"s35":["local","validRows.rows"],"s36":["local","validRows.n"],"s37":["prim","add",["s38","s39"]],"s38":["local","validRows.i"],"s39":["literal","n1"],"s40":["literal","n0"],"s41":["literal","n0"],"s42":["literal","n0"],"s43":["literal","n1"]}},"search":{"parameters":["rows","n","k","i","mask","w","mode"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s6"]],"s9"],"s1":["prim","compare",["s2","s5"]],"s2":["call","eq",["s3","s4"]],"s3":["local","search.k"],"s4":["literal","n0"],"s5":["literal","n1"],"s6":["prim","add",["s7","s8"]],"s7":["local","search.w"],"s8":["literal","n1"],"s9":["case_of","s10","order",[[1,"s15"]],"s92"],"s10":["prim","compare",["s11","s14"]],"s11":["call","lt",["s12","s13"]],"s12":["local","search.i"],"s13":["local","search.n"],"s14":["literal","n1"],"s15":["case_of","s16","order",[[1,"s23"]],"s24"],"s16":["prim","compare",["s17","s22"]],"s17":["call","lt",["s18","s21"]],"s18":["prim","sub",["s19","s20"]],"s19":["local","search.n"],"s20":["local","search.i"],"s21":["local","search.k"],"s22":["literal","n1"],"s23":["literal","n0"],"s24":["case_of","s25","order",[[1,"s32"]],"s33"],"s25":["prim","compare",["s26","s31"]],"s26":["call","eq",["s27","s30"]],"s27":["prim","shr",["s28","s29"]],"s28":["local","search.mask"],"s29":["local","search.i"],"s30":["literal","n0"],"s31":["literal","n1"],"s32":["literal","n0"],"s33":["case_of","s34","order",[[1,"s41"]],"s82"],"s34":["prim","compare",["s35","s40"]],"s35":["call","eq",["s36","s39"]],"s36":["call","bit",["s37","s38"]],"s37":["local","search.mask"],"s38":["local","search.i"],"s39":["literal","n1"],"s40":["literal","n1"],"s41":["let","s42","s65"],"s42":["call","search",["s43","s44","s45","s48","s51","s59","s64"]],"s43":["local","search.rows"],"s44":["local","search.n"],"s45":["prim","sub",["s46","s47"]],"s46":["local","search.k"],"s47":["literal","n1"],"s48":["prim","add",["s49","s50"]],"s49":["local","search.i"],"s50":["literal","n1"],"s51":["prim","and",["s52","s53"]],"s52":["local","search.mask"],"s53":["call","neighbors",["s54","s55","s58"]],"s54":["local","search.n"],"s55":["get","s56","s57"],"s56":["local","search.rows"],"s57":["local","search.i"],"s58":["local","search.mode"],"s59":["prim","or",["s60","s61"]],"s60":["local","search.w"],"s61":["prim","shl",["s62","s63"]],"s62":["literal","n1"],"s63":["local","search.i"],"s64":["local","search.mode"],"s65":["case_of","s66","order",[[1,"s71"]],"s81"],"s66":["prim","compare",["s67","s70"]],"s67":["call","eq",["s68","s69"]],"s68":["local","search.s41"],"s69":["literal","n0"],"s70":["literal","n1"],"s71":["call","search",["s72","s73","s74","s75","s78","s79","s80"]],"s72":["local","search.rows"],"s73":["local","search.n"],"s74":["local","search.k"],"s75":["prim","add",["s76","s77"]],"s76":["local","search.i"],"s77":["literal","n1"],"s78":["local","search.mask"],"s79":["local","search.w"],"s80":["local","search.mode"],"s81":["local","search.s41"],"s82":["call","search",["s83","s84","s85","s86","s89","s90","s91"]],"s83":["local","search.rows"],"s84":["local","search.n"],"s85":["local","search.k"],"s86":["prim","add",["s87","s88"]],"s87":["local","search.i"],"s88":["literal","n1"],"s89":["local","search.mask"],"s90":["local","search.w"],"s91":["local","search.mode"],"s92":["literal","n0"]}},"main":{"parameters":["x"],"root":"s0","sites":{"s0":["case_of","s1","order",[[1,"s7"]],"s98"],"s1":["prim","compare",["s2","s6"]],"s2":["call","eq",["s3","s5"]],"s3":["length","s4"],"s4":["local","main.x"],"s5":["literal","n4"],"s6":["literal","n1"],"s7":["let","s8","s11"],"s8":["get","s9","s10"],"s9":["local","main.x"],"s10":["literal","n0"],"s11":["let","s12","s15"],"s12":["get","s13","s14"],"s13":["local","main.x"],"s14":["literal","n1"],"s15":["let","s16","s19"],"s16":["get","s17","s18"],"s17":["local","main.x"],"s18":["literal","n2"],"s19":["let","s20","s23"],"s20":["get","s21","s22"],"s21":["local","main.x"],"s22":["literal","n3"],"s23":["case_of","s24","order",[[1,"s30"]],"s97"],"s24":["prim","compare",["s25","s29"]],"s25":["call","eq",["s26","s28"]],"s26":["length","s27"],"s27":["local","main.s19"],"s28":["local","main.s7"],"s29":["literal","n1"],"s30":["case_of","s31","order",[[1,"s36"]],"s96"],"s31":["prim","compare",["s32","s35"]],"s32":["call","lt",["s33","s34"]],"s33":["literal","n0"],"s34":["local","main.s11"],"s35":["literal","n1"],"s36":["case_of","s37","order",[[1,"s42"]],"s95"],"s37":["prim","compare",["s38","s41"]],"s38":["call","lt",["s39","s40"]],"s39":["literal","n0"],"s40":["local","main.s15"],"s41":["literal","n1"],"s42":["case_of","s43","order",[[1,"s49"]],"s94"],"s43":["prim","compare",["s44","s48"]],"s44":["call","validRows",["s45","s46","s47"]],"s45":["local","main.s19"],"s46":["local","main.s7"],"s47":["literal","n0"],"s48":["literal","n1"],"s49":["let","s50","s55"],"s50":["prim","sub",["s51","s54"]],"s51":["prim","shl",["s52","s53"]],"s52":["literal","n1"],"s53":["local","main.s7"],"s54":["literal","n1"],"s55":["let","s56","s64"],"s56":["call","search",["s57","s58","s59","s60","s61","s62","s63"]],"s57":["local","main.s19"],"s58":["local","main.s7"],"s59":["local","main.s11"],"s60":["literal","n0"],"s61":["local","main.s49"],"s62":["literal","n0"],"s63":["literal","n0"],"s64":["case_of","s65","order",[[1,"s70"]],"s90"],"s65":["prim","compare",["s66","s69"]],"s66":["call","eq",["s67","s68"]],"s67":["local","main.s55"],"s68":["literal","n0"],"s69":["literal","n1"],"s70":["let","s71","s79"],"s71":["call","search",["s72","s73","s74","s75","s76","s77","s78"]],"s72":["local","main.s19"],"s73":["local","main.s7"],"s74":["local","main.s15"],"s75":["literal","n0"],"s76":["local","main.s49"],"s77":["literal","n0"],"s78":["literal","n1"],"s79":["case_of","s80","order",[[1,"s85"]],"s86"],"s80":["prim","compare",["s81","s84"]],"s81":["call","eq",["s82","s83"]],"s82":["local","main.s70"],"s83":["literal","n0"],"s84":["literal","n1"],"s85":["literal","yes"],"s86":["case","ramsey",2,"s87"],"s87":["prim","sub",["s88","s89"]],"s88":["local","main.s70"],"s89":["literal","n1"],"s90":["case","ramsey",1,"s91"],"s91":["prim","sub",["s92","s93"]],"s92":["local","main.s55"],"s93":["literal","n1"],"s94":["literal","bad"],"s95":["literal","bad"],"s96":["literal","bad"],"s97":["literal","bad"],"s98":["literal","bad"]}}}}}
