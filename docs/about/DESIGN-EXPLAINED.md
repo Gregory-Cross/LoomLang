@@ -67,7 +67,7 @@ The owner's standing instruction is that "Loom's aim is new mathematics and comp
 | The first native compiler slice ([compiler/m1](../../compiler/m1/README.md)) | Compiles five tiny test programs to Windows x64 executables whose output matches the reference evaluator byte for byte. Marked PARTIAL, with [open items](../../compiler/m1/OPEN-ITEM.md) (section 13). |
 | Native compiler, milestone 2 ([compiler/m2 ledger](../../compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and `let`. Both exited at PARTIAL for their measured scope (section 13.6). |
 | Surface syntax | None chosen. The reference evaluator reads JSON graphs; the milestone B driver reads a provisional notation. |
-| Proofs | None. "Nothing is proved in Loom. The proof evidence consists of a toy kernel of 480 lines, its scripts and their runs ... Both theorems remain owed" (D:1705, decided). |
+| Proofs | None of the design. Proofs about the rules of editions 3 and 4 and about programs came later ([reference/lean](../../reference/lean/E3/README.md)). DESIGN.md says: "Nothing is proved in Loom. The proof evidence consists of a toy kernel of 480 lines, its scripts and their runs ... Both theorems remain owed" (D:1705, decided). |
 | Slices 2 to 5, the SRE, SkeinLab, the optimizer | On paper only. |
 
 PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. Section 13.6 gives the bounds of the evidence and the historical owner exception for M2 A-1a. Nothing in Loom has full acceptance.

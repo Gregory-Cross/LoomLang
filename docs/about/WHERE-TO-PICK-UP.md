@@ -30,7 +30,7 @@ The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-c
 
 DESIGN.md tags every open question `[open]` and indexes them in §24. The most important ones for a newcomer:
 - **Surface syntax.** None has been chosen. Slice 1 planned a provisional notation, to be reviewed before anything was built on it (§19.4). The reference evaluator's tests use resolved JSON graphs; the milestone B driver reads a small bootstrap notation (`compiler/READER.md`).
-- **The two theorems in §14.** Both are owed, and nothing is proved.
+- **The two theorems in §14.** Both are owed. The proofs in [reference/lean](../../reference/lean/E3/README.md) are about the rules of the editions and about programs, and take neither theorem's place.
 - **The Structural Representation Explorer (SRE).** It is shared by the optimizer and SkeinLab, and its build was deliberately deferred.
 
 The compiler choice is settled for now. Use GCC 16.2.0 for generated C ([DESIGN §19.3](../design/DESIGN.md)). [Revisit the choice](../design/DECISIONS.md) if a milestone needs another compiler or version. This choice alone does not establish qualification.
