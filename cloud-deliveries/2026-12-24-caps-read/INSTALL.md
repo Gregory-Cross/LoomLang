@@ -39,7 +39,7 @@ foreach ($N in '41-cap-23', '42-cap-10', '43-cap-25', '44-print-the-cap', '45-wo
   git apply --index "$K\patches\$N.patch"; if ($LASTEXITCODE) { "STOP at $N"; break }
   git commit -q -F "$K\patches\$N.msg"; if ($LASTEXITCODE) { "STOP at $N"; break }; "in: $N" }      # five times "in:"
 git status --porcelain                                                # nothing
-git rev-parse "HEAD^{tree}"                                           # 88f20499e7a3b2c7ecb186a5d6c9336911be6998
+git rev-parse "HEAD^{tree}"                                           # 1eef98dd69d909e834d4d56a5ab3d2ffc04889b2
 ```
 
 A warning about one line with white space at its end, at 42, is harmless. 41 has to come first, since 42 and 43 use its files in `Shelf4/Cap`; 44 needs 41 to 43, and 45 needs 44.

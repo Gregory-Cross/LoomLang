@@ -16,3 +16,16 @@ examples/25-never-negative/README.md: a cap of 11884 and 1030
     came out: 25-never-negative my-input.json | at most 11884 work and 1030 construction, and that much is always enough for an answer | the file allows that much | proved: LoomE4.SquaresCap.capped in reference/lean/E4-shelf
 753 as printed, 2 not
 rc 1
+
+# checks/check.py --faults, the seven planted faults of these patches, two at a time
+noticed: the cap of 25 forgets one product of a square: build: failed
+noticed: the cap of 25 holds only for weights that aren't below 0, all proofs mended: audit: failed
+noticed: the cap of 10 is too small by one comparison in each row: build: failed
+noticed: the cap of 10 holds only for a question without a row, all proofs mended: audit: failed
+noticed: the cap of 23 is too small by one read: build: failed
+noticed: the cap of 23 holds only for evidence without a step, all proofs mended: audit: failed
+noticed: a cap speaks only of runs with exactly that much, all proofs mended: audit: failed
+
+# checks/same.py: the caps of run.py, proved.py and Lean
+360 of 360 caps evaluated by Lean, 0 differ (run.py too)
+with one number changed: 360 of 360 caps evaluated by Lean, 1 differ (run.py too)
