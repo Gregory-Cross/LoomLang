@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE.parent / "E3/checks"))
-from each_other import each_other, past_the_kernel                          # that of E3
+from each_other import each_other, elsewhere, past_the_kernel, quiet_audit # that of E3
 PAGE = "compiler/m2/editions/E4"
 FAULTS = [                                                     # check, title, file, text, instead
     # what borrowing could do wrong
@@ -33,6 +33,8 @@ FAULTS = [                                                     # check, title, f
      "../E3/checks/programs.jsonl", None, lambda t: t + t.split("\n")[2].replace('"start":"Sum"', '"start":"SumAgain"') + "\n"),
     ("build", "a false theorem goes in past the kernel, in the file that holds the others together", "LoomE4.lean", "import LoomE4.Edition3.Real\n", "import LoomE4.Edition3.Real\n" + past_the_kernel("LoomE4")),
     ("build", "two files prove each other's axiom, so that together they show none", *each_other("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.V\n" + t),
+    ("build", "a file makes the audit quiet, and has an axiom", *quiet_audit("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
+    ("build", "a proof is missing under a name that the audit doesn't look at", *elsewhere("LoomE4"), "LoomE4.lean", None, lambda t: "import LoomE4.Q\n" + t),
     ("pins", "a space is added to the page of edition 4", "../../../compiler/m2/editions/E4/EDITION.md", "# E4 ·", "# E4  ·"),
     ("quotes", "the page gives the short division its steps twice again", "../../../compiler/m2/editions/E4/EDITION.md", "| 8p | R | a+4 |", "| 8p | 2R | a+4 |"),
     ("build", "a borrowed file imports what this one doesn't", "LoomE4/Refused.lean", "import LoomE4.Allowance\n", ""),

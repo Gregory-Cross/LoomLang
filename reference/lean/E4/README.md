@@ -110,7 +110,7 @@ Needed: this repository with the page of edition 4 in it, Python 3.9 or later, a
 lake build                          builds both folders and .lake/build/bin/e4run
 python3 -B checks/quotes.py         1  each sentence quoted here does stand in the page that it is quoted from
 python3 -B checks/pins.py           2  the page of edition 4 is the one that this text was read against
-python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; every proof checked a second time
+python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; every proof checked a second time; axioms once more from outside, as in ../E3
 python3 -B checks/compare.py        4  the 132 documents of edition 3 have their old answers
 python3 -B checks/later.py          5  the 305 documents with later operations, digits read included
 python3 -B checks/edition3.py       6  the files of ../E3 that are borrowed haven't changed; new files there are named

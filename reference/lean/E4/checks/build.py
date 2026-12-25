@@ -3,7 +3,7 @@
 
     build.py [--fresh]
 
-Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, and Lean's kernel once more on
+Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, the search for axioms from outside, and Lean's kernel once more on
 every file. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
 import re, shutil, sys, tempfile, time
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE.parent / "E3/checks"))
-from build import memory, run                             # that of E3: this file runs as __main__
+from build import beside, memory, run                             # that of E3: this file runs as __main__
 
 
 def check(place):
@@ -33,7 +33,7 @@ def check(place):
     print(re.sub(r"^\S+: info: ", "", out.strip(), flags=re.M))
     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
-    if code or len(counts) != 1 or int(counts[0]) == 0:
+    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE4,Borrow"):
         return 1
     modules = ["Borrow", "LoomE4", *(".".join(f.relative_to(place).with_suffix("").parts) for f in files)]
     code, out, top = run(["lake", "env", "leanchecker", *modules], place)

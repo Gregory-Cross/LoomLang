@@ -8,7 +8,7 @@
 processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
 or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or Lean's kernel refuses
 a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
-added past the kernel. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
+added past the kernel. Fingerprint.lean looks for axioms a second time, since it runs no code of this folder and the audit does. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -56,6 +56,14 @@ def memory(top):
     return f", at most {top / 1e6:.0f} MB" if top else ""
 
 
+def beside(place, modules):
+    """The search for axioms once more, in a process that runs nothing of the folder: a proof file can change what the audit's commands do."""
+    code, out, top = run(["lake", "env", "lean", "-s65536", "--run", str(Path(__file__).resolve().parent / "Fingerprint.lean"), modules], place)
+    good = not code and re.fullmatch(r"[1-9]\d*", out.strip())
+    print(f"axioms, read from outside: {out.strip() + ' theorems, passed' if good else out.strip()[-1500:] + chr(10) + 'axioms, read from outside: failed'}{memory(top)}")
+    return bool(good)
+
+
 def check(place):
     text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [*place.glob("*.lean"), *place.glob("LoomE3/**/*.lean")])
     for word in ("sorry", "axiom", "native_decide"):
@@ -73,7 +81,7 @@ def check(place):
     print(re.sub(r"^\S+: info: ", "", out.strip()))
     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
-    if code or len(counts) != 1 or int(counts[0]) == 0:
+    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE3"):
         return 1
     modules = ["LoomE3", *sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))]
     code, out, top = run(["lake", "env", "leanchecker", *modules], place)
