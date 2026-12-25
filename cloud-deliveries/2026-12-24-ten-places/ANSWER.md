@@ -5,7 +5,7 @@
 **The other four that you called open**
 
 - **P2:** your reading B. E4-g says "It writes no line", without an exception. Only an error in the document comes first.
-- **P5:** open, and no verdict depends on it. Compiler, starter and image are judged together. For grounds the page decides: the image reports them.
+- **P5:** open for errors in the document, and no verdict depends on it. Compiler, starter and image are judged together. For grounds the page decides: the image reports them.
 - **P8:** below the bound such a stop is a difference, your B. But a judge that doesn't count open calls may say "incomplete".
 - **P10:** your reading B. Both comparers go by the member `stop`, and a refusal has it too.
 

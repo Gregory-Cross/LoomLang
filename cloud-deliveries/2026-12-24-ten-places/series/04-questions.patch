@@ -1,6 +1,6 @@
 diff --git a/compiler/m2/editions/E4/QUESTIONS.md b/compiler/m2/editions/E4/QUESTIONS.md
 new file mode 100644
-index 0000000..6443036
+index 0000000..8b1b3f3
 --- /dev/null
 +++ b/compiler/m2/editions/E4/QUESTIONS.md
 @@ -0,0 +1,41 @@
@@ -12,36 +12,36 @@ index 0000000..6443036
 +
 +## The record
 +
-+1. **Report `rule-head-arity`: which number is `expected`?** The number of parameters. `observed` is the number of patterns in the head. *Where:* E3-d refers to `byte-cases.json` beside E3's page, and Report21 there has one parameter, two patterns, `"expected":1,"observed":2`. So has `report-head-arity` in the frozen set of edition 4. The sentence itself is missing on the page.
++1. **Report `rule-head-arity`: which number is `expected`?** The number of parameters. `observed` is the number of patterns in the head. *Where:* E3-d refers to `byte-cases.json` beside E3's page, and Report21 there has one parameter, two patterns, `"expected":1` and `"observed":2`. So has `report-head-arity` in the frozen set of edition 4. The sentence itself is missing on the page.
 +
 +## A compiled program and its input
 +
 +2. **Does an image read the start document?** Its maker decides: the document itself, or an offer made from it. Our images read an offer. A judge gives the document to whatever starts the image and judges both together. How the image learns the observer is also for its maker to say. *Where:* E3-a, "The image offer keeps its own framing and fields"; E4-a, *White space*, "whoever starts an image supplies it".
 +3. **May line feeds or blanks stand in that input?** A line feed ends it: after the first one nothing may follow. Whoever starts the image turns each LF between tokens into a blank; no string holds one. Blanks, tabs and CR may stand, also right before the last LF. *Where:* E2, on intake, "any data after the first LF gives exit 2"; E4-a, *White space*.
-+4. **The input has no LF at its end, or something after it. Is that a refusal?** No. The starter made a mistake, and nobody judged the document. The exit is 2, no line begins with `refused:` or one of the three older words, and the run is incomplete. *Where:* E4-e, "with exit 2 it writes none for any other reason".
-+5. **Who refuses a document with an error in its program, the compiler or the image?** Open. Compiler, starter and image together must give exit 2, no line of a record, and a line that begins with `refused:` or an older word. For grounds the page decides: the image reports them, never the compiler. *Where:* E4-f; for grounds E3-d, "never at compilation".
++4. **The input is within the size limit, but has no LF at its end, or something after it. Is that a refusal?** No. The starter made a mistake, and nobody judged the document. The exit is 2, no line begins with `refused:` or one of the three older words, and the run is incomplete. *Where:* E4-e, "with exit 2 it writes none for any other reason".
++5. **Who refuses a document with an error in its program, the compiler or the image?** Open: the sentence "The image handles this before entry, never at compilation" (E3-d) stands beside the grounds, and can be read of errors too. Compiler, starter and image together must give exit 2, no line of a record, and a line that begins with `refused:` or an older word. For grounds the page decides: the image reports them, never the compiler. *Where:* E4-f; for grounds E3-d and contract 38.
 +
 +## Limits of a build
 +
 +6. **A build lacks a row, and the start wouldn't enter anyway. Does it write the report?** No: no line, and an exit other than 0 and 2. Only an error in the document comes first. If such a build writes the right report all the same, it breaks this sentence, but the report agrees. *Where:* E4-g; E3-a, "entire documents before checking rows".
-+7. **Does a jump of a definition to itself add one to the depth?** No. "A call that isn't in it is an ordinary call and adds one" (E4-a) speaks of calls of another definition, as the list does. *Where:* contract 102; E3-g, "A self tail call never meets the limit".
++7. **Does a jump of a definition to itself add one to the depth?** No. "[A] call that isn't in it is an ordinary call and adds one" (E4-a) speaks of calls of another definition, as the list does. *Where:* contract 102; E3-g, "A self tail call never meets the limit".
 +8. **May an evaluator write a `memory guard` stop?** No, that is a difference. Only a compiled program may tell a limit in its record. *Where:* E4-e, "Two limits of a compiled program".
-+9. **Where may a `stack guard` stop stand?** Only at a call that would open one more than the build's bound. So it never stands at a jump, at a call that is handed over, or below the bound. There it is a difference. A judge that doesn't count open calls may say incomplete. *Where:* contract 102 and 114; E4-a, "the depth isn't tested"; E4-f.
++9. **Where may a `stack guard` stop stand?** Only at a call that is paid for, has no ordered stop before its Commit, and would open one more than the build's bound. So it never stands at a jump, at a call that is handed over, or below the bound. There it is a difference. A judge that doesn't count open calls may say incomplete. *Where:* contract 102 and 114; E4-a, "the depth isn't tested"; E4-f.
 +
 +## Messages
 +
-+10. **Which byte does the refusal of a document above 8,000,000 bytes name?** Open. If it names one, 8000000 is the first byte too many, counted from zero.
-+11. **Must a message name the byte, or the number of grounds?** No. Whoever names them should name the right ones, but nobody judges it. The reference itself names no byte for a document that is no object. *Where:* E4-e, "What stands after the colon is its own".
++10. **Which byte does the refusal of a document above 8,000,000 bytes name?** Open. E4-a leaves it to INPUT, whose rule for bytes doesn't mention this limit, and taken by the letter it can give an earlier byte. The message may name none, as the reference does. 8000000 is the first byte too many, counted from zero. *Where:* E4-a, *Text*; E4-e.
++11. **Must a message name the byte, or the number of grounds?** It may leave them out. The page fixes the right ones (E4-a, E3-d), so it names no others, but nobody judges it. The reference itself names no byte for a document that is no object. *Where:* E4-e, "What stands after the colon is its own".
 +
 +## Judges
 +
 +12. **May a judge call a difference incomplete?** Yes, that claims less. It may never call one a match. *Where:* E4-f, "A judge may claim less than this section, never more".
-+13. **"A run that ends in a stop, ordered or not, is never agreement for them": also one that is refused for work or construction?** Yes. Both comparers of compiled programs go by the member `stop`, which a refusal has too. For any other judge a right record that ends in a refusal is a match. *Where:* E4-f; `unfinished` in `compiler/m2/a1_compare.py`; `stream_compare.py`, "a stop, a failure or a report is none".
++13. **"[A] run that ends in a stop, ordered or not, is never agreement for them": also one that is refused for work or construction?** Yes. Both comparers of compiled programs go by the member `stop`, which a refusal has too. For any other judge a right record that ends in a refusal is a match. *Where:* E4-f; `unfinished` in `compiler/m2/a1_compare.py`; `stream_compare.py`, "a stop, a failure or a report is none".
 +14. **Where two files differ.** The first three are settled by the order in E4-a: the page, then E4's files, then E3's.
 +    - A `tuple` or `case` that is stopped before its quote: contract 92 keeps its reads in a pending list. MEMBERS holds: an event is never in its own lists.
 +    - Exit 2 after some lines: contract 38 "voids the prefix". E4-f holds: what was written must still be the beginning of the record.
 +    - An analysis in a report: contract 38 says "with definition and site". Table E3-d holds, by MEMBERS: `definition` and `occurrence`.
-+    - INPUT gives "only which byte a refusal of a wrong text names" (E4-a). That is too narrow: the lines that E3 and its contract cite for rules count too (E3-a, "counts as its own"). They are the lines of an older version: add 3 up to line 65, and 53 from line 90 on.
++    - INPUT gives "only which byte a refusal of a wrong text names" (E4-a). That is too narrow: the lines that E3 and its contract cite for rules count too (E3-a, "counts as its own"). They are the lines of an older version: add 3 to lines 15 to 84, and 53 from line 85 on.
 +    - "A program with one of the seven operations under another profile stays a document error" (E4-a). That is too wide: the older `b8-pair` has a `divmod` of its own and keeps it (E4-g).
 +
 +**Tests for rules that the frozen set doesn't reach** are in `compiler/m2/development/e4_gaps.py`. The frozen set stays as it is.
