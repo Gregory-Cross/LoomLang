@@ -17,7 +17,7 @@ SOURCE. Linux, four processors, 15 GB, Lean 4.34.0 for Linux from its makers' pa
 - **Not one old fingerprint of the shelf moved.** For `E4` see [04](04-reader.md).
 - What the four patches cost: about a minute of the build. The largest files are `Pell` (76 s with other work beside it), `PrimeRead` (53 s), `Code` (41 s) and `Prime` (27 s). That `pell_any`, `prime_any` and `code_any` now hold for every profile makes the kernel read each program twice.
 
-**With the judge of `judge-read` on top** ([the fitted patch](beside/22-judge-read-fitted.patch)), on the same compiled files: `E4` 153 statements, 0 moved, 83 s; `E4-shelf` 182, one more, 0 moved, 399 s; its `false.py` 29 of 29; its `texts.py` TEXTS.
+**With the judge of `judge-read` on top** ([the fitted patch](beside/22-judge-read-fitted.patch)), on the same compiled files: `E4` 153 statements, 0 moved, 83 s; `E4-shelf` 182, one more, 0 moved, 399 s; its `false.py` 29 of 29; its `texts.py` 90 of 90.
 
 **The other checks of `E4`** ([results/E4-checks.txt](results/E4-checks.txt)): 1, 2, 4 to 10 pass, among them the 895 documents of edition 4's own set beside its frozen records, 0 differ.
 
