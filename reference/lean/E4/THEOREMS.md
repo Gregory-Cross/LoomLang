@@ -93,7 +93,7 @@ These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md),
 
 Programs 01 to 14 are written for edition 3. For them edition 4 takes over what is proved there:
 
-39. **Any program of edition 3** runs here as it does there. Each of its runs in edition 3 is a run here, with the same end and the same events at the same prices (`LoomE3.same_runs`). If a run here returns a value, under any allowance and any schedule, then a run in edition 3 without a schedule returns the same value, with some allowance (`LoomE3.returned_back`). So what is proved there about the value that a program returned holds here too. This is item 27 for the original of edition 3's definitions, not for the copy.
+39. **Any program of edition 3** runs here as it does there. Each of its runs in edition 3 is a run here, with the same end and the same events at the same prices (`LoomE3.same_runs`). If a run here returns a value, under any allowance and any schedule, then a run in edition 3 without a schedule returns the same value, with some allowance (`LoomE3.returned_back`). Edition 4 lets a program, an input and a schedule in exactly if edition 3 does (`LoomE3.enters_on4`). So what is proved there about the value that a program returned holds here too. This is item 27 for the original of edition 3's definitions, not for the copy.
 40. **Five small programs, 01 to 05** (`First01.whole` to `First05.whole`). On every input, right or wrong in kind, without a schedule: the answer and the exact price, which are those of edition 3. If the allowance covers the price, the run returns the answer; with any other it is refused. The answers:
     - 01: n + 2 for a number n, else none, which is `option.0(⟨⟩)`;
     - 02: the larger of n and 6 for a number n, else none;

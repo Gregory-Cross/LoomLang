@@ -15,7 +15,7 @@ namespace ShelfAudit       -- so that a proof file may call something of its own
 def named : List Name := [
   /- 01 to 05 -/ `LoomE4.First01.whole, `LoomE4.First01.enters, `LoomE4.First02.whole, `LoomE4.First02.enters, `LoomE4.First03.whole, `LoomE4.First03.enters,
     `LoomE4.First04.whole, `LoomE4.First04.answer_numbers, `LoomE4.First04.otherwise, `LoomE4.First04.enters, `LoomE4.First05.whole, `LoomE4.First05.enters,
-  /- any program of edition 3 -/ `LoomE3.same_runs, `LoomE3.Behaves.carry, `LoomE3.Returns.carry, `LoomE3.returned_back,
+  /- any program of edition 3 -/ `LoomE3.same_runs, `LoomE3.Behaves.carry, `LoomE3.Returns.carry, `LoomE3.returned_back, `LoomE3.enters_on4,
   /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
     `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7, `BothEditions.same_yes,
     `LoomE4.Cost.enough, `LoomE4.Cost.enough_good, `LoomE4.Cost.bound7, `LoomE4.Cost.whole_returns,
@@ -107,6 +107,11 @@ example (P : LoomE3.Program) (x : LoomE3.Value) (e : LoomE3.End) (p : LoomE3.Pai
       (¬ (⟨p.W, p.C⟩ : Pair) ≤ k → ∃ r, o.result = .cut r ∧ ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) := h.carry k
 example (P : LoomE3.Program) (σ : Schedule) (y w : Value) (k : Pair) (o : Outcome) (h : Runs P.on4 σ y k o) (hr : o.result = .returned w) :
     ∃ k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned (BothEditions.lower w) := LoomE3.returned_back h hr
+example (P : LoomE3.Program) (σ : LoomE3.Schedule) (x : LoomE3.Value) :
+    (P.on4.admitted && (BothEditions.lift x).ok P.on4 && P.on4.screened && P.on4.scheduleOk (σ.map LoomE3.Interrupt.on4)) =
+      (P.admitted && x.ok P && P.screened && P.scheduleOk σ) := LoomE3.enters_on4 P σ x
+example (P : LoomE3.Program) : P.on4.declared = P.declared.map (fun c => ⟨c.name, c.count⟩) ∧ P.on4.entry = P.entry ∧ P.on4.defs.map (·.arity) = P.defs.map (·.arity) :=
+  ⟨rfl, rfl, by simp [LoomE3.Program.on4, LoomE3.Def.on4]⟩
 
 /-! 08 -/
 section

@@ -42,7 +42,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 
 *Run* means a run of edition 4 as `../E4/LoomE4/Run.lean` defines it. Numbers may be of any size. An *allowance* is what a run may spend, a number for work and one for construction; it *covers* a price if neither number is smaller. A run that lacks allowance is *cut off*. A *schedule* says where a run is interrupted from outside.
 
-**Any program of edition 3** runs here as it did there: the same end, the same events at the same prices, for every input and allowance (`same_runs`, `Behaves.carry` in `Shelf4/Carry.lean`). And what a run returns here, with whatever allowance and schedule, a run returns there (`returned_back`). So what [the proofs on edition 3](../E3-shelf/README.md) say of the shelf's programs 01 to 14 holds on edition 4 too, without a second proof. The theorem speaks of values of both editions; `lift` and `lower` in `Shelf4/Content.lean` turn one into the other. (`Edition3.same_runs` in `../E4` says the same of a copy of edition 3's definitions.)
+**Any program of edition 3** runs here as it did there: the same end, the same events at the same prices, for every input and allowance (`same_runs`, `Behaves.carry` in `Shelf4/Carry.lean`). Edition 4 lets in the same starts too, with every program, input and schedule (`enters_on4` in `Shelf4/Enters.lean`). And what a run returns here, with whatever allowance and schedule, a run returns there (`returned_back`). So what [the proofs on edition 3](../E3-shelf/README.md) say of the shelf's programs 01 to 14 holds on edition 4 too, without a second proof. The theorem speaks of values of both editions; `lift` and `lower` in `Shelf4/Content.lean` turn one into the other. (`Edition3.same_runs` in `../E4` says the same of a copy of edition 3's definitions.)
 
 **Programs 01 to 05** (`Shelf4/First.lean`) have on edition 4 the answers and prices that [the table there](../E3-shelf/README.md#what-is-proved) lists, on every input. The check reads the shelf's five files with the readers of both editions.
 
@@ -176,6 +176,7 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes 
 |---|---|
 | `Shelf4/Meaning.lean`, `Reading.lean`, `Prim.lean`, `Shared.lean`, `Loops.lean` | the tool: from any run back to the runs of its parts, for every program of edition 4 |
 | `Shelf4/Content.lean`, `Carry.lean` | a value, and a whole program and its run, of one edition written as one of the other |
+| `Shelf4/Enters.lean` | what one edition lets in, the other does |
 | `Shelf4/First.lean` | programs 01 to 05, whose proofs are carried over |
 | `Shelf4/Prime`, `Shelf4/Pell`, `Shelf4/Code` | programs 08, 10 and 13, written by a script from `data`, and their proofs |
 | `Shelf4/Proth` | program 16: `Math.lean` without Loom, then the program, its meaning and its price |
@@ -194,7 +195,7 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
 ~~~
 python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
 python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
-python3 -B checks/check.py --faults    after a build: plants seventy-five faults in copies, and eight more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+python3 -B checks/check.py --faults    after a build: plants seventy-six faults in copies, and eight more if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
 ~~~
 
 Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 22 of the shelf.
