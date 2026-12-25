@@ -118,9 +118,8 @@ Then the images with a receipt and the rows with a plan, as [once-and-note's pag
 
 ```powershell both
 Set-Location $REPO
-(git rev-parse HEAD) -eq $OLD; git status --porcelain                 # True, and nothing
-git fetch -q "$WORK/after" whole-list; $LASTEXITCODE                  # 0
-git merge --ff-only -q FETCH_HEAD; $LASTEXITCODE                      # 0
+if ((git rev-parse HEAD) -ne $OLD -or (git branch --show-current) -ne 'main' -or (git status --porcelain)) { 'STOP: not on main, or main has moved, or it is not clean' }
+else { git fetch -q "$WORK/after" whole-list; $LASTEXITCODE; git merge --ff-only -q FETCH_HEAD; $LASTEXITCODE }      # 0, 0
 git rev-parse "HEAD^{tree}"; git status --porcelain                   # 919304a504a167a2909d2df6d7c440420944429a, and nothing
 ```
 
@@ -131,7 +130,7 @@ Before the merge there is nothing to undo: the repository is untouched. For a se
 **After the merge, not pushed:**
 
 ```powershell both
-git reset --keep $OLD; $LASTEXITCODE                                  # 0
+if ((git rev-parse "HEAD^{tree}") -eq '919304a504a167a2909d2df6d7c440420944429a') { git reset --keep $OLD; $LASTEXITCODE } else { 'STOP: something else stands on top' }      # 0
 git rev-parse "HEAD^{tree}"; git status --porcelain                   # 2c4b63586b7dad5b4e93770966c71447fa269092, and nothing
 ```
 
