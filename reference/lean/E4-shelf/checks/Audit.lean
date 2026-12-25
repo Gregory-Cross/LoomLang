@@ -32,6 +32,9 @@ def named : List Name := [
     `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two,
   /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
+  /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+    `LoomE4.Colours.nevada_least,
+  /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
 
@@ -448,6 +451,125 @@ example (n : Nat) (h : ∀ J : Fin n → Fin n → Prop, (∀ a b, J a b → J b
     ∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → ¬ J (f a) (f b)) : 43 ≤ n := Textbook.graph42 n h
 end
 
+/-! 21. The digits of the rows say who is joined: digit j of row i, counted from the low end and from 0. -/
+section
+open LoomE4.Colours
+/-- Row i, 0 beyond the end. -/
+def joined (rows : List Nat) (i j : Nat) : Prop := (rows[i]?.getD 0).testBit j = true
+def coloursInput (n k : Nat) (rows c q : List Nat) : Value :=
+  .tuple [.nat n, .nat k, .tuple (rows.map .nat), .tuple (c.map .nat), .tuple (q.map .nat)]
+example (σ : Schedule) (x : Value) (a : Pair) (o : Outcome) (h : Runs LoomE4.Colours.program σ x a o) (hr : o.result = .returned (.nat 1)) :
+    ∃ n k rows c q, x = coloursInput n k rows c q ∧
+      (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
+      (∃ f : Nat → Nat, (∀ i, i < n → f i < k) ∧ ∀ i j, joined rows i j → f i ≠ f j) ∧
+      ∀ l, l < k → ¬ ∃ f : Nat → Nat, (∀ i, i < n → f i < l) ∧ ∀ i j, joined rows i j → f i ≠ f j :=
+  let ⟨n, k, rows, c, q, hx, _, hg, hl⟩ := coloursRun h hr; ⟨n, k, rows, c, q, hx, hg, hl⟩
+/-- Every input gets a number from 1 to 5, and 1 exactly for right evidence. -/
+example (x : Value) : ∃ c p, Returns LoomE4.Colours.program x (.nat c) p ∧ 1 ≤ c ∧ c ≤ 5 ∧ (c = 1 ↔ ∃ n k rows c q, x = coloursInput n k rows c q ∧
+      (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
+      c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
+      q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) := returns x
+example (n k : Nat) (rows c q : List Nat) : LoomE4.Colours.program.enters none (coloursInput n k rows c q) = true := enters n k rows c q
+/-- For a graph there is right evidence exactly if k colours are enough and some k points are all joined. -/
+example (n k : Nat) (rows : List Nat)
+    (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) :
+    (∃ c q : List Nat, (rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) ∧
+      c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
+      q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) ↔
+    (∃ f : Nat → Nat, (∀ i, i < n → f i < k) ∧ ∀ i j, joined rows i j → f i ≠ f j) ∧
+      ∃ q : List Nat, q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b := evidence_iff hg
+/-- The rows of the shelf's second input: four colours are enough, fewer aren't, and no four points are all joined. -/
+example : (∃ f : Nat → Nat, (∀ i, i < 6 → f i < 4) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
+    (∀ l, l < 4 → ¬ ∃ f : Nat → Nat, (∀ i, i < 6 → f i < l) ∧ ∀ i j, joined [62, 37, 11, 21, 41, 19] i j → f i ≠ f j) ∧
+    ¬ ∃ q : List Nat, q.length = 4 ∧ (∀ a, a ∈ q → a < 6) ∧ q.Pairwise fun a b => a < b ∧ joined [62, 37, 11, 21, 41, 19] a b :=
+  ⟨nevada_least.2.1.1, nevada_least.2.1.2, fun h => let ⟨c, q, h⟩ := (evidence_iff nevada_least.1).2 ⟨nevada_least.2.1.1, h⟩; nevada_least.2.2 c q h⟩
+end
+
+/-! 22. What a circuit says, written once more: each gate adds one line behind the lines so far. -/
+section
+open LoomE4.Circuits
+def gate (op : Nat) (a b : Bool) : Bool := match op with | 0 => a && b | 1 => a || b | 2 => a != b | _ => !a
+def linesAfter : List Bool → List (Nat × Nat × Nat) → List Bool
+  | lines, [] => lines
+  | lines, (op, a, b) :: gs => linesAfter (lines ++ [gate op (lines[a]?.getD false) (lines[b]?.getD false)]) gs
+/-- The last line, if input line i carries x i. -/
+def says (n : Nat) (x : Nat → Bool) (gs : List (Nat × Nat × Nat)) : Bool := (linesAfter ((List.range n).map x) gs).getLast?.getD false
+/-- From the k-th line on: each gate is and, or, xor or not, reads lines before its own, and a not reads one line. -/
+def right : Nat → List (Nat × Nat × Nat) → Prop
+  | _, [] => True
+  | k, (op, a, b) :: gs => (op < 4 ∧ a < k ∧ b < k ∧ (op = 3 → a = b)) ∧ right (k + 1) gs
+def circuitsInput (n : Nat) (a b : List (Nat × Nat × Nat)) : Value :=
+  .tuple [.nat n, .tuple (a.map fun g => .tuple [.nat g.1, .nat g.2.1, .nat g.2.2]), .tuple (b.map fun g => .tuple [.nat g.1, .nat g.2.1, .nat g.2.2])]
+def plain (g : Gate) : Nat × Nat × Nat := (g.op, g.a, g.b)
+theorem right_plain (k : Nat) (gs : List Gate) (h : validAt k gs) : right k (gs.map plain) := by
+  induction gs generalizing k with
+  | nil => trivial
+  | cons g gs ih => exact ⟨h.1, ih _ h.2⟩
+theorem read_front (lines : List Bool) (i : Nat) (h : i < lines.length) : readLine false lines.reverse i = lines[i]?.getD false := by
+  simp only [readLine, List.getD_eq_getElem?_getD, List.length_reverse]
+  rw [List.getElem?_reverse (by omega), show lines.length - 1 - (lines.length - 1 - i) = i by omega]
+theorem lines_plain (gs : List Gate) (lines : List Bool) (h : validAt lines.length gs) :
+    boolRun lines.reverse gs = (linesAfter lines (gs.map plain)).reverse := by
+  induction gs generalizing lines with
+  | nil => rfl
+  | cons g gs ih =>
+    have e : boolStep g lines.reverse = (lines ++ [gate g.op (lines[g.a]?.getD false) (lines[g.b]?.getD false)]).reverse := by
+      rw [boolStep, read_front _ _ h.1.2.1, read_front _ _ h.1.2.2.1, List.reverse_append]
+      have := h.1.1
+      unfold boolOp gate
+      split <;> rename_i he
+      · simp [he]
+      · split <;> rename_i h1
+        · simp [h1]
+        · split <;> rename_i h2
+          · simp [h2]
+          · have : g.op = 3 := by omega
+            simp [this]
+    rw [boolRun, e, ih _ (by simpa using h.2)]; rfl
+theorem says_plain (n : Nat) (x : Nat → Bool) (gs : List Gate) (h : validAt n gs) : lastLine n x gs = says n x (gs.map plain) := by
+  rw [lastLine, says, lines_plain _ _ (by simpa using h), List.headD_eq_head?_getD, List.head?_reverse]
+theorem input_plain (n : Nat) (a b : List Gate) : question n a b = circuitsInput n (a.map plain) (b.map plain) := by
+  simp [question, gatesVal, circuitsInput, gateVal, plain, Function.comp_def]
+example (σ : Schedule) (x w : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Circuits.program σ x k o) (hr : o.result = .returned w)
+    (hw : w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∨ ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j)) :
+    ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ right n a ∧ right n b ∧
+      ((w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∧ ∀ v : Nat → Bool, says n v a = says n v b) ∨
+        ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j) ∧ j < 2 ^ n ∧ says n (fun i => j.testBit i) a ≠ says n (fun i => j.testBit i) b) := by
+  obtain ⟨n, a, b, hx, hn, ha, hb, hs⟩ := circuitsRun h hr hw
+  refine ⟨n, a.map plain, b.map plain, hx.trans (input_plain n a b), hn, right_plain n a ha, right_plain n b hb, ?_⟩
+  simp only [← says_plain n _ a ha, ← says_plain n _ b hb]
+  exact hs
+example (n : Nat) (a b : List Gate) (hn : 0 < n) (ha : validAt n a) (hb : validAt n b) :
+    ∃ w p, Returns LoomE4.Circuits.program (question n a b) w p ∧ (w = .case ⟨"circuit", 2⟩ 0 (.tuple []) ∨ ∃ j, w = .case ⟨"circuit", 2⟩ 1 (.nat j)) :=
+  answered n a b hn ha hb
+/-- Exactly the right questions on two circuits that agree on every input can get the yes. -/
+example (n : Nat) (a b : List Gate) : (∃ σ k o, Runs LoomE4.Circuits.program σ (question n a b) k o ∧ o.result = .returned (.case ⟨"circuit", 2⟩ 0 (.tuple []))) ↔
+    0 < n ∧ validAt n a ∧ validAt n b ∧ ∀ v : Nat → Bool, says n v (a.map plain) = says n v (b.map plain) := by
+  constructor
+  · intro h
+    obtain ⟨m, c, d, hx, hn, hc, hd, h⟩ := (yes_iff _).1 h
+    have inj : ∀ {x y : List Gate}, gatesVal x = gatesVal y → x = y := by
+      intro x y hxy
+      have := congrArg (fun v => match v with | .tuple vs => vs | _ => []) hxy
+      exact List.map_inj_right (fun g g' e => by cases g; cases g'; simpa [gateVal] using e) |>.1 this
+    simp only [question, Value.tuple.injEq, List.cons.injEq, Value.nat.injEq, and_true] at hx
+    obtain ⟨rfl, ha, hb⟩ := hx
+    obtain rfl := inj ha; obtain rfl := inj hb
+    exact ⟨hn, hc, hd, fun v => by rw [← says_plain n v a hc, ← says_plain n v b hd]; exact h v⟩
+  · rintro ⟨hn, ha, hb, h⟩
+    exact (yes_iff _).2 ⟨n, a, b, rfl, hn, ha, hb, fun v => by rw [says_plain n v a ha, says_plain n v b hb]; exact h v⟩
+/-- Whatever isn't a right question gets the third answer. -/
+example (x : Value) (h : ¬ ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ right n a ∧ right n b) :
+    ∃ p, Returns LoomE4.Circuits.program x (.case ⟨"truth", 2⟩ 0 (.tuple [])) p := by
+  obtain ⟨w, p, hp⟩ := raw_returns x
+  obtain ⟨o, ho, _, hr, _⟩ := hp p
+  have hw := value_of_run ho (hr ⟨Nat.le_refl _, Nat.le_refl _⟩).1
+  have : w = invalid := (invalid_iff x w hw).2 fun ⟨n, a, b, hx, hn, ha, hb⟩ =>
+    h ⟨n, a.map plain, b.map plain, hx.trans (input_plain n a b), hn, right_plain n a ha, right_plain n b hb⟩
+  rw [this] at hp; exact ⟨p, hp⟩
+example (n : Nat) (a b : List Gate) : LoomE4.Circuits.program.enters none (question n a b) = true := enters n a b
+end
+
 /-! The programs -/
 
 open LoomE4.Decode in
@@ -506,6 +628,8 @@ run_cmd do
   same4 "18-sorting-network" LoomE4.Network.program
   same4 "19-primes-below" LoomE4.ShelfCount.program
   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
+  same4 "21-colours" LoomE4.Colours.program
+  same4 "22-circuits" LoomE4.Circuits.program
   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
   same3 "13-code-distance" LoomE3.ShelfCode.program

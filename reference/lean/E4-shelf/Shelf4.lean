@@ -11,3 +11,5 @@ import Shelf4.Network.Answered
 import Shelf4.Count.Proved
 import Shelf4.Graph.Answered
 import Shelf4.First
+import Shelf4.Colours.Proved
+import Shelf4.Circuits.Answered

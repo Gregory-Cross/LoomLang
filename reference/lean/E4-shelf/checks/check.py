@@ -15,7 +15,8 @@ PROGRAMS = {                                     # and in each one operation, as
     "08-prime-proof-tree": (("rows", "s117"), ("rows", "s117")), "10-pell-least-solution": (("pair", "s1"), ("pair", "s7")),
     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
 NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
-       "20-ramsey-graph": ("lt", "s1")}     # edition 4 only
+       "20-ramsey-graph": ("lt", "s1"),
+       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1")}     # edition 4 only
 SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
 SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
 FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
@@ -181,6 +182,24 @@ end LoomE4.ShelfCount
     ("the program of 20 in Lean takes or for and", "Shelf4/Graph/Program.lean", '⟨"bit","s0"⟩ .band', '⟨"bit","s0"⟩ .bor'),
     ("the theorem on 20 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Graph/Answered.lean", "theorem graphRun {σ v k o a} (h :", "theorem graphRun {σ v k o a} (_ : σ = none) (h :", ""),
     ("in the graph on 42 points a point is joined to itself", "Shelf4/Graph/FortyTwo.lean", "[2280274621574,", "[2280274621575,"),
+    ("in 21 the least number may be too large, all proofs mended", "Shelf4/Colours/Meaning.lean", [
+        ("Shelf4/Colours/Meaning.lean", "∀ l, l < k → ¬ ∃ f, Colouring n rows l f", "∀ l, l + 1 < k → ¬ ∃ f, Colouring n rows l f"),
+        ("Shelf4/Colours/Proved.lean", "  · rintro l hl ⟨f, hf, hd⟩", "  · rintro l hl' ⟨f, hf, hd⟩\n    have hl : l < 4 := by omega")], None),
+    ("the program of 21 in Lean lets joined points have one colour", "Shelf4/Colours/Program.lean", '⟨"edges", "s45"⟩ (.nat 4)', '⟨"edges", "s45"⟩ (.nat 1)'),
+    ("the theorem on 21 speaks only of allowances above 0, all proofs mended", "Shelf4/Colours/Proved.lean", "coloursRun", "coloursRun0", """
+theorem LoomE4.Colours.coloursRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {a : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x a o)
+    (hr : o.result = .returned (.nat 1)) (_ : 0 < a.W) : ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := coloursRun0 h hr
+"""),
+    ("a yes of 22 speaks of the input of zeros only, all proofs mended", "Shelf4/Circuits/Answered.lean", "circuitsRun", "circuitsRun0", """
+theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x k o)
+    (hr : o.result = .returned w) (hw : w = yes ∨ ∃ j, w = no j) :
+    ∃ n a b, x = question n a b ∧ 0 < n ∧ validAt n a ∧ validAt n b ∧
+      ((w = yes ∧ lastLine n (fun _ => false) a = lastLine n (fun _ => false) b) ∨
+        ∃ j, w = no j ∧ j < 2 ^ n ∧ lastLine n (fun i => j.testBit i) a ≠ lastLine n (fun i => j.testBit i) b) :=
+  let ⟨n, a, b, h1, h2, h3, h4, h5⟩ := circuitsRun0 h hr hw; ⟨n, a, b, h1, h2, h3, h4, h5.imp (fun h => ⟨h.1, h.2 _⟩) id⟩
+"""),
+    ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
+    ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
