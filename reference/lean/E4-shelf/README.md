@@ -34,7 +34,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 | 01 to 05 | `First01.whole` to `First05.whole` | [Shelf4/First.lean](Shelf4/First.lean) |
 | 08 | `primeRun` | [Shelf4/Prime/Proved.lean](Shelf4/Prime/Proved.lean) |
 | 09, 11, 12, 14 | `Older09.shortestRun`, `noPathRun`, `unboundedRun`; `Older11.rotationRun`; `Older12.irreducibleRun`, `productRun`; `Older14.returns`, `anyRun` | [Shelf4/Older.lean](Shelf4/Older.lean) |
-| 10 | `smallestRun` | [Shelf4/Pell/Acceptance.lean](Shelf4/Pell/Acceptance.lean) |
+| 10 | `smallestRun`; `capped`, how much is always enough | [Shelf4/Pell/Acceptance.lean](Shelf4/Pell/Acceptance.lean), [Cap/Whole.lean](Shelf4/Pell/Cap/Whole.lean) |
 | 13 | `distanceRun` | [Shelf4/Code/Proved.lean](Shelf4/Code/Proved.lean) |
 | 16 | `prothRun` | [Shelf4/Proth/Proved.lean](Shelf4/Proth/Proved.lean) |
 | 17 | `sat_any_iff`, `unsat_any_iff` | [Shelf4/Rows/Whole.lean](Shelf4/Rows/Whole.lean) |
@@ -67,7 +67,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
 |---|---|---|---|---|
 | 01 to 05 | yes | carried | the answer and the exact price of every input | – |
 | 06, 07 | yes | by `returned_back` and `Behaves.carry`, not written out | 06: n = 2q; 07: the difference; both with their prices | – |
-| 08, 10, 13 | yes | its own | the yes is right, for every input; 08: how much is always enough | what the other answers mean |
+| 08, 10, 13 | yes | its own | the yes is right, for every input; 08 and 10: how much is always enough | what the other answers mean |
 | 09, a shortest walk | yes | carried | each of the three kinds of yes is right, and exactly one kind has a certificate that is accepted. For inputs of the written form | what the program does on inputs of another form; the price; what a refusal means |
 | 11, a drawing without crossings | yes | carried | the yes means a rotation system with Euler's count, for every input | that the graph can be drawn ([why](../E3-shelf/README.md#the-step-that-isnt-in-lean)); that every right certificate gets a yes; the price |
 | 12, no factors | yes | carried | two of its answers mean irreducible over the fractions, the third means a product, for every input; exactly the right certificates get one of the first two; the prices of the shelf's first two inputs | that every right product gets the third (for edition 3 it is proved: `product_iff`); other prices; that every irreducible polynomial has a certificate: some have none |
@@ -94,6 +94,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
 
 - If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `../E3-shelf/Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`ShelfPell.smallestRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3 (there `everyRun`).
 - If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` at some price, without a schedule (`acceptsLeast`).
+- *A cap.* `PellCap.cap` is a formula in the digits of the numbers and in the rows ([on the program's page](../../../examples/10-pell-least-solution/README.md#how-much-to-allow)). For every input ⟨d, x, y, mode, a0, rows⟩ of naturals with rows of three, right or wrong, no run without a schedule pays more, whatever its allowance; and with that much or more every run returns, and always the same value (`PellCap.capped`). For inputs of another form nothing is proved about the price, nor for the two programs of edition 3.
 
 **Program 13.** The input is ⟨n, G, d, 0, witness, lower⟩. The *words* of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
 

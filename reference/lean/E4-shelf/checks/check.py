@@ -269,6 +269,11 @@ theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g
     ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
         ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
         ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
+    ("the cap of 10 is too small by one comparison in each row", "Shelf4/Pell/Cap/Counts.lean", "vec [110,7,10,19", "vec [110,7,10,18"),
+    ("the cap of 10 holds only for a question without a row, all proofs mended", "Shelf4/Pell/Cap/Whole.lean", "theorem capped", "theorem capped0", """
+theorem LoomE4.PellCap.capped (d x y mode a0 : Nat) (rows : List LoomE4.PellBound.Row) (_ : rows = []) :
+    LoomE4.Caps.Capped LoomE4.ShelfPell.program (LoomE4.PellCap.input d x y mode a0 rows) (LoomE4.PellCap.cap d x y mode a0 rows) := LoomE4.PellCap.capped0 d x y mode a0 rows
+"""),
     ("the cap of 23 is too small by one read", "Shelf4/Cap/Tariff.lean", "⟨68+54*B", "⟨67+54*B"),
     ("the cap of 23 holds only for evidence without a step, all proofs mended", "Shelf4/Refute/Cap/Whole.lean", "theorem capped", "theorem capped0", """
 theorem LoomE4.RefuteCap.capped (F : List LoomE4.RefuteCap.Clause) (S : List LoomE4.RefuteCap.Step) (_ : S = []) :

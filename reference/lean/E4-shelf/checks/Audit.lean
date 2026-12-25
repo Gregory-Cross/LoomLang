@@ -28,7 +28,7 @@ def named : List Name := [
     `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7, `BothEditions.same_yes,
     `LoomE4.Cost.enough, `LoomE4.Cost.enough_good, `LoomE4.Cost.bound7, `LoomE4.Cost.whole_returns,
   /- 10 -/ `LoomE4.ShelfPell.smallestRun, `LoomE4.ShelfPell.positive_iff, `LoomE4.ShelfPell.acceptsLeast, `LoomE4.ShelfPell.entersPell,
-    `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `PellBoth.same_yes,
+    `LoomE4.ShelfPell.price2, `LoomE4.ShelfPell.refusesSecond, `LoomE4.PellCap.capped, `LoomE4.PellCap.start_page, `LoomE4.PellCap.row_page, `LoomE4.PellCap.end_page, `PellBoth.same_yes,
   /- 13 -/ `LoomE4.ShelfCode.distanceRun, `LoomE4.ShelfCode.enters_code, `LoomE4.ShelfCode.newXorBits_compute, `LoomE3.ShelfCode.oldXorBits_compute,
     `LoomE4.xorBits_compute, `LoomE4.ShelfCode.sample_yes, `LoomE4.ShelfCode.sample_no, `CodeBoth.same_yes,
   /- 16 -/ `LoomE4.ProthShelf.prothRun, `LoomE4.ProthShelf.yes_iff_good, `LoomE4.ProthShelf.Price.allowance_returns, `LoomE4.ProthShelf.Price.allowance_unique,
@@ -396,6 +396,30 @@ example (d a0 x y:Nat) (rs:List LoomE3.Pell501.Row) :
 example : Returns LoomE4.ShelfPell.program (LoomE4.ShelfPell.inputV 2 1 3 2 [(1,1,2)]) LoomE4.ShelfPell.yes ⟨2355,140⟩ := LoomE4.ShelfPell.price2
 example : Returns LoomE4.ShelfPell.program (LoomE4.ShelfPell.inputV 2 1 17 12 [(1,1,2)]) (.case truth 0 .empty) ⟨2311,136⟩ :=
   LoomE4.ShelfPell.refusesSecond
+/-! What it costs at most, right evidence or wrong. `pellInput` is what run.py hands over, with 0 for `mode`. -/
+def pellInput (d x y mode a0 : Nat) (rows : List (Nat × Nat × Nat)) : LoomE4.Value :=
+  .tuple [.nat d, .nat x, .nat y, .nat mode, .nat a0, .tuple (rows.map fun r => .tuple [.nat r.1, .nat r.2.1, .nat r.2.2])]
+/-- No run without a schedule pays more, whatever its allowance. -/
+example (d x y mode a0 : Nat) (rows : List (Nat × Nat × Nat)) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfPell.program none (pellInput d x y mode a0 rows) k o) :
+    LoomE4.total o.trace ≤ LoomE4.PellCap.cap d x y mode a0 rows := (LoomE4.PellCap.capped d x y mode a0 rows).1 k o h
+/-- With that much or more there is a run, and every run returns, always the same value. -/
+example (d x y mode a0 : Nat) (rows : List (Nat × Nat × Nat)) : ∃ v, ∀ k, LoomE4.PellCap.cap d x y mode a0 rows ≤ k →
+    (∃ o, LoomE4.Runs LoomE4.ShelfPell.program none (pellInput d x y mode a0 rows) k o) ∧
+      ∀ o, LoomE4.Runs LoomE4.ShelfPell.program none (pellInput d x y mode a0 rows) k o → o.result = .returned v := (LoomE4.PellCap.capped d x y mode a0 rows).2
+/-- The cap in numbers. Two widths s and w give a price for the start, for a row and for the end; q is the digits of 4w + 4. -/
+example (d x y mode a0 : Nat) (rows : List (Nat × Nat × Nat)) (B X Z F : Nat) (hB : B = LoomE4.bits (([4, d, a0, rows.length] ++ rows.flatMap fun r => [r.1, r.2.1, r.2.2]).foldr max 0))
+    (hX : X = max (2 * B + 2) (LoomE4.bits (max x (max y mode)))) (hZ : Z = LoomE4.bits (LoomE4.PellCap.grown 1 a0 rows)) (hF : F = max X (2 * Z + 2)) :
+    LoomE4.PellCap.cap d x y mode a0 rows = ⟨1, 0⟩ + LoomE4.PellCap.startBill ⟨B + 1, X⟩ + LoomE4.PellCap.rowsBill B 1 a0 rows + LoomE4.PellCap.endBill ⟨Z, F⟩ := by subst hF hZ hX hB; rfl
+example (s w : Nat) : LoomE4.PellCap.startBill ⟨s, w⟩ = ⟨2 * (s * w) + 10 * s + 105 * w + 100 * LoomE4.bits (4 * w + 4) + 195, 2 * s + 6 * w + 42⟩ ∧
+    LoomE4.PellCap.rowBill ⟨s, w⟩ = ⟨7 * (s * w) + 35 * s + 167 * w + 172 * LoomE4.bits (4 * w + 4) + 227, 7 * s + 18 * w + 50⟩ ∧
+    LoomE4.PellCap.endBill ⟨s, w⟩ = ⟨4 * (s * w) + 20 * s + 64 * w + 72 * LoomE4.bits (4 * w + 4) + 79, 4 * s + 7 * w + 19⟩ :=
+  ⟨LoomE4.PellCap.start_page s w, LoomE4.PellCap.row_page s w, LoomE4.PellCap.end_page s w⟩
+/-- The rows, one after the other: M is multiplied by a + 1, first with a0, then with the last number of each row but the last. -/
+example (B M a : Nat) (r : Nat × Nat × Nat) (rows : List (Nat × Nat × Nat)) :
+    LoomE4.PellCap.rowsBill B M a [] = ⟨0, 0⟩ ∧ LoomE4.PellCap.grown M a [] = M ∧ LoomE4.PellCap.grown M a (r :: rows) = LoomE4.PellCap.grown (M * (a + 1)) r.2.2 rows ∧
+    LoomE4.PellCap.rowsBill B M a (r :: rows) = LoomE4.PellCap.rowBill ⟨B, max (2 * B + 2) (LoomE4.bits (M * (a + 1)))⟩ + LoomE4.PellCap.rowsBill B (M * (a + 1)) r.2.2 rows := ⟨rfl, rfl, rfl, rfl⟩
+/-- The example on the page, d = 13. -/
+example : LoomE4.PellCap.cap 13 649 180 0 3 [(3, 4, 1), (1, 3, 1), (2, 3, 1), (1, 4, 1), (3, 1, 6)] = ⟨20936, 1561⟩ := by decide
 end
 
 /-! 13. The words are those of ../E3-shelf, written out. -/
