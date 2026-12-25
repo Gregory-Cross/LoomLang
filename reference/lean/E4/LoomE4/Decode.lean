@@ -1,7 +1,58 @@
 import Borrow
 import LoomE4.Admission
 import LoomE4.Names.Named
-borrow "E3/LoomE3/Decode.lean" until Ctx
+
+/-! In the text of edition 3 nine functions of the reader call themselves, and are `partial`: Lean runs them and knows nothing about them. Here their
+text is borrowed as one *round*: the same words, but the name that the text calls stands for whatever does the rest. A function of the reader is
+then a number of rounds that depends on the size of what it reads, and Lean sees that it ends. That the rounds are always enough, so that each function does
+exactly what its text says, is proved in DecodeEnds.lean. -/
+
+borrow "E3/LoomE3/Decode.lean" until readValue
+
+abbrev Reads (α : Type) := Except String (α × List Char)
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from readValue until read
+  reading "partial def readValue (" as "@[inline] def readValue (readItems : Nat → List J → List Char → Reads J) (readMembers : Nat → List (String × J) → List Char → Reads J) ("
+  reading "partial def readItems (" as "@[inline] def readItems (readValue : Nat → List Char → Reads J) (readItems : Nat → List J → List Char → Reads J) ("
+  reading "partial def readMembers (" as "@[inline] def readMembers (readValue : Nat → List Char → Reads J) (readMembers : Nat → List (String × J) → List Char → Reads J) ("
+end Round
+
+/-- What a function of the reader would say if its rounds were not enough. No document gets this answer (DecodeEnds.lean). -/
+def noRound : String := "internal: the reader has no round left"
+
+mutual
+def readValueIn : Nat → Nat → List Char → Reads J
+  | 0 => fun _ _ => .error noRound
+  | n + 1 => Round.readValue (readItemsIn n) (readMembersIn n)
+def readItemsIn : Nat → Nat → List J → List Char → Reads J
+  | 0 => fun _ _ _ => .error noRound
+  | n + 1 => Round.readItems (readValueIn n) (readItemsIn n)
+def readMembersIn : Nat → Nat → List (String × J) → List Char → Reads J
+  | 0 => fun _ _ _ => .error noRound
+  | n + 1 => Round.readMembers (readValueIn n) (readMembersIn n)
+end
+
+/-- One value; `room` more containers may be open. A value and the rest of an array or object take two rounds for each letter at most. -/
+def readValue (room : Nat) (cs : List Char) : Reads J := readValueIn (2 * cs.length + 4) room cs
+def readItems (room : Nat) (acc : List J) (cs : List Char) : Reads J := readItemsIn (2 * cs.length + 4) room acc cs
+def readMembers (room : Nat) (acc : List (String × J)) (cs : List Char) : Reads J := readMembersIn (2 * cs.length + 4) room acc cs
+
+borrow "E3/LoomE3/Decode.lean" from read until build
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from build until repeated
+  reading "partial def build (" as "@[inline] def build (build : Pool → List String → String → StateT (List (String × Value)) R Value) ("
+end Round
+
+def buildIn : Nat → Pool → List String → String → StateT (List (String × Value)) R Value
+  | 0 => fun _ _ _ => bad noRound
+  | n + 1 => Round.build (buildIn n)
+
+/-- Each round puts one more label of the pool on the path. -/
+def build (pool : Pool) : List String → String → StateT (List (String × Value)) R Value := buildIn (pool.length + 2) pool
+
+borrow "E3/LoomE3/Decode.lean" from repeated until Ctx
 
 structure Ctx where
   choices : List Choice
@@ -11,11 +62,37 @@ structure Ctx where
   rows : Bool -- analysis and rule-selection have rows
   later : Bool -- the names of the later operations may stand in a program
 
-borrow "E3/LoomE3/Decode.lean" from Ctx.resolve until expr
+borrow "E3/LoomE3/Decode.lean" from Ctx.resolve until rootGrounds
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from rootGrounds until reservedGrounds
+  reading "partial def rootGrounds (" as "@[inline] def rootGrounds (rootGrounds : Ctx → String → M Unit) ("
+end Round
+
+def rootGroundsIn : Nat → Ctx → String → M Unit
+  | 0 => fun _ _ => bad noRound
+  | n + 1 => Round.rootGrounds (rootGroundsIn n)
+
+/-- Each round is a visit, and the text stops above `walkBound` visits. -/
+def rootGrounds : Ctx → String → M Unit := rootGroundsIn (walkBound + 2)
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from reservedGrounds until tag
+  reading "partial def reservedGrounds (" as "@[inline] def reservedGrounds (reservedGrounds : Ctx → String → StateT (List (String × List String)) R (List String)) ("
+end Round
+
+def reservedGroundsIn : Nat → Ctx → String → StateT (List (String × List String)) R (List String)
+  | 0 => fun _ _ => bad noRound
+  | n + 1 => Round.reservedGrounds (reservedGroundsIn n)
+
+/-- Each round enters one more label, and the text stops at `walkBound` labels. -/
+def reservedGrounds : Ctx → String → StateT (List (String × List String)) R (List String) := reservedGroundsIn (walkBound + 2)
+
+borrow "E3/LoomE3/Decode.lean" from tag until expr
 
 /-- The expression at a site. `scope` holds the written binders, the innermost first; the place of a
 binder there is its position in the environment. -/
-partial def expr (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Expr := do
+@[inline] def exprRound (expr : Ctx → DefDoc → List String → J → M Expr) (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Expr := do
   let o ← at'.string "child"
   let s : Site := ⟨d.name, o⟩
   let own := s!"{d.name}.{o}"
@@ -81,7 +158,42 @@ partial def expr (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Exp
     return .get s t (← expr cx d scope i)
   | _ => bad s!"node at {own}"
 
-borrow "E3/LoomE3/Decode.lean" from pattern until catalogue
+def exprIn : Nat → Ctx → DefDoc → List String → J → M Expr
+  | 0 => fun _ _ _ _ => bad noRound
+  | n + 1 => exprRound (exprIn n)
+
+/-- Each round enters one more site of the definition. -/
+def expr (cx : Ctx) (d : DefDoc) : List String → J → M Expr := exprIn (d.sites.length + 2) cx d
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from pattern until rule
+  reading "partial def pattern (" as "@[inline] def pattern (pattern : Ctx → J → M (Pattern × List String)) ("
+end Round
+
+def patternIn : Nat → Ctx → J → M (Pattern × List String)
+  | 0 => fun _ _ => bad noRound
+  | n + 1 => Round.pattern (patternIn n)
+
+/-- How many constructors with one child stand inside each other, and one more. -/
+def patternDepth : J → Nat
+  | .arr [.str "con", .str _, .num _, .arr [p]] => patternDepth p + 1
+  | _ => 1
+
+def pattern (cx : Ctx) (p : J) : M (Pattern × List String) := patternIn (patternDepth p + 1) cx p
+
+borrow "E3/LoomE3/Decode.lean" from rule until closure
+
+namespace Round
+borrow "E3/LoomE3/Decode.lean" from closure until catalogue
+  reading "partial def closure (" as "@[inline] def closure (closure : Pool → List String → String → List String) ("
+end Round
+
+def closureIn : Nat → Pool → List String → String → List String
+  | 0 => fun _ seen _ => seen
+  | n + 1 => Round.closure (closureIn n)
+
+/-- Each round enters one more label of the pool. -/
+def closure (pool : Pool) : List String → String → List String := closureIn (pool.length + 2) pool
 
 /-- SOURCE reference/ocaml/PROGRAM-INPUT.md: "Install every catalogue natural and only the rooted compounds."
 SOURCE reference/ocaml/PROGRAM-INPUT.md: "This field names additional roots."

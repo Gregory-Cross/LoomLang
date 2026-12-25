@@ -94,6 +94,11 @@ FAULTS = [                                                     # check, title, f
     ("build", "a comparison stops above the place where two numbers differ", "LoomE4/Digits.lean", "[⟨false, bits x - 1, bits (x ^^^ y) - 1, .compare⟩, ⟨true,", "[⟨false, bits x - 1, bits (x ^^^ y), .compare⟩, ⟨true,"),
     ("later", "the new profile has neither analyses nor rules", "LoomE4/Decode.lean", '"a4-pair" => pure (true, true)', '"a4-pair" => pure (false, true)'),
     ("later", "the profile a3a-pair takes the later operations", "LoomE4/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
+    # the rounds of the reader
+    ("build", "the reader has one round for each letter, not two", "LoomE4/Decode.lean", "Reads J := readValueIn (2 * cs.length + 4)", "Reads J := readValueIn (cs.length + 4)"),
+    ("build", "the walk through the pool has no round for its last label", "LoomE4/Decode.lean", "buildIn (pool.length + 2)", "buildIn pool.length"),
+    ("build", "the labels that need a name are looked for one level deep", "LoomE4/Decode.lean", "closureIn (pool.length + 2)", "closureIn 1"),
+    ("build", "a site may be reached twice", "LoomE4/Decode.lean", "  if (← MonadState.get).seen.contains o then bad s!\"site {own} reached twice\"\n", ""),
     ("later", "div is read as a product", "LoomE4/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
     ("build", "two old rows become one in the map", "LoomE4/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
     ("Beside", "a borrowed theorem arrives under another name", "LoomE4/Refused.lean", "Refused.lean\"", "Refused.lean\" reading \"theorem refused_below_price\" as \"theorem refused_below_a_price\""),

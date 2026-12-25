@@ -126,6 +126,14 @@ Seven programs are written for edition 4 alone:
     - If a run on any input, with any allowance and any schedule, returns `circuit.0(⟨⟩)`, the input was such a question, and A and B say the same whatever the input lines carry. If it returns `circuit.1(j)`, the input was such a question, j < 2^n, and they differ if input line i carries binary digit i of j (`Circuits.circuitsRun`).
     - Without a schedule every such question gets one of the two answers with some allowance (`Circuits.answered`), and every other input gets `truth.0(⟨⟩)` (`Circuits.raw_returns`, `Circuits.invalid_iff`). There is no formula for this allowance.
 
+## The reader of documents
+
+48. **The reader ends, and does what its text says.** Nine of its functions call themselves. In the text of edition 3 Lean only runs them and knows nothing about them. Here each has a fixed number of *rounds*, that is, of calls inside each other, taken from the size of what it reads. This number is always enough:
+    - Each function satisfies the equation that its text writes down, in which no number of rounds occurs (`Decode.read_text` for the three that read letters, `Decode.build_text`, `Decode.rootGrounds_text`, `Decode.reservedGrounds_text`, `Decode.expr_text`, `Decode.pattern_text`, `Decode.closure_text`). The text is that of edition 3 itself, borrowed; only `expr` stands in both folders.
+    - Any function that satisfies this equation is the same function (the same names with `_unique`). So whoever runs the old text, and trusts Lean to run it as it is written, gets the same.
+
+    **Not proved:** that the text reads a document as the evaluator does. That is compared (checks 4, 5 and 9).
+
 ## What isn't proved
 
-That the definitions say what the page of edition 4 says; the part of the program `e4run` that reads its input and prints the answers; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
+That the definitions say what the page of edition 4 says; that the program `e4run` reads its input as the evaluator does (item 48 says only that it ends and does what its text says), and that it prints the answers rightly; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.

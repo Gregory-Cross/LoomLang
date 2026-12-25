@@ -22,5 +22,6 @@ import LoomE4.Names.Paid
 import LoomE4.Names.Memory
 import LoomE4.Names.Compare
 import LoomE4.Decode
+import LoomE4.DecodeEnds
 import LoomE4.Edition3.Record
 import LoomE4.Edition3.Real
