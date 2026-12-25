@@ -107,7 +107,7 @@ To know what the theorem says you need not read a proof. Read `Right` at the end
 | `Check` | the program `textcheck4`, a tool, no part of a proof |
 | `texts/` | the texts and their documents |
 | `checks/check.py`, `texts.py`, `fingerprints.py` | the check and its parts |
-| `checks/Judge.lean`, `Export.lean`, `judge.py` | step 3 |
+| `../E3/checks/Judge.lean`, `Export.lean`, `judge.py` | step 3, the same for every folder of proofs |
 | `checks/Audit.lean` | with `--texts`: the programs are those of the documents; the statement written out once more; machines with limits; texts and drivers with a fault are refused |
 | `checks/tool.py` | with `--texts`: `textcheck4` says yes to the eighteen and no where it must; `--faults` plants four faults in it |
 | `checks/faults.py` | the planted faults |

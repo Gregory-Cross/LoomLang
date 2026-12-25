@@ -6,14 +6,14 @@
     python3 -B checks/fingerprints.py [--texts] --write            writes the list anew, after somebody has read what moved
     python3 -B checks/fingerprints.py --under THEOREM              names our definitions under a statement: what one must read to know what it says
 
-Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (judge.py); what the kernel refuses ends the
+Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (../E3/checks/judge.py); what the kernel refuses ends the
 check, and so does an axiom that isn't one of Lean's three. A fingerprint is a SHA-256 over a statement and every definition under it, down to Lean's core, as that kernel
 holds them. A weakened supposition moves it, another proof doesn't. It says "as on the day when the list was written", not "right"."""
 import hashlib, json, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parents[2] / "E3/checks"))      # the judge is that of ../E3, for all folders of proofs
 from judge import Refused, judged
 
 HERE = Path(__file__).resolve().parent.parent
