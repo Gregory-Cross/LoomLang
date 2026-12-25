@@ -1,0 +1,83 @@
+import PellFinish681
+namespace LoomE4.PellFinishBound681
+open PellGrant673 LoomE4.PellBody676 LoomE4.PellShape681 LoomE4.PellRoute681 LoomE4.PellQuote676 LoomE4.PellHelpers681 LoomE4.PellPair681 LoomE4.PellFinish681
+set_option maxRecDepth 100000
+set_option maxHeartbeats 30000000
+
+theorem pair_bound {H x y p q mode:Nat}(hH:1≤H)(hx:LoomE4.bits x≤H)(hy:LoomE4.bits y≤H)(hp:LoomE4.bits p≤H)(hq:LoomE4.bits q≤H)(hm:LoomE4.bits mode≤H):
+ (pairModel x y p q mode).2≤⟨7+3*W H 3+W H 6,3*C H 3+C H 6⟩:=by
+  have hh:=route_price_le (pair_route hH hx hy hp hq hm 0)
+  have hc:cap (bodyShape (calls 0) 100 2)=vec [7,0,0,3,0,0,1,0]:=by funext i;rcases eight i with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> rfl
+  rw [hc,Pair.le_def] at hh
+  rw [Pair.le_def]
+  change (pairModel x y p q mode).2.W≤7*W H 0+0*W H 1+0*W H 2+3*W H 3+0*W H 4+0*W H 5+1*W H 6+0*W H 7 ∧ (pairModel x y p q mode).2.C≤7*C H 0+0*C H 1+0*C H 2+3*C H 3+0*C H 4+0*C H 5+1*C H 6+0*C H 7 at hh
+  simp only [Nat.zero_mul,Nat.one_mul,Nat.add_zero,Nat.zero_add] at hh
+  have hw:W H 0=1:=rfl
+  have hco:C H 0=0:=rfl
+  rw [hw,hco] at hh
+  change (pairModel x y p q mode).2.W≤7+3*W H 3+W H 6 ∧ (pairModel x y p q mode).2.C≤3*C H 3+C H 6
+  omega
+
+theorem lit_cmp_bound {H x y:Nat}(hx:LoomE4.bits x≤H)(hy:LoomE4.bits y≤H):litCmp x y≤⟨2+W H 3,C H 3⟩:=by
+  have h:=cmp_cap hx hy
+  rw [Pair.le_def] at h ⊢
+  change (compareQuote x y).work≤W H 3 ∧ (compareQuote x y).cons≤C H 3 at h
+  change 2+(compareQuote x y).work≤2+W H 3 ∧ 0+(compareQuote x y).cons≤C H 3
+  omega
+theorem mc_bound {H x y:Nat}(hx:LoomE4.bits x≤H)(hy:LoomE4.bits y≤H):mc x y≤⟨5+W H 1,C H 1⟩:=by
+  have h:=mul_cap hx hy
+  rw [Pair.le_def] at h ⊢
+  change (mulQuote x y).work≤W H 1 ∧ (mulQuote x y).cons≤C H 1 at h
+  change 3+(2+(mulQuote x y).work)≤5+W H 1 ∧ 0+(0+(mulQuote x y).cons)≤C H 1
+  omega
+theorem sx_bound {H p:Nat}(hH:1≤H)(hp:LoomE4.bits p≤H)(hp2:LoomE4.bits (p*p)≤H)(hs:LoomE4.bits (p*p+p*p)≤H):sxP p≤⟨11+2*W H 1+2*W H 2,2*C H 1+2*C H 2⟩:=by
+  have hc:=mc_bound hp hp
+  have h1:=add_cap hp2 hp2
+  have h2:=add_cap hs (show LoomE4.bits 1≤H from hH)
+  rw [Pair.le_def] at hc h1 h2 ⊢
+  simp only [sxP,Pair.add_W,Pair.add_C,Quote.price] at *
+  change ((mc p p).W+(mc p p).W+(addQuote (p*p) (p*p)).work+1+(addQuote (p*p+p*p) 1).work≤_) ∧ ((mc p p).C+(mc p p).C+(addQuote (p*p) (p*p)).cons+0+(addQuote (p*p+p*p) 1).cons≤_)
+  omega
+theorem sy_bound {H p q:Nat}(hp:LoomE4.bits p≤H)(hq:LoomE4.bits q≤H)(hpq:LoomE4.bits (p*q)≤H):syP p q≤⟨10+2*W H 1+W H 2,2*C H 1+C H 2⟩:=by
+  have hc:=mc_bound hp hq
+  have h1:=add_cap hpq hpq
+  rw [Pair.le_def] at hc h1 ⊢
+  simp only [syP,Pair.add_W,Pair.add_C,Quote.price] at *
+  omega
+
+theorem finish_bound {H x y p q odd mode:Nat}(hH:3≤H)(hx:LoomE4.bits x≤H)(hy:LoomE4.bits y≤H)(hp:LoomE4.bits p≤H)(hq:LoomE4.bits q≤H)(ho:LoomE4.bits odd≤H)(hm:LoomE4.bits mode≤H)
+ (hp2:LoomE4.bits (p*p)≤H)(hpq:LoomE4.bits (p*q)≤H)(hs:LoomE4.bits (p*p+p*p)≤H)(hpx:LoomE4.bits (sx p)≤H)(hpy:LoomE4.bits (sy p q)≤H):
+ (finishModel x y p q odd mode).2≤⟨bill finishCap (W H),bill finishCap (C H)⟩:=by
+  have h1:1≤H:=by omega
+  have h0:LoomE4.bits 0≤H:=h1
+  have hb1:LoomE4.bits 1≤H:=h1
+  have h2:LoomE4.bits 2≤H:=by change 2≤H;omega
+  have hM2:=lit_cmp_bound hm h2
+  have hM1:=lit_cmp_bound hm hb1
+  have hM0:=lit_cmp_bound hm h0
+  have h00:=lit_cmp_bound h0 h0
+  have hO0:=lit_cmp_bound ho h0
+  have hO1:=lit_cmp_bound ho hb1
+  have hX0:=lit_cmp_bound hx h0
+  have hY0:=lit_cmp_bound hy h0
+  have hP0:=pair_bound h1 hx hy hp hq h0
+  have hP1:=pair_bound h1 hx hy hp hq hb1
+  have hPxy:=pair_bound h1 hx hy hpx hpy h0
+  have hSX:=sx_bound h1 hp hp2 hs
+  have hSY:=sy_bound hp hq hpq
+  have hd:doneP≤⟨1+W H 6,C H 6⟩:=by
+    change 4≤1+(H+2) ∧ 2≤2
+    omega
+  rw [Pair.le_def] at hM2 hM1 hM0 h00 hO0 hO1 hX0 hY0 hP0 hP1 hPxy hSX hSY hd ⊢
+  change (finishModel x y p q odd mode).2.W≤40*W H 0+4*W H 1+3*W H 2+7*W H 3+0*W H 4+0*W H 5+1*W H 6+0*W H 7 ∧ (finishModel x y p q odd mode).2.C≤40*C H 0+4*C H 1+3*C H 2+7*C H 3+0*C H 4+0*C H 5+1*C H 6+0*C H 7
+  have hw:W H 0=1:=rfl
+  have hc:C H 0=0:=rfl
+  simp only [hw,hc,Nat.zero_mul,Nat.mul_zero,Nat.mul_one,Nat.one_mul,Nat.add_zero,Nat.zero_add]
+  by_cases hm0:mode=0 <;> by_cases hm1:mode=1 <;> by_cases hm2:mode=2 <;> by_cases ho0:odd=0 <;> by_cases ho1:odd=1
+  all_goals try omega
+  all_goals by_cases hx0:x=0 <;> by_cases hy0:y=0
+  all_goals simp only [finishModel,mode0,mode2,hm0,hm1,hm2,ho0,ho1,hx0,hy0,ite_true,ite_false,prepend,pairCall,reject,Pair.add_W,Pair.add_C,localQuote,literalQuote,callQuote,Quote.known,Quote.price] at *
+  all_goals try omega
+#print axioms pair_bound
+#print axioms finish_bound
+end LoomE4.PellFinishBound681

@@ -1,0 +1,56 @@
+CACHED Borrow 07b77e5a5ad285a5565eaa46106190aacda946a87354b878bb0f406713a085b1 d69c87d0ad166f863c6418fe6591dad6b59260ed71e1d409dd7ef71e0ddfde44
+CACHED LoomE4.Value 8219cd5b8a0f39c9b02f9bef206aed39502bdae3bb784e10aa5156426a389528 70a51a0dcc4317e360d7c7dfcf58ef4769c0e9cd28411d1819f8d4f8719eefbe
+CACHED LoomE4.Program b462f27bd9ced317306530d3ffce8142dd9b3e89276e8cf46bf109597b3233d3 209eef13dfdbc1d7c4d156a77a870c0efc727f0fe4130a1eac7a0ba9e035c73b
+CACHED LoomE4.Price 1e93649894bca38811ac79aaf866232e2c83d33096295ed5d95f45c22c3b3a0f 8a7840ffb612ce4ec49d3eca8e98d842f1c79b3e179317b2bbd3d8a886fa5c9c
+CACHED LoomE4.Width d71aaf696ca5d0a9e6a1b59ffb62d05e216d7d9b24600c2c17d9ac2eeb0f5d80 077dce877e215973ba468944433384d22895908caded9efaffc9c440f4f9e870
+CACHED BoundLoop681 b6cb990577423a5dd1cb6d3da38a4574337f9700efbdf4186df77cf706fb8d16 93d9fdffd8e8e9cdd4602c8a711eb70ea7237f212dd19d3b8404f7abe57160b4
+BUILD LoopTemps681 9e7b1b46493575987aaab30e13ca2691bc7e75c3b7f552b6ecfa43fde8cad4a2
+<stage>/code/LoopTemps681.lean:5:15: warning: Variable name `B` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _B
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<stage>/code/LoopTemps681.lean:27:70: error(lean.invalidField): Invalid field `le`: The environment does not contain `Eq.le`, so it is not possible to project the field `le` from an expression
+  have this := ?m.388;
+  this
+of type `bits 1 = 1`
+<stage>/code/LoopTemps681.lean:17:29: error: unsolved goals
+B d a0 x y mode : Nat
+rows : List Row
+i mp dp ap p2 p1 q2 q1 odd : Nat
+h : BoundLoop B d a0 x y mode rows i mp dp ap p2 p1 q2 q1 odd
+m z a : Nat
+hi : i < rows.length
+hrow : (m, z, a) ∈ rows
+hm : bits (m, z, a).fst ≤ B
+hz : bits (m, z, a).snd.fst ≤ B
+ha : bits (m, z, a).snd.snd ≤ B
+hMMp : bits ((m, z, a).fst + mp) ≤ 2 * B + 2
+hAP : bits (ap * dp) ≤ 2 * B + 2
+hMM : bits ((m, z, a).fst * (m, z, a).fst) ≤ 2 * B + 2
+hDZ : bits (dp * (m, z, a).snd.fst) ≤ 2 * B + 2
+hSum : bits ((m, z, a).fst * (m, z, a).fst + dp * (m, z, a).snd.fst) ≤ 2 * B + 2
+hAz : bits ((m, z, a).snd.snd * (m, z, a).snd.fst) ≤ 2 * B + 2
+hA0M : bits (a0 + (m, z, a).fst) ≤ 2 * B + 2
+hA1 : bits ((m, z, a).snd.snd + 1) ≤ 2 * B + 2
+hA1z : bits (((m, z, a).snd.snd + 1) * (m, z, a).snd.fst) ≤ 2 * B + 2
+hAzz : bits ((m, z, a).snd.snd * (m, z, a).snd.fst + (m, z, a).snd.fst) ≤ 2 * B + 2
+h2A : bits (2 * a0) ≤ 2 * B + 2
+hRaw : 2 * B + 2 ≤ wideH B rows.length
+hCurr : 2 * convWidth B i + 3 ≤ wideH B rows.length
+hNext : 2 * convWidth B (i + 1) + 3 ≤ wideH B rows.length
+hCnext : convWidth B (i + 1) = convWidth B i + B + 1
+hiB : bits i ≤ B
+hiNext : bits (i + 1) ≤ B
+⊢ ∀ (v : Nat), v ∈ loopTemps B d a0 rows.length i mp dp ap p2 p1 q2 q1 odd mode x y m z a → bits v ≤ wideH B rows.length
+'LoomE4.PellBound681.BoundLoop.temps' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "<stage>/build.py", line 20, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "<stage>/build.py", line 17, in build
+    subprocess.run(['flock','-w','180',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 150 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "<python>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', '<workspace>/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 150 "$@"', '_', '<workspace>/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', '<stage>/olean/LoopTemps681.olean', '<stage>/code/LoopTemps681.lean']' returned non-zero exit status 1.

@@ -1,0 +1,26 @@
+CACHED PellLedger673 8cbe96a50f97086de58ab38469f1d37ef2edd904f4014cb150a86284a1010863 11e2f038c57e10e271470577807740a90994738dc27ebdcf7304ae562b54858f
+CACHED PellShape673 0867ca08286dc67ba091527c8a579014eb66e226849ad72952374d8c6bdcb0b2 ab98405f5a6098119b8a673249ccef9069afba437e4ff0e960e215ad70398756
+CACHED PellCaps673 e7f6e5d7a52bcc2126778efb226f670dc8a9126ae9e0b3ee1bbd64857d056ed0 dc4a209efc3b5a3b35f35ad2c57afcec15a2ef167d29e008e956a769e5cacd6d
+BUILD PellClosed681 a15531ae24f1475216f156410a778eab3070ef9606801ee4f764e4e24910adcd
+WORK/code/PellClosed681.lean:11:2: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+WORK/code/PellClosed681.lean:18:2: error: 'change' tactic failed, pattern
+  2 * (2 * H) + 2 * (H + 1) + 19 * 2 + 2 * H + 1 * 2 + L * (7 * (2 * H) + 10 * (H + 1) + 19 * 2 + 1 * H + 1 * 2) +
+      (4 * (2 * H) + 3 * (H + 1) + 7 * 2 + 1 * 2) =
+    (19 + 25 * L) * H + 61 + 50 * L
+is not definitionally equal to target
+  consBudget H L = closedC H L
+'PellGrant681.work_eq' depends on axioms: [propext, sorryAx]
+'PellGrant681.cons_eq' depends on axioms: [propext, sorryAx]
+Traceback (most recent call last):
+  File "WORK/build.py", line 20, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "WORK/build.py", line 17, in build
+    subprocess.run(['flock','-w','180',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 150 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "PYTHON/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', 'WORKSPACE/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 150 "$@"', '_', 'WORKSPACE/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'WORK/olean/PellClosed681.olean', 'WORK/code/PellClosed681.lean']' returned non-zero exit status 1.

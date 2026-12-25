@@ -1,0 +1,56 @@
+import PellMain681
+import Shelf4.Pell.Loop
+namespace LoomE4.PellLoop681
+open PellGrant673 LoomE4.PellBody676 LoomE4.PellShape681 LoomE4.PellRoute681 LoomE4.PellQuote676 LoomE4.PellHelpers681 LoomE4.PellMain681
+set_option maxRecDepth 100000
+set_option maxHeartbeats 50000000
+set_option linter.unusedSimpArgs false
+
+def cp (x y:Nat):Pair:=lr+lr+(compareQuote x y).price
+def addL (x y:Nat):Pair:=lr+lr+(addQuote x y).price
+def convP (ap p1 p2:Nat):Pair:=mulP ap p1+lr+(addQuote (ap*p1) p2).price
+def guard1P (m mp ap dp:Nat):Pair:=addL m mp+mulP ap dp+(compareQuote (m+mp) (ap*dp)).price
+def guard2P (d m dp z:Nat):Pair:=lr+mulP m m+mulP dp z+(addQuote (m*m) (dp*z)).price+(compareQuote d (m*m+dp*z)).price
+def guard3P (a z a0 m:Nat):Pair:=mulP a z+addL a0 m+(compareQuote (a*z) (a0+m)).price
+def guard4P (a z a0 m:Nat):Pair:=addL a0 m+add1P a+lr+ca+mp (a+1) z+(compareQuote (a0+m) ((a+1)*z)).price
+
+def loopInit (per:List Value)(i m z a:Nat):Pair:=
+ getP per i+lenP [.nat m,.nat z,.nat a]+li+(compareQuote 3 3).price+ca+li+li+(compareQuote 1 1).price+
+ getP [.nat m,.nat z,.nat a] 0+getP [.nat m,.nat z,.nat a] 1+getP [.nat m,.nat z,.nat a] 2+natP m+natP z+natP a
+
+def loopFinal (o:Oracle)(d a0:Nat)(per:List Value)(i mp dp ap p2 p1 q2 q1 odd mode x y m z a:Nat):Option (Value×Pair):=
+ pre (convP ap p1 p2+convP ap q1 q2+li+lr+(subQuote 1 odd).price+add1P i+lr+(compareQuote (i+1) per.length).price)
+ (if i+1<per.length then pre (cmpL z 1) (if 1<z then pre (⟨15,0⟩+add1P i+ca) (o 4 (LoomE4.ShelfPell.loopArgs d a0 per (i+1) m z a p1 (ap*p1+p2) q1 (ap*q1+q2) (1-odd) mode x y)) else some reject)
+  else if i+1=per.length then pre (cp m a0) (if m=a0 then pre (cmpL z 1) (if z=1 then pre (lr+addL a0 a0+(compareQuote a (a0+a0)).price) (if a=a0+a0 then pre ⟨7,0⟩ (o 3 [.nat x,.nat y,.nat (ap*p1+p2),.nat (ap*q1+q2),.nat (1-odd),.nat mode]) else some reject) else some reject) else some reject)
+  else some reject)
+
+def loopFormula (o:Oracle)(d a0:Nat)(per:List Value)(i mp dp ap p2 p1 q2 q1 odd mode x y m z a:Nat):Option (Value×Pair):=
+ pre (loopInit per i m z a+cp m a0)
+ (if m≤a0 then pre (cmpL z 0) (if 0<z then pre (cmpL a 0)
+  (if 0<a then pre (guard1P m mp ap dp) (if m+mp=ap*dp then pre (guard2P d m dp z) (if d=m*m+dp*z then pre (guard3P a z a0 m) (if a*z≤a0+m then pre (guard4P a z a0 m) (if a0+m<(a+1)*z then loopFinal o d a0 per i mp dp ap p2 p1 q2 q1 odd mode x y m z a else some reject) else some reject) else some reject) else some reject) else some reject) else some reject) else some reject)
+
+private theorem zero_add (q:Pair):(⟨0,0⟩:Pair)+q=q:=by apply Pair.ext' <;> simp
+private theorem add_zero (q:Pair):q+(⟨0,0⟩:Pair)=q:=by apply Pair.ext' <;> simp
+private theorem pre_pre (p q:Pair)(r:Option (Value×Pair)):pre p (pre q r)=pre (p+q) r:=by
+ cases r with
+ | none=>rfl
+ | some z=>rcases z with ⟨v,t⟩;simp [pre,Pair.add_assoc']
+private theorem analyse_order (env:List Value)(x y:Nat)(a b c:Expr):
+ analyse env ⟨"order",3⟩ [(0,a),(1,b),(2,c)] none (orderOf x y)=
+ (if x<y then some (.eval (.empty::env) a) else if x=y then some (.eval (.empty::env) b) else some (.eval (.empty::env) c)):=by
+ by_cases h:x<y <;> by_cases he:x=y <;> simp [analyse,orderOf,order,findArm,h,he]
+
+-- Source price equality, retaining all mathematical branch conditions and the selected continuation.
+theorem loop_exact (k d a0:Nat)(per:List Value)(i mp' dp ap p2 p1 q2 q1 odd mode x y m z a:Nat)
+ (hr:per[i]?=some (.tuple [.nat m,.nat z,.nat a])):
+ close prog 100 (k+3) 4 (LoomE4.ShelfPell.loopArgs d a0 per i mp' dp ap p2 p1 q2 q1 odd mode x y)=
+ loopFormula (close prog 100 (k+2)) d a0 per i mp' dp ap p2 p1 q2 q1 odd mode x y m z a:=by
+  change eval (close prog 100 (k+2)) (LoomE4.ShelfPell.loopArgs d a0 per i mp' dp ap p2 p1 q2 q1 odd mode x y) 100 PellGenerated.body_loop=_
+  simp only [PellGenerated.body_loop,LoomE4.ShelfPell.loopArgs,eval,args,Option.bind_some,List.getElem?_cons_zero,List.getElem?_cons_succ]
+  simp only [getEvent,hr,lengthEvent,primEvent,analyse_order,eqtag_exact,eqflag,ord,isnat_exact_nat,mul_exact,Option.bind_some,eval,args,List.getElem?_cons_zero,List.getElem?_cons_succ,List.length_cons,List.length_nil]
+  simp only [getEvent,hr,lengthEvent,primEvent,analyse_order,eqtag_exact,eqflag,ord,isnat_exact_nat,mul_exact,Option.bind_some,eval,args,List.getElem?_cons_zero,List.getElem?_cons_succ,List.length_cons,List.length_nil,Nat.reduceLT,Nat.reduceEqDiff,ite_true,ite_false,apply_ite]
+  simp only [getEvent,hr,lengthEvent,primEvent,analyse_order,eqtag_exact,eqflag,ord,isnat_exact_nat,mul_exact,Option.bind_some,eval,args,List.getElem?_cons_zero,List.getElem?_cons_succ,List.length_cons,List.length_nil,Nat.reduceLT,Nat.reduceEqDiff,ite_true,ite_false,apply_ite]
+  simp only [getEvent,hr,lengthEvent,primEvent,analyse_order,eqtag_exact,eqflag,ord,isnat_exact_nat,mul_exact,Option.bind_some,eval,args,List.getElem?_cons_zero,List.getElem?_cons_succ,List.length_cons,List.length_nil,Nat.reduceLT,Nat.reduceEqDiff,ite_true,ite_false,apply_ite]
+  simp [loopFormula,loopFinal,loopInit,guard1P,guard2P,guard3P,guard4P,convP,cp,addL,pre,pre_pre,mainInit,reject,done,cmpL,lenP,getP,natP,mulP,add1P,lr,li,ca,isp,mp,zero_add,add_zero,Pair.add_assoc',getEvent,lengthEvent,hr,primEvent,Nat.not_lt_zero,LoomE4.ShelfPell.guardEq,LoomE4.ShelfPell.guardLe,LoomE4.ShelfPell.guardGt,LoomE4.ShelfPell.guardLt,LoomE4.ShelfPell.guardZero,LoomE4.ShelfPell.guardOne,LoomE4.ShelfPell.loopArgs,apply_ite]
+#print axioms loop_exact
+end LoomE4.PellLoop681

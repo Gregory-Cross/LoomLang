@@ -1,0 +1,65 @@
+CACHED Borrow 07b77e5a5ad285a5565eaa46106190aacda946a87354b878bb0f406713a085b1 d69c87d0ad166f863c6418fe6591dad6b59260ed71e1d409dd7ef71e0ddfde44
+CACHED LoomE4.Value 8219cd5b8a0f39c9b02f9bef206aed39502bdae3bb784e10aa5156426a389528 70a51a0dcc4317e360d7c7dfcf58ef4769c0e9cd28411d1819f8d4f8719eefbe
+CACHED LoomE4.Program b462f27bd9ced317306530d3ffce8142dd9b3e89276e8cf46bf109597b3233d3 209eef13dfdbc1d7c4d156a77a870c0efc727f0fe4130a1eac7a0ba9e035c73b
+CACHED LoomE4.Price 1e93649894bca38811ac79aaf866232e2c83d33096295ed5d95f45c22c3b3a0f 8a7840ffb612ce4ec49d3eca8e98d842f1c79b3e179317b2bbd3d8a886fa5c9c
+CACHED LoomE4.Width d71aaf696ca5d0a9e6a1b59ffb62d05e216d7d9b24600c2c17d9ac2eeb0f5d80 077dce877e215973ba468944433384d22895908caded9efaffc9c440f4f9e870
+BUILD BoundLoop681 07d064327d36d519dc28e4ab51313e105610e32e598528b5bdf49d06bea3b3b7
+<stage>/code/BoundLoop681.lean:62:1: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+  a - b + c - d ≥ 0
+  2*a - 2*b - 2*d + e + 2*f ≤ -2
+where
+ a := ↑L
+ b := ↑i
+ c := ↑L * ↑B
+ d := ↑i * ↑B
+ e := ↑(2 * L) * ↑B
+ f := ↑B
+<stage>/code/BoundLoop681.lean:88:57: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.33 = ?m.33
+but is expected to have type
+  True
+in the application
+  (List.getElem?_eq_some_getElem_iff hi).mpr rfl
+<stage>/code/BoundLoop681.lean:93:10: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<stage>/code/BoundLoop681.lean:114:63: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<stage>/code/BoundLoop681.lean:124:40: warning: Variable name `hB` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hB
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'LoomE4.PellBound681.recurrence_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.PellBound681.BoundLoop.seed' depends on axioms: [propext, Quot.sound]
+'LoomE4.PellBound681.BoundLoop.next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.PellBound681.raw_row_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.PellBound681.raw_main_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.PellBound681.finish_width681' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "<stage>/build.py", line 20, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "<stage>/build.py", line 17, in build
+    subprocess.run(['flock','-w','180',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 150 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "<python>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', '<workspace>/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 150 "$@"', '_', '<workspace>/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', '<stage>/olean/BoundLoop681.olean', '<stage>/code/BoundLoop681.lean']' returned non-zero exit status 1.

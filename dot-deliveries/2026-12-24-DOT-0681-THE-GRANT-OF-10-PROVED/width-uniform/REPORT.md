@@ -1,0 +1,7 @@
+# Card 0681 follow-on author proof
+
+**PASS: uniform finite-domain allowance existence. Not a quantitative bill.** Under the exact typed source theorem from width-assist/PellTotal681.lean, PellUniform681.lean proves `pell_uniform681`: for every B,L there exists k bounding both components of a genuine source Returns price for every d,x,y,mode,a0 strictly below 2^B and every natural triple list of length at most L whose fields are likewise below 2^B. The grant pair (k,k) is existential, not an explicitly computed formula. No successful mathematical witness assumed. This is not evidence that the proposed practical closed bill suffices; the source-price proof must establish that separately.
+
+Proof uses monotonic bounded natural domains by induction, three successive domains for a row, length induction with head and tail separated, five successive natural domains and the bounded row domain for the typed input. Each individual genuine Returns exists by the preceding kernel theorem. Combining two finite caps via max preserves componentwise bounds. The theorem requires no enumeration or native runtime tests.
+
+Lean 4.34 core, -j1 -s65536, 8GiB VAS, 150 seconds, shared lock180 seconds. R0 failed because unqualified Row resolved to an existing different declaration; R1 qualifies PellBound681.Row, with otherwise unchanged mathematical statement. R1 kernel audit standard three axioms only; see R1.log exact source/object hashes. Logs redact only private scratch path spellings and bind original bytes in LOG-PROVENANCE.json.
