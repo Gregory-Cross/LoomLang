@@ -73,3 +73,21 @@ at `entry.locate()` and encode the digest as URL-safe Base64 without trailing
 `=`. Require `entry.hash.mode == "sha256"` and equality with
 `entry.hash.value` from `RECORD`. This checks consistency with local
 metadata. It cannot establish the wheel's origin.
+
+## M2 C text beside a second writer
+
+`compiler/m2/machine/LAYOUT.md` says how a compiled program of edition 3 or 4
+is laid out, rule by rule. `compiler/m2/development/layout_writer.py` writes
+the C text a second time from those rules. After a change of the emitter in
+`compiler/m2/machine`, of a set or of the shelf, run
+
+```powershell
+C:\Python314\python.exe -B C:\LoomLang\compiler\m2\development\layout_writer_test.py
+C:\Python314\python.exe -B C:\LoomLang\compiler\m2\development\layout_writer_test.py --faults
+```
+
+The first takes some seconds and must end with `0 wrong`. The second plants
+slips in the emitter, in memory, and takes about a minute. Neither builds an
+image. A difference means "look": either side can be right. Whoever changes the
+text on purpose changes the rule in `LAYOUT.md`, then the writer, then the
+emitter, and never copies lines of the emitter into the writer.
