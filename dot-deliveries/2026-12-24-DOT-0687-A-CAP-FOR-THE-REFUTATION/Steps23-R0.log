@@ -1,0 +1,1289 @@
+lean/Steps23.lean:23:52: warning: This simp argument is unused:
+  o
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, h1, h2, primEvent, a, extendO_hit, extendO_miss, stepPrice, pickQuote,
+    pickPrice, Quote.price, Quote.known, localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:23:54: warning: This simp argument is unused:
+  a
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, h1, h2, primEvent, o, extendO_hit, extendO_miss, stepPrice, pickQuote,
+    pickPrice, Quote.price, Quote.known, localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:37:2: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  (((((((extendO NoCalls 1
+                              [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                                Value.case option 0 Value.empty, Value.case option 0 Value.empty]
+                              said r 1
+                              [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd]).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } +
+                                    ({ W := 1, C := 0 } +
+                                      ({ W := 1, C := 0 } +
+                                        ({ W := 1, C := 0 } +
+                                          ({ W := 1, C := 0 } + ({ W := 1, C := 0 } + { W := 0, C := 0 }))))) +
+                                  { W := 1, C := 0 } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        ([__x.fst, tableV T, Value.nat k,
+                            (match PrimOp.bor, (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y => (compareQuote x y, orderOf x y)
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y =>
+                                ({ row := Row.addWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.sub, x, y =>
+                                ({ row := Row.subWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.compare, x, y =>
+                                ({ row := Row.compareWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.band, x, y =>
+                                ({ row := Row.andWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.bor, x, y =>
+                                ({ row := Row.orWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.bxor, x, y =>
+                                ({ row := Row.xorWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.shl, x, y =>
+                                ({ row := Row.shlWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.shr, x, y =>
+                                ({ row := Row.shrWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.mul, x, y =>
+                                ({ row := Row.mulWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.divmod, x, y =>
+                                ({ row := Row.divmodWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)).snd],
+                          __x.snd +
+                            ({ W := 1, C := 0 } +
+                              ({ W := 1, C := 0 } +
+                                ({ W := 1, C := 0 } + { W := 1, C := 0 } +
+                                    {
+                                      W :=
+                                        (match PrimOp.bor,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                                              (compareQuote x y, orderOf x y)
+                                            | PrimOp.band, Value.nat x, Value.nat y =>
+                                              (andQuote x y, Value.nat (x &&& y))
+                                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                            | PrimOp.bxor, Value.nat x, Value.nat y =>
+                                              (xorQuote x y, Value.nat (x ^^^ y))
+                                            | PrimOp.shl, Value.nat x, Value.nat y =>
+                                              (shlQuote x y, Value.nat (x <<< y))
+                                            | PrimOp.shr, Value.nat x, Value.nat y =>
+                                              (shrQuote x y, Value.nat (x >>> y))
+                                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                            | PrimOp.add, x, y =>
+                                              ({ row := Row.addWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.sub, x, y =>
+                                              ({ row := Row.subWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.compare, x, y =>
+                                              ({ row := Row.compareWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.band, x, y =>
+                                              ({ row := Row.andWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bor, x, y =>
+                                              ({ row := Row.orWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bxor, x, y =>
+                                              ({ row := Row.xorWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shl, x, y =>
+                                              ({ row := Row.shlWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shr, x, y =>
+                                              ({ row := Row.shrWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.mul, x, y =>
+                                              ({ row := Row.mulWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.divmod, x, y =>
+                                              ({ row := Row.divmodWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)).fst.work,
+                                      C :=
+                                        (match PrimOp.bor,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                                              (compareQuote x y, orderOf x y)
+                                            | PrimOp.band, Value.nat x, Value.nat y =>
+                                              (andQuote x y, Value.nat (x &&& y))
+                                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                            | PrimOp.bxor, Value.nat x, Value.nat y =>
+                                              (xorQuote x y, Value.nat (x ^^^ y))
+                                            | PrimOp.shl, Value.nat x, Value.nat y =>
+                                              (shlQuote x y, Value.nat (x <<< y))
+                                            | PrimOp.shr, Value.nat x, Value.nat y =>
+                                              (shrQuote x y, Value.nat (x >>> y))
+                                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                            | PrimOp.add, x, y =>
+                                              ({ row := Row.addWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.sub, x, y =>
+                                              ({ row := Row.subWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.compare, x, y =>
+                                              ({ row := Row.compareWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.band, x, y =>
+                                              ({ row := Row.andWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bor, x, y =>
+                                              ({ row := Row.orWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bxor, x, y =>
+                                              ({ row := Row.xorWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shl, x, y =>
+                                              ({ row := Row.shlWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shr, x, y =>
+                                              ({ row := Row.shrWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.mul, x, y =>
+                                              ({ row := Row.mulWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.divmod, x, y =>
+                                              ({ row := Row.divmodWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)).fst.cons } +
+                                  { W := 0, C := 0 }))))).bind
+                  fun __x =>
+                  (extendO
+                        (extendO NoCalls 1
+                          [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                            Value.case option 0 Value.empty, Value.case option 0 Value.empty]
+                          said r)
+                        3 [said, tableV T, Value.nat k, Value.case option 0 Value.empty] v t 3 __x.fst).bind
+                    fun __x_1 => some (__x_1.fst, __x.snd + { W := 1, C := 0 } + __x_1.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  { W := 1, C := 0 } + { W := 1, C := 0 } +
+                      { W := (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).fst.work,
+                        C := (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).fst.cons } +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).fst.work,
+                    C := (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).fst.cons } +
+                __x.snd)).bind
+      fun __x => some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits k, C := 0 } + __x.snd)) =
+    some
+      (v,
+        { W := 18, C := 0 } + { W := 2 + bits k, C := 0 } + { W := 2 + bits 0, C := 0 } + { W := 2 + bits 1, C := 0 } +
+              { W := 3, C := 0 } +
+            r +
+          t)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+T : List (List Nat)
+k : Nat
+said v : Value
+r t : Pair
+h : T[k]? = none
+hf : Call program 1 (fEnv T k Value.none 2 Value.none Value.none) said r
+hn : Call program 3 [said, tableV T, Value.nat k, Value.none] v t
+a : Oracle := extendO NoCalls 1 (fEnv T k Value.none 2 Value.none Value.none) said r
+o : Oracle := extendO a 3 [said, tableV T, Value.nat k, Value.none] v t
+ho :
+  OracleOK program
+    (extendO (extendO NoCalls 1 (fEnv T k Value.none 2 Value.none Value.none) said r) 3
+      [said, tableV T, Value.nat k, Value.none] v t)
+h0 : getEvent (tableV T) (Value.nat k) = (outsideQuote k, Value.none)
+⊢ (((((((extendO NoCalls 1
+                              [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                                Value.case option 0 Value.empty, Value.case option 0 Value.empty]
+                              said r 1
+                              [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd]).bind
+                          fun __x =>
+                          some
+                            (__x.fst,
+                              { W := 1, C := 0 } +
+                                    ({ W := 1, C := 0 } +
+                                      ({ W := 1, C := 0 } +
+                                        ({ W := 1, C := 0 } +
+                                          ({ W := 1, C := 0 } + ({ W := 1, C := 0 } + { W := 0, C := 0 }))))) +
+                                  { W := 1, C := 0 } +
+                                __x.snd)).bind
+                      fun __x =>
+                      some
+                        ([__x.fst, tableV T, Value.nat k,
+                            (match PrimOp.bor, (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y => (compareQuote x y, orderOf x y)
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y =>
+                                ({ row := Row.addWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.sub, x, y =>
+                                ({ row := Row.subWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.compare, x, y =>
+                                ({ row := Row.compareWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.band, x, y =>
+                                ({ row := Row.andWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.bor, x, y =>
+                                ({ row := Row.orWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.bxor, x, y =>
+                                ({ row := Row.xorWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.shl, x, y =>
+                                ({ row := Row.shlWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.shr, x, y =>
+                                ({ row := Row.shrWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.mul, x, y =>
+                                ({ row := Row.mulWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)
+                              | PrimOp.divmod, x, y =>
+                                ({ row := Row.divmodWrongKind,
+                                    work :=
+                                      ((match x with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          match y with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                        1,
+                                    cons := 0, lo := 0, hi := 0 },
+                                  Value.case option 0 Value.empty)).snd],
+                          __x.snd +
+                            ({ W := 1, C := 0 } +
+                              ({ W := 1, C := 0 } +
+                                ({ W := 1, C := 0 } + { W := 1, C := 0 } +
+                                    {
+                                      W :=
+                                        (match PrimOp.bor,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                                              (compareQuote x y, orderOf x y)
+                                            | PrimOp.band, Value.nat x, Value.nat y =>
+                                              (andQuote x y, Value.nat (x &&& y))
+                                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                            | PrimOp.bxor, Value.nat x, Value.nat y =>
+                                              (xorQuote x y, Value.nat (x ^^^ y))
+                                            | PrimOp.shl, Value.nat x, Value.nat y =>
+                                              (shlQuote x y, Value.nat (x <<< y))
+                                            | PrimOp.shr, Value.nat x, Value.nat y =>
+                                              (shrQuote x y, Value.nat (x >>> y))
+                                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                            | PrimOp.add, x, y =>
+                                              ({ row := Row.addWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.sub, x, y =>
+                                              ({ row := Row.subWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.compare, x, y =>
+                                              ({ row := Row.compareWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.band, x, y =>
+                                              ({ row := Row.andWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bor, x, y =>
+                                              ({ row := Row.orWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bxor, x, y =>
+                                              ({ row := Row.xorWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shl, x, y =>
+                                              ({ row := Row.shlWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shr, x, y =>
+                                              ({ row := Row.shrWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.mul, x, y =>
+                                              ({ row := Row.mulWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.divmod, x, y =>
+                                              ({ row := Row.divmodWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)).fst.work,
+                                      C :=
+                                        (match PrimOp.bor,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).snd,
+                                              (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).snd with
+                                            | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                            | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                            | PrimOp.compare, Value.nat x, Value.nat y =>
+                                              (compareQuote x y, orderOf x y)
+                                            | PrimOp.band, Value.nat x, Value.nat y =>
+                                              (andQuote x y, Value.nat (x &&& y))
+                                            | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                            | PrimOp.bxor, Value.nat x, Value.nat y =>
+                                              (xorQuote x y, Value.nat (x ^^^ y))
+                                            | PrimOp.shl, Value.nat x, Value.nat y =>
+                                              (shlQuote x y, Value.nat (x <<< y))
+                                            | PrimOp.shr, Value.nat x, Value.nat y =>
+                                              (shrQuote x y, Value.nat (x >>> y))
+                                            | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                            | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                            | PrimOp.add, x, y =>
+                                              ({ row := Row.addWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.sub, x, y =>
+                                              ({ row := Row.subWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.compare, x, y =>
+                                              ({ row := Row.compareWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.band, x, y =>
+                                              ({ row := Row.andWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bor, x, y =>
+                                              ({ row := Row.orWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.bxor, x, y =>
+                                              ({ row := Row.xorWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shl, x, y =>
+                                              ({ row := Row.shlWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.shr, x, y =>
+                                              ({ row := Row.shrWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.mul, x, y =>
+                                              ({ row := Row.mulWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)
+                                            | PrimOp.divmod, x, y =>
+                                              ({ row := Row.divmodWrongKind,
+                                                  work :=
+                                                    ((match x with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                        match y with
+                                                        | Value.nat n => bits n
+                                                        | Value.tuple fields => 1
+                                                        | Value.case choice number payload => 1) +
+                                                      1,
+                                                  cons := 0, lo := 0, hi := 0 },
+                                                Value.case option 0 Value.empty)).fst.cons } +
+                                  { W := 0, C := 0 }))))).bind
+                  fun __x =>
+                  (extendO
+                        (extendO NoCalls 1
+                          [tableV T, Value.nat k, Value.case option 0 Value.empty, Value.nat 2,
+                            Value.case option 0 Value.empty, Value.case option 0 Value.empty]
+                          said r)
+                        3 [said, tableV T, Value.nat k, Value.case option 0 Value.empty] v t 3 __x.fst).bind
+                    fun __x_1 => some (__x_1.fst, __x.snd + { W := 1, C := 0 } + __x_1.snd)).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  { W := 1, C := 0 } + { W := 1, C := 0 } +
+                      { W := (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).fst.work,
+                        C := (getEvent (Value.case option 0 Value.empty) (Value.nat 1)).fst.cons } +
+                    __x.snd)).bind
+          fun __x =>
+          some
+            (__x.fst,
+              { W := 1, C := 0 } + { W := 1, C := 0 } +
+                  { W := (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).fst.work,
+                    C := (getEvent (Value.case option 0 Value.empty) (Value.nat 0)).fst.cons } +
+                __x.snd)).bind
+      fun __x => some (__x.fst, { W := 1, C := 0 } + { W := 1, C := 0 } + { W := 2 + bits k, C := 0 } + __x.snd)) =
+    some
+      (v,
+        { W := 18, C := 0 } + { W := 2 + bits k, C := 0 } + { W := 2 + bits 0, C := 0 } + { W := 2 + bits 1, C := 0 } +
+              { W := 3, C := 0 } +
+            r +
+          t)
+lean/Steps23.lean:36:36: warning: This simp argument is unused:
+  absent_get
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, primEvent, wrongQuote, Value.none, Value.h, o, a, extendO_hit,
+    extendO_miss, absentStepPrice, pickQuote, outsideQuote, wrongPickQuote, pickPrice, Quote.price, Quote.known,
+    localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:36:87: warning: This simp argument is unused:
+  o
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, absent_get, primEvent, wrongQuote, Value.none, Value.h, a,
+    extendO_hit, extendO_miss, absentStepPrice, pickQuote, outsideQuote, wrongPickQuote, pickPrice, Quote.price,
+    Quote.known, localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:36:89: warning: This simp argument is unused:
+  a
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, absent_get, primEvent, wrongQuote, Value.none, Value.h, o,
+    extendO_hit, extendO_miss, absentStepPrice, pickQuote, outsideQuote, wrongPickQuote, pickPrice, Quote.price,
+    Quote.known, localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:36:91: warning: This simp argument is unused:
+  extendO_hit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, absent_get, primEvent, wrongQuote, Value.none, Value.h, o, a,
+    extendO_miss, absentStepPrice, pickQuote, outsideQuote, wrongPickQuote, pickPrice, Quote.price, Quote.known,
+    localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:36:132: warning: This simp argument is unused:
+  pickQuote
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, absent_get, primEvent, wrongQuote, Value.none, Value.h, o, a,
+    extendO_hit, extendO_miss, absentStepPrice, outsideQuote, wrongPickQuote, pickPrice, Quote.price, Quote.known,
+    localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:36:155: warning: This simp argument is unused:
+  wrongPickQuote
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_steps, fEnv, h0, absent_get, primEvent, wrongQuote, Value.none, Value.h, o, a,
+    extendO_hit, extendO_miss, absentStepPrice, pickQuote, outsideQuote, pickPrice, Quote.price, Quote.known,
+    localQuote, literalQuote, callQuote]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Steps23.lean:83:51: error: failed to synthesize
+  Decidable (Value.none ≠ yesV)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+lean/Steps23.lean:86:25: error: Application type mismatch: The argument
+  hk
+has type
+  bits k ≤ B
+of sort `Prop` but is expected to have type
+  Nat
+of sort `Type` in the application
+  next_no_cap hk
+lean/Steps23.lean:89:106: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  q ≥ 0
+  p ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  j ≥ 0
+  i ≥ 0
+  i + n + o - p ≥ 0
+  h ≥ 0
+  h - i ≥ 0
+  g ≥ 0
+  g + j + l - m ≥ 0
+  f ≥ 0
+  f - g ≥ 0
+  f + j - m + q ≤ -1
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 2
+  a - b ≥ 0
+  a - d ≥ 0
+  a - e ≥ 0
+where
+ a := ↑B
+ b := ↑(bits T.length)
+ c := ↑T.length
+ d := ↑(bits k)
+ e := ↑(bits 2)
+ f := ↑(followBill B).W
+ g := ↑(missingPrice 2 k).W
+ h := ↑(followBill B).C
+ i := ↑(missingPrice 2 k).C
+ j := ↑(stepsBill B).W
+ l := ↑(nextNoPrice k).W
+ m := ↑(absentStepPrice k (missingPrice 2 k) (nextNoPrice k)).W
+ n := ↑(stepsBill B).C
+ o := ↑(nextNoPrice k).C
+ p := ↑(absentStepPrice k (missingPrice 2 k) (nextNoPrice k)).C
+ q := ↑(nextBill B).W
+lean/Steps23.lean:118:64: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  n_1 ≥ 1
+  m_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  c_1 + g_1 - h_1 + k_1 + l_1 + m_1 ≤ -1
+  b_1 ≥ 0
+  b_1 + e_1 - f_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  z + a_1 - b_1 ≥ 0
+  y ≥ 0
+  y + c_1 - d_1 ≥ 0
+  x ≥ 0
+  w ≥ 0
+  w + x - y ≥ 0
+  u ≥ 0
+  u + f_1 + i_1 - j_1 ≥ 0
+  s ≥ 0
+  s - u ≥ 0
+  q ≥ 0
+  q + d_1 + g_1 - h_1 ≥ 0
+  o ≥ 0
+  o - q ≥ 0
+  m ≥ 0
+  l ≥ 0
+  l + m ≥ 0
+  j ≥ 0
+  i ≥ 0
+  h ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f ≤ -1
+  e ≥ 0
+  d ≥ 0
+  c ≥ 2
+  c - d ≥ 0
+  c - g ≥ 0
+  c - h ≥ 0
+  c - i ≥ 0
+  c - j ≥ 0
+where
+ c := ↑B
+ d := ↑(bits T.length)
+ e := ↑n
+ f := ↑T.length
+ g := ↑(bits k)
+ h := ↑(bits (k + 1))
+ i := ↑(bits a)
+ j := ↑(bits b)
+ l := ↑hs.length
+ m := ↑(tailHints T (k + 1))
+ o := ↑(scale (hs.length + 1) (followBill B)).W
+ q := ↑p.W
+ s := ↑(scale (hs.length + 1) (followBill B)).C
+ u := ↑p.C
+ w := ↑(scale (n + 1) (stepsBill B + nextBill B)).W
+ x := ↑(scale (tailHints T (k + 1) + n + 1) (followBill B)).W
+ y := ↑r.W
+ z := ↑(scale (n + 1) (stepsBill B + nextBill B)).C
+ a_1 := ↑(scale (tailHints T (k + 1) + n + 1) (followBill B)).C
+ b_1 := ↑r.C
+ c_1 := ↑(nextBill B).W
+ d_1 := ↑(nextMorePrice k (a ||| b) r).W
+ e_1 := ↑(nextBill B).C
+ f_1 := ↑(nextMorePrice k (a ||| b) r).C
+ g_1 := ↑(stepsBill B).W
+ h_1 := ↑(stepPrice k a b p (nextMorePrice k (a ||| b) r)).W
+ i_1 := ↑(stepsBill B).C
+ j_1 := ↑(stepPrice k a b p (nextMorePrice k (a ||| b) r)).C
+ k_1 := ↑(scale n (stepsBill B + nextBill B)).W
+ l_1 := ↑(scale 1 (stepsBill B + nextBill B)).W
+ m_1 := ↑(scale (hs.length + 1 + (tailHints T (k + 1) + n + 1)) (followBill B)).W
+ n_1 := ↑a
+lean/Steps23.lean:121:135: error: Application type mismatch: The argument
+  hk
+has type
+  bits k ≤ B
+of sort `Prop` but is expected to have type
+  Nat
+of sort `Type` in the application
+  next_no_cap hk
+'LoomE4.Refute.steps_budget_join' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

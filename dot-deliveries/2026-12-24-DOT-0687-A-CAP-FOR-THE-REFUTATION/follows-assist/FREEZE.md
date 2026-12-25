@@ -1,0 +1,1 @@
+Lead's original Follows23 and FollowsBudget23 frozen before edits. Exact source def1 on typed rows and hint list, explicit row-shape and widths, no premise evidence is valid. Recursive proof measure n=c.length−j, one local followBill per recursion incl terminal; actual Call theorem and paired bound, no host resource claim. No runtime. All 972 staged public inputs verified.

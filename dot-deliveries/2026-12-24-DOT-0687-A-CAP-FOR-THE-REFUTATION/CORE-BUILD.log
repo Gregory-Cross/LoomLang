@@ -1,0 +1,75 @@
+BUILD Borrow 07b77e5a5ad285a5565eaa46106190aacda946a87354b878bb0f406713a085b1
+PASS Borrow d69c87d0ad166f863c6418fe6591dad6b59260ed71e1d409dd7ef71e0ddfde44
+BUILD LoomE4.Value 8219cd5b8a0f39c9b02f9bef206aed39502bdae3bb784e10aa5156426a389528
+PASS LoomE4.Value 70a51a0dcc4317e360d7c7dfcf58ef4769c0e9cd28411d1819f8d4f8719eefbe
+BUILD LoomE4.Program b462f27bd9ced317306530d3ffce8142dd9b3e89276e8cf46bf109597b3233d3
+PASS LoomE4.Program 209eef13dfdbc1d7c4d156a77a870c0efc727f0fe4130a1eac7a0ba9e035c73b
+BUILD LoomE4.Price 1e93649894bca38811ac79aaf866232e2c83d33096295ed5d95f45c22c3b3a0f
+PASS LoomE4.Price 8a7840ffb612ce4ec49d3eca8e98d842f1c79b3e179317b2bbd3d8a886fa5c9c
+BUILD Program23 aa13eb381cd67c64bcc45b036de55eea441523fa8b022bb9d37802d961663d7a
+PASS Program23 47ba15924a9572ad9d9531af5734079aa4e73dd6a6fea0b886be337b8286983c
+BUILD ExactBody23 f5970bcb54ac27a7faa6f4b27a38383ddad28b5084e3da886840a8fc91734768
+lean/ExactBody23.lean:11:3: warning: Variable name `k` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _k
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+lean/ExactBody23.lean:12:3: warning: Variable name `k` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _k
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+lean/ExactBody23.lean:198:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (g = f ∧ ws = vs)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+lean/ExactBody23.lean:200:37: error: unsolved goals
+o : Oracle
+f : Nat
+vs : List Value
+v : Value
+p : Pair
+⊢ sorry () = some (v, p)
+lean/ExactBody23.lean:200:46: warning: declaration uses `sorry`
+lean/ExactBody23.lean:202:33: error: unsolved goals
+o : Oracle
+f g : Nat
+vs ws : List Value
+v : Value
+p : Pair
+h : g ≠ f
+⊢ sorry () = o g ws
+lean/ExactBody23.lean:202:42: warning: declaration uses `sorry`
+lean/ExactBody23.lean:202:50: warning: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [extendO]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/ExactBody23.lean:203:8: warning: declaration uses `sorry`
+lean/ExactBody23.lean:204:2: warning: Variable name `ho` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ho
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+lean/ExactBody23.lean:204:19: warning: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'LoomE4.ExactBody687.eval_sound' depends on axioms: [propext, Quot.sound]
+'LoomE4.ExactBody687.extendO_ok' depends on axioms: [propext, sorryAx]
+Traceback (most recent call last):
+  File "delivery/build.py", line 25, in <module>
+    for n in sys.argv[5:]:build(n)
+                          ^^^^^^^^
+  File "delivery/build.py", line 22, in build
+    subprocess.run(['flock','-w','600',lock,'bash','-c','ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"','_',lean,'-j1','-s65536','-o',str(f),str(src)],cwd=root,env=env,check=True)
+  File "<PYTHON_LIB>/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', '<SHARED_LOCK>', 'bash', '-c', 'ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"', '_', '<LEAN_4.34>', '-j1', '-s65536', '-o', 'olean/ExactBody23.olean', 'lean/ExactBody23.lean']' returned non-zero exit status 1.

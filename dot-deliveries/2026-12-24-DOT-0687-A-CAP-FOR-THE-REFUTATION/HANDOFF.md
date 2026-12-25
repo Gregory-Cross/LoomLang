@@ -1,0 +1,3 @@
+SEALED — both typed E4 source cost theorems and the exact finite sufficient-pair formula proved, 30/30 healthy exact-grant Linux runs pass. The user-visible width premise follows from the adapter representation by paper source argument; no arbitrary-file or host guarantee.
+Lessons: Separate the finite count of offered hint and step visits from bit width, and include the ordinary absent-row sentinel. Use exact actual bitwise and single-field tuple tariffs rather than conflating grant with elapsed time.
+New ideas: Print maximum literal number, hint count and sufficient pair on the user page; preserve the explicit "not shown" answer and mathematical-input boundary.

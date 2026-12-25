@@ -1,0 +1,322 @@
+                        | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                        | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                        | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                        | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                        | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                        | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                        | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                        | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                        | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                        | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                        | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                        | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                        | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                        | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                        | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).snd with
+                    | Value.case c' j v =>
+                      if c' = { name := "order", count := 3 } then
+                        match
+                          if 1 = j then
+                            some
+                              (Expr.caseOf { definition := "clauses", occurrence := "s18" }
+                                (Expr.prim { definition := "clauses", occurrence := "s19" } PrimOp.compare
+                                  (Expr.prim { definition := "clauses", occurrence := "s20" } PrimOp.bor
+                                    (Expr.get { definition := "clauses", occurrence := "s21" }
+                                      (Expr.loc { definition := "clauses", occurrence := "s22" } 1)
+                                      (Expr.lit { definition := "clauses", occurrence := "s23" } (Value.nat 0)))
+                                    (Expr.get { definition := "clauses", occurrence := "s24" }
+                                      (Expr.loc { definition := "clauses", occurrence := "s25" } 1)
+                                      (Expr.lit { definition := "clauses", occurrence := "s26" } (Value.nat 1))))
+                                  (Expr.lit { definition := "clauses", occurrence := "s27" } (Value.nat 0)))
+                                { name := "order", count := 3 }
+                                [(0,
+                                    Expr.lit { definition := "clauses", occurrence := "s28" }
+                                      (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                                (some
+                                  (Expr.call { definition := "clauses", occurrence := "s29" } 0
+                                    [Expr.loc { definition := "clauses", occurrence := "s30" } 3,
+                                      Expr.loc { definition := "clauses", occurrence := "s31" } 2])))
+                          else none,
+                          some
+                            (Expr.lit { definition := "clauses", occurrence := "s32" }
+                              (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))) with
+                        | some e, x =>
+                          some
+                            (Control.eval
+                              [v,
+                                (match tableV T, Value.nat i with
+                                  | Value.tuple vs, Value.nat i =>
+                                    match vs[i]? with
+                                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                    | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                  | t, i =>
+                                    (Quote.known Row.getWrongKind
+                                        (((match t with
+                                            | Value.nat n => bits n
+                                            | Value.tuple fields => 1
+                                            | Value.case choice number payload => 1) +
+                                            match i with
+                                            | Value.nat n => bits n
+                                            | Value.tuple fields => 1
+                                            | Value.case choice number payload => 1) +
+                                          1)
+                                        0,
+                                      Value.none)).snd,
+                                Value.nat i, tableV T, Value.nat (i + 1)]
+                              e)
+                        | none, some e =>
+                          some
+                            (Control.eval
+                              [(match tableV T, Value.nat i with
+                                  | Value.tuple vs, Value.nat i =>
+                                    match vs[i]? with
+                                    | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                    | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                  | t, i =>
+                                    (Quote.known Row.getWrongKind
+                                        (((match t with
+                                            | Value.nat n => bits n
+                                            | Value.tuple fields => 1
+                                            | Value.case choice number payload => 1) +
+                                            match i with
+                                            | Value.nat n => bits n
+                                            | Value.tuple fields => 1
+                                            | Value.case choice number payload => 1) +
+                                          1)
+                                        0,
+                                      Value.none)).snd,
+                                Value.nat i, tableV T, Value.nat (i + 1)]
+                              e)
+                        | none, none => none
+                      else some (Control.ret Value.none)
+                    | x => some (Control.ret Value.none)).bind
+                  fun __do_lift =>
+                  match __do_lift with
+                  | Control.ret w =>
+                    some
+                      (w,
+                        localQuote.price +
+                              (match
+                                    (match tableV T, Value.nat i with
+                                      | Value.tuple vs, Value.nat i =>
+                                        match vs[i]? with
+                                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                        | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                      | t, i =>
+                                        (Quote.known Row.getWrongKind
+                                            (((match t with
+                                                | Value.nat n => bits n
+                                                | Value.tuple fields => 1
+                                                | Value.case choice number payload => 1) +
+                                                match i with
+                                                | Value.nat n => bits n
+                                                | Value.tuple fields => 1
+                                                | Value.case choice number payload => 1) +
+                                              1)
+                                            0,
+                                          Value.none)).snd with
+                                  | Value.tuple vs =>
+                                    (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length),
+                                      Value.nat vs.length)
+                                  | t =>
+                                    (Quote.known Row.lengthWrongKind
+                                        ((match t with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          1)
+                                        0,
+                                      Value.none)).fst.price +
+                            literalQuote.price +
+                          (match PrimOp.compare,
+                                (match
+                                    (match tableV T, Value.nat i with
+                                      | Value.tuple vs, Value.nat i =>
+                                        match vs[i]? with
+                                        | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                        | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                      | t, i =>
+                                        (Quote.known Row.getWrongKind
+                                            (((match t with
+                                                | Value.nat n => bits n
+                                                | Value.tuple fields => 1
+                                                | Value.case choice number payload => 1) +
+                                                match i with
+                                                | Value.nat n => bits n
+                                                | Value.tuple fields => 1
+                                                | Value.case choice number payload => 1) +
+                                              1)
+                                            0,
+                                          Value.none)).snd with
+                                  | Value.tuple vs =>
+                                    (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length),
+                                      Value.nat vs.length)
+                                  | t =>
+                                    (Quote.known Row.lengthWrongKind
+                                        ((match t with
+                                          | Value.nat n => bits n
+                                          | Value.tuple fields => 1
+                                          | Value.case choice number payload => 1) +
+                                          1)
+                                        0,
+                                      Value.none)).snd,
+                                Value.nat 2 with
+                              | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                              | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                              | PrimOp.compare, Value.nat x, Value.nat y =>
+                                (compareQuote x y,
+                                  Value.case { name := "order", count := 3 }
+                                    (if x < y then 0 else if x = y then 1 else 2) Value.empty)
+                              | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                              | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                              | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                              | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                              | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                              | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                              | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                              | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                              | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                              | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                              | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                              | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                              | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                              | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                              | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                              | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                              | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.price)
+                  | Control.eval env' b =>
+                    (eval
+                          (extendO NoCalls 0 [tableV T, Value.nat i]
+                            (Value.case { name := "truth", count := 2 } 1 (Value.tuple [])) r)
+                          env' 96 b).bind
+                      fun __x =>
+                      some
+                        (__x.fst,
+                          localQuote.price +
+                                  (match
+                                        (match tableV T, Value.nat i with
+                                          | Value.tuple vs, Value.nat i =>
+                                            match vs[i]? with
+                                            | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                            | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                          | t, i =>
+                                            (Quote.known Row.getWrongKind
+                                                (((match t with
+                                                    | Value.nat n => bits n
+                                                    | Value.tuple fields => 1
+                                                    | Value.case choice number payload => 1) +
+                                                    match i with
+                                                    | Value.nat n => bits n
+                                                    | Value.tuple fields => 1
+                                                    | Value.case choice number payload => 1) +
+                                                  1)
+                                                0,
+                                              Value.none)).snd with
+                                      | Value.tuple vs =>
+                                        (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length),
+                                          Value.nat vs.length)
+                                      | t =>
+                                        (Quote.known Row.lengthWrongKind
+                                            ((match t with
+                                              | Value.nat n => bits n
+                                              | Value.tuple fields => 1
+                                              | Value.case choice number payload => 1) +
+                                              1)
+                                            0,
+                                          Value.none)).fst.price +
+                                literalQuote.price +
+                              (match PrimOp.compare,
+                                    (match
+                                        (match tableV T, Value.nat i with
+                                          | Value.tuple vs, Value.nat i =>
+                                            match vs[i]? with
+                                            | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                                            | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                                          | t, i =>
+                                            (Quote.known Row.getWrongKind
+                                                (((match t with
+                                                    | Value.nat n => bits n
+                                                    | Value.tuple fields => 1
+                                                    | Value.case choice number payload => 1) +
+                                                    match i with
+                                                    | Value.nat n => bits n
+                                                    | Value.tuple fields => 1
+                                                    | Value.case choice number payload => 1) +
+                                                  1)
+                                                0,
+                                              Value.none)).snd with
+                                      | Value.tuple vs =>
+                                        (Quote.known Row.lengthTuple (1 + bits vs.length) (bits vs.length),
+                                          Value.nat vs.length)
+                                      | t =>
+                                        (Quote.known Row.lengthWrongKind
+                                            ((match t with
+                                              | Value.nat n => bits n
+                                              | Value.tuple fields => 1
+                                              | Value.case choice number payload => 1) +
+                                              1)
+                                            0,
+                                          Value.none)).snd,
+                                    Value.nat 2 with
+                                  | PrimOp.add, Value.nat x, Value.nat y => (addQuote x y, Value.nat (x + y))
+                                  | PrimOp.sub, Value.nat x, Value.nat y => (subQuote x y, Value.nat (x - y))
+                                  | PrimOp.compare, Value.nat x, Value.nat y =>
+                                    (compareQuote x y,
+                                      Value.case { name := "order", count := 3 }
+                                        (if x < y then 0 else if x = y then 1 else 2) Value.empty)
+                                  | PrimOp.band, Value.nat x, Value.nat y => (andQuote x y, Value.nat (x &&& y))
+                                  | PrimOp.bor, Value.nat x, Value.nat y => (orQuote x y, Value.nat (x ||| y))
+                                  | PrimOp.bxor, Value.nat x, Value.nat y => (xorQuote x y, Value.nat (x ^^^ y))
+                                  | PrimOp.shl, Value.nat x, Value.nat y => (shlQuote x y, Value.nat (x <<< y))
+                                  | PrimOp.shr, Value.nat x, Value.nat y => (shrQuote x y, Value.nat (x >>> y))
+                                  | PrimOp.mul, Value.nat x, Value.nat y => (mulQuote x y, Value.nat (x * y))
+                                  | PrimOp.divmod, Value.nat x, Value.nat y => (divmodQuote x y, divmodOf x y)
+                                  | PrimOp.add, x, y => (wrongQuote Row.addWrongKind x y, Value.none)
+                                  | PrimOp.sub, x, y => (wrongQuote Row.subWrongKind x y, Value.none)
+                                  | PrimOp.compare, x, y => (wrongQuote Row.compareWrongKind x y, Value.none)
+                                  | PrimOp.band, x, y => (wrongQuote Row.andWrongKind x y, Value.none)
+                                  | PrimOp.bor, x, y => (wrongQuote Row.orWrongKind x y, Value.none)
+                                  | PrimOp.bxor, x, y => (wrongQuote Row.xorWrongKind x y, Value.none)
+                                  | PrimOp.shl, x, y => (wrongQuote Row.shlWrongKind x y, Value.none)
+                                  | PrimOp.shr, x, y => (wrongQuote Row.shrWrongKind x y, Value.none)
+                                  | PrimOp.mul, x, y => (wrongQuote Row.mulWrongKind x y, Value.none)
+                                  | PrimOp.divmod, x, y => (wrongQuote Row.divmodWrongKind x y, Value.none)).fst.price +
+                            __x.snd)
+                  | x => none).bind
+              fun __x =>
+              some
+                (__x.fst,
+                  localQuote.price + localQuote.price +
+                      (match tableV T, Value.nat i with
+                          | Value.tuple vs, Value.nat i =>
+                            match vs[i]? with
+                            | some v => (Quote.known Row.getInside (2 + bits i) 0, v)
+                            | none => (Quote.known Row.getOutside (1 + bits i + 1) 0, Value.none)
+                          | t, i =>
+                            (Quote.known Row.getWrongKind
+                                (((match t with
+                                    | Value.nat n => bits n
+                                    | Value.tuple fields => 1
+                                    | Value.case choice number payload => 1) +
+                                    match i with
+                                    | Value.nat n => bits n
+                                    | Value.tuple fields => 1
+                                    | Value.case choice number payload => 1) +
+                                  1)
+                                0,
+                              Value.none)).fst.price +
+                    __x.snd)).bind
+          fun __x => some (__x.fst, localQuote.price + literalQuote.price + (subQuote (i + 1) 1).price + __x.snd)).bind
+      fun __x => some (__x.fst, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price + __x.snd)) =
+    some
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple []),
+        { W := 16, C := 0 } + (compareQuote (i + 1) 0).price + (subQuote (i + 1) 1).price +
+                        { W := 2 + bits i, C := 0 } +
+                      { W := 1 + bits 2, C := bits 2 } +
+                    (compareQuote 2 2).price +
+                  { W := 2 + bits 0, C := 0 } +
+                { W := 2 + bits 1, C := 0 } +
+              (orQuote p q).price +
+            (compareQuote (p ||| q) 0).price +
+          r)
+'LoomE4.Refute.clauses_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

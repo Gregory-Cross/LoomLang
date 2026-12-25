@@ -1,0 +1,1 @@
+Original author PART_BINDINGS verified. The large ordinary Lean proof-attempt log Clauses23-R4.log is split into exact UTF-8 text parts solely for transport; concatenate in order using Clauses23-R4-PARTS.json and verify original hash. It is failed proof elaboration evidence, not a runtime record. Final OUTPUT_BINDINGS covers the parts. No proof/result modified.

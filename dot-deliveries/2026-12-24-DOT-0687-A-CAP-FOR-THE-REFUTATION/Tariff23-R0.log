@@ -1,0 +1,40 @@
+lean/Tariff23.lean:37:1: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+B x y : Nat
+hx : bits x ≤ B
+hy : bits y ≤ B
+hp : pw (bits x) (bits y) ≤ bits (4 * B + 4)
+hm : max (bits x) (bits y) ≤ B
+⊢ (have a := bits x;
+      have b := bits y;
+      if a = b then Quote.known Row.compareSameWidth (a + b + 3 + 4 * pw a b + 1 + 2 * max a b) 2
+      else Quote.known Row.compareDifferentWidth (a + b + 3 + 4 * pw a b + 1) 2).price ≤
+    qCmp B
+lean/Tariff23.lean:39:34: error: unexpected token '('; expected ':=' or '|'
+lean/Tariff23.lean:39:22: error: Type mismatch
+  min (bits x)
+has type
+  Nat → Nat
+but is expected to have type
+  Nat
+lean/Tariff23.lean:39:6: error: Missing cases:
+lean/Tariff23.lean:38:72: error: unsolved goals
+B x y : Nat
+hx : bits x ≤ B
+hy : bits y ≤ B
+hh : sorry
+⊢ bits (x &&& y) ≤ B
+lean/Tariff23.lean:45:17: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ b ≤ 1
+  a ≥ 0
+  a ≥ 0
+  a - b ≤ -1
+where
+ a := ↑B
+ b := ↑(bits (x ^^^ y))
+'LoomE4.Refute.and_cap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Refute.xor_cap' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Refute.add_cap' depends on axioms: [propext, Classical.choice, Quot.sound]

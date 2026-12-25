@@ -1,0 +1,465 @@
+lean/Clauses23.lean:25:3: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  ((if order = { name := "order", count := 3 } then
+          some
+            (Control.eval [tableV T, Value.nat (i + 1)]
+              (Expr.letIn { definition := "clauses", occurrence := "s5" }
+                (Expr.prim { definition := "clauses", occurrence := "s6" } PrimOp.sub
+                  (Expr.loc { definition := "clauses", occurrence := "s7" } 1)
+                  (Expr.lit { definition := "clauses", occurrence := "s8" } (Value.nat 1)))
+                (Expr.letIn { definition := "clauses", occurrence := "s9" }
+                  (Expr.get { definition := "clauses", occurrence := "s10" }
+                    (Expr.loc { definition := "clauses", occurrence := "s11" } 1)
+                    (Expr.loc { definition := "clauses", occurrence := "s12" } 0))
+                  (Expr.caseOf { definition := "clauses", occurrence := "s13" }
+                    (Expr.prim { definition := "clauses", occurrence := "s14" } PrimOp.compare
+                      (Expr.len { definition := "clauses", occurrence := "s15" }
+                        (Expr.loc { definition := "clauses", occurrence := "s16" } 0))
+                      (Expr.lit { definition := "clauses", occurrence := "s17" } (Value.nat 2)))
+                    { name := "order", count := 3 }
+                    [(1,
+                        Expr.caseOf { definition := "clauses", occurrence := "s18" }
+                          (Expr.prim { definition := "clauses", occurrence := "s19" } PrimOp.compare
+                            (Expr.prim { definition := "clauses", occurrence := "s20" } PrimOp.bor
+                              (Expr.get { definition := "clauses", occurrence := "s21" }
+                                (Expr.loc { definition := "clauses", occurrence := "s22" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s23" } (Value.nat 0)))
+                              (Expr.get { definition := "clauses", occurrence := "s24" }
+                                (Expr.loc { definition := "clauses", occurrence := "s25" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s26" } (Value.nat 1))))
+                            (Expr.lit { definition := "clauses", occurrence := "s27" } (Value.nat 0)))
+                          { name := "order", count := 3 }
+                          [(0,
+                              Expr.lit { definition := "clauses", occurrence := "s28" }
+                                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                          (some
+                            (Expr.call { definition := "clauses", occurrence := "s29" } 0
+                              [Expr.loc { definition := "clauses", occurrence := "s30" } 3,
+                                Expr.loc { definition := "clauses", occurrence := "s31" } 2])))]
+                    (some
+                      (Expr.lit { definition := "clauses", occurrence := "s32" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))))
+        else some (Control.ret Value.none)).bind
+      fun __do_lift =>
+      match __do_lift with
+      | Control.ret w => some (w, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price)
+      | Control.eval env' b =>
+        (eval
+              (extendO NoCalls 0 [tableV T, Value.nat i] (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                r)
+              env' 99 b).bind
+          fun __x => some (__x.fst, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price + __x.snd)
+      | x => none) =
+    some
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple []),
+        { W := 16, C := 0 } + (compareQuote (i + 1) 0).price + (subQuote (i + 1) 1).price +
+                        { W := 2 + bits i, C := 0 } +
+                      { W := 1 + bits 2, C := bits 2 } +
+                    (compareQuote 2 2).price +
+                  { W := 2 + bits 0, C := 0 } +
+                { W := 2 + bits 1, C := 0 } +
+              (orQuote p q).price +
+            (compareQuote 0 0).price +
+          r)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case pos
+T : List (List Nat)
+i p q : Nat
+r : Pair
+h : T[i]? = some [p, q]
+hc : Call program 0 [tableV T, Value.nat i] yesV r
+o : Oracle := extendO NoCalls 0 [tableV T, Value.nat i] yesV r
+ho : OracleOK program (extendO NoCalls 0 [tableV T, Value.nat i] yesV r)
+hsub : i + 1 - 1 = i
+hg : getEvent (tableV T) (Value.nat i) = (pickQuote i, rowV [p, q])
+hz : p ||| q = 0
+⊢ ((if order = { name := "order", count := 3 } then
+          some
+            (Control.eval [tableV T, Value.nat (i + 1)]
+              (Expr.letIn { definition := "clauses", occurrence := "s5" }
+                (Expr.prim { definition := "clauses", occurrence := "s6" } PrimOp.sub
+                  (Expr.loc { definition := "clauses", occurrence := "s7" } 1)
+                  (Expr.lit { definition := "clauses", occurrence := "s8" } (Value.nat 1)))
+                (Expr.letIn { definition := "clauses", occurrence := "s9" }
+                  (Expr.get { definition := "clauses", occurrence := "s10" }
+                    (Expr.loc { definition := "clauses", occurrence := "s11" } 1)
+                    (Expr.loc { definition := "clauses", occurrence := "s12" } 0))
+                  (Expr.caseOf { definition := "clauses", occurrence := "s13" }
+                    (Expr.prim { definition := "clauses", occurrence := "s14" } PrimOp.compare
+                      (Expr.len { definition := "clauses", occurrence := "s15" }
+                        (Expr.loc { definition := "clauses", occurrence := "s16" } 0))
+                      (Expr.lit { definition := "clauses", occurrence := "s17" } (Value.nat 2)))
+                    { name := "order", count := 3 }
+                    [(1,
+                        Expr.caseOf { definition := "clauses", occurrence := "s18" }
+                          (Expr.prim { definition := "clauses", occurrence := "s19" } PrimOp.compare
+                            (Expr.prim { definition := "clauses", occurrence := "s20" } PrimOp.bor
+                              (Expr.get { definition := "clauses", occurrence := "s21" }
+                                (Expr.loc { definition := "clauses", occurrence := "s22" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s23" } (Value.nat 0)))
+                              (Expr.get { definition := "clauses", occurrence := "s24" }
+                                (Expr.loc { definition := "clauses", occurrence := "s25" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s26" } (Value.nat 1))))
+                            (Expr.lit { definition := "clauses", occurrence := "s27" } (Value.nat 0)))
+                          { name := "order", count := 3 }
+                          [(0,
+                              Expr.lit { definition := "clauses", occurrence := "s28" }
+                                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                          (some
+                            (Expr.call { definition := "clauses", occurrence := "s29" } 0
+                              [Expr.loc { definition := "clauses", occurrence := "s30" } 3,
+                                Expr.loc { definition := "clauses", occurrence := "s31" } 2])))]
+                    (some
+                      (Expr.lit { definition := "clauses", occurrence := "s32" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))))
+        else some (Control.ret Value.none)).bind
+      fun __do_lift =>
+      match __do_lift with
+      | Control.ret w => some (w, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price)
+      | Control.eval env' b =>
+        (eval
+              (extendO NoCalls 0 [tableV T, Value.nat i] (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                r)
+              env' 99 b).bind
+          fun __x => some (__x.fst, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price + __x.snd)
+      | x => none) =
+    some
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple []),
+        { W := 16, C := 0 } + (compareQuote (i + 1) 0).price + (subQuote (i + 1) 1).price +
+                        { W := 2 + bits i, C := 0 } +
+                      { W := 1 + bits 2, C := bits 2 } +
+                    (compareQuote 2 2).price +
+                  { W := 2 + bits 0, C := 0 } +
+                { W := 2 + bits 1, C := 0 } +
+              (orQuote p q).price +
+            (compareQuote 0 0).price +
+          r)
+lean/Clauses23.lean:27:3: error: Tactic `apply` failed: could not unify the conclusion of `@Pair.ext'`
+  ?a = ?b
+with the goal
+  ((if order = { name := "order", count := 3 } then
+          some
+            (Control.eval [tableV T, Value.nat (i + 1)]
+              (Expr.letIn { definition := "clauses", occurrence := "s5" }
+                (Expr.prim { definition := "clauses", occurrence := "s6" } PrimOp.sub
+                  (Expr.loc { definition := "clauses", occurrence := "s7" } 1)
+                  (Expr.lit { definition := "clauses", occurrence := "s8" } (Value.nat 1)))
+                (Expr.letIn { definition := "clauses", occurrence := "s9" }
+                  (Expr.get { definition := "clauses", occurrence := "s10" }
+                    (Expr.loc { definition := "clauses", occurrence := "s11" } 1)
+                    (Expr.loc { definition := "clauses", occurrence := "s12" } 0))
+                  (Expr.caseOf { definition := "clauses", occurrence := "s13" }
+                    (Expr.prim { definition := "clauses", occurrence := "s14" } PrimOp.compare
+                      (Expr.len { definition := "clauses", occurrence := "s15" }
+                        (Expr.loc { definition := "clauses", occurrence := "s16" } 0))
+                      (Expr.lit { definition := "clauses", occurrence := "s17" } (Value.nat 2)))
+                    { name := "order", count := 3 }
+                    [(1,
+                        Expr.caseOf { definition := "clauses", occurrence := "s18" }
+                          (Expr.prim { definition := "clauses", occurrence := "s19" } PrimOp.compare
+                            (Expr.prim { definition := "clauses", occurrence := "s20" } PrimOp.bor
+                              (Expr.get { definition := "clauses", occurrence := "s21" }
+                                (Expr.loc { definition := "clauses", occurrence := "s22" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s23" } (Value.nat 0)))
+                              (Expr.get { definition := "clauses", occurrence := "s24" }
+                                (Expr.loc { definition := "clauses", occurrence := "s25" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s26" } (Value.nat 1))))
+                            (Expr.lit { definition := "clauses", occurrence := "s27" } (Value.nat 0)))
+                          { name := "order", count := 3 }
+                          [(0,
+                              Expr.lit { definition := "clauses", occurrence := "s28" }
+                                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                          (some
+                            (Expr.call { definition := "clauses", occurrence := "s29" } 0
+                              [Expr.loc { definition := "clauses", occurrence := "s30" } 3,
+                                Expr.loc { definition := "clauses", occurrence := "s31" } 2])))]
+                    (some
+                      (Expr.lit { definition := "clauses", occurrence := "s32" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))))
+        else some (Control.ret Value.none)).bind
+      fun __do_lift =>
+      match __do_lift with
+      | Control.ret w => some (w, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price)
+      | Control.eval env' b =>
+        (eval
+              (extendO NoCalls 0 [tableV T, Value.nat i] (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                r)
+              env' 99 b).bind
+          fun __x => some (__x.fst, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price + __x.snd)
+      | x => none) =
+    some
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple []),
+        { W := 16, C := 0 } + (compareQuote (i + 1) 0).price + (subQuote (i + 1) 1).price +
+                        { W := 2 + bits i, C := 0 } +
+                      { W := 1 + bits 2, C := bits 2 } +
+                    (compareQuote 2 2).price +
+                  { W := 2 + bits 0, C := 0 } +
+                { W := 2 + bits 1, C := 0 } +
+              (orQuote p q).price +
+            (compareQuote (p ||| q) 0).price +
+          r)
+
+Note: The full type of `@Pair.ext'` is
+  ∀ {a b : Pair}, a.W = b.W → a.C = b.C → a = b
+
+case neg
+T : List (List Nat)
+i p q : Nat
+r : Pair
+h : T[i]? = some [p, q]
+hc : Call program 0 [tableV T, Value.nat i] yesV r
+o : Oracle := extendO NoCalls 0 [tableV T, Value.nat i] yesV r
+ho : OracleOK program (extendO NoCalls 0 [tableV T, Value.nat i] yesV r)
+hsub : i + 1 - 1 = i
+hg : getEvent (tableV T) (Value.nat i) = (pickQuote i, rowV [p, q])
+hz : ¬p ||| q = 0
+⊢ ((if order = { name := "order", count := 3 } then
+          some
+            (Control.eval [tableV T, Value.nat (i + 1)]
+              (Expr.letIn { definition := "clauses", occurrence := "s5" }
+                (Expr.prim { definition := "clauses", occurrence := "s6" } PrimOp.sub
+                  (Expr.loc { definition := "clauses", occurrence := "s7" } 1)
+                  (Expr.lit { definition := "clauses", occurrence := "s8" } (Value.nat 1)))
+                (Expr.letIn { definition := "clauses", occurrence := "s9" }
+                  (Expr.get { definition := "clauses", occurrence := "s10" }
+                    (Expr.loc { definition := "clauses", occurrence := "s11" } 1)
+                    (Expr.loc { definition := "clauses", occurrence := "s12" } 0))
+                  (Expr.caseOf { definition := "clauses", occurrence := "s13" }
+                    (Expr.prim { definition := "clauses", occurrence := "s14" } PrimOp.compare
+                      (Expr.len { definition := "clauses", occurrence := "s15" }
+                        (Expr.loc { definition := "clauses", occurrence := "s16" } 0))
+                      (Expr.lit { definition := "clauses", occurrence := "s17" } (Value.nat 2)))
+                    { name := "order", count := 3 }
+                    [(1,
+                        Expr.caseOf { definition := "clauses", occurrence := "s18" }
+                          (Expr.prim { definition := "clauses", occurrence := "s19" } PrimOp.compare
+                            (Expr.prim { definition := "clauses", occurrence := "s20" } PrimOp.bor
+                              (Expr.get { definition := "clauses", occurrence := "s21" }
+                                (Expr.loc { definition := "clauses", occurrence := "s22" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s23" } (Value.nat 0)))
+                              (Expr.get { definition := "clauses", occurrence := "s24" }
+                                (Expr.loc { definition := "clauses", occurrence := "s25" } 1)
+                                (Expr.lit { definition := "clauses", occurrence := "s26" } (Value.nat 1))))
+                            (Expr.lit { definition := "clauses", occurrence := "s27" } (Value.nat 0)))
+                          { name := "order", count := 3 }
+                          [(0,
+                              Expr.lit { definition := "clauses", occurrence := "s28" }
+                                (Value.case { name := "truth", count := 2 } 0 (Value.tuple [])))]
+                          (some
+                            (Expr.call { definition := "clauses", occurrence := "s29" } 0
+                              [Expr.loc { definition := "clauses", occurrence := "s30" } 3,
+                                Expr.loc { definition := "clauses", occurrence := "s31" } 2])))]
+                    (some
+                      (Expr.lit { definition := "clauses", occurrence := "s32" }
+                        (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))))))))
+        else some (Control.ret Value.none)).bind
+      fun __do_lift =>
+      match __do_lift with
+      | Control.ret w => some (w, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price)
+      | Control.eval env' b =>
+        (eval
+              (extendO NoCalls 0 [tableV T, Value.nat i] (Value.case { name := "truth", count := 2 } 1 (Value.tuple []))
+                r)
+              env' 99 b).bind
+          fun __x => some (__x.fst, localQuote.price + literalQuote.price + (compareQuote (i + 1) 0).price + __x.snd)
+      | x => none) =
+    some
+      (Value.case { name := "truth", count := 2 } 1 (Value.tuple []),
+        { W := 16, C := 0 } + (compareQuote (i + 1) 0).price + (subQuote (i + 1) 1).price +
+                        { W := 2 + bits i, C := 0 } +
+                      { W := 1 + bits 2, C := bits 2 } +
+                    (compareQuote 2 2).price +
+                  { W := 2 + bits 0, C := 0 } +
+                { W := 2 + bits 1, C := 0 } +
+              (orQuote p q).price +
+            (compareQuote (p ||| q) 0).price +
+          r)
+lean/Clauses23.lean:24:14: warning: This simp argument is unused:
+  args
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:66: warning: This simp argument is unused:
+  hsub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:71: warning: This simp argument is unused:
+  hg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:74: warning: This simp argument is unused:
+  rowV
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:79: warning: This simp argument is unused:
+  Value.h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, getEvent, lengthEvent,
+    yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:87: warning: This simp argument is unused:
+  getEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, lengthEvent,
+    yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:96: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent, yesV,
+    o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:113: warning: This simp argument is unused:
+  o
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:115: warning: This simp argument is unused:
+  extendO_hit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:162: warning: This simp argument is unused:
+  pickQuote
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:24:172: warning: This simp argument is unused:
+  Nat.add_comm 1 i
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:14: warning: This simp argument is unused:
+  args
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:66: warning: This simp argument is unused:
+  hsub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:71: warning: This simp argument is unused:
+  hg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:74: warning: This simp argument is unused:
+  rowV
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:79: warning: This simp argument is unused:
+  Value.h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, getEvent, lengthEvent,
+    yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:87: warning: This simp argument is unused:
+  getEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, lengthEvent,
+    yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:96: warning: This simp argument is unused:
+  lengthEvent
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent, yesV,
+    o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:113: warning: This simp argument is unused:
+  o
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:115: warning: This simp argument is unused:
+  extendO_hit
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:162: warning: This simp argument is unused:
+  pickQuote
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, Nat.add_comm 1 i, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:172: warning: This simp argument is unused:
+  Nat.add_comm 1 i
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/Clauses23.lean:26:189: warning: This simp argument is unused:
+  hz
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, body_clauses, primEvent, analyse, findArm, orderOf, hsub, hg, rowV, Value.h, getEvent,
+    lengthEvent, yesV, o, extendO_hit, clauseStepPrice, pickPrice, lenPrice, pickQuote, Nat.add_comm 1 i]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Refute.clauses_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
