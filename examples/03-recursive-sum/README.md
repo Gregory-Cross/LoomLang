@@ -13,4 +13,6 @@ Try 2: the answer is 3. A large n uses up the allowance, and the run stops.
 python3 examples/run.py 03-recursive-sum
 ```
 
+The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
+
 Back to [the shelf](../README.md).

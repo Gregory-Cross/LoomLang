@@ -24,4 +24,6 @@ Try 5 in place of the last 4 in the first face: not shown.
 python3 examples/run.py 11-planar-triangle
 ```
 
+Only something about the lists of the certificate is proved, [not that the graph can be drawn](../../reference/lean/E3-shelf/README.md#the-step-that-isnt-in-lean).
+
 Back to [the shelf](../README.md).

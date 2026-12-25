@@ -15,4 +15,6 @@ Try 8 as the payload of the first input. The answer is 8.
 python3 examples/run.py 05-first-rule
 ```
 
+The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
+
 Back to [the shelf](../README.md).

@@ -24,4 +24,6 @@ Try 4 in place of the constant 2 in the first input. Now 4 divides the constant,
 python3 examples/run.py 12-irreducible-polynomial
 ```
 
+That a yes is right is proved for every input, by the written rules of [edition 3](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem) and of [edition 4](../../reference/lean/E4-shelf/README.md#from-a-program-to-its-theorem), in Lean, a program that checks proofs.
+
 Back to [the shelf](../README.md).

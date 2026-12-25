@@ -1,0 +1,36 @@
+{
+ "batch": "proof",
+ "start": "again-4",
+ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+ "pool": {"zero": 0, "one": 1, "arg": 4},
+ "admissions": {"input": "arg"},
+ "offered": ["input"],
+ "grant": {"W": 100000, "C": 100000},
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": ["odds", "begin", 1],
+ "program": {"entry": "odds", "definitions": {
+  "next": {"parameters": ["n"], "root": "up", "sites": {
+    "up": ["prim", "add", ["it", "step"]],
+    "it": ["local", "next.n"],
+    "step": ["literal", "one"]
+  }},
+  "odds": {"parameters": ["count"], "root": "begin", "sites": {
+    "begin": ["case_of", "isZero", "order", [[1, "answer0"]], "add"],
+    "isZero": ["prim", "compare", ["c1", "nothing"]],
+    "c1": ["local", "odds.count"],
+    "nothing": ["literal", "zero"],
+    "answer0": ["literal", "zero"],
+    "add": ["prim", "add", ["before", "odd"]],
+    "before": ["call", "odds", ["less"]],
+    "less": ["prim", "sub", ["c2", "first"]],
+    "c2": ["local", "odds.count"],
+    "first": ["literal", "one"],
+    "odd": ["prim", "sub", ["double", "second"]],
+    "double": ["prim", "add", ["c3", "c4"]],
+    "c3": ["local", "odds.count"],
+    "c4": ["local", "odds.count"],
+    "second": ["literal", "one"]
+  }}
+ }}
+}

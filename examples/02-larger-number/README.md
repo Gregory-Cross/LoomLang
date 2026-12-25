@@ -15,4 +15,6 @@ Try 6. The answer is still 6, but the price is another one: comparing two number
 python3 examples/run.py 02-larger-number
 ```
 
+The answer and the price are proved for every input, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
+
 Back to [the shelf](../README.md).

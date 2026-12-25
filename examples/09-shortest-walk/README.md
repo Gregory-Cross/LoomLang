@@ -21,4 +21,6 @@ Try the first input with the distance 3 in the question and the certificate as i
 python3 examples/run.py 09-shortest-walk
 ```
 
+That each of the three yeses is right is proved for every graph and every certificate of its form, by the written rules of [edition 3](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem) and of [edition 4](../../reference/lean/E4-shelf/README.md#from-a-program-to-its-theorem), in Lean, a program that checks proofs.
+
 Back to [the shelf](../README.md).

@@ -17,4 +17,6 @@ Try 4 in place of 3. The sum would be 6, but 4 has three binary digits, so with 
 python3 examples/run.py 01-add-and-budget
 ```
 
+That it does this for every number is proved, and [this page](../../docs/start/PROVED.md) shows how.
+
 Back to [the shelf](../README.md).

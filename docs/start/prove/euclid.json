@@ -1,0 +1,34 @@
+{
+ "batch": "proof",
+ "start": "euclid-15-6",
+ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+ "pool": {"zero": 0, "one": 1, "a": 15, "b": 6, "arg": ["tuple", ["a", "b"]]},
+ "admissions": {"input": "arg"},
+ "offered": ["input"],
+ "grant": {"W": 100000, "C": 100000},
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": ["main", "call", 1],
+ "program": {"entry": "main", "definitions": {
+  "main": {"parameters": ["p"], "root": "call", "sites": {
+    "call": ["call", "euclid", ["first", "second"]],
+    "first": ["get", "p1", "i0"], "p1": ["local", "main.p"], "i0": ["literal", "zero"],
+    "second": ["get", "p2", "i1"], "p2": ["local", "main.p"], "i1": ["literal", "one"]
+  }},
+  "euclid": {"parameters": ["a", "b"], "root": "look1", "sites": {
+    "look1": ["case_of", "test1", "order", [[1, "b1"]], "look2"],
+    "test1": ["prim", "compare", ["a1", "z1"]], "a1": ["local", "euclid.a"], "z1": ["literal", "zero"],
+    "b1": ["local", "euclid.b"],
+    "look2": ["case_of", "test2", "order", [[1, "a2"]], "look3"],
+    "test2": ["prim", "compare", ["b2", "z2"]], "b2": ["local", "euclid.b"], "z2": ["literal", "zero"],
+    "a2": ["local", "euclid.a"],
+    "look3": ["case_of", "test3", "order", [[0, "less"], [1, "a6"]], "greater"],
+    "test3": ["prim", "compare", ["a3", "b3"]], "a3": ["local", "euclid.a"], "b3": ["local", "euclid.b"],
+    "less": ["call", "euclid", ["a4", "rest1"]], "a4": ["local", "euclid.a"],
+    "rest1": ["prim", "sub", ["b4", "a5"]], "b4": ["local", "euclid.b"], "a5": ["local", "euclid.a"],
+    "a6": ["local", "euclid.a"],
+    "greater": ["call", "euclid", ["rest2", "b6"]], "b6": ["local", "euclid.b"],
+    "rest2": ["prim", "sub", ["a7", "b5"]], "a7": ["local", "euclid.a"], "b5": ["local", "euclid.b"]
+  }}
+ }}
+}

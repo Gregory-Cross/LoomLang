@@ -15,4 +15,6 @@ Try `[5, 3]`. The answer is `truth.0(⟨⟩)`: 6 isn't 5, though 5 is smaller th
 python3 examples/run.py 06-check-a-double
 ```
 
+For every input the answer is proved to be right, by the written rules of edition 3, in Lean, a program that checks proofs: [from a program to its theorem](../../reference/lean/E3-shelf/README.md#from-a-program-to-its-theorem).
+
 Back to [the shelf](../README.md).
