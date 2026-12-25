@@ -16,13 +16,22 @@ PROGRAMS = {                                     # and in each one operation, as
     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
 NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
        "20-ramsey-graph": ("lt", "s1"),
-       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1")}     # edition 4 only
+       "21-colours": ("edge", "s1"), "22-circuits": ("lt", "s1"), "24-linear-inequalities": ("fits", "s3"),
+       "23-refutation": ("follows", "s5"), "25-never-negative": ("place", "s1"),     # edition 4 only
+       "signed": ("difference", "s1"), "fractions": ("gcdNat", "s8")}     # ten definitions for negative numbers, and nine more for fractions, each with a main before them
 SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+SAME.update({n: f"docs/start/{n}.json" for n in ("signed", "fractions")})      # on the pages for visitors
 SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
 FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
-         "05-first-rule": ("pick", None)}        # the same file for both editions; 05 has no such site: its two rules
+         "05-first-rule": ("pick", None),        # the same file for both editions; 05 has no such site: its two rules
+         "09-shortest-walk": ("edgesFinite", "s001"), "11-planar-triangle": ("countF", "s001"), "12-irreducible-polynomial": ("mixed", "s1"),
+         "14-changing-table": ("zeros", "test")}
 DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
 SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
+
+
+def name(n):
+    return f"program {n[:2]}" if n[0].isdigit() else f"the definitions in {n}.json"
 
 
 def run(args, cwd):
@@ -32,8 +41,8 @@ def run(args, cwd):
 
 
 def check(place, say=print, write=()):
-    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
-                       if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples", place.parents[2] / "docs/start") for f in d.rglob("*")
+                       if f.is_file() and not {".lake", ".check", "__pycache__"} & set(f.parts)}
     given = sources()
     for n, shelf in SAME.items():
         if not (place.parents[2] / shelf).exists():
@@ -89,16 +98,18 @@ FAULTS = [                                       # title, file, text, instead; n
                                                  # a list as old text: other files too, each (file, text, instead)
                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
                                                  # and the pins must object too, when somebody writes the fingerprints anew without reading
-    *((f"the file of program {n[:2]} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in [*PROGRAMS, *NEW]),
-    *((f"the shelf's file of program {n[:2]} has one blank more than that of the theorems", f"../../../{shelf}", None, " ") for n, shelf in SAME.items() if (ROOT / shelf).exists()),
+    *((f"the file of {name(n)} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in [*PROGRAMS, *NEW]),
+    *((f"the shelf's file of {name(n)} has one blank more than that of the theorems", f"../../../{shelf}", None, " ") for n, shelf in SAME.items() if (ROOT / shelf).exists()),
     *((f"edition 3's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in [*PROGRAMS, *FIRST]),
     ("on edition 4 the price is only an upper bound, all proofs mended", "Shelf4/Carry.lean", [
-        ("Shelf4/Carry.lean", "theorem Behaves.carry ", "theorem Behaves.carry0 "), ("Shelf4/Carry.lean", "Behaves.carry (h", "Behaves.carry0 (h")], """
+        ("Shelf4/Carry.lean", "theorem Behaves.carry ", "theorem Behaves.carry0 "), ("Shelf4/Carry.lean", "Behaves.carry (h", "Behaves.carry0 (h"),
+        ("Shelf4/Older.lean", ":= Behaves.carry h", ":= Behaves.carry0 h")], """
 theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3.End} {p : LoomE3.Pair} (h : LoomE3.Behaves P none x e p) :
     ∃ q, LoomE4.Behaves P.on4 none (BothEditions.lift x) e.on4 q ∧ q ≤ p.on4 := ⟨_, h.carry0, Nat.le_refl _, Nat.le_refl _⟩
 """),
     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
-        ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0")], """
+        ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
+        ("Shelf4/Older.lean", "returned_back", "returned_back0")], """
 theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
@@ -108,7 +119,31 @@ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : 
 theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
     LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
 """),
-    ("edition 4 may refuse what edition 3 lets in, all proofs mended", "Shelf4/Enters.lean", "theorem enters_on4", "theorem enters_on4_both", """
+    ("a shortest walk of 09 needn't be a cheapest one on edition 4, all proofs mended", "Shelf4/Older.lean", "theorem shortestRun", "theorem shortestRun0", """
+theorem LoomE4.Older09.shortestRun {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (q : LoomE3.ShortestShelf.Input) (a b : Nat)
+    (h : LoomE4.Runs LoomE3.ShortestShelf.program.on4 σ (BothEditions.lift q.encode) k o) (hr : o.result = .returned (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b]))) :
+    LoomE3.CertifiedWalk.Walk q.edges q.s q.t q.path ∧ LoomE3.CertifiedWalk.cost q.path = (a : Int) - (b : Int) :=
+  let ⟨h1, h2, _⟩ := LoomE4.Older09.shortestRun0 q a b h hr; ⟨h1, h2⟩
+"""),
+    ("a yes of 11 no longer has Euler's count on edition 4, all proofs mended", "Shelf4/Older.lean", "theorem rotationRun", "theorem rotationRun0", """
+theorem LoomE4.Older11.rotationRun {σ : LoomE4.Schedule} {y : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs LoomE3.ShelfPlanar.program.on4 σ y k o)
+    (hr : o.result = .returned (.case ⟨"planar", 3⟩ 0 (.tuple []))) : ∃ n E R darts faces forest,
+      y = BothEditions.lift (LoomE3.ShelfPlanar.question n E R darts faces forest) ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ LoomE3.ShelfPlanar.Rotation n E R :=
+  let ⟨n, E, R, D, F, A, hy, hE, h, _⟩ := LoomE4.Older11.rotationRun0 h hr; ⟨n, E, R, D, F, A, hy, hE, h⟩
+"""),
+    ("on edition 4 only the first kind of yes of 12 says irreducible, all proofs mended", "Shelf4/Older.lean", "theorem irreducibleRun", "theorem irreducibleRun0", """
+theorem LoomE4.Older12.irreducibleRun {σ : LoomE4.Schedule} {y : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs LoomE3.Poly12.Generated.program.on4 σ y k o)
+    (hr : o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple []))) : ∃ as c, y = BothEditions.lift (LoomE3.ShelfPoly.question as c) ∧ as.getLastD 0 = 1 ∧
+      LoomE3.ShelfPoly.Irreducible (as.map fun a : Int => (a : Rat)) := LoomE4.Older12.irreducibleRun0 h (.inl hr)
+"""),
+    ("the price of 14 is no longer a formula on edition 4, all proofs mended", "Shelf4/Older.lean", [
+        ("Shelf4/Older.lean", "theorem returns ", "theorem returns0 "), ("Shelf4/Older.lean", ":= returns d", ":= returns0 d")], """
+theorem LoomE4.Older14.returns (d : Nat) (xs : List (Table14.Key × Nat)) (ks : List Table14.Key) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d) :
+    ∃ p, LoomE4.Returns LoomE3.TableShelf.program.on4 (BothEditions.lift (LoomE3.TableShelf.input d xs ks)) (.nat (ks.map fun j => LoomE3.TableShelf.lastNat 0 j xs).sum) p :=
+  ⟨_, LoomE4.Older14.returns0 d xs ks hx hk⟩
+"""),
+    ("edition 4 may refuse what edition 3 lets in, all proofs mended", "Shelf4/Enters.lean", [
+        ("Shelf4/Enters.lean", "theorem enters_on4 ", "theorem enters_on4_both "), ("Shelf4/Older.lean", "enters_on4 ", "enters_on4_both ")], """
 theorem LoomE3.enters_on4 (P : LoomE3.Program) (σ : LoomE3.Schedule) (x : LoomE3.Value)
     (h : P.on4.enters (σ.map LoomE3.Interrupt.on4) (BothEditions.lift x) = true) : P.enters σ x = true := LoomE3.enters_on4_both P σ x ▸ h
 """),
@@ -188,6 +223,12 @@ end LoomE4.ShelfCount
 theorem LoomE4.Colours.coloursRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {a : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x a o)
     (hr : o.result = .returned (.nat 1)) (_ : 0 < a.W) : ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := coloursRun0 h hr
 """),
+    ("the allowance of 21 is too small by one comparison", "Shelf4/Colours/Allowance.lean", "let cmp := 31 +", "let cmp := 30 +"),
+    ("the allowance of 21 helps only the graph without points, all proofs mended", "Shelf4/Colours/Allowance.lean", [("Shelf4/Colours/Allowance.lean", "theorem enough ", "theorem enough0 "),
+        ("Shelf4/Colours/Allowance.lean", ":= enough hg ha", ":= enough0 hg ha")], """
+theorem LoomE4.Colours.enough {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) {a : LoomE4.Pair} (ha : allowance n k ≤ a) (_ : n = 0) :
+    ∃ o, LoomE4.Runs program none (input n k rows c q) a o ∧ o.result = .returned (.nat 1) ∧ LoomE4.total o.trace ≤ allowance n k := enough0 h ha
+"""),
     ("a yes of 22 speaks of the input of zeros only, all proofs mended", "Shelf4/Circuits/Answered.lean", "circuitsRun", "circuitsRun0", """
 theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x k o)
     (hr : o.result = .returned w) (hw : w = yes ∨ ∃ j, w = no j) :
@@ -198,6 +239,58 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} 
 """),
     ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
     ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
+    ("the program of 23 in Lean has an or for the and", "Shelf4/Refute/Program.lean", ".band", ".bor", ""),
+    ("the theorem on 23 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Refute/Proved.lean", "refutationRun", "refutationRun0", """
+theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x g o)
+    (hr : o.result = .returned (.nat 1)) (_ : σ = none) : ∃ F steps, x = input F steps ∧ NoSolution F := refutationRun0 h hr
+"""),
+    ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
+        ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
+        ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
+    ("the program of 25 in Lean shifts the wrong way", "Shelf4/Squares/Program.lean", ".shl", ".shr", ""),
+    ("25 speaks of whole numbers only, all proofs mended", "Shelf4/Squares/Proved.lean", "neverNegative", "neverNegative0", """
+theorem LoomE4.Squares.neverNegative {σ : LoomE4.Schedule} {h s : Nat} {P : Poly} {W : LoomE4.Value} {g : LoomE4.Pair} {o : LoomE4.Outcome}
+    (hrun : LoomE4.Runs program σ (.tuple [.nat h, .nat s, polyVal P, W]) g o) (hr : o.result = .returned (.nat 1)) (y : Nat → Int) : 0 ≤ eval y P := neverNegative0 hrun hr y
+"""),
+    ("a quotient of a negative number is rounded towards 0", "Shelf4/Signed/Library.lean", '⟨"dividePositive", "s42"⟩ (.nat 1)', '⟨"dividePositive", "s42"⟩ (.nat 0)'),
+    ("the remainder of a signed division may be as large as the divisor, all proofs mended", "Shelf4/Signed/Proved.lean", [
+        ("Shelf4/Signed/Proved.lean", "theorem divide_value", "theorem divide_value0"), ("Shelf4/Fractions/Proved.lean", "Signed.divide_value ", "Signed.divide_value0 ")], """
+theorem LoomE4.Signed.divide_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Signed.Has P at_) {v : LoomE4.Value} {x : Int} (hv : LoomE4.Signed.Stands v x) {d : Nat} (hd : 0 < d) :
+    ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [LoomE4.Signed.signed q, .nat r]) ∧ x = q * d + r ∧ r ≤ d :=
+  let ⟨q, r, a, b, c⟩ := LoomE4.Signed.divide_value0 h hv hd; ⟨q, r, a, b, Nat.le_of_lt c⟩
+"""),
+    ("a product shown by 12 on edition 4 no longer says that no factor is a constant, all proofs mended", "Shelf4/Older.lean", "theorem productRun {", "theorem productRun0 {", """
+open BothEditions LoomE3.ShelfPoly LoomE3.Poly12.Generated in
+theorem LoomE4.Older12.productRun {σ : LoomE4.Schedule} {y : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program.on4 σ y k o) (hr : o.result = .returned (.case ⟨"answer", 3⟩ 0 (.tuple []))) :
+    ∃ as bs cs, y = lift (question as (factors bs cs)) ∧ as.getLastD 0 = 1 ∧ IsProduct (fractions as) (fractions bs) (fractions cs) :=
+  let ⟨as, bs, cs, e, h1, h2, _⟩ := LoomE4.Older12.productRun0 h hr; ⟨as, bs, cs, e, h1, h2⟩
+"""),
+    ("in 24 right multipliers get their yes only if there is an unknown, all proofs mended", "Shelf4/Inequalities/Exists.lean", [
+        ("Shelf4/Inequalities/Exists.lean", "theorem accepts_noSolution ", "theorem accepts_noSolution0 "), ("Shelf4/Inequalities/Exists.lean", "(accepts_noSolution (ask", "(accepts_noSolution0 (ask"),
+        ("Shelf4/Inequalities/Exists.lean", "/-- A point that reaches g n,", """theorem accepts_noSolution {Y : Value} {y : Nat → Int} (hx : Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y)) (hY : Numbers Y m y) (hw : Written Y m s)
+    (_ : 0 < n) (h : Refutes m n (fun i j => (a i j : Rat)) s (fun i => (a i n : Rat)) fun i => (y i : Rat)) : program.value 12 [x] = some noSolution := accepts_noSolution0 hx hY hw h
+
+/-- A point that reaches g n,""")], None),
+    ("a yes of 24 for the best value says only that some solutions are no better, all proofs mended", "Shelf4/Inequalities/Answered.lean", "inequalitiesRun", "inequalitiesRun0", """
+open LoomE4 LoomE4.Inequalities in
+theorem LoomE4.Inequalities.inequalitiesRun {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (h : Runs program σ x k o) :
+    (o.result = .returned solution → ∃ n m a s W d, 0 < d ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (0 < m → ∀ j, j < n → IsNum W⟦j⟧) ∧
+      Asks x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧ SolvesRows n m a s (at_point W d)) ∧
+    (o.result = .returned noSolution → ∃ n m a s Y, Asks x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧ ¬ ∃ z, SolvesRows n m a s z) ∧
+    (o.result = .returned largest → ∃ n m a s G g K Y W d, 0 < d ∧ Numbers G (n + 1) g ∧ (∃ ws, W = .tuple ws ∧ ws.length = n) ∧ (∀ j, j < n → IsNum W⟦j⟧) ∧
+      Asks x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ SolvesRows n m a s (at_point W d) ∧
+      (sum n fun j => (g j : Rat) * at_point W d j) = g n) :=
+  have ⟨h1, h2, h3⟩ := inequalitiesRun0 h
+  ⟨h1, h2, fun hr => let ⟨n, m, a, s, G, g, K, Y, W, d, a1, a2, a3, a4, a5, a6, a7, _⟩ := h3 hr; ⟨n, m, a, s, G, g, K, Y, W, d, a1, a2, a3, a4, a5, a6, a7⟩⟩
+"""),
+    ("in 24 a row with < holds on its border, in the words of the theorem", "Shelf4/Inequalities/Math.lean", "  | .lt, u, v => u < v", "  | .lt, u, v => u ≤ v"),
+    ("the program of 24 in Lean lets 0 <= 0 count as a contradiction", "Shelf4/Inequalities/Program.lean", '(.lit ⟨"refutes", "s45"⟩ (.nat 1))', '(.lit ⟨"refutes", "s45"⟩ (.nat 0))'),
+    ("a sum of fractions adds the denominators", "Shelf4/Fractions/Library.lean", '⟨"fracAdd", "s18"⟩ .mul', '⟨"fracAdd", "s18"⟩ .add'),
+    ("the rest of a fraction may be 1, all proofs mended", "Shelf4/Fractions/Proved.lean", "theorem wholeRest_value", "theorem wholeRest_value0", """
+theorem LoomE4.Fractions.wholeRest_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Fractions.Has P at_) {v : LoomE4.Value} {x : Rat} (hv : LoomE4.Fractions.Means v x) :
+    P.value (at_ 18) [v] = some (.tuple [LoomE4.Signed.signed x.floor, LoomE4.Fractions.fraction (x - x.floor)]) ∧ 0 ≤ x - x.floor ∧ x - x.floor ≤ 1 :=
+  let ⟨a, b, c⟩ := LoomE4.Fractions.wholeRest_value0 h hv; ⟨a, b, Rat.le_of_lt c⟩
+"""),
     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree

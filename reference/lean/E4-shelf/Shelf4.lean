@@ -12,5 +12,13 @@ import Shelf4.Count.Proved
 import Shelf4.Graph.Answered
 import Shelf4.First
 import Shelf4.Colours.Proved
+import Shelf4.Colours.Allowance
 import Shelf4.Circuits.Answered
+import Shelf4.Refute.Proved
+import Shelf4.Squares.Proved
+import Shelf4.Signed.Example
+import Shelf4.Inequalities.Exists
+import Shelf4.Fractions.Example
 import Shelf4.Enters
+import Shelf4.Older
+import Shelf4.Table

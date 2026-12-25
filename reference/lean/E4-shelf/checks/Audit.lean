@@ -15,6 +15,11 @@ namespace ShelfAudit       -- so that a proof file may call something of its own
 def named : List Name := [
   /- 01 to 05 -/ `LoomE4.First01.whole, `LoomE4.First01.enters, `LoomE4.First02.whole, `LoomE4.First02.enters, `LoomE4.First03.whole, `LoomE4.First03.enters,
     `LoomE4.First04.whole, `LoomE4.First04.answer_numbers, `LoomE4.First04.otherwise, `LoomE4.First04.enters, `LoomE4.First05.whole, `LoomE4.First05.enters,
+  /- 09 -/ `LoomE4.Older09.shortestRun, `LoomE4.Older09.noPathRun, `LoomE4.Older09.unboundedRun, `LoomE4.Older09.oneOfThree, `LoomE4.Older09.enters,
+  /- 11 -/ `LoomE4.Older11.rotationRun, `LoomE4.Older11.enters,
+  /- 12 -/ `LoomE4.Older12.irreducibleRun, `LoomE4.Older12.productRun, `LoomE4.Older12.yes_iff_good, `LoomE4.Older12.accepts, `LoomE4.Older12.prices, `LoomE4.Older12.enters,
+  /- 14 -/ `LoomE4.Older14.returns, `LoomE4.Older14.anyRun, `LoomE4.Older14.anyInput, `LoomE4.Older14.wrongWay, `LoomE4.Older14.enters, `LoomE4.TableShelf.sameTwo,
+    `LoomE4.TableShelf.store_then_look, `LoomE4.TableShelf.outside, `LoomE4.TableShelf.prices,
   /- any program of edition 3 -/ `LoomE3.same_runs, `LoomE3.Behaves.carry, `LoomE3.Returns.carry, `LoomE3.returned_back, `LoomE3.enters_on4,
   /- 08 -/ `LoomE4.ShelfPrime.primeRun, `LoomE4.ShelfPrime.yes_iff_good, `LoomE4.ShelfPrime.accepts, `LoomE4.ShelfPrime.enters_prime,
     `LoomE4.ShelfPrime.enters_good, `LoomE4.ShelfPrime.returns7, `LoomE4.ShelfPrime.refuses7, `BothEditions.same_yes,
@@ -33,8 +38,18 @@ def named : List Name := [
   /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
   /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
-    `LoomE4.Colours.nevada_least,
+    `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
+  /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters,
+  /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+  /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
+    `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
+    `LoomE4.Signed.stands_iff, `LoomE4.Signed.compare_minusZero, `LoomE4.Signed.has, `LoomE4.Signed.mainRun, `LoomE4.Signed.mainReturns,
+  /- 24 -/ `LoomE4.Inequalities.inequalitiesRun, `LoomE4.Inequalities.accepts_solution, `LoomE4.Inequalities.accepts_noSolution, `LoomE4.Inequalities.accepts_largest,
+    `LoomE4.Inequalities.one_is_accepted, `LoomE4.Inequalities.largest_accepted, `LoomE4.Inequalities.enters, `LoomE4.Inequalities.one_of_two,
+  /- fractions -/ `LoomE4.Fractions.gcd_value, `LoomE4.Fractions.normalize_value, `LoomE4.Fractions.fromTwo_value, `LoomE4.Fractions.add_value, `LoomE4.Fractions.subtract_value,
+    `LoomE4.Fractions.multiply_value, `LoomE4.Fractions.divide_value, `LoomE4.Fractions.compare_value, `LoomE4.Fractions.wholeRest_value, `LoomE4.Fractions.fraction_means,
+    `LoomE4.Fractions.fraction_inj, `LoomE4.Fractions.has, `LoomE4.Fractions.mainRun, `LoomE4.Fractions.mainReturns,
   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
 
@@ -94,6 +109,126 @@ example (x : Value) : Returns LoomE3.First05.program.on4 x (match x with | .case
 example (x : Value) : LoomE3.First01.program.on4.enters none x = x.ok LoomE3.First01.program.on4 ∧ LoomE3.First02.program.on4.enters none x = x.ok LoomE3.First02.program.on4 ∧
     LoomE3.First03.program.on4.enters none x = x.ok LoomE3.First03.program.on4 ∧ LoomE3.First04.program.on4.enters none x = x.ok LoomE3.First04.program.on4 ∧
     LoomE3.First05.program.on4.enters none x = x.ok LoomE3.First05.program.on4 := ⟨First01.enters x, First02.enters x, First03.enters x, First04.enters x, First05.enters x⟩
+
+/-! 09, 11, 12 and 14, in the words of edition 4. What *walk*, *cost*, *rotation system*, *irreducible* and the right certificates are, the audit of
+../E3-shelf says: they are the same definitions, not copies. -/
+section
+open BothEditions LoomE3.CertifiedWalk LoomE3.ShortestShelf
+example (q : Input) (a b : Nat) (σ : Schedule) (k : Pair) (o : Outcome) (h : Runs LoomE3.ShortestShelf.program.on4 σ (lift q.encode) k o)
+    (hr : o.result = .returned (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b]))) : Walk q.edges q.s q.t q.path ∧ cost q.path = (a : Int) - (b : Int) ∧
+    ∀ other, Walk q.edges q.s q.t other → cost q.path ≤ cost other := Older09.shortestRun q a b h hr
+example (q : Input) (σ : Schedule) (k : Pair) (o : Outcome) (h : Runs LoomE3.ShortestShelf.program.on4 σ (lift (encodeCert q (noPathCert q))) k o)
+    (hr : o.result = .returned (.case ⟨"no-path", 1⟩ 0 (.tuple []))) : ¬ ∃ es, Walk q.edges q.s q.t es := Older09.noPathRun q h hr
+example (q : Input) (v : Nat) (pre cyc post : List Nat) (σ : Schedule) (k : Pair) (o : Outcome)
+    (h : Runs LoomE3.ShortestShelf.program.on4 σ (lift (encodeCert q (negativeCert v pre cyc post))) k o)
+    (hr : o.result = .returned (.case ⟨"unbounded", 1⟩ 0 (.tuple []))) : ∀ B : Int, ∃ ws, Walk q.edges q.s q.t ws ∧ cost ws < B :=
+  Older09.unboundedRun q v pre cyc post h hr
+example (G : List LoomE3.Edges.Edge) (n s t : Nat) (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hg : G.all (LoomE3.Edges.Edge.good n) = true) :
+    (Older09.Shortest G n s t ∧ ¬ Older09.NoPath G n s t ∧ ¬ Older09.Unbounded G n s t) ∨
+    (Older09.NoPath G n s t ∧ ¬ Older09.Shortest G n s t ∧ ¬ Older09.Unbounded G n s t) ∨
+    (Older09.Unbounded G n s t ∧ ¬ Older09.Shortest G n s t ∧ ¬ Older09.NoPath G n s t) := Older09.oneOfThree G n s t hs ht hg
+example (G : List LoomE3.Edges.Edge) (n s t : Nat) : (Older09.Shortest G n s t ↔ ∃ (q : Input) (a b : Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
+      ∃ p, Returns LoomE3.ShortestShelf.program.on4 (lift q.encode) (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b])) p) ∧
+    (Older09.NoPath G n s t ↔ ∃ q : Input, (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
+      ∃ p, Returns LoomE3.ShortestShelf.program.on4 (lift (encodeCert q (noPathCert q))) (.case ⟨"no-path", 1⟩ 0 (.tuple [])) p) ∧
+    (Older09.Unbounded G n s t ↔ ∃ (q : Input) (v : Nat) (pre cyc post : List Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
+      ∃ p, Returns LoomE3.ShortestShelf.program.on4 (lift (encodeCert q (negativeCert v pre cyc post))) (.case ⟨"unbounded", 1⟩ 0 (.tuple [])) p) := ⟨.rfl, .rfl, .rfl⟩
+example (q : Input) (v : Nat) (pre cyc post : List Nat) : LoomE3.ShortestShelf.program.on4.enters none (lift q.encode) = true ∧
+    LoomE3.ShortestShelf.program.on4.enters none (lift (encodeCert q (noPathCert q))) = true ∧
+    LoomE3.ShortestShelf.program.on4.enters none (lift (encodeCert q (negativeCert v pre cyc post))) = true := Older09.enters q v pre cyc post
+/-- The inputs on edition 4: ⟨n, s, t, edges, certificate⟩ with a certificate of each kind. -/
+example (n s t : Nat) (G : List LoomE3.Edges.Edge) (S T : List Nat) (P : List (Nat × Nat)) (ids : List Nat) : lift (Input.encode ⟨n, s, t, G, S, T, P, ids⟩) =
+    .tuple [.nat n, .nat s, .nat t, .tuple (G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]),
+      .tuple [.nat 0, .tuple (S.map .nat), .tuple (T.map .nat), .tuple (P.map fun x => .tuple [.nat x.1, .nat x.2]), .tuple (ids.map .nat)]] := by
+  simp [Input.encode, Input.cert, Input.graph, LoomE3.ShortestShelf.maskVal, LoomE3.ShortestShelf.potsVal, lift_tuple, lift_nat, Function.comp_def]
+  intro e _; rfl
+example (q : Input) (v : Nat) (pre cyc post : List Nat) : lift (encodeCert q (noPathCert q)) =
+      .tuple [.nat q.n, .nat q.s, .nat q.t, .tuple (q.G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]), .tuple [.nat 1, .tuple (q.S.map .nat)]] ∧
+    lift (encodeCert q (negativeCert v pre cyc post)) = .tuple [.nat q.n, .nat q.s, .nat q.t, .tuple (q.G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]),
+      .tuple [.nat 2, .nat v, .tuple (pre.map .nat), .tuple (cyc.map .nat), .tuple (post.map .nat)]] := by
+  simp [encodeCert, noPathCert, negativeCert, Input.graph, LoomE3.ShortestShelf.maskVal, lift_tuple, lift_nat, Function.comp_def]
+  intro e _; rfl
+end
+section
+open BothEditions LoomE3.ShelfPlanar
+example (σ : Schedule) (y : Value) (k : Pair) (o : Outcome) (h : Runs LoomE3.ShelfPlanar.program.on4 σ y k o)
+    (hr : o.result = .returned (.case ⟨"planar", 3⟩ 0 (.tuple []))) :
+    ∃ (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) (D F A : Value),
+      y = .tuple [.nat n, .tuple (E.map fun e => .tuple [.nat e.1, .nat e.2]), .nat 0, .tuple [.tuple (R.map fun r => .tuple (r.map .nat)), D, F, A]] ∧
+      (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧
+      (R.length = n ∧ ∀ u r, R[u]? = some r → r.Nodup ∧ ∀ d, d ∈ r ↔ d < 2 * E.length ∧ tail E d = u) ∧
+      ∀ u, u < n → 0 < edges E u → points n E u + faces E R u = edges E u + 2 := by
+  obtain ⟨n, E, R, D, F, A, hy, hE, hR, hc⟩ := Older11.rotationRun h hr
+  refine ⟨n, E, R, lift D, lift F, lift A, hy.trans ?_, hE, ⟨hR.rows, hR.each⟩, hc⟩
+  simp [question, graph, edge, LoomE3.rows, LoomE3.row, lift_tuple, lift_nat, Function.comp_def]
+example (y : Value) : LoomE3.ShelfPlanar.program.on4.enters none y = y.ok LoomE3.ShelfPlanar.program.on4 := Older11.enters y
+end
+section
+open BothEditions LoomE3.ShelfPoly LoomE3.Poly12 LoomE3.Poly12.Generated
+example (σ : Schedule) (y : Value) (k : Pair) (o : Outcome) (h : Runs LoomE3.Poly12.Generated.program.on4 σ y k o)
+    (hr : o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple [])) ∨ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) :
+    ∃ (as : List Int) (c : Value), y = .tuple [lift (IntList.pl as), c] ∧ as.getLastD 0 = 1 ∧ ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
+      ∀ g h : List Rat, IsProduct (as.map fun a : Int => (a : Rat)) g h → Constant g ∨ Constant h :=
+  let ⟨as, c, hy, h⟩ := Older12.irreducibleRun h hr; ⟨as, lift c, hy, h⟩
+example (σ : Schedule) (y : Value) (k : Pair) (o : Outcome) (h : Runs LoomE3.Poly12.Generated.program.on4 σ y k o) (hr : o.result = .returned (.case ⟨"answer", 3⟩ 0 (.tuple []))) :
+    ∃ as bs cs : List Int, y = .tuple [lift (IntList.pl as), .case ⟨"claim", 3⟩ 0 (.tuple [lift (IntList.pl bs), lift (IntList.pl cs)])] ∧ as.getLastD 0 = 1 ∧
+      IsProduct (as.map fun a : Int => (a : Rat)) (bs.map fun a : Int => (a : Rat)) (cs.map fun a : Int => (a : Rat)) ∧
+      ¬ Constant (bs.map fun a : Int => (a : Rat)) ∧ ¬ Constant (cs.map fun a : Int => (a : Rat)) ∧ ¬ Irreducible (as.map fun a : Int => (a : Rat)) := Older12.productRun h hr
+example (a : Int) (as : List Int) : lift (IntList.pl []) = .tuple [] ∧ lift (IntList.pl (a :: as)) =
+    .tuple [match a with | .ofNat n => .case ⟨"zrow", 2⟩ 0 (.nat n) | .negSucc n => .case ⟨"zrow", 2⟩ 1 (.nat n), lift (IntList.pl as)] := ⟨rfl, by cases a <;> rfl⟩
+example (y : Value) :
+    ((∃ σ k o, Runs LoomE3.Poly12.Generated.program.on4 σ y k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple []))) ↔
+      ∃ (as : List Int) (p s : Nat), y = .tuple [lift (IntList.pl as), .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])] ∧ IntList.EisenCertGood as p s) ∧
+    ((∃ σ k o, Runs LoomE3.Poly12.Generated.program.on4 σ y k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) ↔
+      ∃ (as : List Int) (rs : List (Nat × List (List Nat))), y = .tuple [lift (IntList.pl as), .case ⟨"claim", 3⟩ 2 (lift (rl rs))] ∧ ModCertGood as rs) := Older12.yes_iff_good y
+example (as : List Int) (p s : Nat) (h : IntList.EisenCertGood as p s) : ∃ q, Returns LoomE3.Poly12.Generated.program.on4
+    (.tuple [lift (IntList.pl as), .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])]) (.case ⟨"answer", 3⟩ 1 (.tuple [])) q := Older12.accepts.1 h
+example (as : List Int) (rs : List (Nat × List (List Nat))) (h : ModCertGood as rs) : ∃ q, Returns LoomE3.Poly12.Generated.program.on4
+    (.tuple [lift (IntList.pl as), .case ⟨"claim", 3⟩ 2 (lift (rl rs))]) (.case ⟨"answer", 3⟩ 2 (.tuple [])) q := Older12.accepts.2 h
+example : Returns LoomE3.Poly12.Generated.program.on4 (.tuple [lift (IntList.pl [2, 0, 1]), .case ⟨"claim", 3⟩ 1 (.tuple [.nat 2, .nat 0])]) (.case ⟨"answer", 3⟩ 1 (.tuple [])) ⟨2897, 234⟩ ∧
+    Returns LoomE3.Poly12.Generated.program.on4 (.tuple [lift (IntList.pl [1, 0, -7, 3, 1]), .case ⟨"claim", 3⟩ 2 (lift (rl rows2))]) (.case ⟨"answer", 3⟩ 2 (.tuple [])) ⟨54074, 4657⟩ := Older12.prices
+example (y : Value) : LoomE3.Poly12.Generated.program.on4.enters none y = y.ok LoomE3.Poly12.Generated.program.on4 := Older12.enters y
+end
+section
+open BothEditions
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d) :
+    Returns LoomE3.TableShelf.program.on4 (lift (LoomE3.TableShelf.input d xs ks)) (.nat (ks.map fun j => LoomE3.TableShelf.lastNat 0 j xs).sum)
+      ⟨(LoomE3.TableShelf.totalPrice d xs ks).W, (LoomE3.TableShelf.totalPrice d xs ks).C⟩ := Older14.returns d xs ks hx hk
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (σ : Schedule) (k : Pair) (o : Outcome) (v : Value) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d)
+    (h : Runs LoomE3.TableShelf.program.on4 σ (lift (LoomE3.TableShelf.input d xs ks)) k o) (hr : o.result = .returned v) :
+    v = .nat (ks.map fun j => LoomE3.TableShelf.lastNat 0 j xs).sum ∧ (LoomE3.TableShelf.totalPrice d xs ks).on4 ≤ k ∧ total o.trace = (LoomE3.TableShelf.totalPrice d xs ks).on4 :=
+  Older14.anyRun hx hk h hr
+example (y w : Value) : (∃ p, Returns LoomE3.TableShelf.program.on4 y w p) ↔ LoomE3.TableShelf.rawMain (lower y) = some (lower w) := Older14.anyInput y w
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hl : (∃ c ∈ xs, c.1.length ≠ d) ∨ ∃ j ∈ ks, j.length ≠ d) (σ : Schedule) (k : Pair) (o : Outcome) (v : Value)
+    (h : Runs LoomE3.TableShelf.program.on4 σ (lift (LoomE3.TableShelf.input d xs ks)) k o) : o.result ≠ .returned v := Older14.wrongWay hl h
+example (y : Value) : LoomE3.TableShelf.program.on4.enters none y = y.ok LoomE3.TableShelf.program.on4 := Older14.enters y
+/-- The input on edition 4: the depth, the changes and the places to read, both as lists, and a way as its digits. -/
+example (d v : Nat) (i : Fin 4) (is k : List (Fin 4)) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) :
+    lift (LoomE3.TableShelf.input d xs ks) = .tuple [.nat d, lift (LoomE3.TableShelf.encChanges (LoomE3.TableShelf.valChanges xs)), lift (LoomE3.TableShelf.encPlaces ks)] ∧
+    lift (LoomE3.TableShelf.encChanges (LoomE3.TableShelf.valChanges [])) = .case ⟨"list", 2⟩ 0 (.tuple []) ∧ lift (LoomE3.TableShelf.encPlaces []) = .case ⟨"list", 2⟩ 0 (.tuple []) ∧
+    lift (LoomE3.TableShelf.encChanges (LoomE3.TableShelf.valChanges ((k, v) :: xs))) =
+      .case ⟨"list", 2⟩ 1 (.tuple [lift (LoomE3.TableShelf.encWay k), .nat v, lift (LoomE3.TableShelf.encChanges (LoomE3.TableShelf.valChanges xs))]) ∧
+    lift (LoomE3.TableShelf.encPlaces (k :: ks)) = .case ⟨"list", 2⟩ 1 (.tuple [lift (LoomE3.TableShelf.encWay k), lift (LoomE3.TableShelf.encPlaces ks)]) ∧
+    lift (LoomE3.TableShelf.encWay []) = .case ⟨"way", 5⟩ 0 (.tuple []) ∧ lift (LoomE3.TableShelf.encWay (i :: is)) = .case ⟨"way", 5⟩ (i.val + 1) (lift (LoomE3.TableShelf.encWay is)) :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+/-- Any program of edition 4 with the two definitions of 14, which `readDef` and `changeDef` are. -/
+example : LoomE3.TableShelf.program.on4.defs[4]? = some (TableShelf.readDef "read" 4) ∧ LoomE3.TableShelf.program.on4.defs[5]? = some (TableShelf.changeDef "change" 5) := TableShelf.sameTwo
+example (P : Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length = d) (v : Value) :
+    ∃ u, Table14.Full d u ∧ P.value g [TableShelf.encTree t, TableShelf.encWay k, v] = some (TableShelf.encTree u) ∧
+      ∀ j, P.value f [TableShelf.encTree u, TableShelf.encWay j] = if j = k then some v else P.value f [TableShelf.encTree t, TableShelf.encWay j] := TableShelf.store_then_look hr hc hf hk v
+example (P : Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length ≠ d) (v : Value) :
+    P.value f [TableShelf.encTree t, TableShelf.encWay k] = none ∧ P.value g [TableShelf.encTree t, TableShelf.encWay k, v] = none := TableShelf.outside hr hc hf hk v
+example (P : Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length = d) (v : Value) (env : List Value) (es es' : List LoomE4.Expr) (s s' : Site) (p p' : Pair)
+    (ha : Obtains P env es [TableShelf.encTree t, TableShelf.encWay k] p) (ha' : Obtains P env es' [TableShelf.encTree t, TableShelf.encWay k, v] p') :
+    (∃ w, Computes P env (.call s f es) w (p + ⟨2 + 6 * d + (k.map fun i => bits i.val).sum, 0⟩)) ∧
+    ∃ u, Table14.Full d u ∧ Computes P env (.call s' g es') (TableShelf.encTree u) (p' + ⟨34 * d + v.h + 4, 5 * d + 2⟩) := TableShelf.prices hr hc hf hk v ha ha'
+example (i : Fin 4) (is : List (Fin 4)) (v : Value) (a b c x : Table14.Tree Value) : TableShelf.encWay [] = .case ⟨"way", 5⟩ 0 (.tuple []) ∧
+    TableShelf.encWay (i :: is) = .case ⟨"way", 5⟩ (i.val + 1) (TableShelf.encWay is) ∧ TableShelf.encTree (.leaf v) = .case ⟨"leaf", 1⟩ 0 v ∧
+    TableShelf.encTree (.fork a b c x) = .tuple [TableShelf.encTree a, TableShelf.encTree b, TableShelf.encTree c, TableShelf.encTree x] := ⟨rfl, rfl, rfl, rfl⟩
+end
 
 /-! Any program of edition 3: every run, the behaviour with every allowance, and back from a returned value. -/
 example (P : LoomE3.Program) (σ : LoomE3.Schedule) (x : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs P σ x k o) :
@@ -475,6 +610,22 @@ example (x : Value) : ∃ c p, Returns LoomE4.Colours.program x (.nat c) p ∧ 1
       c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0) ∧
       q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) := returns x
 example (n k : Nat) (rows c q : List Nat) : LoomE4.Colours.program.enters none (coloursInput n k rows c q) = true := enters n k rows c q
+/-- What to allow for n points and k colours. -/
+def coloursAllowance (n k : Nat) : Pair :=
+  let a := n * (n - 1) / 2; let b := k * (k - 1) / 2; let r := max 1 n; let l := bits (max 5 n); let p := 4 * bits (4 * l + 4)
+  ⟨115 + 105 * n + 42 * k + 66 * a + 33 * b + (5 + 5 * n + k + 5 * a + 3 * b) * (2 + l) + 4 * (1 + l) + (31 + 21 * n + 9 * k + 9 * a + 5 * b) * (4 * l + 4 + p)
+      + n * (4 * r + 4 + 4 * bits (4 * r + 4)) + (4 * n + 2 * k + 2 * a + b) * (5 * l + 2 + p) + (2 * n + 3 * a + b) * (3 * r + 2 * l + 4 * bits (2 * (r + 2)))
+      + (n + 3 * a + b) * (r + 4 + 4 * bits (2 * (r + 3))),
+    4 * l + 2 * (31 + 21 * n + 9 * k + 9 * a + 5 * b) + 2 * n + (4 * n + 2 * k + 2 * a + b) * l + (2 * n + 3 * a + b) * r + (n + 3 * a + b)⟩
+/-- Right evidence gets its 1 with this allowance or more; so any other end, a stop too, shows that the evidence isn't right. -/
+example (n k : Nat) (rows c q : List Nat) (a : Pair) (ha : coloursAllowance n k ≤ a)
+    (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i)
+    (hc : c.length = n ∧ ((∀ i, i < n → c[i]?.getD 0 < k) ∧ ∀ i j, joined rows i j → c[i]?.getD 0 ≠ c[j]?.getD 0))
+    (hq : q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ joined rows a b) :
+    ∃ o, Runs LoomE4.Colours.program none (coloursInput n k rows c q) a o ∧ o.result = .returned (.nat 1) ∧ total o.trace ≤ coloursAllowance n k :=
+  enough ⟨hg, hc.1, hc.2, hq⟩ ha
+example (n k : Nat) (rows c q : List Nat) (a : Pair) (o : Outcome) (ha : coloursAllowance n k ≤ a) (h : Runs LoomE4.Colours.program none (coloursInput n k rows c q) a o)
+    (hr : o.result ≠ .returned (.nat 1)) : ¬ Right n k rows c q := otherwise_wrong ha h hr
 /-- For a graph there is right evidence exactly if k colours are enough and some k points are all joined. -/
 example (n k : Nat) (rows : List Nat)
     (hg : rows.length = n ∧ (∀ i j, joined rows i j → i < n ∧ j < n) ∧ (∀ i, ¬ joined rows i i) ∧ ∀ i j, joined rows i j → joined rows j i) :
@@ -575,6 +726,118 @@ example (x : Value) (h : ¬ ∃ n a b, x = circuitsInput n a b ∧ 0 < n ∧ rig
 example (n : Nat) (a b : List Gate) : LoomE4.Circuits.program.enters none (question n a b) = true := enters n a b
 end
 
+/-! 24. Rows of whole numbers with a sign between the two sides, over the fractions. -/
+section
+open LoomE4.Inequalities
+/-- The value v is the whole number z: `signed.0(u)` is u, `signed.1(u)` is −u. -/
+def stands (v : Value) (z : Int) : Prop := ∃ u : Nat, v = .case ⟨"signed", 2⟩ 0 (.nat u) ∧ z = u ∨ v = .case ⟨"signed", 2⟩ 1 (.nat u) ∧ z = -u
+/-- The value v is a tuple of n such numbers, w 0 to w (n-1). -/
+def list24 (v : Value) (n : Nat) (w : Nat → Int) : Prop := ∃ vs : List Value, v = .tuple vs ∧ vs.length = n ∧ ∀ j, j < n → ∃ c, vs[j]? = some c ∧ stands c (w j)
+/-- x asks about m rows in n unknowns: row i has the coefficients a i 0 to a i (n-1), the sign s i, 0 for ≤, 1 for < and 2 for =, and the right side a i n. -/
+def asks24 (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Nat) (e : Value) : Prop :=
+  ∃ A R : List Value, x = .tuple [.nat n, .tuple A, .tuple R, e] ∧ A.length = m ∧ R.length = m ∧
+    ∀ i, i < m → (∃ r, A[i]? = some r ∧ list24 r (n + 1) (a i)) ∧ ∃ w, R[i]? = some (.case ⟨"relation", 3⟩ (s i) w)
+/-- c 0 · x 0 + … + c (n-1) · x (n-1) -/
+def left24 (n : Nat) (c : Nat → Int) (x : Nat → Rat) : Rat := ((List.range n).map fun j => (c j : Rat) * x j).sum
+def solves24 (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Nat) (x : Nat → Rat) : Prop :=
+  ∀ i, i < m → (s i = 0 ∧ left24 n (a i) x ≤ a i n) ∨ (s i = 1 ∧ left24 n (a i) x < a i n) ∨ (s i = 2 ∧ left24 n (a i) x = a i n)
+theorem left_sum (n : Nat) (f : Nat → Rat) : sum n f = ((List.range n).map f).sum := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [sum, ih, List.range_succ, List.map_append, List.sum_append]; simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]; grind
+theorem stands24_iff (v : Value) (z : Int) : IsNum v ∧ int v = z ↔ stands v z := by
+  constructor
+  · rintro ⟨⟨j, u, hj, rfl⟩, rfl⟩
+    have : j = 0 ∨ j = 1 := by omega
+    rcases this with rfl | rfl
+    · exact ⟨u, .inl ⟨rfl, rfl⟩⟩
+    · exact ⟨u, .inr ⟨rfl, rfl⟩⟩
+  · rintro ⟨u, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+    · exact ⟨⟨0, u, by omega, rfl⟩, rfl⟩
+    · exact ⟨⟨1, u, by omega, rfl⟩, rfl⟩
+theorem list_iff (v : Value) (n : Nat) (w : Nat → Int) : Numbers v n w ↔ list24 v n w := by
+  constructor <;> rintro ⟨vs, rfl, hl, h⟩ <;> refine ⟨vs, rfl, hl, fun j hj => ?_⟩
+  · have := h j hj; rw [get_inside (List.getElem?_eq_getElem (hl ▸ hj))] at this
+    exact ⟨_, List.getElem?_eq_getElem (hl ▸ hj), (stands24_iff _ _).1 this⟩
+  · obtain ⟨c, hc, h⟩ := h j hj; rw [get_inside hc]; exact (stands24_iff _ _).2 h
+theorem asks_iff (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (e : Value) : Asks x n m a s e ↔ asks24 x n m a (fun i => (s i).no) e := by
+  constructor <;> rintro ⟨A, R, rfl, hA, hR, h⟩ <;> refine ⟨A, R, rfl, hA, hR, fun i hi => ?_⟩
+  · have ⟨h1, w, h2⟩ := h i hi
+    rw [get_inside (List.getElem?_eq_getElem (hA ▸ hi))] at h1
+    rw [get_inside (List.getElem?_eq_getElem (hR ▸ hi))] at h2
+    exact ⟨⟨_, List.getElem?_eq_getElem (hA ▸ hi), (list_iff _ _ _).1 h1⟩, w, by rw [List.getElem?_eq_getElem (hR ▸ hi), h2]⟩
+  · obtain ⟨⟨r, hr, h1⟩, w, h2⟩ := h i hi
+    exact ⟨by rw [get_inside hr]; exact (list_iff _ _ _).2 h1, w, get_inside h2⟩
+theorem solves_iff (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (x : Nat → Rat) : SolvesRows n m a s x ↔ solves24 n m a (fun i => (s i).no) x := by
+  simp only [SolvesRows, Inequalities.Solves, solves24, left24, ← left_sum]
+  constructor <;> intro h i hi <;> have := h i hi <;> cases hs : s i <;> simpa [hs, Sign.says, Sign.no] using this
+/-- `system.0`: the evidence is a point w over d, d > 0, and it solves every row. (Without rows nobody looks at the places of the point.) -/
+example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 0 (.tuple []))) :
+    ∃ n m a s W, ∃ d : Nat, 0 < d ∧ asks24 x n m a s (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])) ∧
+      ∃ w : Nat → Int, (0 < m → list24 W n w) ∧ solves24 n m a s fun j => (w j : Rat) / d := by
+  obtain ⟨n, m, a, s, W, d, hd, ⟨ws, hW, hl⟩, hn, ha, hs⟩ := (inequalitiesRun h).1 hr
+  exact ⟨n, m, a, _, W, d, hd, (asks_iff ..).1 ha, _, fun hm => (list_iff ..).1 (hW ▸ numbers_self hl (hW ▸ hn hm)), (solves_iff ..).1 hs⟩
+/-- `system.1`: no fractions solve all rows. -/
+example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 1 (.tuple []))) :
+    ∃ n m a s Y, asks24 x n m a s (.case ⟨"evidence", 3⟩ 1 Y) ∧ ¬ ∃ z : Nat → Rat, solves24 n m a s z := by
+  obtain ⟨n, m, a, s, Y, ha, hs⟩ := (inequalitiesRun h).2.1 hr
+  exact ⟨n, m, a, _, Y, (asks_iff ..).1 ha, fun ⟨z, hz⟩ => hs ⟨z, (solves_iff ..).2 hz⟩⟩
+/-- `system.2`: the point solves every row, there the goal g has the value g n, and no solution gives it a larger one. -/
+example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.Inequalities.program σ x k o) (hr : o.result = .returned (.case ⟨"system", 3⟩ 2 (.tuple []))) :
+    ∃ n m a s G g K Y W w, ∃ d : Nat, 0 < d ∧ asks24 x n m a s (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, .nat d])) ∧ list24 G (n + 1) g ∧ list24 W n w ∧
+      solves24 n m a s (fun j => (w j : Rat) / d) ∧ left24 n g (fun j => (w j : Rat) / d) = g n ∧ ∀ z, solves24 n m a s z → left24 n g z ≤ g n := by
+  obtain ⟨n, m, a, s, G, g, K, Y, W, d, hd, hG, ⟨ws, hW, hl⟩, hn, ha, hs, hat, hz⟩ := (inequalitiesRun h).2.2 hr
+  exact ⟨n, m, a, _, G, g, K, Y, W, _, d, hd, (asks_iff ..).1 ha, (list_iff ..).1 hG, (list_iff ..).1 (hW ▸ numbers_self hl (hW ▸ hn)), (solves_iff ..).1 hs,
+    by rw [left24, ← left_sum]; exact hat, fun z h => by rw [left24, ← left_sum]; exact hz z ((solves_iff ..).2 h)⟩
+/-- Every question has evidence for the first yes or for the second, and a goal with a largest value that is reached has some for the third. -/
+example (x : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (e : Value) (h : asks24 x n m a (fun i => (s i).no) e) :
+    (∃ x' e' j p, j < 2 ∧ asks24 x' n m a (fun i => (s i).no) e' ∧ Returns LoomE4.Inequalities.program x' (.case ⟨"system", 3⟩ j (.tuple [])) p) ∧
+    ∀ (g : Nat → Int) (z : Nat → Rat), solves24 n m a (fun i => (s i).no) z → left24 n g z = g n → (∀ z, solves24 n m a (fun i => (s i).no) z → left24 n g z ≤ g n) →
+      ∃ x' G K Y W D p, list24 G (n + 1) g ∧ asks24 x' n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 2 (.tuple [G, K, Y, W, D])) ∧
+        Returns LoomE4.Inequalities.program x' (.case ⟨"system", 3⟩ 2 (.tuple [])) p := by
+  have h := (asks_iff ..).2 h
+  constructor
+  · obtain ⟨x', e', ha, hv | hv⟩ := one_is_accepted h
+    · obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv; exact ⟨x', e', 0, p, by omega, (asks_iff ..).1 ha, hp⟩
+    · obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv; exact ⟨x', e', 1, p, by omega, (asks_iff ..).1 ha, hp⟩
+  · intro g z hz hat hb
+    simp only [left24, ← left_sum] at hat hb
+    obtain ⟨x', K, Y, W, D, ha, hv⟩ := largest_accepted h ((solves_iff ..).2 hz) hat fun z hz => hb z ((solves_iff ..).1 hz)
+    obtain ⟨p, hp⟩ := returns_of_value (P := LoomE4.Inequalities.program) hv
+    exact ⟨x', _, K, Y, W, D, p, (list_iff ..).1 (nums_is _ g), (asks_iff ..).1 ha, hp⟩
+/-- Right evidence of each kind gets its yes: a point that solves the rows; -/
+example (x W : Value) (n m d : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (w : Nat → Int) (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 0 (.tuple [W, .nat d])))
+    (hW : list24 W n w) (hd : 0 < d) (hs : solves24 n m a (fun i => (s i).no) fun j => (w j : Rat) / d) : ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 0 (.tuple [])) p :=
+  returns_of_value (P := LoomE4.Inequalities.program) (accepts_solution ((asks_iff ..).2 hx) ((list_iff ..).2 hW) hd ((solves_iff ..).2 hs))
+/-- What multipliers y must be: naturals written as `signed.0` where the sign is ≤ or <. -/
+def signs24 (Y : Value) (m : Nat) (s : Nat → Sign) : Prop := ∀ i, i < m → (s i).no ≠ 2 → ∃ (vs : List Value) (u : Nat), Y = .tuple vs ∧ vs[i]? = some (.case ⟨"signed", 2⟩ 0 (.nat u))
+/-- Column j of the rows, each y times, added up. -/
+def column24 (m : Nat) (a : Nat → Nat → Int) (y : Nat → Int) (j : Nat) : Rat := ((List.range m).map fun i => (y i : Rat) * a i j).sum
+theorem written_iff {Y : Value} {m : Nat} {s : Nat → Sign} (h : signs24 Y m s) : Written Y m s := fun i hi hs => by
+  obtain ⟨vs, u, rfl, hu⟩ := h i hi (by cases h : s i <;> simp_all [Sign.no]); exact ⟨u, get_inside hu⟩
+theorem sign_of {Y : Value} {m : Nat} {s : Nat → Sign} {y : Nat → Int} (hY : list24 Y m y) (h : signs24 Y m s) (i : Nat) (hi : i < m) (hs : s i ≠ .eq) : (0 : Rat) ≤ (y i : Rat) := by
+  obtain ⟨u, hu⟩ := written_iff h i hi hs
+  have := (numbers_int ((list_iff ..).2 hY) hi).2
+  rw [hu] at this; have : 0 ≤ y i := by rw [← this]; simp [int]
+  exact_mod_cast this
+/-- multipliers with which all columns come to 0 and the right side to less than 0, or to 0 with a multiplier above 0 on a row with <; -/
+example (x Y : Value) (n m : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (y : Nat → Int) (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 1 Y)) (hY : list24 Y m y)
+    (hs : signs24 Y m s) (hc : ∀ j, j < n → column24 m a y j = 0) (hr : column24 m a y n < 0 ∨ column24 m a y n = 0 ∧ ∃ i, i < m ∧ (s i).no = 1 ∧ 0 < y i) :
+    ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 1 (.tuple [])) p := by
+  simp only [column24, ← left_sum] at hc hr
+  refine returns_of_value (P := LoomE4.Inequalities.program) (accepts_noSolution ((asks_iff ..).2 hx) ((list_iff ..).2 hY) (written_iff hs) ⟨sign_of hY hs, hc, hr.imp id fun ⟨h0, i, hi, h, hy⟩ => ⟨h0, i, hi, ?_, by exact_mod_cast hy⟩⟩)
+  cases h' : s i <;> simp_all [Sign.no]
+/-- and a point that reaches g n, with multipliers whose columns come to k times the goal and whose right side is at most k times g n. -/
+example (x G Y W : Value) (n m k d : Nat) (a : Nat → Nat → Int) (s : Nat → Sign) (g y w : Nat → Int)
+    (hx : asks24 x n m a (fun i => (s i).no) (.case ⟨"evidence", 3⟩ 2 (.tuple [G, .nat k, Y, W, .nat d]))) (hG : list24 G (n + 1) g) (hW : list24 W n w) (hd : 0 < d)
+    (hp : solves24 n m a (fun i => (s i).no) fun j => (w j : Rat) / d) (hat : left24 n g (fun j => (w j : Rat) / d) = g n) (hY : list24 Y m y) (hs : signs24 Y m s) (hk : 0 < k)
+    (hc : ∀ j, j < n → column24 m a y j = k * g j) (hr : column24 m a y n ≤ k * g n) : ∃ p, Returns LoomE4.Inequalities.program x (.case ⟨"system", 3⟩ 2 (.tuple [])) p := by
+  simp only [column24, ← left_sum] at hc hr
+  exact returns_of_value (P := LoomE4.Inequalities.program) (accepts_largest ((asks_iff ..).2 hx) ((list_iff ..).2 hG) ((list_iff ..).2 hW) hd ((solves_iff ..).2 hp)
+    (by rw [left24, ← left_sum] at hat; exact hat) ((list_iff ..).2 hY) (written_iff hs) hk hc hr)
+example (x : Value) : LoomE4.Inequalities.program.enters none x = x.ok LoomE4.Inequalities.program := enters x
+end
+
 /-! The programs -/
 
 open LoomE4.Decode in
@@ -592,6 +855,126 @@ def loadShelf (text : String) : R LoomE4.Program := do
   let (resolved, st) ← (defs.mapM (definition ctx)).run {}
   if !st.grounds.isEmpty then bad s!"grounds: {st.grounds}"
   pure ⟨decl, resolved, idx⟩
+
+/-! Negative numbers, `data/signed.json`. A whole number z with its sign, in its one form; `takes` lets in minus zero too. -/
+section
+open LoomE4.Signed
+def plus (n : Nat) : Value := .case ⟨"signed", 2⟩ 0 (.nat n)
+def minus (n : Nat) : Value := .case ⟨"signed", 2⟩ 1 (.nat n)
+def form (z : Int) : Value := if z < 0 then minus z.natAbs else plus z.natAbs
+def takes (v : Value) (z : Int) : Prop := ∃ n : Nat, v = plus n ∧ z = n ∨ v = minus n ∧ z = -n
+/-- In every program P that has the ten definitions, number i of them at place `at_ i`, they give this. -/
+example (P : Program) (at_ : Nat → Nat) (h : ∀ i d, (library at_)[i]? = some d → P.defs[at_ i]? = some d) :
+    (∀ n : Nat, P.value (at_ 0) [.nat n] = some (form n)) ∧
+    (∀ n : Nat, P.value (at_ 1) [.nat n] = some (form (-n))) ∧
+    (∀ v x, takes v x → P.value (at_ 2) [v] = some (form (-x))) ∧
+    (∀ v x, takes v x → P.value (at_ 3) [v] = some (.nat x.natAbs)) ∧
+    (∀ a b : Nat, P.value (at_ 4) [.nat a, .nat b] = some (form (a - b))) ∧
+    (∀ v w x y, takes v x → takes w y → P.value (at_ 5) [v, w] = some (form (x + y))) ∧
+    (∀ v w x y, takes v x → takes w y → P.value (at_ 6) [v, w] = some (form (x - y))) ∧
+    (∀ v w x y, takes v x → takes w y → P.value (at_ 7) [v, w] = some (form (x * y))) ∧
+    (∀ x y, P.value (at_ 8) [form x, form y] = some (.case ⟨"order", 3⟩ (if x < y then 0 else if x = y then 1 else 2) (.tuple []))) ∧
+    (∀ v x (d : Nat), takes v x → 0 < d → ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [form q, .nat r]) ∧ x = q * d + r ∧ r < d) ∧
+    P.value (at_ 8) [minus 0, plus 0] = some (.case ⟨"order", 3⟩ 0 (.tuple [])) :=
+  ⟨fromNat_value h, negative_value h, fun _ _ => negate_value h, fun _ _ => abs_value h, difference_value h, fun _ _ _ _ => add_value h, fun _ _ _ _ => subtract_value h,
+    fun _ _ _ _ => multiply_value h, compare_value h, fun _ _ _ hv hd => divide_value h hv hd, compare_minusZero h⟩
+example (v : Value) (z : Int) : takes v z ↔ v = form z ∨ v = minus 0 ∧ z = 0 := stands_iff v z
+/-- The file itself, whose `main` stands before the ten. -/
+example (σ : Schedule) (x : Nat) (k : Pair) (o : Outcome) (v : Value) (h : Runs LoomE4.Signed.program σ (.nat x) k o) (hr : o.result = .returned v) :
+    v = form (x * x - 10 * x + 3) := mainRun h hr
+example (x : Nat) : ∃ p, Returns LoomE4.Signed.program (.nat x) (form (x * x - 10 * x + 3)) p := mainReturns x
+example : LoomE4.Signed.program.defs.drop 1 = library (· + 1) ∧ library (· + 1) = [def_fromNat, def_negative, def_negate (· + 1), def_abs, def_difference (· + 1),
+    def_add (· + 1), def_subtract (· + 1), def_multiply (· + 1), def_compare, def_dividePositive (· + 1)] := ⟨rfl, rfl⟩
+end
+
+/-! 23. A clause is a pair of numbers: digit v of the first says that variable v stands in it, digit v of the second that its negation does. -/
+section
+open LoomE4.Refute
+/-- One of its literals is true if variable v has the value a v. -/
+def clauseHolds (a : Nat → Bool) (c : Nat × Nat) : Prop := (∃ v, c.1.testBit v = true ∧ a v = true) ∨ ∃ v, c.2.testBit v = true ∧ a v = false
+example (σ : Schedule) (x : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Refute.program σ x g o) (hr : o.result = .returned (.nat 1)) :
+    ∃ (F : List (Nat × Nat)) (steps : List Value), x = .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ steps)] ∧
+      ¬ ∃ a : Nat → Bool, ∀ c, c ∈ F → clauseHolds a c := refutationRun h hr
+/-- What a right step is: supposed that p are false and q true, each clause named leaves one literal, which then holds, until one leaves none. -/
+example (T : List (Nat × Nat)) (k p q : Nat) : ¬ Follows T k [] p q := id
+example (T : List (Nat × Nat)) (k i p q : Nat) (hs : List Nat) : Follows T k (i :: hs) p q ↔ i < k ∧ ∃ d e, T[i]? = some (d, e) ∧
+    (d ^^^ (d &&& p) = 0 ∧ e ^^^ (e &&& q) = 0 ∨
+     d ^^^ (d &&& p) = 0 ∧ e ^^^ (e &&& q) ≠ 0 ∧ (e ^^^ (e &&& q)) &&& ((e ^^^ (e &&& q)) - 1) = 0 ∧ Follows T k hs (p ||| (e ^^^ (e &&& q))) q ∨
+     d ^^^ (d &&& p) ≠ 0 ∧ e ^^^ (e &&& q) = 0 ∧ (d ^^^ (d &&& p)) &&& ((d ^^^ (d &&& p)) - 1) = 0 ∧ Follows T k hs p (q ||| (d ^^^ (d &&& p)))) := Iff.rfl
+example (T : List (Nat × Nat)) (c : Nat × Nat) (hs : List Nat) (S : List ((Nat × Nat) × List Nat)) :
+    Right T ((c, hs) :: S) ↔ Follows T T.length hs c.1 c.2 ∧ (c = (0, 0) ∨ Right (T ++ [c]) S) := Iff.rfl
+/-- The formula, and after it each step as its clause with the numbers behind it. -/
+def refuteInput (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : Value :=
+  .tuple [.nat F.length, .tuple (F.map (fun c => .tuple [.nat c.1, .nat c.2]) ++ S.map fun s => .tuple (.nat s.1.1 :: .nat s.1.2 :: s.2.map .nat))]
+example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) (h : Right F S) : ∃ p, Returns LoomE4.Refute.program (refuteInput F S) (.nat 1) p := accepted h
+example (F : List (Nat × Nat)) (S : List ((Nat × Nat) × List Nat)) : LoomE4.Refute.program.enters none (refuteInput F S) = true := enters F S
+end
+
+/-! 25. A polynomial is a list of terms (a, b, e): a − b times the product of the variables i, each to the power eᵢ. -/
+section
+open LoomE4.Squares
+attribute [local instance] Lean.Grind.Semiring.natCast
+def terms (p : List (Nat × Nat × List Nat)) : Value := .tuple (p.map fun u => .tuple [.nat u.1, .nat u.2.1, .tuple (u.2.2.map .nat)])
+def squaresInput (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : Value :=
+  .tuple [.nat h, .nat s, terms P, .tuple (W.map fun r => .tuple [.nat r.1, .nat 0, terms r.2])]
+section
+variable {R : Type} [Lean.Grind.CommRing R] (y : Nat → R)
+example (i : Nat) : mono y i [] = 1 := rfl
+example (i n : Nat) (e : List Nat) : mono y i (n :: e) = y i ^ n * mono y (i + 1) e := rfl
+example : eval y [] = 0 := rfl
+example (a b : Nat) (e : List Nat) (p : List (Nat × Nat × List Nat)) : eval y ((a, b, e) :: p) = ((a : R) - (b : R)) * mono y 0 e + eval y p := rfl
+example : sumSquares y [] = 0 := rfl
+example (w : Nat) (q : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : sumSquares y ((w, q) :: W) = (w : R) * (eval y q * eval y q) + sumSquares y W := rfl
+end
+example (σ : Schedule) (x : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ x g o) (hr : o.result = .returned (.nat 1)) :
+    ∃ m s P W, x = squaresInput m s P W ∧ ∀ (R : Type) [Lean.Grind.CommRing R] (y : Nat → R), eval y P = sumSquares y W :=
+  let ⟨m, s, P, W, hx, hp⟩ := squaresRun h hr; ⟨m, s, P, W, hx, fun _ _ y => hp y⟩
+/-- Never negative at fractions, and in every ordered ring; the real numbers are one. -/
+example (σ : Schedule) (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ (.tuple [.nat m, .nat s, terms P, W]) g o)
+    (hr : o.result = .returned (.nat 1)) (y : Nat → Rat) : 0 ≤ eval y P := neverNegative h hr y
+example (σ : Schedule) (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : Value) (g : Pair) (o : Outcome) (h : Runs LoomE4.Squares.program σ (.tuple [.nat m, .nat s, terms P, W]) g o)
+    (hr : o.result = .returned (.nat 1)) (R : Type) [Lean.Grind.CommRing R] [LE R] [LT R] [Std.LawfulOrderLT R] [Std.IsLinearOrder R] [Lean.Grind.OrderedRing R] (y : Nat → R) :
+    0 ≤ eval y P := neverNegative h hr y
+/-- If the sum is right at the whole numbers, some two sizes and some allowance get the 1. -/
+example (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) (h : ∀ y : Nat → Int, eval y P = sumSquares y W) :
+    ∃ m s p, Returns LoomE4.Squares.program (squaresInput m s P W) (.nat 1) p :=
+  let ⟨m, s, h0, h1, h2, h3⟩ := sizes P W; let ⟨p, hp⟩ := accepted h0 h1 h2 h3 h; ⟨m, s, p, hp⟩
+example (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : LoomE4.Squares.program.enters none (squaresInput m s P W) = true := enters m s P W
+end
+
+/-! Fractions, `data/fractions.json`. A fraction x of Lean's is written ⟨numerator with its sign, denominator⟩; `writes` lets in other ways to write it. -/
+section
+open LoomE4.Fractions
+def ratio (x : Rat) : Value := .tuple [form x.num, .nat x.den]
+def writes (v : Value) (x : Rat) : Prop := ∃ (s : Value) (n : Int) (d : Nat), v = .tuple [s, .nat d] ∧ takes s n ∧ d ≠ 0 ∧ x = mkRat n d
+def nothing : Value := .case ⟨"option", 2⟩ 0 (.tuple [])
+def just (v : Value) : Value := .case ⟨"option", 2⟩ 1 v
+/-- In every program P that has the ten definitions at `at_ 0` to `at_ 9` and the nine at `at_ 10` to `at_ 18`, they give this. -/
+example (P : Program) (at_ : Nat → Nat) (h : ∀ i d, (LoomE4.Signed.library at_)[i]? = some d → P.defs[at_ i]? = some d)
+    (h' : ∀ i d, (library at_)[i]? = some d → P.defs[at_ (10 + i)]? = some d) :
+    (∀ a b : Nat, P.value (at_ 10) [.nat a, .nat b] = some (.nat (Nat.gcd a b))) ∧
+    (∀ s n (d : Nat), takes s n → d ≠ 0 → P.value (at_ 11) [s, .nat d] = some (ratio (n / d))) ∧
+    (∀ s t n d, takes s n → takes t d → P.value (at_ 12) [s, t] = some (if d = 0 then nothing else just (ratio (n / d)))) ∧
+    (∀ v w x y, writes v x → writes w y → P.value (at_ 13) [v, w] = some (ratio (x + y))) ∧
+    (∀ v w x y, writes v x → writes w y → P.value (at_ 14) [v, w] = some (ratio (x - y))) ∧
+    (∀ v w x y, writes v x → writes w y → P.value (at_ 15) [v, w] = some (ratio (x * y))) ∧
+    (∀ v w x y, writes v x → writes w y → P.value (at_ 16) [v, w] = some (if y = 0 then nothing else just (ratio (x / y)))) ∧
+    (∀ v w x y, writes v x → writes w y → P.value (at_ 17) [v, w] = some (.case ⟨"order", 3⟩ (if x < y then 0 else if x = y then 1 else 2) (.tuple []))) ∧
+    (∀ v x, writes v x → P.value (at_ 18) [v] = some (.tuple [form x.floor, ratio (x - x.floor)]) ∧ 0 ≤ x - x.floor ∧ x - x.floor < 1) := by
+  have k : Has P at_ := ⟨h, h'⟩
+  refine ⟨gcd_value k, fun _ _ _ hs hd => ?_, fun _ _ _ d hs ht => ?_, fun _ _ _ _ => add_value k, fun _ _ _ _ => subtract_value k, fun _ _ _ _ => multiply_value k,
+    fun _ _ _ y hv hw => ?_, fun _ _ _ _ => compare_value k, fun _ _ => wholeRest_value k⟩
+  · rw [normalize_value k hs hd, Rat.mkRat_eq_div]; rfl
+  · rw [fromTwo_value k hs ht]; by_cases z : d = 0 <;> simp only [z, ite_true, ite_false] <;> rfl
+  · rw [divide_value k hv hw]; by_cases z : y = 0 <;> simp only [z, ite_true, ite_false] <;> rfl
+example (x : Rat) : writes (ratio x) x := fraction_means x
+example (x y : Rat) (h : ratio x = ratio y) : x = y := fraction_inj h
+/-- The file itself, whose `main` stands before the nineteen. -/
+example (σ : Schedule) (v w : Value) (x : Rat) (hv : writes v x) (k : Pair) (o : Outcome) (h : Runs LoomE4.Fractions.program σ v k o) (hr : o.result = .returned w) :
+    w = ratio (x * x + 1 / 2) := mainRun hv h hr
+example (v : Value) (x : Rat) (hv : writes v x) : ∃ p, Returns LoomE4.Fractions.program v (ratio (x * x + 1 / 2)) p := mainReturns hv
+example : LoomE4.Fractions.program.defs.drop 1 = LoomE4.Signed.library (· + 1) ++ library (· + 1) ∧ (library (· + 1)).length = 9 := ⟨rfl, rfl⟩
+end
 
 /-- Is the file in data the program of edition 4 that the theorems speak of? -/
 def same4 (file : String) (wanted : LoomE4.Program) : CommandElabM Unit := do
@@ -625,6 +1008,10 @@ run_cmd do
   sameBoth "03-recursive-sum" LoomE3.First03.program
   sameBoth "04-tuple-sum" LoomE3.First04.program
   sameBoth "05-first-rule" LoomE3.First05.program
+  sameBoth "09-shortest-walk" LoomE3.ShortestShelf.program
+  sameBoth "11-planar-triangle" LoomE3.ShelfPlanar.program
+  sameBoth "12-irreducible-polynomial" LoomE3.Poly12.Generated.program
+  sameBoth "14-changing-table" LoomE3.TableShelf.program
   same4 "08-prime-proof-tree" LoomE4.ShelfPrime.program
   same4 "10-pell-least-solution" LoomE4.ShelfPell.program
   same4 "13-code-distance" LoomE4.ShelfCode.program
@@ -635,6 +1022,11 @@ run_cmd do
   same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
   same4 "21-colours" LoomE4.Colours.program
   same4 "22-circuits" LoomE4.Circuits.program
+  same4 "23-refutation" LoomE4.Refute.program
+  same4 "24-linear-inequalities" LoomE4.Inequalities.program
+  same4 "25-never-negative" LoomE4.Squares.program
+  same4 "signed" LoomE4.Signed.program
+  same4 "fractions" LoomE4.Fractions.program
   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
   same3 "13-code-distance" LoomE3.ShelfCode.program

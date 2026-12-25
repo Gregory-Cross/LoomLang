@@ -1,6 +1,6 @@
 # Proofs about programs of edition 4
 
-[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of fifteen programs mean: five that both editions run, and ten written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the ten, three are programs of edition 3 written anew, and take the same inputs:
+[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of twenty-two programs mean: nine that both editions run (01 to 05, 09, 11, 12 and 14), and thirteen written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Of the thirteen, three are programs of edition 3 written anew, and take the same inputs:
 
 - 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
 - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
@@ -8,7 +8,7 @@
 
 For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
 
-Seven are written for edition 4 alone:
+Ten are written for edition 4 alone:
 
 - 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
 - 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
@@ -17,8 +17,13 @@ Seven are written for edition 4 alone:
 - 20, a graph with no s points all joined and no t all apart: `data/20-ramsey-graph.json`
 - 21, k colours are enough for a map, and fewer are not: `data/21-colours.json`
 - 22, do two circuits agree on every input: `data/22-circuits.json`
+- 23, conditions that no choice of true and false satisfies: `data/23-refutation.json`
+- 24, linear inequalities have a solution, or none, or a value is the best: `data/24-linear-inequalities.json`
+- 25, a polynomial is a sum of squares, so never negative: `data/25-never-negative.json`
 
-If the shelf has one of these seven programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+And ten definitions that compute with negative numbers, `data/signed.json`, and nine more for fractions, `data/fractions.json`. If `docs/start` has pages for visitors on them, the files there are the same.
+
+If the shelf has one of these ten programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
 
 ## From a program to its theorem
 
@@ -28,6 +33,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 |---|---|---|
 | 01 to 05 | `First01.whole` to `First05.whole` | [Shelf4/First.lean](Shelf4/First.lean) |
 | 08 | `primeRun` | [Shelf4/Prime/Proved.lean](Shelf4/Prime/Proved.lean) |
+| 09, 11, 12, 14 | `Older09.shortestRun`, `noPathRun`, `unboundedRun`; `Older11.rotationRun`; `Older12.irreducibleRun`, `productRun`; `Older14.returns`, `anyRun` | [Shelf4/Older.lean](Shelf4/Older.lean) |
 | 10 | `smallestRun` | [Shelf4/Pell/Acceptance.lean](Shelf4/Pell/Acceptance.lean) |
 | 13 | `distanceRun` | [Shelf4/Code/Proved.lean](Shelf4/Code/Proved.lean) |
 | 16 | `prothRun` | [Shelf4/Proth/Proved.lean](Shelf4/Proth/Proved.lean) |
@@ -37,6 +43,26 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 | 20 | `graphRun`, `graphReturns` | [Shelf4/Graph/Answered.lean](Shelf4/Graph/Answered.lean) |
 | 21 | `coloursRun`, `returns` | [Shelf4/Colours/Proved.lean](Shelf4/Colours/Proved.lean) |
 | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
+| 23 | `refutationRun`, `accepted` | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean) |
+| 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
+| 25 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
+| negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
+| fractions | `add_value` and eight more, `mainRun` | [Shelf4/Fractions/Proved.lean](Shelf4/Fractions/Proved.lean) |
+
+## Program by program
+
+What is proved of the shelf's programs of edition 3, and where. *Carried* means: there is one proof, on edition 3, and a theorem on whole programs brings it over with its prices; the program is the same file for both editions. *Its own* means: another program with its own proof.
+
+| Program | Edition 3 | Edition 4 | Proved | Not proved |
+|---|---|---|---|---|
+| 01 to 05 | yes | carried | the answer and the exact price of every input | – |
+| 06, 07 | yes | by `returned_back` and `Behaves.carry`, not written out | 06: n = 2q; 07: the difference; both with their prices | – |
+| 08, 10, 13 | yes | its own | the yes is right, for every input; 08: how much is always enough | what the other answers mean |
+| 09, a shortest walk | yes | carried | each of the three kinds of yes is right, and exactly one kind has a certificate that is accepted. For inputs of the written form | what the program does on inputs of another form; the price; what a refusal means |
+| 11, a drawing without crossings | yes | carried | the yes means a rotation system with Euler's count, for every input | that the graph can be drawn ([why](../E3-shelf/README.md#the-step-that-isnt-in-lean)); that every right certificate gets a yes; the price |
+| 12, no factors | yes | carried | two of its answers mean irreducible over the fractions, the third means a product, for every input; exactly the right certificates get it; the prices of the shelf's first two inputs | other prices; that every irreducible polynomial has a certificate: some have none |
+| 14, a table that changes | yes | carried | the sum of the numbers last written, at a price with a formula, if every way has the depth of the table; if a way has another length, no answer. On any other input: the answer, if there is one, is what `rawMain` says (`anyInput`) | the price on inputs of another form |
+| `read` and `change` of 14 in a program of your own | yes | its own copy of the text, read from edition 3's files | store, then look up; the price of each call | anything about values that are no tables |
 
 ## What is proved
 
@@ -45,6 +71,8 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 **Any program of edition 3** runs here as it did there: the same end, the same events at the same prices, for every input and allowance (`same_runs`, `Behaves.carry` in `Shelf4/Carry.lean`). Edition 4 lets in the same starts too, with every program, input and schedule (`enters_on4` in `Shelf4/Enters.lean`). And what a run returns here, with whatever allowance and schedule, a run returns there (`returned_back`). So what [the proofs on edition 3](../E3-shelf/README.md) say of the shelf's programs 01 to 14 holds on edition 4 too, without a second proof. The theorem speaks of values of both editions; `lift` and `lower` in `Shelf4/Content.lean` turn one into the other. (`Edition3.same_runs` in `../E4` says the same of a copy of edition 3's definitions.)
 
 **Programs 01 to 05** (`Shelf4/First.lean`) have on edition 4 the answers and prices that [the table there](../E3-shelf/README.md#what-is-proved) lists, on every input. The check reads the shelf's five files with the readers of both editions.
+
+**Programs 09, 11, 12 and 14** (`Shelf4/Older.lean`) mean on edition 4 what [the page on edition 3](../E3-shelf/README.md#what-is-proved) says, word for word, with the names in the table above; the prices given there for 12 and 14 hold too. The check reads the shelf's four files with the readers of both editions. Whoever writes a program for edition 4 with `read` and `change` of 14 in it finds what holds for them in `Shelf4/Table.lean`: `store_then_look`, `outside` and `prices`.
 
 **Program 08.** The input is ⟨n, `claim.0(c)`⟩ with a certificate c. *Prime* means: at least 2, and divided only by 1 and itself (`PrimeNat`).
 
@@ -97,12 +125,44 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 
 - If a run returns 1, then the input has this form, the rows are a graph, and k is its least number of colours (`Colours.coloursRun`). This holds for every input, allowance and schedule.
 - Every input that the edition lets in has a price for which, without a schedule, the run returns a number from 1 to 5, and it returns 1 exactly for right evidence (`returns`, `yes_iff_good`). `Right` in `Shelf4/Colours/Meaning.lean` says what that is. The edition lets every input of this form in (`enters`).
+- `allowance n k` in `Shelf4/Colours/Allowance.lean` is a formula in the number of points and of colours. With at least that much and without a schedule, right evidence gets its 1, and pays no more (`enough`). So if a run with that much ends in any other way, cut off too, the evidence wasn't right (`otherwise_wrong`). It does not cover every run on wrong evidence: ten points with a first row of 4000 binary digits cost more.
 - For a graph there is right evidence exactly if k colours are enough and some k points are all joined (`evidence_iff`). The map of Nevada and its five neighbours needs four colours and has no such evidence (`nevada_least`). These two speak of graphs, not of Loom.
 
 **Program 22.** The input is ⟨n, A, B⟩, two lists of gates. A question is *right* if 0 < n and each gate is one of four kinds and reads only lines before its own, a *not* only one.
 
 - If a run returns `circuit.0(⟨⟩)`, the question is right and the last lines of A and B are the same, whatever the n input lines carry. If it returns `circuit.1(j)`, the question is right, j < 2^n, and the last lines differ if input line i carries digit i of j (`Circuits.circuitsRun`). For every input, allowance and schedule.
 - From some price on, each run on a right question that nobody interrupts returns one of the two (`answered`), and it is `circuit.0` exactly if the circuits agree on every input (`yes_iff`). Every other input that the edition lets in gets `truth.0(⟨⟩)`, from some price on (`raw_returns`, `invalid_iff`).
+
+**Program 23.** The input is ⟨m, T⟩. The first m entries of T are the *clauses*, pairs ⟨p, q⟩ of numbers: digit v of p says that variable v stands in the clause, digit v of q that its negation does. The entries after them are the steps, each a clause with the numbers of earlier entries. A clause *holds* for a choice of true and false if one of its literals is true.
+
+- If a run returns 1, then the input has this form, and no choice makes all m clauses hold (`Refute.refutationRun`). This holds for every input, allowance and schedule; about the steps nothing is assumed.
+- If the steps are right, the program returns 1 at some price, without a schedule (`accepted`; `Right` in `Shelf4/Refute/Proved.lean` says what right steps are). The edition lets every input of this form in (`enters`).
+
+**Program 24.** The input is ⟨n, rows, signs, evidence⟩: m rows, each a tuple of n whole numbers and a right side, and for each row its sign, ≤, < or =. *Solution* means: n fractions with which every row holds.
+
+- If a run returns `system.0(⟨⟩)`, the input has this form, and the point in its evidence is a solution. If it returns `system.1(⟨⟩)`, the input has this form and there is no solution. If it returns `system.2(⟨⟩)`, the evidence holds a goal, a number and a point; the point is a solution, there the goal has that number as its value, and it has no larger one at any solution (`Inequalities.inequalitiesRun`). This holds for every input, allowance and schedule. Only the places of a point aren't looked at if there is no row, and then every point is a solution.
+- Without a schedule, right evidence of each kind gets its yes at some price (`accepts_solution`, `accepts_noSolution`, `accepts_largest`).
+- Every such question has evidence for the first yes or the second (`one_is_accepted`), and if a goal has a largest value that a solution reaches, there is evidence for the third (`largest_accepted`). That every system has a solution or multipliers that refute it is proved by Fourier's elimination, with no word of Loom (`one_of_two`).
+- The edition lets in exactly the inputs whose cases the program knows (`enters`).
+
+**Program 25.** The input is ⟨h, s, P, W⟩: two sizes, a polynomial with whole coefficients, and a list of weights and polynomials.
+
+- If a run returns 1, then the input has this form, no weight is negative, and P = Σ w · q² at every point of every commutative ring (`Squares.squaresRun`). So P is never negative at any point of an ordered ring (`neverNegative`), which the whole numbers, the fractions and the real numbers are. Lean's core has no real numbers; that they are an ordered ring isn't proved here. For every input, allowance and schedule; about h and s nothing is assumed.
+- If P = Σ w · q² at all whole numbers, there are sizes for which the program returns 1 at some price, without a schedule (`accepted`, `sizes`). The edition lets every input of this form in (`enters`).
+- The program evaluates both sides at one point only, a power of two for each variable. That this is enough is `agree` in `Shelf4/Squares/Meaning.lean`, without Loom.
+
+**Negative numbers.** z is written signed.0(z) if z ≥ 0, and signed.1(−z) if not. Let a program have the ten definitions of `data/signed.json`, at any places, each as it stands in the file (`Has`; a call names a definition by its place, and that place is the only thing that may differ).
+
+- Then `fromNat`, `negative`, `negate`, `abs`, `difference`, `add`, `subtract` and `multiply` return what they are called after, for whole numbers of any size and sign, and `compare` returns order.0, 1 or 2 for less, equal and greater. `dividePositive` returns the q and r with x = q · d + r and 0 ≤ r < d, for every d > 0 (`Signed.add_value` and so on; `divide_value`). The theorems speak of the value of a call; `value_of_run` carries that to runs with any allowance and schedule.
+- Minus zero, signed.1(0), is the one other way to write a whole number (`stands_iff`). None of the ten returns it. All that take a signed number take it for 0, but for `compare`, which says that it is less than 0 (`compare_minusZero`).
+- If a run of the file itself on a number x returns a value, it is x² − 10x + 3 (`mainRun`), and with enough allowance and no schedule it returns (`mainReturns`).
+- Not proved: what a call costs, and what the ten return for inputs of another kind or for d = 0.
+
+**Fractions.** A fraction x, in lowest terms p/q with q > 0, is written ⟨p with its sign, q⟩. Let a program have the nineteen definitions of `data/fractions.json`, at any places, each as it stands in the file (`Fractions.Has`).
+
+- Then `fracAdd`, `fracSub`, `fracMul`, `fracDiv`, `fracCmp` and `wholeRest` return the sum, the difference, the product, the quotient, the comparison, and ⟨the greatest whole number not above x, the rest⟩, the rest being from 0 to below 1. `fromTwo` makes a fraction of two whole numbers. For a divisor 0, `fracDiv` and `fromTwo` return `option.0(⟨⟩)`, else `option.1` of the fraction (`Fractions.add_value` and so on). The fractions are those of Lean, `Rat`.
+- What they return is in lowest terms, so two answers are the same fraction exactly if they are the same value (`fraction_inj`). They take fractions that aren't in lowest terms too, if the denominator isn't 0 (`Means`).
+- Not proved: what a call costs, and what the nine return for inputs of another kind, or with a denominator 0.
 
 **Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
 
@@ -165,8 +225,8 @@ Program 13 gains little: 8 work and 1 construction for each exclusive or. The mo
 
 - Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
 - That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
-- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21 stand for, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
-- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 22 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, which fault of the input the answers 2 to 5 of 21, ⟨k⟩ of 23, and 0, 2, 3 and 4 of 25 stand for, and `truth.0(⟨⟩)`, or in 13 and 24 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 to 25 are, but for right evidence of 21; that conditions without a solution always have right steps; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
 
 ## What to read
 
@@ -178,14 +238,21 @@ To believe the statements you need not read a proof. `checks/Audit.lean` writes 
 | `Shelf4/Content.lean`, `Carry.lean` | a value, and a whole program and its run, of one edition written as one of the other |
 | `Shelf4/Enters.lean` | what one edition lets in, the other does |
 | `Shelf4/First.lean` | programs 01 to 05, whose proofs are carried over |
+| `Shelf4/Older.lean` | programs 09, 11, 12 and 14, whose proofs are carried over |
+| `Shelf4/Table.lean` | the two definitions of 14 in any program of edition 4; the text is read from `../E3-shelf/Shelf/Table` and checked again |
 | `Shelf4/Prime`, `Shelf4/Pell`, `Shelf4/Code` | programs 08, 10 and 13, written by a script from `data`, and their proofs |
 | `Shelf4/Proth` | program 16: `Math.lean` without Loom, then the program, its meaning and its price |
 | `Shelf4/Rows` | program 17: `Math.lean`, `Existence.lean` and `Plain.lean` without Loom, then the program, both directions (`Main.lean`, `Whole.lean`) and the prices (`Allowance.lean`) |
 | `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |
 | `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof |
 | `Shelf4/Graph` | program 20: `Math.lean`, `Threshold.lean`, `Valid.lean` and `Textbook.lean` without Loom, then the program and its proof; `FortyTwo.lean` has the graph on 42 points |
-| `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole |
+| `Shelf4/Colours` | program 21: `Meaning.lean` without Loom; `Scans.lean`, what each definition returns; `Proved.lean`, the whole; `Allowance.lean`, an allowance that is enough, and in `Price` the way to it |
 | `Shelf4/Circuits` | program 22: `Columns.lean`, circuits as long numbers, without Loom; `Carried.lean` brings the proofs of 18 along; then the program and its proof |
+| `Shelf4/Back.lean` | from an answer back to an input of any kind, for 23 and 25 |
+| `Shelf4/Refute`, `Shelf4/Squares` | programs 23 and 25: `Meaning.lean` without Loom, then the program and its proof |
+| `Shelf4/Signed` | negative numbers: `Library.lean`, the ten definitions; `Proved.lean`, what each returns in every program that has them; `Example.lean`, a `main` that uses them |
+| `Shelf4/Inequalities` | program 24: `Math.lean` without Loom; `Steps.lean` and `Checks.lean`, what each definition returns; `Proved.lean` and `Answered.lean`, what the yeses mean; `Exists.lean`, that there is evidence |
+| `Shelf4/Fractions` | fractions: the same three files for nine more definitions |
 | `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
 
 ## Check
@@ -195,9 +262,9 @@ Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
 ~~~
 python3 -B checks/check.py             builds; the kernel again from nothing, the other folders included; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files
 python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
-python3 -B checks/check.py --faults    after a build: plants some ninety faults in copies, a few of them only if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
+python3 -B checks/check.py --faults    after a build: plants more than a hundred faults in copies, some of them only if the shelf has the programs of edition 4; each must be noticed, and an honest file must pass
 ~~~
 
-Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08, 10, 13 and 16 to 22 of the shelf.
+Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 01 to 05, 08 to 14 and 16 to 25 of the shelf.
 
-The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You change `../E3-shelf`?** A comment or a new proof passes here. A changed statement or definition moves a fingerprint here, and a changed program is noticed by the audit. **You add a program?** One of edition 3 that is proved there needs no new proof: write its theorems as in `Shelf4/Older.lean`, and `sameBoth` in the audit. For any other: its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
