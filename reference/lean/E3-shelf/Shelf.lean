@@ -9,3 +9,4 @@ import Shelf.Poly.Proved
 import Shelf.Table.Typed
 import Shelf.Pell.Any
 import Shelf.First
+import LoomE3.Renamed

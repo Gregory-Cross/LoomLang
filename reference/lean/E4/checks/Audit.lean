@@ -10,6 +10,7 @@ edition 3 may get more of them.
 open Lean Elab Command LoomE4
 
 def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `LoomE4.larger_allowance,
+  `LoomE4.run_before, `LoomE4.returns_after, `LoomE4.run_before_choice, `LoomE4.returned_before, `LoomE4.returned_after, `LoomE4.Renaming.runs_named,
   `LoomE4.refused_agrees, `LoomE4.finishes_iff_covers, `LoomE4.finishes_iff, `LoomE4.account, `LoomE4.events_comparable,
   `LoomE4.get_route_hidden, `LoomE4.add_range, `LoomE4.sub_range, `LoomE4.admitted_never_malformed,
   `LoomE4.cut_iff_short, `LoomE4.cut_axis, `LoomE4.behaves_iff, `LoomE4.behaves_of_finished, `LoomE4.Parity.solves,

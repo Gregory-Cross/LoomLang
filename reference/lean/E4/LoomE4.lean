@@ -1,6 +1,7 @@
 import LoomE4.Refused
 import LoomE4.Admission
 import LoomE4.Rules
+import LoomE4.Renamed
 import LoomE4.Programs.Sum
 import LoomE4.Programs.Halves
 import LoomE4.Programs.Euclid

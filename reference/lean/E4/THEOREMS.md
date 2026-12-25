@@ -13,6 +13,7 @@ All statements hold for all programs, inputs and allowances. They hold with an i
 5. **The account** (`account`, `Allowance`). Allowance = sum of the prices paid + what is left.
 
 These five stand word for word as in edition 3. Their proofs are run again for the larger language.
+   **Another program with the same proof** (`run_before`, `returns_after`, `run_before_choice`, `Renaming.runs_named`, `Renamed`): other names, definitions moved or added. As in edition 3, and the same text.
 
 ## 2. What the seven operations give
 

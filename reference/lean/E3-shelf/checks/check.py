@@ -50,6 +50,10 @@ def check(place, say=print, write=()):
     say(f"audit: {'failed' if code else 'passed'}")
     if code or any(f"program: {n} is that of the theorems" not in out for n in PROGRAMS) or "copies: " not in out:
         return 1
+    code, out = run(["lake", "env", "lean", "checks/Carried.lean"], place)
+    say((out.strip()[-2000:] + "\n" if code or out.strip() else "") + f"theorems carried over to changed programs: {'failed' if code or out.strip() else 'passed'}")
+    if code or out.strip():
+        return 1
     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
     code, out = run(["lake", "env", "leanchecker", *modules], place)
     say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")

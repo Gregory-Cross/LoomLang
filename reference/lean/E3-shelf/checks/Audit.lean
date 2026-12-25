@@ -28,6 +28,7 @@ def named : List Name := [
   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
+  /- a program changed -/ `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.Renaming.runs_named,
   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
     `LoomE3.Behaves.any_run]
 
@@ -403,6 +404,14 @@ example (P : LoomE3.Program) (x v : Value) : P.value P.entry [x] = some v ↔ �
 example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (h : Runs P σ x k o) (hv : o.result = .returned v) :
     P.value P.entry [x] = some v := value_of_run h hv
 example (P : LoomE3.Program) (x v : Value) (h : P.value P.entry [x] = some v) : ∃ p, Returns P x v p := returns_of_value h
+
+/-! A program changed. `Alike` says: the entry of Q stands where that of P went, and body by body the two texts are equal once the names of all sites are taken away. -/
+example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (run : Runs Q σ x k o)
+    (ret : o.result = .returned v) : ∃ o', Runs P none x k o' ∧ o'.result = .returned v ∧ total o'.trace = total o.trace := run_before h run ret
+example (P Q : LoomE3.Program) (place : Nat → Nat) (h : Alike { place } P Q) (x v : Value) (p : Pair) (hp : Returns P x v p) : Returns Q x v p := returns_after h hp
+example (r : Renaming) (P Q : LoomE3.Program) : Alike r P Q ↔ Q.entry = (if P.entry < P.defs.length then r.place P.entry else Q.defs.length + P.entry) ∧
+    P.defs.map (fun d => some ((r.between P Q).body d.body)) =
+      (List.range P.defs.length).map fun f => (Q.defs[r.place f]?).map fun d => Renaming.noNames.body d.body := Iff.rfl
 
 def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
   let p ← match Shelf10.loadShelf (← IO.FS.readFile s!"../../../examples/{file}/program.json") with

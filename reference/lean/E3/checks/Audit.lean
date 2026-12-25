@@ -10,6 +10,7 @@ space in that file doesn't matter.
 open Lean Elab Command LoomE3
 
 def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+  `LoomE3.run_before, `LoomE3.returns_after, `LoomE3.run_before_choice, `LoomE3.returned_before, `LoomE3.returned_after, `LoomE3.Renaming.runs_named,
   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
