@@ -1,0 +1,3 @@
+export PATH=/opt/lean/bin:$PATH; cd /tmp/t/w/n0/reference/lean/E4-shelf
+( while :; do ps -eo rss,comm | awk '$2~/lean|lake/{s+=$1}END{print s/1e6}'; sleep 1; done > /tmp/t/mem1 ) & M=$!
+s=$(date +%s); lake build Shelf4 LoomE4.Decode Shelf.Pell.ShelfAudit Shelf4.Network.Pins Shelf > /tmp/t/n0b.log 2>&1; echo "build of the shelves exit $? $(( $(date +%s)-s )) s"; (cd ../E4 && lake build >> /tmp/t/n0b.log 2>&1; echo "E4 exit $?"; lake build @loomE3/LoomE3 >> /tmp/t/n0b.log 2>&1); echo "warnings $(grep -c 'warning' /tmp/t/n0b.log)"; kill $M; echo "largest sum of memory $(sort -g /tmp/t/mem1 | tail -1) GB"

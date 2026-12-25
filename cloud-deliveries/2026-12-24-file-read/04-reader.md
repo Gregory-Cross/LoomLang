@@ -9,7 +9,7 @@
 
 INFERENCE, by reading: `==` on trees is used at seven places, and each time one side is `null` or a fixed text, or (at the operands of a `prim`) the left side has just been read as the name of a site. So only the kind of a tree and one text ever decide.
 
-**The whole reader, old beside new:** 21,562 documents, the 1,562 and 20,000 of [02](02-written.md); each answer whole, with the words of every refusal: 0 differ. Old is the reader after step 30 of the whole list.
+**The whole reader, old beside new:** 21,562 documents, the 1,562 of the repository and the first 20,000 of [02](02-written.md) (seeds 1 to 4); each answer whole, with the words of every refusal: 0 differ. Old is the reader after step 30 of the whole list.
 
 ## Older theorems and fingerprints
 

@@ -12,7 +12,7 @@ SOURCE unless marked: read and run here. My rules: [01-rules.md](01-rules.md), p
 | Documents | One meaning | Two meanings | Both refuse | Grounds or screen | Only my program takes it |
 |---|---|---|---|---|---|
 | 1,562 of the repository (edition 4's whole set and others) | 1,065 | **0** | 347 | 145 | 5 |
-| 20,000 made by small changes, other member orders and blanks (`checks/fuzz.py`, seeds 1 to 4) | 4,493 | **0** | 14,656 | 851 | 0 |
+| 80,000 made by small changes, other member orders and blanks (`checks/fuzz.py`, seeds 1 to 8) | 17,932 | **0** | 58,676 | 3,392 | 0 |
 
 The five are my omission: the page's bound of 100,000 on walks from the roots (E3-d) stands in no rule of 01. **The comparison can fail**: see [results/beside-faults.txt](results/beside-faults.txt).
 
@@ -38,7 +38,7 @@ The five are my omission: the page's bound of 100,000 on walks from the roots (E
 
 - `digits`: `s.toList = (Nat.toDigits 2 n).reverse`. Right: 6 is `011`, 0 is `0`, a high zero has no n. **But `w` stood free**: `["natural",7,"011"]` was 6, while the comment promised "how many there are".
 - `num`: `Nat.toDigits 10 n`. Right: exactly one numeral for each number, so a leading zero is excluded without being named.
-- `loc`: the parameters stand in the scope in written order, the lets in front of them. "The innermost first" is loose for parameters, but it is how `Run.lean` lays out its environment; 5,558 documents with their positions agree.
+- `loc`: the parameters stand in the scope in written order, the lets in front of them. "The innermost first" is loose for parameters, but it is how `Run.lean` lays out its environment; 18,997 documents with their positions agree.
 - `plain` has no premise that `rules` is missing, `ruled` has one that `root` is missing. So the two never overlap, but the first takes a document that has both.
 - `caseOf` and `caseElse` could overlap at `null`. They don't: an expression is always the name of a site.
 - `xs.Nodup` in `SaysRule`. A variable written twice is a *ground* on the page and no meaning here. That fits: such a document has no run.

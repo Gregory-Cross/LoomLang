@@ -1,0 +1,33 @@
+# 7. The patches, and one command
+
+PROPOSED, nothing is installed. They go behind step 32 of [`whole-list`](https://github.com/Gregory-Cross/LoomLang/tree/f655847d98547cc25d6f003f7ca8599fc8789b83/cloud-deliveries/2026-12-24-whole-list), whose series they need. **They touch only `reference/lean/E4` and `E4-shelf`.** No page, price, frozen file, example, or file of the owner's nine questions.
+
+~~~sh
+python3 -B add.py WHOLE_LIST SOURCE NEW_FOLDER                        # the 32 steps, then these four
+python3 -B add.py WHOLE_LIST SOURCE NEW_FOLDER --yes 1,3,4 --not 23   # with the owner's answers, these four last
+python3 -B add.py --behind CLONE WHOLE_LIST                           # the four alone, on a clone that has the whole list
+~~~
+
+`WHOLE_LIST` is the folder of that delivery. [add.py](add.py) lets its `apply.py` do the work, so all its looks hold here: the digest of each patch, each file before and after, line ends, path lengths, names that differ only in capitals. After a `STOP:` the source is untouched.
+
+| | Step | From | Changed here |
+|---:|---|---|---|
+| 33 | `file-to-program` | file-to-program 20 | only places: item 47 of THEOREMS.md is 54 now, 46 is 53 |
+| 34 | `shelf-from-files` | file-to-program 21 | only places, and the check's last condition joined with the whole list's |
+| 35 | `file-read` | mine | see below |
+| 36 | `two-small-programs` | mine | programs 03 and 06 ([09](09-more.md)) |
+
+SHA-256, message and tree of each: [plan.json](plan.json).
+
+**35 changes**
+
+- `Written.lean`: the width of a number is its count of digits; the head says that the rules don't decide what is allowed, and lists what they leave out.
+- `Shelf4/FromFile`: `prime_any`, `pell_any` and `code_any` for every profile that the reader takes.
+- `Decode.lean`: `dot_same`. No change of the reader.
+- `checks/Trees.lean`, check 10. `checks/check.py`: the faults work again ([06](06-faults.md)), and one more is kept.
+- README of `E4-shelf`: what *carries* means, that the documents ask for edition 3, which program 10 is meant, and that three statements are idle.
+- The lists of statements and fingerprints, written anew after reading what moved ([04](04-reader.md)).
+
+**Not in it: `22-text-from-file`.** It needs `E4-text` of `text-theorem-five`, which the whole list doesn't have. It waits for that folder; its own file isn't touched by 35. NOT RUN here.
+
+**33 without 35** leaves check 3 of `E4` red: eleven older fingerprints move there, and 34 breaks the faults of `E4-shelf`. So take all four, or none.
