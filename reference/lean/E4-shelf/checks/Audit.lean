@@ -43,7 +43,7 @@ def named : List Name := [
   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
     `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
   /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters, `LoomE4.RefuteCap.capped, `LoomE4.RefuteCap.cap_page,
-  /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
+  /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters, `LoomE4.SquaresCap.capped,
   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
     `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
@@ -981,6 +981,31 @@ example (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat �
     ∃ m s p, Returns LoomE4.Squares.program (squaresInput m s P W) (.nat 1) p :=
   let ⟨m, s, h0, h1, h2, h3⟩ := sizes P W; let ⟨p, hp⟩ := accepted h0 h1 h2 h3 h; ⟨m, s, p, hp⟩
 example (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : LoomE4.Squares.program.enters none (squaresInput m s P W) = true := enters m s P W
+/-! What it costs at most, right or wrong. A weight stands here with what is below 0 of it, as run.py hands it over. -/
+def weighted (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) : Value :=
+  .tuple [.nat h, .nat s, terms P, .tuple (W.map fun r => .tuple [.nat r.1, .nat r.2.1, terms r.2.2])]
+/-- No run without a schedule pays more, whatever its allowance, if the exponents are within the size h; run.py chooses h so. -/
+example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < 2 * h - 1)
+    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) (k : Pair) (o : Outcome) (hr : Runs LoomE4.Squares.program none (weighted h s P W) k o) : total o.trace ≤ LoomE4.SquaresCap.cap h s P W :=
+  (LoomE4.SquaresCap.capped h s P W hh (fun u hu d hd => by have := hP u hu d hd; omega) hW).1 k o hr
+/-- With that much or more there is a run, and every run returns, always the same value. -/
+example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < 2 * h - 1)
+    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) : ∃ v, ∀ k, LoomE4.SquaresCap.cap h s P W ≤ k →
+      (∃ o, Runs LoomE4.Squares.program none (weighted h s P W) k o) ∧ ∀ o, Runs LoomE4.Squares.program none (weighted h s P W) k o → o.result = .returned v :=
+  (LoomE4.SquaresCap.capped h s P W hh (fun u hu d hd => by have := hP u hu d hd; omega) hW).2
+/-- The parts of the cap, as on the page: E and S are the farthest moves, N the digits of the small numbers, then the prices. -/
+example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (n E N K : Nat)
+    (hn : n = ((P ++ W.flatMap fun w => w.2.2).map fun u => u.2.2.length).foldr max 0) (hE : E = s * ((h + h - 1) ^ n - 1))
+    (hK : K = (((P.map fun u => u.1 + u.2.1).sum + (W.map fun w => (w.1 + w.2.1) * ((w.2.2.map fun u => u.1 + u.2.1).sum) ^ 2).sum) ::
+      W.flatMap fun w => [((w.2.2.map fun u => u.1 + u.2.1).sum) ^ 2, w.1 + w.2.1]).foldr max 0)
+    (hN : N = bits (([4, h + h, s, E, (h + h - 1) ^ n - 1, n, K, P.length, W.length] ++ W.map fun w => w.2.2.length).foldr max 0)) :
+    LoomE4.SquaresCap.cap h s P W = LoomE4.SquaresCap.wholeCap N (E / 2) E P.length (W.map fun w => w.2.2.length).sum W.length
+      ((P.map fun u => u.2.2.length).sum + (W.map fun w => (w.2.2.map fun u => u.2.2.length).sum).sum) := by subst hN hK hE hn; rfl
+example (N S E u v k V : Nat) : LoomE4.SquaresCap.wholeCap N S E u v k V = LoomE4.Caps.scale V (LoomE4.SquaresCap.placeBill N) + LoomE4.Caps.scale u (LoomE4.SquaresCap.polyBill N E) +
+    LoomE4.Caps.scale v (LoomE4.SquaresCap.polyBill N S) + LoomE4.SquaresCap.polyEnd N E + LoomE4.Caps.scale k (LoomE4.SquaresCap.polyEnd N S) +
+    LoomE4.Caps.scale k (LoomE4.SquaresCap.squareBill N S E) + LoomE4.SquaresCap.squareEnd N E + LoomE4.SquaresCap.mainBill N := rfl
+/-- The example on the page: 4x² + 4x + 4 = (2x + 1)² + 3 · 1². -/
+example : LoomE4.SquaresCap.cap 2 5 [(4, 0, [2]), (4, 0, [1]), (4, 0, [0])] [(1, 0, [(2, 0, [1]), (1, 0, [0])]), (3, 0, [(1, 0, [0])])] = ⟨11884, 1030⟩ := by decide
 end
 
 /-! Fractions, `data/fractions.json`. A fraction x of Lean's is written ⟨numerator with its sign, denominator⟩; `writes` lets in other ways to write it. -/

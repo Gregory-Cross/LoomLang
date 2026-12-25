@@ -6,7 +6,7 @@
 - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
 - 13, the least distance of a binary code ([its page](../../../examples/13-code-distance/README.md)): `data/13-code-distance.json`. Only one of its 38 definitions is written anew: `xor`, for which edition 3 compared two bits, is now one operation.
 
-For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check; for 10, 23 and 25 such a *cap* stands on their pages. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
 
 Ten are written for edition 4 alone:
 
@@ -45,7 +45,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
 | 23 | `refutationRun`, `accepted`; `capped`, how much is always enough | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean), [Cap/Whole.lean](Shelf4/Refute/Cap/Whole.lean) |
 | 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
-| 25 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
+| 25 | `squaresRun`, `neverNegative`, `accepted`; `capped`, how much is always enough | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean), [Cap/Whole.lean](Shelf4/Squares/Cap/Whole.lean) |
 | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
 | fractions | `add_value` and eight more, `mainRun` | [Shelf4/Fractions/Proved.lean](Shelf4/Fractions/Proved.lean) |
 
@@ -162,6 +162,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
 - If a run returns 1, then the input has this form, no weight is negative, and P = Σ w · q² at every point of every commutative ring (`Squares.squaresRun`). So P is never negative at any point of an ordered ring (`neverNegative`), which the whole numbers, the fractions and the real numbers are. Lean's core has no real numbers; that they are an ordered ring isn't proved here. For every input, allowance and schedule; about h and s nothing is assumed.
 - If P = Σ w · q² at all whole numbers, there are sizes for which the program returns 1 at some price, without a schedule (`accepted`, `sizes`). The edition lets every input of this form in (`enters`).
 - The program evaluates both sides at one point only, a power of two for each variable. That this is enough is `agree` in `Shelf4/Squares/Meaning.lean`, without Loom.
+- *A cap.* `SquaresCap.cap` is a formula in the two sizes, the coefficients, the weights and the numbers of terms and exponents ([on the program's page](../../../examples/25-never-negative/README.md#how-much-to-allow)). If h > 0, the exponents of P are below 2h − 1 and those in the squares below h, no run without a schedule pays more, whatever its allowance; and with that much or more every run returns, and always the same value (`SquaresCap.capped`). Weights may be negative and the sum wrong; about s nothing is assumed. For exponents above the size and for inputs of another form nothing is proved about the price.
 
 **Negative numbers.** z is written signed.0(z) if z ≥ 0, and signed.1(−z) if not. Let a program have the ten definitions of `data/signed.json`, at any places, each as it stands in the file (`Has`; a call names a definition by its place, and that place is the only thing that may differ).
 

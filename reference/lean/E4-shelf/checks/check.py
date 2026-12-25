@@ -269,6 +269,12 @@ theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g
     ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
         ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
         ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
+    ("the cap of 25 forgets one product of a square", "Shelf4/Squares/Cap/Tariff.lean", "+3*((b+S)*(b+S))", "+2*((b+S)*(b+S))"),
+    ("the cap of 25 holds only for weights that aren't below 0, all proofs mended", "Shelf4/Squares/Cap/Whole.lean", "theorem capped", "theorem capped0", """
+theorem LoomE4.SquaresCap.capped (h s : Nat) (P : LoomE4.SquaresCap.Poly25) (W : List LoomE4.SquaresCap.Weight25) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < h + h - 1)
+    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) (_ : ∀ w ∈ W, w.2.1 = 0) :
+    LoomE4.Caps.Capped LoomE4.Squares.program (LoomE4.SquaresCap.input h s P W) (LoomE4.SquaresCap.cap h s P W) := LoomE4.SquaresCap.capped0 h s P W hh hP hW
+"""),
     ("the cap of 10 is too small by one comparison in each row", "Shelf4/Pell/Cap/Counts.lean", "vec [110,7,10,19", "vec [110,7,10,18"),
     ("the cap of 10 holds only for a question without a row, all proofs mended", "Shelf4/Pell/Cap/Whole.lean", "theorem capped", "theorem capped0", """
 theorem LoomE4.PellCap.capped (d x y mode a0 : Nat) (rows : List LoomE4.PellBound.Row) (_ : rows = []) :
