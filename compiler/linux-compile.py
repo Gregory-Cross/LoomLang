@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Compile one Loom start on Linux, run it, and compare its record with the evaluator's, byte for byte.
+
+  python3 compiler/linux-compile.py START.json NEW_FOLDER --evaluator ../loom-linux/evaluator
+
+A trial build with this machine's gcc. It does NOT show that the compiler is correct, that the Windows build behaves the
+same, or that anything is accepted: machine code, stack and launcher are not checked. SAME speaks of this one start.
+Compiling runs a C compiler and its output: use it on starts that you trust."""
+import argparse, hashlib, json, os, pathlib, re, resource, select, signal, subprocess, sys, tempfile, time
+sys.dont_write_bytecode = True
+M2 = pathlib.Path(__file__).resolve().parent / "m2"
+sys.path.insert(0, str(M2 / "machine"))
+FLAGS = "-std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror".split()
+BLOCK, REFUSED = 1 << 20, (b"refused:", b"program:", b"document:", b"reader:")
+
+def build(raw, folder):
+    """Two steps: gcc reports the frames of a first program, and from them the bundle works out how many calls may be open."""
+    import a1_bundle, a1_emit
+    a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
+    def gcc(units, *more):
+        for name, text in units.items(): (folder / name).write_bytes(text)
+        subprocess.run(["gcc", *FLAGS, "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
+    units, _ = a1_bundle.bundle(raw, "production", None, 0); folder.mkdir()
+    gcc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
+    frame = dict(re.findall(r"(?m)^\S+:(\w+)\t(\d+)\t", (folder / "program.su").read_text()))
+    units, meta = a1_bundle.finish(raw, "production", None, {f: int(frame[f]) for f in a1_bundle.generated(raw)}, 0)
+    gcc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
+    return meta["stack"]["D"]
+
+class Side:
+    """A started program: what it wrote is counted and digested, not kept."""
+    words = REFUSED
+    def __init__(self, command, given, env={}, fds=()):
+        self.err, f = tempfile.TemporaryFile(), tempfile.TemporaryFile(); f.write(given); f.seek(0)
+        limit = lambda: resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=limit)
+        self.size, self.sha, self.tail, self.held, self.open = 0, hashlib.sha256(), b"", b"", True
+    def read(self):
+        self.held = b = os.read(self.p.stdout.fileno(), BLOCK); self.open = bool(b)
+        self.size += len(b); self.sha.update(b); self.tail = (self.tail + b)[-(8 << 20):] if b"\n" not in b[:-1] else b
+    def end(self, kill, stop):
+        while not kill and time.time() < stop and not os.waitid(os.P_PID, self.p.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT): time.sleep(.01)
+        os.kill(self.p.pid, signal.SIGKILL)                   # nothing happens to a program that has ended
+        self.p.stdout.close(); _, status, used = os.wait4(self.p.pid, 0); self.exit = self.p.returncode = os.waitstatus_to_exitcode(status)
+        self.cpu = used.ru_utime + used.ru_stime; self.err.seek(0); self.said = self.err.read(4000)
+        self.ending = ending(self.tail) if self.exit == 0 else None
+
+def ending(tail):
+    """The end that a whole record names, or None."""
+    try: last = json.loads(tail[:-1].split(b"\n")[-1]) if tail.endswith(b"\n") else {}
+    except ValueError: return None
+    if last.get("kind") == "pre-entry": return "refused before the run: " + str(last["report"]["cause"])
+    return next((k + " " + (v if type(v) is str else json.dumps(v, ensure_ascii=False)) for k, v in last.get("projection", {}).items() if k in ("result", "stop", "failure")), None)
+
+def compare(a, b, seconds):
+    """Both records as they are written, block by block. Gives the verdict and how many bytes were compared."""
+    at, wrong, cut, stop = 0, None, False, time.time() + seconds
+    while wrong is None and not cut:
+        for s in (a, b):
+            if s.open and not s.held:
+                if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: s.read()
+                else: cut = True
+        n = min(len(a.held), len(b.held))
+        if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i])
+        if not n and not (a.open and b.open): break           # one record has ended, or both
+        at, a.held, b.held = at + n, a.held[n:], b.held[n:]
+    longer = bool(a.held or b.held)
+    for s in (a, b): s.end(cut or wrong is not None or bool(s.held), stop)
+    return verdict(a, b, at, wrong, cut, longer), at if wrong is None else wrong
+
+def verdict(a, b, at, wrong, cut, longer):
+    if wrong is not None: return "DIFFERENT"
+    if cut: return "CUT OFF: --seconds are over"
+    refused = [s.exit == 2 and not s.size and s.said.startswith(s.words) for s in (a, b)]
+    if all(refused): return "BOTH REFUSED, nothing compared"
+    if any(refused): return "DIFFERENT"                       # one takes the document and the other doesn't
+    if longer: return "DIFFERENT" if min(a, b, key=lambda s: s.size).exit == 0 else "BROKEN OFF"
+    return "SAME" if at == a.size == b.size > 0 and a.ending and b.ending else "BROKEN OFF"
+
+def compiled(folder, raw, observer):
+    import a1_emit
+    ready, w = os.pipe(); s = Side([str(folder / "program")], a1_emit.prepare(raw, observer)[1], {"LOOM_M1_READY": str(w)}, (w,)); os.close(w); s.ready = os.fdopen(ready, "rb"); s.words += (b"m1 child:",) * (json.loads(raw)["context"]["descriptors"]["profile"] not in a1_emit.E4_PROFILES); return s   # the program says there that it is ready, so it stays open. Before edition 4 an image refuses with no other words
+def evaluator(program, raw, observer):
+    d = json.loads(raw); key = d.get("fixture_key") or d["batch"] + "/" + d["start"]; key += "/" + d["reading"] if "reading" in d else ""
+    return Side([str(program), key, observer, "program-stdin", str(len(raw))], raw)
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
+    p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
+    p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
+    o = p.parse_args(); folder = o.folder.resolve()
+    print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
+    if folder.exists(): sys.exit("The folder exists already: choose another name.")
+    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
+    if not o.start.is_file(): sys.exit("There is no file " + str(o.start))
+    if not (o.evaluator.is_file() and os.access(o.evaluator, os.X_OK)): sys.exit("There is no evaluator that can run at " + str(o.evaluator))
+    raw = o.start.read_bytes()
+    try: print("Compiled:", folder / "program", "with room for", build(raw, folder), "open calls")
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as e: sys.exit("NOT COMPILED, nothing compared: " + str(e))
+    a, b = evaluator(o.evaluator.resolve(), raw, o.observer), compiled(folder, raw, o.observer); word, at = compare(a, b, o.seconds)
+    print(word + ":" if word == "SAME" else word + ".", at, "bytes agree" if word != "DIFFERENT" else "bytes agree before the first difference")
+    for name, s in (("evaluator", a), ("compiled ", b)):
+        print("  %s exit %s, %d bytes, %.1f s, %s" % (name, s.exit, s.size, s.cpu, "; ".join(filter(None, (s.ending, s.said.decode(errors="replace").strip()[:200]))) or "no ending"))
+    sys.exit(0 if word == "SAME" else 1)
+if __name__ == "__main__": main()
