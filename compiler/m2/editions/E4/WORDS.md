@@ -1,6 +1,6 @@
 # What edition 4 adds
 
-For somebody who knows edition 3. This page explains and states no rule; the rules are in [EDITION.md](EDITION.md).
+For somebody who knows edition 3. This page explains and states no rule; the rules are in [EDITION.md](EDITION.md). [QUESTIONS.md](QUESTIONS.md) answers what readers have asked about them.
 
 **Seven more operations of `prim`:** `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`. You ask for them with the profile `a4-pair`. All of edition 3 is still there with the same prices. Programs under the old profiles don't change by a byte.
 
