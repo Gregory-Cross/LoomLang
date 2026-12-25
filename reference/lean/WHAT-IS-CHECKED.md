@@ -1,6 +1,6 @@
 # What "proved" rests on here
 
-One page for the four folders beside it: [E3](E3/README.md), [E4](E4/README.md), and the proofs on programs, [E3-shelf](E3-shelf/README.md) and [E4-shelf](E4-shelf/README.md).
+One page for the five folders beside it: [E3](E3/README.md), [E4](E4/README.md), the proofs on programs, [E3-shelf](E3-shelf/README.md) and [E4-shelf](E4-shelf/README.md), and the proof on the C texts of compiled programs, [E4-text](E4-text/README.md).
 
 **We check**, each time `checks/build.py` or `checks/check.py` runs:
 
@@ -16,10 +16,11 @@ One page for the four folders beside it: [E3](E3/README.md), [E4](E4/README.md),
 3. the judge and the Python around it, a few hundred lines that you can read;
 4. the machine, and SHA-256;
 5. whoever read the statements when the fingerprints were written. A fingerprint says "as on that day", not "right";
-6. that the Lean text says what the pages of the editions say. That is compared on many runs, not proved.
+6. that the Lean text says what the pages of the editions say. That is compared on many runs, not proved;
+7. for E4-text alone: [29 stated assumptions](E4-text/THEOREMS.md#6-the-suppositions-in-groups) about C and about Loom's C library. They are premises of its theorems, no axioms, so none of the checks above lists them. They are tested, not proved.
 
 **We don't trust**: the compiled files, the tool that builds them, the program that writes them out as text, or the order of anything. If one of them lies, the judge refuses, or the theorem is true all the same and its fingerprint shows what it says.
 
 **One limit.** Building the proofs runs code from the proof files, on this machine, before the judge starts. Such code could change Lean itself. If you don't trust the author, build on one machine, carry only the text to another, and judge it there.
 
-**Nothing here speaks of** the evaluator, the compiler or a compiled program.
+**Nothing here speaks of** the evaluator or of the compiler as a whole. Of compiled programs only E4-text speaks: of a single C text that its checker has accepted, and only under those assumptions.
