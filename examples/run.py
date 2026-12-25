@@ -13,7 +13,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = 'f40a8401e648727608cf36c1071c7e12443f39e5fb02cab553f483db0b74066b'
+CAT_SHA = '0f64aefaf93f4ae4692d9ddb630070fa72cf84a6934af12be19c521e83dc8fc3'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024

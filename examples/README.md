@@ -25,6 +25,7 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
 | How many primes are below N? | [19](19-primes-below/README.md) |
 | Is there no cheaper way from here to there? | [09](09-shortest-walk/README.md) |
 | How many colours does this map need? | [21](21-colours/README.md) |
+| Do these two circuits always say the same? | [22](22-circuits/README.md) |
 
 [All programs](ALL.md) are on a page of their own: one for each thing that the language can do, and more questions.
 
