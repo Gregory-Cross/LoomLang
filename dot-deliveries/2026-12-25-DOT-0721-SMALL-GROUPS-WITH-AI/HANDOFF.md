@@ -1,0 +1,3 @@
+Author literature survey, not independent proof replay or an AI research performance guarantee. Read scope corrections with the frozen table; no external contact or source changes.
+Lessons: The strongest small-group analogy is expert-chosen tractable structure, an independently checkable claim, and honest tracking of failed branches and costs, not laboratory compute or anecdotal success.
+New ideas: Before any new mathematical effort, choose one tiny public known example as warm-up and a separately specified open claim whose certificate can be checked on the available PC and whose novelty can be reviewed independently.
