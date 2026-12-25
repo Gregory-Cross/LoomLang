@@ -1,0 +1,37 @@
+Geometry688.lean:34:31: error: Tactic `unfold` failed to unfold `flip3` in
+  { x := -p.x, y := p.y, z := -p.z }.x * { x := -p.x, y := p.y, z := -p.z }.x +
+        { x := -p.x, y := p.y, z := -p.z }.y * { x := -p.x, y := p.y, z := -p.z }.y +
+      { x := -p.x, y := p.y, z := -p.z }.z * { x := -p.x, y := p.y, z := -p.z }.z =
+    p.x * p.x + p.y * p.y + p.z * p.z
+Geometry688.lean:34:25: error: Tactic `unfold` failed to unfold `flip2` in
+  (flip3 p).x * (flip3 p).x + (flip3 p).y * (flip3 p).y + (flip3 p).z * (flip3 p).z = p.x * p.x + p.y * p.y + p.z * p.z
+Geometry688.lean:40:35: error: Tactic `unfold` failed to unfold `flip3` in
+  ({ x := -p.x, y := p.y, z := -p.z }.x - { x := -q.x, y := q.y, z := -q.z }.x) *
+          ({ x := -p.x, y := p.y, z := -p.z }.x - { x := -q.x, y := q.y, z := -q.z }.x) +
+        ({ x := -p.x, y := p.y, z := -p.z }.y - { x := -q.x, y := q.y, z := -q.z }.y) *
+          ({ x := -p.x, y := p.y, z := -p.z }.y - { x := -q.x, y := q.y, z := -q.z }.y) +
+      ({ x := -p.x, y := p.y, z := -p.z }.z - { x := -q.x, y := q.y, z := -q.z }.z) *
+        ({ x := -p.x, y := p.y, z := -p.z }.z - { x := -q.x, y := q.y, z := -q.z }.z) =
+    (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y) + (p.z - q.z) * (p.z - q.z)
+Geometry688.lean:40:29: error: Tactic `unfold` failed to unfold `flip2` in
+  ((flip3 p).x - (flip3 q).x) * ((flip3 p).x - (flip3 q).x) +
+        ((flip3 p).y - (flip3 q).y) * ((flip3 p).y - (flip3 q).y) +
+      ((flip3 p).z - (flip3 q).z) * ((flip3 p).z - (flip3 q).z) =
+    (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y) + (p.z - q.z) * (p.z - q.z)
+Geometry688.lean:51:11: error: Tactic `unfold` failed: did not unfold 'Ball688.baseCone'
+
+case neg
+p : Point
+h0 : 0 ≤ p.y + p.z → 0 ≤ p.x + p.z → ¬0 ≤ p.x + p.y
+h1 : 0 ≤ (flip1 p).y + (flip1 p).z → 0 ≤ (flip1 p).x + (flip1 p).z → ¬0 ≤ (flip1 p).x + (flip1 p).y
+h2 : 0 ≤ (flip2 p).y + (flip2 p).z → 0 ≤ (flip2 p).x + (flip2 p).z → ¬0 ≤ (flip2 p).x + (flip2 p).y
+⊢ 0 ≤
+      (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).y +
+        (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).z ∧
+    0 ≤
+        (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).x +
+          (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).z ∧
+      0 ≤
+        (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).x +
+          (if ↑3 = 1 then flip1 p else if ↑3 = 2 then flip2 p else { x := -p.x, y := -p.y, z := p.z }).y
+'Ball688.rational_ball_partition' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

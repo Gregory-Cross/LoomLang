@@ -1,0 +1,3 @@
+# Independent paper-only reader, before Lean results
+
+PASS. The overlap derivative gives c=-t, x·w=y·w=0; opposite perturbation produces (-t−s²)/(1+s²)<−t because t<1, so the supports are disjoint. Cauchy and balance give the exact formula. Compactness, n≥2, normalized points and tie partition steps are justified. n=1 must be separate. The ratio is an upper bound for the ball, not an optimality assertion, and is sufficient for a strict finite-set obstruction. The rational squared threshold is correct: distance²≤2 or 3(L−2)²≤4 with L≥2. A real extension of the rational theorem needs density and boundary-safe closure; neither is supplied by core Rat. Literature not independently audited. This review did not inspect Lean code or any point set.

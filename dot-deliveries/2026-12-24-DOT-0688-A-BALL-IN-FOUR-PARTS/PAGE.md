@@ -1,0 +1,9 @@
+# How small can four pieces of a ball be?
+
+Take a ball of radius 1. Its diameter is 2, the largest possible distance between two points. Put four equally spaced directions towards the corners of a regular tetrahedron inside it. Give each point to its closest direction (if several directions tie, give it to the first). This makes four pieces, each like a solid angle cut off by the sphere.
+
+The calculation shows that two points in the same piece can be at most sqrt(2+2/sqrt(3)) apart. Compared with the original diameter, the square of the ratio is (3+sqrt(3))/6, about 0.789; the ratio itself is about 0.888. The corresponding construction works in any dimension n≥2 with a regular simplex and n+1 pieces.
+
+What Gale asked was whether a ball is at least as hard to partition into n+1 small-diameter pieces as any bounded set of the same diameter. The simplex construction is enough to set a target: if a finite set has four-part partitions all of which contain a pair farther apart than the ball target (relative to the original set's diameter), the comparison fails in space. A pair whose distance is greater creates an edge in a finite graph; the obstruction is that no four-colouring can separate the endpoints of every such edge. Finding a four-colouring failure on one attempted partition is not enough.
+
+The mathematical construction is classical geometry; we do not claim a new geometric discovery. What is checked here is a completely exact rational-point version avoiding rounded distances or square roots, and the abstract finite-set obstruction logic. The paper proof covers the real ball too, without pretending that the rational Lean proof alone establishes the real theorem. We prove an upper bound for the ball, not that no more ingenious partition of the ball can do better. We do not check any published counterexample point set here.

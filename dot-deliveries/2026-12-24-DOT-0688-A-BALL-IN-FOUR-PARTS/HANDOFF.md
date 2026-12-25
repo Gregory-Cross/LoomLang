@@ -1,0 +1,2 @@
+Lessons: the exact ratio follows from the cone Gram matrix; the disjoint-support extremizers and rational box-corner proof isolate the geometric statement from any finite noncolourability evidence.
+New ideas: a checked polynomial inequality can represent an irrational distance threshold exactly, giving a simple interface for a separately verified finite graph obstruction without needing a real-number evaluator.
