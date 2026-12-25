@@ -1,0 +1,221 @@
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/PrimeRead.lean b/reference/lean/E4-shelf/Shelf4/FromFile/PrimeRead.lean
+index bfa06a060fab9ae8de6720f30f662a2c354795cb..39512d431591fdd0f819f6d2ddd37349651607ef 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile/PrimeRead.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/PrimeRead.lean
+@@ -8,7 +8,7 @@ namespace LoomE4.FromFile
+ open Written Written.Coded
+ 
+ theorem admits08 : ∃ a, Admits f08.bytes a ∧ Written.start a = ⟨LoomE3.ShelfPrime.program.on4, f08.input, f08.allowance, none⟩ :=
+-  admits (k := f08.tree) (by kernel) (by kernel) (by kernel)
++  admits (k := f08.tree) (by kernel) (by kernel) (by kernel) (by kernel)
+ 
+ /-- The file has exactly one run. -/
+ theorem run08 : ∃ o, FileRuns f08.bytes o ∧ ∀ o', FileRuns f08.bytes o' → o' = o := by
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/Sum.lean b/reference/lean/E4-shelf/Shelf4/FromFile/Sum.lean
+index c2aceb43955c8e83fa424dc4cfe26473f41667ba..dcf0bbd70d7a7a15c8708fa1b6c28f69041e0619 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile/Sum.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/Sum.lean
+@@ -12,7 +12,7 @@ coded_file f01 "starts/01-add-and-budget.json"
+ 
+ /-- The reader hands over this start. -/
+ theorem admits01 : ∃ a, Admits f01.bytes a ∧ Written.start a = ⟨LoomE3.First01.program.on4, .nat 3, ⟨32, 3⟩, none⟩ :=
+-  admits (k := f01.tree) (by kernel) (by kernel) (by kernel)
++  admits (k := f01.tree) (by kernel) (by kernel) (by kernel) (by kernel)
+ 
+ /-- The file `starts/01-add-and-budget.json` has a run, and every run of it returns 5 and pays 32 work and 3 construction, as its page says. -/
+ theorem sum_file : (∃ o, FileRuns f01.bytes o) ∧ ∀ o, FileRuns f01.bytes o → o.result = .returned (.nat 5) ∧ total o.trace = ⟨32, 3⟩ := by
+diff --git a/reference/lean/E4/LoomE4/Coded.lean b/reference/lean/E4/LoomE4/Coded.lean
+index 8019943768b29c21f38c5a27d275a365e0351486..ddf70a33bf0916efa39c4e8e5f455bfc6ed39525 100644
+--- a/reference/lean/E4/LoomE4/Coded.lean
++++ b/reference/lean/E4/LoomE4/Coded.lean
+@@ -338,6 +338,11 @@ def bytesIn : Nat → Nat → List UInt8 → List UInt8
+ /-- **The file as a number**: `size` bytes, the digits of `value` to the base 256, the highest first. -/
+ def Piece.bytes (p : Piece) : ByteArray := ⟨(bytesIn p.size p.value []).toArray⟩
+ 
++theorem bytesIn_length : ∀ f n bs, (bytesIn f n bs).length = f + bs.length
++  | 0, _, _ => (Nat.zero_add _).symm
++  | f + 1, n, bs => by rw [bytesIn, bytesIn_length f, List.length_cons]; omega
++theorem Piece.bytes_size (p : Piece) : p.bytes.size = p.size := bytesIn_length p.size p.value []
++
+ theorem bytesIn_eq (cs : List Char) (h : ∀ c ∈ cs, c.toNat < 256) : ∀ bs, bytesIn cs.length (number cs) bs = cs.map (fun c => UInt8.ofNat c.toNat) ++ bs := by
+   induction hl : cs.length generalizing cs with
+   | zero => intro bs; rw [List.length_eq_zero_iff.1 hl]; rfl
+diff --git a/reference/lean/E4/LoomE4/CodedRead.lean b/reference/lean/E4/LoomE4/CodedRead.lean
+index fed62e97c2d2d49438e369f6cf39467562a67114..4a951d381584b3f89e3b62376c890694d34bb4be 100644
+--- a/reference/lean/E4/LoomE4/CodedRead.lean
++++ b/reference/lean/E4/LoomE4/CodedRead.lean
+@@ -22,7 +22,7 @@ def answer : Decode.R Decode.Document → Option (List String × Option (Program
+   | .error _ => none
+ 
+ /-- THEOREM. If the kernel has run the reader on the tree of a file, the reader hands over this start for the file. -/
+-theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.good 64 = true)
++theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (small : Nat.ble p.size 8000000 = true) (good : k.good 64 = true)
+     (h : answer (documentOf k.dec) = some ([], some (s.program, s.input, s.allowance, s.schedule))) : ∃ a, Admits p.bytes a ∧ Written.start a = s := by
+   obtain ⟨text, ht, hr⟩ := (file_iff _ _).1 (bytes ▸ file_right good)
+   unfold answer at h
+@@ -40,8 +40,9 @@ theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.g
+           rw [dite_eq_left_of_eq_true]
+           · rfl
+           · exact eq_true text.isValidUTF8
++        have hn : ¬ 8000000 < p.bytes.size := by rw [Piece.bytes_size]; exact Nat.not_lt.2 (Nat.le_of_ble_eq_true small)
+         unfold Decode.documentOfBytes
+-        rw [← ht, hu]
++        rw [ite_eq_right hn, ← ht, hu]
+         show Decode.document text = _
+         rw [document_of, hr]; exact hd
+       · unfold Written.start; rw [h0, h1, h2, h3]
+diff --git a/reference/lean/E4/LoomE4/Decode.lean b/reference/lean/E4/LoomE4/Decode.lean
+index 90e82090afffa079cd9663cffa2be4644f2f7f94..7e69327c21c2efe068bacc10101cd67f1baf7fa7 100644
+--- a/reference/lean/E4/LoomE4/Decode.lean
++++ b/reference/lean/E4/LoomE4/Decode.lean
+@@ -372,4 +372,32 @@ def document (text : String) : R Document := do
+     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
+   return ⟨name, selection, st.grounds, linked, start, later⟩
+ 
+-borrow "E3/LoomE3/Decode.lean" from documentOfBytes
++/-- The document that these bytes write, if there are no more of them than the page of edition 4 allows (E4-a, *Text*). It reads the very bytes: what isn't the UTF-8 form of a
++text is refused, and no byte is replaced or left out. So bytes must come here as they are in the file, not through a function that makes a `String` of any bytes. -/
++def documentOfBytes (bytes : ByteArray) : R Document :=
++  if 8000000 < bytes.size then bad "more than 8,000,000 bytes" else
++  match String.fromUTF8? bytes with
++  | some text => document text
++  | none => bad "not UTF-8"
++
++/-- What is read is a text whose UTF-8 form is these bytes. -/
++theorem documentOfBytes_ok {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) :
++    ∃ text : String, text.toUTF8 = bytes ∧ document text = .ok d := by
++  unfold documentOfBytes String.fromUTF8? at h
++  split at h
++  · cases h
++  split at h
++  · rename_i text ht
++    split at ht
++    · cases ht; exact ⟨_, rfl, h⟩
++    · cases ht
++  · cases h
++
++/-- What is read has at most 8,000,000 bytes. -/
++theorem documentOfBytes_size {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) : bytes.size ≤ 8000000 := by
++  unfold documentOfBytes at h
++  split at h
++  · cases h
++  · omega
++
++end LoomE4.Decode
+diff --git a/reference/lean/E4/LoomE4/Written.lean b/reference/lean/E4/LoomE4/Written.lean
+index 5885c1df92cf3926cd0634c25f3846519cd390f7..802f783d99cd1018d3d162866883a7e8ffd737db 100644
+--- a/reference/lean/E4/LoomE4/Written.lean
++++ b/reference/lean/E4/LoomE4/Written.lean
+@@ -8,7 +8,7 @@ Left out, since no run depends on it: the labels (batch, start, build, …), the
+ 
+ **These rules say what a document means, not whether it is allowed.** They give a start to documents that the page of edition 4 forbids (E4-a, "What the reader takes") or
+ that have grounds against them (E3-d). Such a document has no run: the reader refuses it. The rules don't ask
+-- of the file: at most 8,000,000 bytes. **Here the reader doesn't ask either**, the evaluator does;
++- of the file: at most 8,000,000 bytes. The reader asks it (`Decode.documentOfBytes_size`);
+ - of the members: that all are there, and no others, such as `guard_mode` or, beside a root, `rules`; the fixed words of `export`, `scope`, `canonical` and `hash`; that the
+   profile is a known one, and that it has a row for an analysis and for rules;
+ - of names: that they aren't empty, have no dot and aren't `entry` where that is forbidden, and that a declared choice has none of the marks;
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 02e8c52e2e68cb250d45a0e1e765906a9b7201f7..cf1470e2687d58313b5a5f26dd5929ebe824781d 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -151,6 +151,7 @@ Eight programs are written for edition 4 alone:
+     - The reader reads a tree from a text exactly if the text writes that tree (`Written.read_iff`, `Written.file_iff`).
+     - If the reader hands over a start for some bytes, and there is no ground against it, these bytes say that start (`Written.right`). No bytes say two (`Written.one`). So they say this one and no other (`Written.exactly`), and every run of the file is a run of what the file says (`Written.run_of_file`).
+     - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
++    - The reader hands over nothing for more than 8,000,000 bytes, the bound of edition 4's page (`Decode.documentOfBytes_size`).
+     - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
+ 
+     **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so. It has to refuse many: the rules say what a document
+diff --git a/reference/lean/E4/checks/Audit.lean b/reference/lean/E4/checks/Audit.lean
+index 6699abe6a7a1060cbb89cb8e11594fe037d1caca..f0f10bae8bcb0caee1a956b5a43c4c5b0e7742b6 100644
+--- a/reference/lean/E4/checks/Audit.lean
++++ b/reference/lean/E4/checks/Audit.lean
+@@ -16,7 +16,7 @@ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `L
+   `LoomE4.cut_iff_short, `LoomE4.cut_axis, `LoomE4.behaves_iff, `LoomE4.behaves_of_finished, `LoomE4.Parity.solves,
+   `LoomE4.TupleSum.solves, `LoomE4.Sum.solves, `LoomE4.Gcd.solves, `LoomE4.Search.solves, `LoomE4.Search.fails_whole,
+   `LoomE4.ParityWrong.dear_fails, `LoomE4.TupleSumWrong.noStep_fails,
+-  `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
++  `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.documentOfBytes_size, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
+   `LoomE4.Decode.rootGrounds_text, `LoomE4.Decode.rootGrounds_unique, `LoomE4.Decode.reservedGrounds_text, `LoomE4.Decode.reservedGrounds_unique,
+   `LoomE4.Decode.expr_text, `LoomE4.Decode.expr_unique, `LoomE4.Decode.pattern_text, `LoomE4.Decode.pattern_unique, `LoomE4.Decode.closure_text, `LoomE4.Decode.closure_unique,
+   `LoomE4.Written.read_iff, `LoomE4.Written.file_iff, `LoomE4.Written.File.one, `LoomE4.Written.right, `LoomE4.Written.one, `LoomE4.Written.exactly, `LoomE4.Written.run_of_file,
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index f1c31bd90ac0144080660b078ced7778a524a0e1..06ee165cedc2a1ff263c7b7954bd5c764227d627 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -104,6 +104,7 @@ FAULTS = [                                                     # check, title, f
+     ("build", "a file: the reader has the two parts of get the other way round", "LoomE4/Decode.lean", "    return .get s t (← expr cx d scope i)", "    return .get s (← expr cx d scope i) t"),
+     ("build", "a file: the reader takes a site twice in any operation on two numbers", "LoomE4/Decode.lean", "← if l == r then pure left else expr cx d scope r", "← if l == r || true then pure left else expr cx d scope r"),
+     ("build", "a file: two trees of different kinds are equal", "LoomE4/Decode.lean", "  | .obj l, .obj m => J.sameMembers l m\n  | _, _ => false", "  | .obj l, .obj m => J.sameMembers l m\n  | .null, .num _ => true\n  | _, _ => false"),
++    ("build", "a file: the reader takes one byte more than the page allows", "LoomE4/Decode.lean", "if 8000000 < bytes.size", "if 8000001 < bytes.size"),
+     ("build", "a file: the rules let a name stand for two binders", "LoomE4/Written.lean", "∀ k, scope[k]? = some b ↔ k = i", "scope[i]? = some b"),
+     ("build", "a file: the rules let a member stand twice", "LoomE4/Written.lean", "(h : Members k l cs) (once : (l.map (·.1)).Nodup) :", "(h : Members k l cs) :"),
+     ("build", "a file: the kernel's rules exchange the operands of an operation", "LoomE4/CodedRules.lean", "some (.prim ⟨nm f, nm o⟩ op l r)", "some (.prim ⟨nm f, nm o⟩ op r l)"),
+diff --git a/reference/lean/E4/checks/fingerprints.txt b/reference/lean/E4/checks/fingerprints.txt
+index ae4947f0d7cb497159cf41b318b50ce8c364b413..5dd1ada68be407459af7473901f12675b2faec97 100644
+--- a/reference/lean/E4/checks/fingerprints.txt
++++ b/reference/lean/E4/checks/fingerprints.txt
+@@ -3,7 +3,8 @@ LoomE4.Decode.build_text 44b8525c39d63571ac759e6a44e1690fa142859cf2497ba63418f30
+ LoomE4.Decode.build_unique ec55bcc18efddbdda3395812a054f0491e200e9853a3cd18ff74fa1bc4150ee9
+ LoomE4.Decode.closure_text a372bea80533754cedafed16890539a57ef6d56e13f286987f15945b4a1ceca1
+ LoomE4.Decode.closure_unique eb0bf00271feda2a932a5acc7c633c90c1f7c4b37cd9c50acc3336f9ddad38f6
+-LoomE4.Decode.documentOfBytes_ok eddea5fc700c67cb5f0ce85b9abeb0a5712d26473540638a4c4774594683380b
++LoomE4.Decode.documentOfBytes_ok 5cb40674da53e561ee6a27796e7e22d4eb9eb2a7a84d3321cad5e9c18afee585
++LoomE4.Decode.documentOfBytes_size 58485b046f7e4cb0a8a7e1ed126f8ad96774f728521ebe9eab7e74a0029db0fb
+ LoomE4.Decode.expr_text 66b66cad343f93f034034fcb245766508be91ab920aeb4ba8600955db6a0f0aa
+ LoomE4.Decode.expr_unique c839f82e579c57f0d2485f9c8fca7bdfc5ce07c15ced62446424f45007c07e31
+ LoomE4.Decode.pattern_text 6efba50570a27a7ff411c52c23963828998e5dbfbd0b7fa692cfb3485bd14532
+@@ -76,17 +77,17 @@ LoomE4.TupleSumLoop.noStep_endless 71b8ee7cdfa6d8d7a101b6e1d639003a34628f0d46f28
+ LoomE4.TupleSumLoop.price_is_sum c466c1e1f9ce9a6e8b918e6c260ba98aded51b50bae0e37f1dfbf4230a8face4
+ LoomE4.TupleSumLoop.refused_in_round 450192b6f11cd25d265b279d2ea3be1b674e2786f5d7a8a8c9590b6953001947
+ LoomE4.TupleSumWrong.noStep_fails 7821c87d09cb60aa9eb56b0927cb786a3d1e186f3b05911c8f8efd7ccfa38c09
+-LoomE4.Written.Coded.admits d0d2e336b474cc381511ad928acfeb644874918bf46aba32567dbdaf7973040e
++LoomE4.Written.Coded.admits 1962342e42c8dc3b7269f7b58054eb07de7631e4a163faf46775246e92db2668
+ LoomE4.Written.Coded.file_said 3816827086955741fdfa165a4ed7cba7601719f2e17ff3700af52e128d8406c3
+-LoomE4.Written.Coded.run_of_carrier 1dec965ba69cfbc640ead5b4ec281ba2377e375265016db595c685a62a1eb214
+-LoomE4.Written.Coded.runs_as 9565b1bcb4fdd5fd156874f58c6052b0acbd36f878e8d0fac5cf9c6aeddf20c2
++LoomE4.Written.Coded.run_of_carrier 9c7e3f29860a8b58c78f41723694430aac89a61847450a404ec9c2af429cb5dc
++LoomE4.Written.Coded.runs_as 6cfaadfa2fd0991aceaf5552b65b12a207b6116d584fab494745e20988a4d2c5
+ LoomE4.Written.File.one 2114be70b802a6fc3fbce14a05af6da4ba6d4266c859df79b6ab00ae2700f6e8
+-LoomE4.Written.exactly 180cd215cbb81110e6953ac45c5deb73ec27d248e37f695e31be425b52be0eb3
++LoomE4.Written.exactly 652f2b9a08d69e11c049b045896f231c366041ec909ad6a64badeaac7106590f
+ LoomE4.Written.file_iff 2c394aa3edaf305d0d86f3321ef0ff00ae6a0fa18949b675ab7c4f7a3208f5ac
+ LoomE4.Written.one 2848e62eeea77321bb3646726c81657d22868c11378b0dae77a831256f874988
+ LoomE4.Written.read_iff 61b66d4cf97ef4ebfa86429867bc483739c5f7fad653e4691d2a0d4da89e6ab7
+-LoomE4.Written.right 977d000065813035bbbc47a4073121a977deb3968fe28fc420fa4b8fd8162e45
+-LoomE4.Written.run_of_file 79402a5c7b36d6a405c355955ccc6afde0192ab8c9b9abdfca8c31d66f8ec1df
++LoomE4.Written.right 30b30e162cf09cb5c4e6e707d4def9594567286b5080daf8dbe30b0741ae5cf4
++LoomE4.Written.run_of_file e36d555b04af1faddfd59e821d647cff7d427fbb6a3dd610f0ade3d1b51f338b
+ LoomE4.account cdec33167a1977c156418c497fc8e5cee20827dc3112400751727e902d6a09c5
+ LoomE4.add_range d2ed6c293017c7099a8fcd8d810cfeb6cb08225310d0c075a07e12bba9a3caa6
+ LoomE4.admitted_never_malformed 418a34a6bb989beeed5eb1b967a9c7c72b27cff9e6bbe4959fc42fb2b4934fb0
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index 7153d54b0eba96d97e16494a8acf18347823446c..b4d7808d7fbf51cffa559629de5c35f1d5bd5f4f 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -35,6 +35,7 @@ LoomE4.Decode.closure_agree 2861036425
+ LoomE4.Decode.closure_text 1779947441
+ LoomE4.Decode.closure_unique 630545633
+ LoomE4.Decode.documentOfBytes_ok 3334548550
++LoomE4.Decode.documentOfBytes_size 3002627004
+ LoomE4.Decode.dot_same 2541130368
+ LoomE4.Decode.expr_agree 1912235724
+ LoomE4.Decode.expr_text 3397370568
+@@ -658,13 +659,15 @@ LoomE4.Written.Coded.K.dec_num 3720550644
+ LoomE4.Written.Coded.K.dec_str 580174044
+ LoomE4.Written.Coded.K.piece_eq 2723943575
+ LoomE4.Written.Coded.K.text_right 87710572
++LoomE4.Written.Coded.Piece.bytes_size 1510792598
+ LoomE4.Written.Coded.Piece.of_append 13313849
+ LoomE4.Written.Coded.Piece.of_cons 1508256349
+-LoomE4.Written.Coded.admits 2316953266
++LoomE4.Written.Coded.admits 1238400002
+ LoomE4.Written.Coded.all_said 2610222615
+ LoomE4.Written.Coded.arms_said 2355676981
+ LoomE4.Written.Coded.builtIn_right 4174270021
+ LoomE4.Written.Coded.bytesIn_eq 2012024647
++LoomE4.Written.Coded.bytesIn_length 391949810
+ LoomE4.Written.Coded.choices_said 3071008720
+ LoomE4.Written.Coded.cond_some 3098810517
+ LoomE4.Written.Coded.decAll_eq 3387405896

@@ -1,0 +1,272 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index cd7ef317e4af16905326b92918abcafba50ad8aa..b3991bc35c36f7e37768f3728463b437858e9253 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -6,7 +6,7 @@
+ A trial build with this machine's gcc, or with --cc clang. It does NOT show that the compiler is correct, that the Windows build behaves the
+ same, or that anything is accepted: machine code, stack and launcher are not checked. SAME speaks of this one start.
+ Compiling runs a C compiler and its output: use it on starts that you trust."""
+-import argparse, hashlib, json, os, pathlib, re, resource, select, shutil, signal, subprocess, sys, tempfile, time
++import argparse, ctypes, hashlib, json, os, pathlib, re, resource, select, shutil, signal, subprocess, sys, tempfile, time
+ sys.dont_write_bytecode = True
+ M2 = pathlib.Path(__file__).resolve().parent / "m2"
+ sys.path.insert(0, str(M2 / "machine"))
+@@ -31,7 +31,8 @@ def build(raw, folder, compiler="gcc", note=False):
+     a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
+     def cc(units, *more):
+         for name, text in units.items(): (folder / name).write_bytes(text)
+-        subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
++        subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True,
++                       env={**os.environ, "TMPDIR": str(folder)})          # the compiler's own files: if it is ended, they stay there and not in the common folder
+     units, _ = a1_bundle.bundle(raw, "production", None, 0, note=note); folder.mkdir()
+     cc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
+     if not (folder / "program.su").is_file(): raise ValueError(compiler + " doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang")
+@@ -63,20 +64,27 @@ def known(compiler):
+     if not all("#define %s 1\n" % x in said for x in ("__x86_64__", "__LP64__")): return "%s %d: never tried on this kind of machine, only on x86-64" % (name, n)
+     return "%s %d%s" % (name, n, "" if n in tried else ": this version was never tried, others were")
+ 
+-def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))      # for a started program
++LIBC = ctypes.CDLL(None)
++
++def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
++
++def bounds(parent):
++    """For a started program: its storage, and that it ends with the command, however that ends."""
++    storage(); LIBC.prctl(1, signal.SIGKILL)                  # 1 is PR_SET_PDEATHSIG
++    if os.getppid() != parent: os._exit(1)                    # the command ended before that line
+ 
+ class Side:
+     """A started program: what it wrote is counted and digested, not kept."""
+     words = REFUSED
+     def __init__(self, command, given, env={}, fds=()):
+-        self.err, f = tempfile.TemporaryFile(), tempfile.TemporaryFile(); f.write(given); f.seek(0)
+-        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=storage)
++        self.err, f, here = tempfile.TemporaryFile(), tempfile.TemporaryFile(), os.getpid(); f.write(given); f.seek(0)
++        self.p = subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=lambda: bounds(here))
+         self.size, self.sha, self.tail, self.held, self.open = 0, hashlib.sha256(), b"", b"", True
+     def read(self):
+         self.held = b = os.read(self.p.stdout.fileno(), BLOCK); self.open = bool(b)
+         self.size += len(b); self.sha.update(b); self.tail = (self.tail + b)[-(8 << 20):] if b"\n" not in b[:-1] else b
+     def end(self, kill, stop):
+-        while not kill and time.time() < stop and not os.waitid(os.P_PID, self.p.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT): time.sleep(.01)
++        while not kill and time.monotonic() < stop and not os.waitid(os.P_PID, self.p.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT): time.sleep(.01)
+         os.kill(self.p.pid, signal.SIGKILL)                   # nothing happens to a program that has ended
+         self.p.stdout.close(); _, status, used = os.wait4(self.p.pid, 0); self.exit = self.p.returncode = os.waitstatus_to_exitcode(status)
+         self.cpu = used.ru_utime + used.ru_stime; self.err.seek(0); self.said = self.err.read(4000)
+@@ -91,11 +99,11 @@ def ending(tail):
+ 
+ def compare(a, b, seconds):
+     """Both records as they are written, block by block. Gives the verdict and how many bytes were compared."""
+-    at, wrong, cut, stop = 0, None, False, time.time() + seconds
++    at, wrong, cut, stop = 0, None, False, time.monotonic() + seconds
+     while wrong is None and not cut:
+         for s in (a, b):
+             if s.open and not s.held:
+-                if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: s.read()
++                if select.select([s.p.stdout], [], [], max(0, stop - time.monotonic()))[0]: s.read()
+                 else: cut = True
+         n = min(len(a.held), len(b.held))
+         if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i]); break
+@@ -108,8 +116,8 @@ def compare(a, b, seconds):
+ 
+ def guarded(s, i, stop):
+     """The guard that ended the compiled program, if the line that differs says so. The edition calls such a run incomplete and no other answer."""
+-    while s.open and b"\n" not in s.held[i:] and time.time() < stop:
+-        if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: held = s.held; s.read(); s.held = held + s.held
++    while s.open and b"\n" not in s.held[i:] and time.monotonic() < stop:
++        if select.select([s.p.stdout], [], [], max(0, stop - time.monotonic()))[0]: held = s.held; s.read(); s.held = held + s.held
+     found = re.search(rb'"stop":\{"after":"[a-z-]+","cause":"(stack guard|memory guard)"', s.held[i:].split(b"\n")[0])
+     return found and found[1].decode()
+ 
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index cc8d7db814d04b02e2bda116f87a223f521b03c1..74e28244b3b5038a9e49764121b19c740cee8210 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -27,6 +27,13 @@ begun = time.time()
+ for name, want, a, b in CASES: report(name, want, lc.compare(child(*a), child(*b), 1 if want == "CUT OFF" else 20)[0])
+ report("place of a late difference", "98997", str(lc.compare(child(long + good), child(late + good), 20)[1]))
+ report("a slow child is ended", "True", str(time.time() - begun < 8))
++real, asked = time.time, []; time.time = lambda: (asked.append(1), real() + 10**6 * (len(asked) > 2))[1]           # somebody sets the clock while two records are compared
++try: report("the clock is set forward meanwhile", "SAME", lc.compare(child(one + good), child(one + good), 20)[0])
++finally: time.time = real
++starter = subprocess.Popen([sys.executable, "-c", """import importlib.util, sys, time; sys.dont_write_bytecode = True
++spec = importlib.util.spec_from_file_location("lc", sys.argv[1]); lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
++print(lc.Side(["/bin/sleep", "30"], b"").p.pid, flush=True); time.sleep(30)""", str(HERE / "linux-compile.py")], stdout=subprocess.PIPE, text=True); started = pathlib.Path("/proc", starter.stdout.readline().strip(), "exe")      # one that has ended has none, though nobody may have fetched its exit
++was = started.exists(); starter.kill(); starter.wait(); time.sleep(.3); report("the command is killed: its program ends too", "True False", "%s %s" % (was, started.exists()))
+ GCC = "program.c:5:44:root\t400\tstatic\nprogram.c:9:46:definition_1\t544\tstatic\n"; CLANG = "program.c:5:root\t392\tstatic\nprogram.c:9:definition_1\t536\tstatic\n"
+ def frames(text, called):
+     try: return str(sorted(lc.frames(text, called).items()))
+diff --git a/compiler/run-note.py b/compiler/run-note.py
+index 81d85a8efbfa3b88edcb1b680b5e6adf5d37d78b..3ad00eed85ae5260d11910ebafc7d53390ddd8c4 100644
+--- a/compiler/run-note.py
++++ b/compiler/run-note.py
+@@ -9,8 +9,9 @@ taken. The normal form of a run is the one with its record, the list of its step
+ start, and says whether the claimed lines are those of the record. Linux only, editions 3 and 4, with gcc or, with --cc, clang.
+ It compiles and runs C: use it on starts that you trust.
+ Exit of run: 5 the note claims an ending, as the program itself does, 2 the document was refused, 3 there is no answer, 1 nothing was run; never 0, which is
+-the exit of a run with its record. Exit of check: 0 the claimed lines are those of the record, 1 the note is wrong, 3 nothing was compared."""
+-import argparse, ctypes, hashlib, importlib.util, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
++the exit of a run with its record. Exit of check: 0 the claimed lines are those of the record, 1 the note is wrong, 3 nothing was compared. 143, 130 or 129:
++ended from outside. A file whose name ends in .part was broken off, and may be deleted."""
++import argparse, contextlib, hashlib, importlib.util, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
+ sys.dont_write_bytecode = True
+ if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)
+ spec = importlib.util.spec_from_file_location("linux_compile", pathlib.Path(__file__).resolve().parent / "linux-compile.py")
+@@ -83,22 +84,30 @@ def parts(note):
+         return None, "it doesn't name one program and its one limit"
+     return lines, None
+ 
+-def write(path, content):
+-    """All of it or nothing: a full disk leaves no half note under this name."""
+-    with tempfile.NamedTemporaryFile("wb", dir=path.parent, prefix=path.name + ".", suffix=".part", delete=False) as f:
+-        try: f.write(content); f.flush(); os.fchmod(f.fileno(), 0o644); os.fsync(f.fileno()); os.link(f.name, path)          # link: an existing note is never replaced
+-        finally: os.unlink(f.name)
++@contextlib.contextmanager
++def whole(path):
++    """A new file that gets its name only when all of it is there. Whatever ends the command before, no half file has this name, and no file is ever replaced."""
++    if os.path.lexists(path): raise FileExistsError("there is a file %s already" % path)
++    with tempfile.NamedTemporaryFile("wb", buffering=0, dir=path.parent, prefix=path.name[:50] + ".", suffix=".part", delete=False) as f:
++        try:
++            yield f
++            os.fchmod(f.fileno(), 0o644); os.fsync(f.fileno())
++            try: os.link(f.name, path)
++            except FileExistsError: raise
++            except OSError:                                               # a disk without second names for a file
++                if os.path.lexists(path): raise FileExistsError("there is a file %s already" % path)
++                os.rename(f.name, path)
++        finally: pathlib.Path(f.name).unlink(missing_ok=True)
++
++def put(f, b):
++    while b: b = b[f.write(b):]
+ 
+ # --- run ----------------------------------------------------------------------------------------------------------------------
+ 
+-LIBC = ctypes.CDLL(None)
+-
+-def bounds(): lc.storage(); LIBC.prctl(1, signal.SIGKILL)               # 1 is PR_SET_PDEATHSIG: however the command ends, its program ends too
+-
+-def child(command, given, env=None, fds=(), out=subprocess.DEVNULL, err=subprocess.PIPE):
++def child(command, given, env={}, fds=(), out=subprocess.DEVNULL, err=subprocess.PIPE):
+     with tempfile.TemporaryFile() as f:
+-        f.write(given); f.seek(0)
+-        return subprocess.Popen(command, stdin=f, stdout=out, stderr=err, env=env, pass_fds=fds, preexec_fn=bounds)
++        f.write(given); f.seek(0); here = os.getpid()
++        return subprocess.Popen(command, stdin=f, stdout=out, stderr=err, env=env, pass_fds=fds, preexec_fn=lambda: lc.bounds(here))
+ 
+ def ending(said, exit):
+     """What the program's own lines say, taken only if they are whole and its exit fits them."""
+@@ -146,10 +155,13 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
+     else: end = ending(said, p.returncode)
+     os.close(ready)
+     note = text(claims(end, d), rows, made)
+-    try: write(path, note.encode())
+-    except OSError as e: print("NO NOTE: it could not be written: " + str(e), file=sys.stderr); return 3
++    try:
++        with whole(path) as f: put(f, note.encode())
++    except OSError as e: lost = str(e)
++    else: lost = None
+     try: print(note, end="", flush=True)
+-    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it
++    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it, if it could be written
++    if lost: print("NO NOTE: it could not be written: %s. What stands above is only on the screen." % lost, file=sys.stderr); return 3
+     return {"refused": 2, "none": 3}.get(end["kind"], 5)
+ 
+ # --- check -------------------------------------------------------------------------------------------------------------------
+@@ -163,7 +175,7 @@ def record(evaluator, raw, observer, seconds, keep=None):
+     try:
+         while b := os.read(p.stdout.fileno(), lc.BLOCK):
+             size += len(b); h.update(b); new = b
+-            while keep and b: b = b[keep.write(b):]
++            if keep: put(keep, b)
+             left += new
+             if b"\n" not in new: continue
+             *lines, left = left.split(b"\n"); count += len(lines); last = lines[-1]
+@@ -187,6 +199,8 @@ def record_ending(event, last):
+     if "axis" in out["stop"]: return {**end, "kind": out["stop"]["axis"], "missing": e["deficits"][out["stop"]["axis"] == "construction"]}
+     return {**end, "kind": e["terminal"]["stop"]["after"]}
+ 
++class NoList(Exception): "The evaluator made no whole record, so no file gets the name of one."
++
+ def check(o):
+     raw = o.start.read_bytes(); lines, wrong = parts(o.note.read_bytes())
+     say = lambda verdict, *more: print("\n".join([verdict, *more]), flush=True)
+@@ -201,15 +215,12 @@ def check(o):
+     if o.folder:
+         if made != build_lines(o.folder): say("ANOTHER BUILD: the program in %s didn't make this note, or has another limit" % o.folder); return 1
+     if lines[1].startswith("claimed ending  NONE."): say("NOTHING TO COMPARE: the note claims no ending"); return 3
+-    keep = open(o.record, "xb", buffering=0) if o.record else None
+     try:
+-        end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
+-        if keep: os.fsync(keep.fileno())
+-    except (OSError, subprocess.SubprocessError) as e:
+-        if keep: o.record.unlink()                                       # a part of a record must not stand under this name
+-        say("NOT COMPARED: the record could not be made or kept: " + str(e)); return 3
+-    finally: keep and keep.close()
+-    if end["kind"] in ("none", "refused") and keep: o.record.unlink()    # there is no list
++        with whole(o.record) if o.record else contextlib.nullcontext() as keep:
++            end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
++            if end["kind"] in ("none", "refused"): raise NoList
++    except NoList: pass
++    except (OSError, subprocess.SubprocessError) as e: say("NOT COMPARED: the record could not be made or kept: " + str(e)); return 3
+     if end["kind"] == "none": say("NOT COMPARED: " + end["cause"]); return 3
+     want = [*text(claims(end, d), rows, made).split("\n")[HEAD.count("\n"):-2], ""]
+     if lines != want:
+@@ -226,7 +237,9 @@ class Words(argparse.ArgumentParser):
+     def error(self, message): self.print_usage(sys.stderr); print(message, file=sys.stderr); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
+ 
+ def main():
+-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
++    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):             # an ordinary end, so that what was begun is cleared away; nohup keeps its word
++        if signal.getsignal(s) != signal.SIG_IGN: signal.signal(s, lambda n, _: sys.exit(128 + n))
++    for f in (sys.stdout, sys.stderr): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer
+     p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
+     a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
+     a.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
+diff --git a/compiler/run_note_test.py b/compiler/run_note_test.py
+index 716058455e2b37cf0b91dfc45249b5afe297f82c..40084ab3304cffc2e0e5d3b4cc77d0a8d17f8a80 100644
+--- a/compiler/run_note_test.py
++++ b/compiler/run_note_test.py
+@@ -78,12 +78,25 @@ x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", "/
+ x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, stdout=open("/dev/full", "wb")); expect("check: nobody can read the verdict", x == 3, x)
+ x, _ = tool("run", s, W / "full", W / "full.note", stdout=open("/dev/full", "wb")); expect("the note stands though the screen is gone", x == 5 and rn.parts((W / "full.note").read_bytes())[1] is None, x)
+ x, said = tool("run", s, W / "small", W / "small.note", preexec_fn=lambda: (signal.signal(signal.SIGXFSZ, signal.SIG_IGN), resource.setrlimit(resource.RLIMIT_FSIZE, (1000, 1000)))); expect("no room on the disk to compile", x == 3 and not (W / "small.note").exists() and "NOT COMPILED" in said, (x, said))
+-def within(name, due, start_, words=None, **more):
+-    n = W / (name + ".note"); err = os.dup(2); null = os.open(os.devnull, os.O_WRONLY); out = os.dup(1); sys.stdout.flush(); os.dup2(null, 1)
++def within(name, due, start_, words=None, screen=None, **more):
++    n = W / (name + ".note"); r, pipe = os.pipe(); out = os.dup(1); sys.stdout.flush(); os.dup2(pipe, 1)
+     try: x = rn.note_of(more.pop("folder", f), start_, n, **more)
+-    finally: sys.stdout.flush(); os.dup2(out, 1); [os.close(k) for k in (err, null, out)]
++    finally: sys.stdout.flush(); os.dup2(out, 1); os.close(pipe); os.close(out); shown = os.read(r, 60000).decode(); os.close(r)
++    if screen: expect(name + ": the screen has it", screen in shown, shown)
+     said = claimed(n.read_text()) if n.exists() else None; expect(name, x == due and (said is None if words is None else said and words in said[0]), (x, said))
+ within("the program is gone", 3, raw, folder=W / "no program")
++link, rn.os.link = os.link, lambda *_: (_ for _ in ()).throw(PermissionError(1, "no second names here")); within("a disk that knows no second name for a file", 5, raw, "an answer"); rn.os.link = link
++room, quiet = resource.getrlimit(resource.RLIMIT_FSIZE), signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
++put = rn.put
++def full(*a):                                                               # the disk is full just when the note is written
++    resource.setrlimit(resource.RLIMIT_FSIZE, (900, room[1]))
++    try: put(*a)
++    finally: resource.setrlimit(resource.RLIMIT_FSIZE, room)
++rn.put = full; within("no room for the note", 3, raw, screen="claimed answer  6"); rn.put = put; signal.signal(signal.SIGXFSZ, quiet)
++x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said, (x, said))
++odd = W / "it's a \"name\" $HOME; -x"; odd.mkdir(); (odd / "cc").write_text('#!/bin/sh\necho "$TMPDIR" >> "$(dirname "$0")/seen"\nexec gcc "$@"\n'); (odd / "cc").chmod(0o755); (odd / "-s.json").write_bytes(raw)
++x, said = tool("run", odd / "-s.json", odd / "f", odd / "-n.note", "--cc", odd / "cc"); expect("names with spaces and quotation marks", x == 5 and (odd / "-n.note").exists(), (x, said))
++expect("the compiler keeps its own files in the new folder", (odd / "seen").read_text().split("\n")[-3:] == [str(odd / "f")] * 2 + [""], (odd / "seen").read_text())
+ big = json.dumps(doubling).encode(); rn.lc.build(big, W / "big", note=True); (W / "big/open-calls").write_text("64\n")
+ within("too slow", 3, big, "it took more than 0.5 s and was ended", folder=W / "big", seconds=.5)
+ expect("storage is bounded at 4 GB", re.search(r"RLIMIT_AS, \(4 << 30, 4 << 30\)", (HERE / "linux-compile.py").read_text()), "")
+@@ -94,6 +107,14 @@ alive = lambda: any(c.is_symlink() and os.path.realpath(c) == str(W / "ended/pro
+ while not alive() and time.time() < begun + 20: time.sleep(.05)
+ was = alive(); q.terminate(); x = q.wait(10); time.sleep(.2); expect("the command is ended: its program ends too, and there is no note", was and x == 143 and not alive() and not (W / "ended.note").exists(), (was, x))
+ 
++(W / "slow").write_text("#!/bin/sh\necho a line\necho $$ > '%s'\nexec sleep 30\n" % (W / "slow.pid")); (W / "slow").chmod(0o755)              # an evaluator that is in the middle of its record
++unshielded = lambda: [signal.signal(x, signal.SIG_DFL) for x in (signal.SIGINT, signal.SIGHUP)]      # nohup, or a shell with & behind the line, has them ignored, and the command keeps to that
++for sig, due in ((signal.SIGTERM, 143), (signal.SIGINT, 130), (signal.SIGHUP, 129), (signal.SIGKILL, -9)):
++    (W / "slow.pid").unlink(missing_ok=True); q = subprocess.Popen([sys.executable, str(HERE / "run-note.py"), "check", str(W / "0.note"), str(s), "--evaluator", str(W / "slow"), "--record", str(W / "part.list")], stdout=-3, stderr=-3, preexec_fn=unshielded); begun = time.monotonic()
++    while not ((W / "slow.pid").exists() and (W / "slow.pid").read_text().endswith("\n")) and time.monotonic() < begun + 20: time.sleep(.01)
++    time.sleep(.2); q.send_signal(sig); x = q.wait(10); time.sleep(.2); left = [p.name for p in W.glob("part.list*")]
++    expect("check is ended by %s: no list has the name, and the evaluator ends too" % sig.name, x == due and (not left if x > 0 else len(left) == 1 and left[0].endswith(".part")) and not pathlib.Path("/proc", (W / "slow.pid").read_text().strip(), "exe").exists(), (x, left))
++
+ body = good.rsplit("end of note", 1)[0]; made, limit = (next(l + "\n" for l in body.split("\n") if l.startswith(w)) for w in ("compiled", "its limits")); at = ("--folder", f)
+ for name, a, b, words, more in [("another answer", "answer  6", "answer  7", "THE NOTE IS WRONG", ()), ("a step more", "for 4 paid", "for 5 paid", "THE NOTE IS WRONG", ()), ("another rest", "claimed left    ", "claimed left    1", "THE NOTE IS WRONG", ()),
+         ("a line more", "\nclaimed price", "\nclaimed proof   checked\nclaimed price", "THE NOTE IS WRONG", ()), ("empty lines at its end", "it can't show a forgery.\n", "it can't show a forgery.\n\n\n", "THE NOTE IS WRONG", ()), ("another maker", made, "compiled sha256 " + "0" * 64 + "\n", "ANOTHER BUILD", at),

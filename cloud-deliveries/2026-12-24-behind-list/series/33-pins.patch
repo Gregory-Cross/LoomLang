@@ -1,0 +1,16 @@
+diff --git a/compiler/check_pins.py b/compiler/check_pins.py
+index 42c58a17fd113101c31cf63b518e4175a87b3b6d..6a318bd36302b3d5e78a50649362c51db5bd30c9 100644
+--- a/compiler/check_pins.py
++++ b/compiler/check_pins.py
+@@ -487,6 +487,11 @@ def check(root, limit, selected):
+     if len(rows) != 24:
+         raise ValueError("review changed declaration-slice table")
+     classify(gate, "guard_tree", rows, "BLAKE2b-256 of declaration slices")
++    once = c / "m2/development/a1_once.py"
++    rows = HEX.findall(read(once).decode())
++    if len(rows) != 7:
++        raise ValueError("review changed table of kept streams")
++    classify(once, "KEPT", rows, "SHA-256 of the evaluator's streams of two starts and of their stops at hold")
+     later = root / "reference/lean/E4/checks/later.py"
+     found = HEX.findall(read(later).decode())
+     if len(found) != 1:
