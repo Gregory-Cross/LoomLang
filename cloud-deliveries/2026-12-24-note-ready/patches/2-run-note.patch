@@ -1,0 +1,438 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index 18e96d28c097e28a8743e026b33491d65096d554..cd7ef317e4af16905326b92918abcafba50ad8aa 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -24,21 +24,35 @@ def frames(report, called):
+     if lost := sorted(met - said.keys()): raise ValueError("this compiler gives no fixed stack size for " + ", ".join(lost))
+     return {f: said.get(f, 1) for f in called}
+ 
+-def build(raw, folder, compiler="gcc"):
+-    """Two steps: the compiler reports the frames of a first program, and from them the bundle works out how many calls may be open."""
++def build(raw, folder, compiler="gcc", note=False):
++    """Two steps: the compiler reports the frames of a first program, and from them the bundle works out how many calls may be open.
++    `note`: a program that keeps no list of its steps. Only run-note.py asks for it."""
+     import a1_bundle, a1_emit
+     a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
+     def cc(units, *more):
+         for name, text in units.items(): (folder / name).write_bytes(text)
+         subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
+-    units, _ = a1_bundle.bundle(raw, "production", None, 0); folder.mkdir()
++    units, _ = a1_bundle.bundle(raw, "production", None, 0, note=note); folder.mkdir()
+     cc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
+     if not (folder / "program.su").is_file(): raise ValueError(compiler + " doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang")
+-    units, meta = a1_bundle.finish(raw, "production", None, frames((folder / "program.su").read_text(), a1_bundle.generated(raw)), 0)
++    units, meta = a1_bundle.finish(raw, "production", None, frames((folder / "program.su").read_text(), a1_bundle.generated(raw)), 0, note=note)
+     cc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
+     if not (folder / "program").is_file(): raise ValueError(compiler + " says that all is well and has made no program")
+     return meta["stack"]["D"]
+ 
++def ready(start, folder, compiler):
++    """What must be right before anything is compiled. Gives the new folder and the compiler, both as whole paths, and leaves room for the calls."""
++    folder = folder.resolve()
++    if folder.exists(): sys.exit("The folder exists already: choose another name.")
++    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
++    if not start.is_file(): sys.exit("There is no file " + str(start))
++    if not (cc := shutil.which(compiler)): sys.exit("There is no compiler " + compiler)
++    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
++    if 0 <= soft < STACK:                                     # -1 is no limit
++        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
++        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
++    return folder, os.path.abspath(cc)                        # it is called in the new folder
++
+ def known(compiler):
+     """Its name for the first lines, and a word of warning if its records were never compared."""
+     try: said = subprocess.run([compiler, "-dM", "-E", "-x", "c", "/dev/null"], capture_output=True, text=True).stdout
+@@ -49,13 +63,14 @@ def known(compiler):
+     if not all("#define %s 1\n" % x in said for x in ("__x86_64__", "__LP64__")): return "%s %d: never tried on this kind of machine, only on x86-64" % (name, n)
+     return "%s %d%s" % (name, n, "" if n in tried else ": this version was never tried, others were")
+ 
++def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))      # for a started program
++
+ class Side:
+     """A started program: what it wrote is counted and digested, not kept."""
+     words = REFUSED
+     def __init__(self, command, given, env={}, fds=()):
+         self.err, f = tempfile.TemporaryFile(), tempfile.TemporaryFile(); f.write(given); f.seek(0)
+-        limit = lambda: resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+-        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=limit)
++        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=storage)
+         self.size, self.sha, self.tail, self.held, self.open = 0, hashlib.sha256(), b"", b"", True
+     def read(self):
+         self.held = b = os.read(self.p.stdout.fileno(), BLOCK); self.open = bool(b)
+@@ -120,18 +135,10 @@ def main():
+     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
+     p.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
+     p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
+-    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9"); folder = o.folder.resolve()
++    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9")
+     print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
+-    if folder.exists(): sys.exit("The folder exists already: choose another name.")
+-    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
+-    if not o.start.is_file(): sys.exit("There is no file " + str(o.start))
+     if not (o.evaluator.is_file() and os.access(o.evaluator, os.X_OK)): sys.exit("There is no evaluator that can run at " + str(o.evaluator))
+-    if not (cc := shutil.which(o.cc)): sys.exit("There is no compiler " + o.cc)
+-    cc = os.path.abspath(cc)                                  # it is called in the new folder
+-    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+-    if 0 <= soft < STACK:                                     # -1 is no limit
+-        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
+-        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
++    folder, cc = ready(o.start, o.folder, o.cc)
+     print("Compiler:", known(cc)); raw = o.start.read_bytes()
+     try: print("Compiled:", folder / "program", "with room for", build(raw, folder, cc), "open calls")
+     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as e: sys.exit("NOT COMPILED, nothing compared: " + str(e))
+diff --git a/compiler/run-note.py b/compiler/run-note.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e773ab3cff16a358810301059739d8dd7bdf0462
+--- /dev/null
++++ b/compiler/run-note.py
+@@ -0,0 +1,239 @@
++#!/usr/bin/env python3
++"""Run a start WITHOUT its list of steps and write a note of it; or make the list for such a note and compare.
++
++  python3 compiler/run-note.py run   START.json NEW_FOLDER NOTE
++  python3 compiler/run-note.py check NOTE START.json --evaluator ../loom-linux/evaluator --record NEW_FILE
++
++A note is no record and no evidence: it says what one program claims about one run, and nobody can see from it which steps were
++taken. The normal form of a run is the one with its record, the list of its steps. `check` makes that with the evaluator, for this one
++start, and says whether the claimed lines are those of the record. Linux only, editions 3 and 4, with gcc or, with --cc, clang.
++It compiles and runs C: use it on starts that you trust.
++Exit of run: 5 the note claims an ending, as the program itself does, 2 the document was refused, 3 there is no answer, 1 nothing was run; never 0, which is
++the exit of a run with its record. Exit of check: 0 the claimed lines are those of the record, 1 the note is wrong, 3 nothing was compared."""
++import argparse, hashlib, importlib.util, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
++sys.dont_write_bytecode = True
++if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)
++spec = importlib.util.spec_from_file_location("linux_compile", pathlib.Path(__file__).resolve().parent / "linux-compile.py")
++lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
++HEAD = """NOT A RECORD: a run without its list of steps. The compiled program itself says how the run ended. Nobody has checked it.
++Whoever started it asked to leave the list out, so nothing here shows where the answer or the price comes from.
++This note is no evidence. The lines that begin with "claimed" can be wrong. The lines from "start" to "its limits" name the files and settings; compare them with yours.
++Work and construction are Loom's two prices, not time. What an answer means stands on the page of its program.
++"""
++LIMITS = [("stack guard", "too many calls were open at once"), ("memory guard|storage", "there was no more storage"), ("projection", "the answer is too long to be written"),
++          ("note transport", "its last lines could not be written"), ("bytes|width|buffer|capacity", "a number or a value grew too long for this program")]
++sha = lambda b: hashlib.sha256(b).hexdigest()
++
++def digest(path):
++    with open(path, "rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
++
++# --- the text of a note -------------------------------------------------------------------------------------------------------
++
++def claims(end, start):
++    """The claimed lines. `end`: kind, and what belongs to it: answer, site, visit, missing, cause, paid (work, construction, steps)."""
++    kind, grant = end["kind"], start.get("grant") or {}
++    place = "%s, visit %s" % (end.get("site"), end.get("visit"))
++    if kind == "result": words = "an answer"
++    elif kind == "unmatched": words = "no answer: no rule fits"
++    elif kind in ("work", "construction"):
++        n = end["missing"]
++        words = "no answer: not enough %s for the step %s. It costs %s than was left, and wasn't paid" % (kind, place, "more" if n is None else "%d more" % n)
++    elif kind in ("before-quote", "hold", "commit"):
++        words = "no answer: cut off because the start says so, %s at %s" % ({"before-quote": "before the quote", "hold": "under the hold", "commit": "after the payment"}[kind], place)
++    elif kind == "not-entered": words = "no answer: not begun, because of a fault in the start: " + end["cause"]
++    elif kind == "refused": words = "no answer: the document is refused, nothing was run"
++    else: words = "NONE. The run broke off, and this says nothing about the program: " + end["cause"]
++    rows = ["claimed ending  " + words]
++    if kind == "result": rows.append("claimed answer  " + end["answer"])
++    if "paid" in end:
++        w, c, steps = end["paid"]
++        rows.append("claimed price   %d work, %d construction, for %d paid steps%s" % (w, c, steps, "" if kind == "result" else ", up to there"))
++        rows.append("claimed left    %d work, %d construction, of %d and %d allowed" % (grant["W"] - w, grant["C"] - c, grant["W"], grant["C"]))
++    return rows
++
++def about(raw, observer):
++    """The lines that name the start and the program, from the start document alone."""
++    d = json.loads(raw)
++    row = lambda name, text: "%-16s%s" % (name, text)
++    return d, [row("start", json.dumps(d["batch"] + "/" + d["start"], ensure_ascii=False)), row("start sha256", "%s, %d bytes" % (sha(raw), len(raw))),
++               row("program sha256", program_digest(d)), row("prices", d["context"]["descriptors"]["profile"]), row("observer", observer)]
++
++def build_lines(folder):
++    """The two lines about the program in this folder."""
++    return ["%-16s%s" % ("made by sha256", digest(folder / "program")), "%-16s%d open calls at most" % ("its limits", int((folder / "open-calls").read_text()))]
++
++def program_digest(d): return sha(json.dumps(d["program"], ensure_ascii=False, separators=(",", ":")).encode())
++
++def text(rows_claimed, rows_about, rows_build):
++    body = HEAD + "\n" + "\n".join(rows_claimed) + "\n\n" + "\n".join([*rows_about, *rows_build]) + "\n\n" + \
++        "To write the list of steps into NEW_FILE and compare: python3 compiler/run-note.py check THIS_NOTE START --evaluator EVALUATOR --record NEW_FILE\n" + \
++        "The last line is the sha256 of all lines above it. It can show damage, but no forgery.\n"
++    return body + "end of note     " + sha(body.encode()) + "\n"
++
++def parts(note):
++    """The lines of a note, if it is whole. Its digest finds an accident, not a forger."""
++    try: s = note.decode()
++    except UnicodeDecodeError: return None, "it is no text"
++    m = re.fullmatch(r"(?s)(.*\n)end of note     ([0-9a-f]{64})\n", s)
++    if not m: return None, "it is cut off, or it is no note: its last line is missing"
++    if sha(m[1].encode()) != m[2]: return None, "its last line doesn't fit the lines above it: it was changed or damaged"
++    if not s.startswith(HEAD): return None, "it doesn't begin with the words of a note"
++    lines = m[1][len(HEAD):].split("\n")
++    if [bool(re.fullmatch("made by sha256  [0-9a-f]{64}", l)) + 2 * bool(re.fullmatch("its limits      [0-9]+ open calls at most", l)) for l in lines if l.startswith(("made by", "its limits"))] != [1, 2]:
++        return None, "it doesn't name one program and its one limit"
++    return lines, None
++
++def write(path, content):
++    """All of it or nothing: a full disk leaves no half note under this name."""
++    with tempfile.NamedTemporaryFile("wb", dir=path.parent, prefix=path.name + ".", suffix=".part", delete=False) as f:
++        try: f.write(content); f.flush(); os.fchmod(f.fileno(), 0o644); os.fsync(f.fileno()); os.link(f.name, path)          # link: an existing note is never replaced
++        finally: os.unlink(f.name)
++
++# --- run ----------------------------------------------------------------------------------------------------------------------
++
++def child(command, given, env=None, fds=(), out=subprocess.DEVNULL, err=subprocess.PIPE):
++    with tempfile.TemporaryFile() as f:
++        f.write(given); f.seek(0)
++        return subprocess.Popen(command, stdin=f, stdout=out, stderr=err, env=env, pass_fds=fds, preexec_fn=lc.storage)
++
++def ending(said, exit):
++    """What the program's own lines say, taken only if they are whole and its exit fits them."""
++    lines = said.decode("utf-8", "replace").split("\n")
++    if exit < 0: return {"kind": "none", "cause": "it was ended from outside by signal %d" % -exit}
++    if exit == 2 and said.startswith(lc.REFUSED): return {"kind": "refused"}
++    say = [l[10:].split(" ", 1) for l in lines if l.startswith("loom note ")]
++    got = {k[0]: k[1] if len(k) > 1 else "" for k in say}
++    place = dict(zip(("visit", "site"), got["place"].split(" ", 1))) if "place" in got else {}
++    if exit != 5:
++        why = next((l for l in lines if l.startswith("loom limit: ")), None) or next((l for l in reversed(lines) if l.startswith("m1 child: ")), "no word from it: ")
++        cause = why.split(": ", 1)[1]
++        plain = next((": " + v for k, v in LIMITS if re.search(k, cause)), "")
++        if exit == 2: plain = ". It refused the document or met a fault of its own; a program of edition 3 doesn't say which"
++        return {"kind": "none", "cause": cause + (" at %(site)s, visit %(visit)s" % place if place and "loom limit" not in why else "") + plain + " (exit %d)" % exit}
++    if len(got) != len(say) or say[-1:] != [["end"]] or not said.endswith(b"loom note end\n") or not said.startswith(b"loom note: NOT A RECORD"):
++        return {"kind": "none", "cause": "its last lines are cut off"}
++    kind, _, cause = got["ending"].partition(" "); end = {"kind": kind, **place}
++    if cause: end["cause"] = cause
++    if "answer" in got: end["answer"] = got["answer"]
++    if "missing" in got: end["missing"] = None if got["missing"] == "null" else int(got["missing"])
++    if "paid" in got: end["paid"] = tuple(map(int, got["paid"].split(" ")))
++    return end
++
++def run(o):
++    if os.path.lexists(o.note): sys.exit("There is a file %s already. A note is never replaced." % o.note)
++    if not o.note.absolute().parent.is_dir(): sys.exit("There is no folder for the note: %s" % o.note.absolute().parent)
++    folder, cc = lc.ready(o.start, o.folder, o.cc); raw = o.start.read_bytes()
++    if o.note.resolve().is_relative_to(folder): sys.exit("The note can't stand in the new folder.")
++    print("Compiler:", lc.known(cc), file=sys.stderr)
++    try: room = lc.build(raw, folder, cc, note=True); (folder / "open-calls").write_text("%d\n" % room)
++    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
++        print("NOT COMPILED, so there is no note: " + str(e), file=sys.stderr); return 3
++    return note_of(folder, raw, o.note, o.observer, o.seconds)
++
++def note_of(folder, raw, path, observer="ordinary", seconds=600):
++    import a1_emit
++    offer = a1_emit.prepare(raw, observer)[1]; d, rows = about(raw, observer)
++    ready, w = os.pipe()
++    try: made = build_lines(folder); p = child([str(folder / "program")], offer, {"LOOM_M1_READY": str(w)}, (w,))
++    except (OSError, ValueError, subprocess.SubprocessError) as e: print("NOT RUN, so there is no note: " + str(e), file=sys.stderr); os.close(ready); return 3
++    finally: os.close(w)
++    try: _, said = p.communicate(timeout=seconds)
++    except subprocess.TimeoutExpired: p.kill(); p.communicate(); end = {"kind": "none", "cause": "it took more than %g s and was ended" % seconds}
++    except BaseException: p.kill(); p.wait(); raise                       # the command is ended: its program must not go on alone
++    else: end = ending(said, p.returncode)
++    os.close(ready)
++    note = text(claims(end, d), rows, made)
++    try: write(path, note.encode())
++    except OSError as e: print("NO NOTE: it could not be written: " + str(e), file=sys.stderr); return 3
++    try: print(note, end="", flush=True)
++    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it
++    return {"refused": 2, "none": 3}.get(end["kind"], 5)
++
++# --- check -------------------------------------------------------------------------------------------------------------------
++
++def record(evaluator, raw, observer, seconds, keep=None):
++    """Make the full record. Gives what its last lines say, its length, its digest and how many lines it has."""
++    d = json.loads(raw); size, h, count, event, last, left = 0, hashlib.sha256(), 0, None, b"", b""
++    words = tempfile.TemporaryFile()                                      # no pipe: one that nobody reads could fill up and stop the evaluator
++    p = child([str(evaluator), d["batch"] + "/" + d["start"], observer, "program-stdin", str(len(raw))], raw, out=subprocess.PIPE, err=words)
++    signal.signal(signal.SIGALRM, lambda *_: p.kill()); signal.setitimer(signal.ITIMER_REAL, seconds)
++    try:
++        while b := os.read(p.stdout.fileno(), lc.BLOCK):
++            size += len(b); h.update(b); new = b
++            while keep and b: b = b[keep.write(b):]
++            left += new
++            if b"\n" not in new: continue
++            *lines, left = left.split(b"\n"); count += len(lines); last = lines[-1]
++            event = next((l for l in reversed(lines) if b'"kind":"private-event"' in l), event)       # a quote inside a name has a backslash
++        p.wait(); words.seek(0); said = words.read(4000)
++    except BaseException: p.kill(); p.wait(); raise                       # a full disk, for example: then nothing is settled
++    finally: signal.setitimer(signal.ITIMER_REAL, 0)
++    whole = p.returncode == 0 and size and not left
++    end = {"kind": "refused"} if p.returncode == 2 and not size and said.startswith(lc.REFUSED) else record_ending(event, last) if whole else \
++        {"kind": "none", "cause": "the evaluator broke off, exit %d %s" % (p.returncode, said.decode(errors="replace").strip()[:200])}
++    return end, size, h.hexdigest(), count
++
++def record_ending(event, last):
++    last = json.loads(last)
++    if last["kind"] == "pre-entry": return {"kind": "not-entered", "cause": last["report"]["cause"]}
++    e, out = json.loads(event), last["projection"]
++    end = {"paid": (*e["committed_pair"], e["committed_prefix_after"])}
++    if "result" in out: return {**end, "kind": "result", "answer": json.dumps(out["result"], ensure_ascii=False)}
++    if "stop" not in out: return {**end, "kind": "unmatched"}
++    end.update(site=e["site"], visit=str(e["visit"]))
++    if "axis" in out["stop"]: return {**end, "kind": out["stop"]["axis"], "missing": e["deficits"][out["stop"]["axis"] == "construction"]}
++    return {**end, "kind": e["terminal"]["stop"]["after"]}
++
++def check(o):
++    raw = o.start.read_bytes(); lines, wrong = parts(o.note.read_bytes())
++    say = lambda verdict, *more: print("\n".join([verdict, *more]), flush=True)
++    if wrong: say("THIS IS NO WHOLE NOTE: " + wrong); return 1
++    seen = next((l[16:] for l in lines if l.startswith("observer")), "")
++    if seen not in ("ordinary", "linked-exact"): say("THIS IS NO WHOLE NOTE: it names no observer"); return 1
++    d, rows = about(raw, seen)
++    made = [l for l in lines if l.startswith(("made by", "its limits"))]                    # `parts` has seen that there are two, in their form
++    for name in ("start", "start sha256", "program sha256", "prices"):
++        want, got = (next((l for l in x if l[:16].rstrip() == name), "") for x in (rows, lines))
++        if want != got: say("ANOTHER %s: this note is not about %s" % ("PROGRAM" if name == "program sha256" else "START", o.start), "  the note:  " + got, "  the start: " + want); return 1
++    if o.folder:
++        if made != build_lines(o.folder): say("ANOTHER BUILD: the program in %s didn't make this note, or has another limit" % o.folder); return 1
++    if lines[1].startswith("claimed ending  NONE."): say("NOTHING TO COMPARE: the note claims no ending"); return 3
++    keep = open(o.record, "xb", buffering=0) if o.record else None
++    try:
++        end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
++        if keep: os.fsync(keep.fileno())
++    except (OSError, subprocess.SubprocessError) as e:
++        if keep: o.record.unlink()                                       # a part of a record must not stand under this name
++        say("NOT COMPARED: the record could not be made or kept: " + str(e)); return 3
++    finally: keep and keep.close()
++    if end["kind"] in ("none", "refused") and keep: o.record.unlink()    # there is no list
++    if end["kind"] == "none": say("NOT COMPARED: " + end["cause"]); return 3
++    want = [*text(claims(end, d), rows, made).split("\n")[HEAD.count("\n"):-2], ""]
++    if lines != want:
++        n = max(len(lines), len(want)); differ = [(a, b) for a, b in zip(lines + ["(no line)"] * (n - len(lines)), want + ["(no line)"] * (n - len(want))) if a != b]
++        say("THE NOTE IS WRONG for this start. Go by the evaluator's record.", *(x for a, b in differ[:4] for x in ("  the note:   " + a[:300], "  the record: " + b[:300]))); return 1
++    if end["kind"] == "refused": say("BOTH REFUSED: the evaluator refuses this document too. There is no list of steps, and nothing was compared."); return 3
++    say("SAME END: the evaluator ran this start too, and each line that begins with \"claimed\" is what its record says. No step was compared: the note has none.",
++        "The record, which is the list of steps: %d lines, %d bytes, sha256 %s%s" % (count, size, h, ", kept in %s" % o.record if o.record else ", not kept (--record NEW_FILE keeps it)"),
++        "From here on cite the record with its start, not the note. This says nothing about another start, nor about the steps that the program took." +
++        ("" if o.folder else " NOT CHECKED: which program made the note, and its limit (--folder)."))
++    return 0
++
++class Words(argparse.ArgumentParser):
++    def error(self, message): self.print_usage(sys.stderr); print(message, file=sys.stderr); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
++
++def main():
++    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
++    p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
++    a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
++    a.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
++    a.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); a.add_argument("--seconds", type=float, default=600)
++    b = s.add_parser("check"); b.add_argument("note", type=P); b.add_argument("start", type=P); b.add_argument("--evaluator", type=P, required=True, help="made by reference/ocaml/linux-quickstart.py")
++    b.add_argument("--folder", type=P, help="also check that the program in this folder made the note"); b.add_argument("--record", type=P, metavar="NEW_FILE", help="keep the record here, the list of steps"); b.add_argument("--seconds", type=float, default=3600)
++    o = p.parse_args(); 0 < o.seconds < 1e9 or (a if o.what == "run" else b).error("--seconds: a number above 0 and below 10^9")
++    if o.what == "run": sys.exit(run(o))
++    try: sys.exit(check(o))
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        print("NOT COMPARED, or nobody can read the verdict. A file is missing, full or not what it should be: %s" % (e or type(e).__name__), file=sys.stderr)
++        os.dup2(os.open(os.devnull, os.O_WRONLY), 1); sys.exit(3)
++if __name__ == "__main__": main()
+diff --git a/compiler/run_note_test.py b/compiler/run_note_test.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d68e3fe61c76b418355aa1a5fb5cef0cb24850b
+--- /dev/null
++++ b/compiler/run_note_test.py
+@@ -0,0 +1,105 @@
++#!/usr/bin/env python3
++"""Tests run-note.py and the programs without a list of steps. Linux, half a minute.   python3 compiler/run_note_test.py NEW_FOLDER --evaluator ../loom-linux/evaluator
++Each way for a run to end, with its exit and its claimed lines; then the ends of the command itself: files, limits, broken writes; then notes that say something else, each with
++a right last line, which must not pass."""
++import argparse, hashlib, importlib.util, json, os, pathlib, re, resource, signal, subprocess, sys, time
++sys.dont_write_bytecode = True
++HERE = pathlib.Path(__file__).resolve().parent
++spec = importlib.util.spec_from_file_location("run_note", HERE / "run-note.py"); rn = importlib.util.module_from_spec(spec); spec.loader.exec_module(rn)
++import a1_emit
++p = argparse.ArgumentParser(description=__doc__); p.add_argument("folder", type=pathlib.Path); p.add_argument("--evaluator", type=pathlib.Path, required=True); o = p.parse_args(); W = o.folder.resolve(); W.mkdir(); failed = []
++
++def tool(*a, **more): r = subprocess.run([sys.executable, str(HERE / "run-note.py"), *map(str, a)], **{**dict(stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True), **more}); return r.returncode, (r.stdout or "") + (r.stderr or "")
++def expect(name, right, seen):
++    if not right: failed.append(name)
++    print("ok  " if right else "FAIL", name, "" if right else "| " + repr(seen)[:600], flush=True)
++def settle(name, note, start, exit, words, *more): (W / "a.note").write_bytes(note.encode()); x, said = tool("check", W / "a.note", start, "--evaluator", o.evaluator, "--seconds", 20, *more); expect(name, x == exit and said.startswith(words), (x, said))
++def sealed(body): return body + "end of note     " + hashlib.sha256(body.encode()).hexdigest() + "\n"
++def program(folder, raw, **more):
++    r, w = os.pipe(); q = subprocess.run([str(folder / "program")], input=a1_emit.prepare(raw, "ordinary")[1], env={"LOOM_M1_READY": str(w)}, pass_fds=(w,), **{**dict(stdout=subprocess.PIPE, stderr=subprocess.PIPE), **more}); os.close(r); os.close(w); return q
++claimed = lambda note: [l[16:] for l in note.split("\n") if l.startswith("claimed ")]
++
++first = json.loads((HERE.parent / "docs/start/first.json").read_bytes())
++def start(name, profile="a3b-pair", work=1000, stop=None, x=5, construction=900, **sites):
++    """d(x) = x + 1, or the sites given. Every site that is asked for by name here is d.s."""
++    d = json.loads(json.dumps(first)); d.update(start=name, pool={"n": x, "one": 1}, grant={"W": work, "C": construction}, selection=["d", "s", 1], admissions={d["offered"][0]: "n"})
++    d["context"]["descriptors"]["profile"] = profile; d["program"] = {"entry": "d", "definitions": {"d": {"parameters": ["x"], "root": "s", "sites": sites or {"s": ["prim", "add", ["k", "o"]], "k": ["local", "d.x"], "o": ["literal", "one"]}}}}
++    if stop: d["context"]["schedule"] = {"selection": ["d", "s", 1], "after": stop, "cause": "stack guard"}
++    return d
++def bad_visit(profile): d = start("refused", profile, stop="hold"); d["context"]["schedule"]["selection"][2] = 0; return d
++x, one = ["local", "d.x"], ["literal", "one"]
++endless = lambda profile: start("endless", profile, 10**6, s=["prim", "add", ["c", "o"]], c=["call", "d", ["k"]], k=x, o=one)
++doubling = start("doubling", "a4-pair", 10**60, construction=10**60, s=["call", "d", ["m"]], m=["tuple", ["a", "b"]], a=x, b=x)      # for ever, with a new pair each time
++broke, at = "NONE. The run broke off, and this says nothing about the program: ", "no answer: cut off because the start says so, "
++sum4 = json.loads((HERE.parent / "docs/start/sum-4.json").read_bytes()); short = {**sum4, "grant": {"W": 300, "C": 2000}}
++ruled = start("ruled", r=["call", "pick", ["k"]], k=x); ruled["selection"][1] = "r"; ruled["program"]["definitions"]["d"]["root"] = "r"
++ruled["program"]["definitions"]["pick"] = {"parameters": ["p"], "rules": [{"patterns": [["con", "option", 1, [["var", "v"]]]], "body": "found"}, {"patterns": [["var", "other"]], "body": "last"}],
++                                         "sites": {"found": ["local", "pick.r0.v"], "last": ["let", "two", "body"], "two": ["prim", "add", ["a", "b"]], "a": one, "b": one, "body": ["local", "pick.last"]}}
++ENDS = [("an answer", start("answer"), 5, ["an answer", "6", "35 work, 3 construction, for 4 paid steps", "965 work, 897 construction, of 1000 and 900 allowed"]),
++        ("a pair as the answer", start("pair", s=["tuple", ["k", "o"]], k=x, o=one), 5, ["an answer", '"⟨5,1⟩"']),
++        ("too little work", start("work", work=4), 5, ["no answer: not enough work for the step d.s, visit 1. It costs 31 more than was left, and wasn't paid", "3 work, 0 construction, for 3 paid steps, up to there"]),
++        ("too little construction", start("construction", construction=2), 5, ["no answer: not enough construction for the step d.s, visit 1. It costs 1 more than was left, and wasn't paid"]),
++        ("an ordered stop before the quote", start("before", stop="before-quote"), 5, [at + "before the quote at d.s, visit 1"]), ("an ordered stop at hold", start("hold", stop="hold"), 5, [at + "under the hold at d.s, visit 1"]),
++        ("an ordered stop at commit", start("commit", stop="commit"), 5, [at + "after the payment at d.s, visit 1"]), ("no allowance is given", {**start("grant"), "grant": {}}, 5, ["no answer: not begun, because of a fault in the start: missing-required-grant"]),
++        ("a refused document", bad_visit("a4-pair"), 2, ["no answer: the document is refused, nothing was run"]),
++        ("a refused document, edition 3", bad_visit("a3b-pair"), 3, [broke + "image or offer. It refused the document or met a fault of its own; a program of edition 3 doesn't say which (exit 2)"]),
++        ("a product of edition 4", start("product", "a4-pair", s=["prim", "mul", ["k", "o"]], k=x, o=x), 5, ["an answer", "25"]),
++        ("a loop with a choice", sum4, 5, ["an answer", "6"]), ("a loop that runs out of work in its fourth round", short, 5, ["no answer: not enough work for the step walk.test, visit 4. It costs 2 more than was left, and wasn't paid"]), ("rules and a let", ruled, 5, ["an answer", "2"]),
++        ("an answer of 6,021 digits", start("long", "a4-pair", 10**9, x=20000, construction=10**9, s=["prim", "shl", ["o", "k"]], k=x, o=one), 5, ["an answer", str(1 << 20000)]),
++        ("a step whose price nobody works out", start("unknown", "a4-pair", 100, x=10**30, s=["prim", "shl", ["o", "k"]], k=x, o=one), 5, ["no answer: not enough work for the step d.s, visit 1. It costs more than was left, and wasn't paid"]),
++        ("a number that grows too long", start("grow", "a4-pair", 10**60, construction=10**60, s=["call", "d", ["m"]], m=["prim", "shl", ["a", "b"]], a=x, b=x), 3, [broke]),
++        ("the limit on open calls, edition 3", endless("a3b-pair"), 3, [broke + "stack guard at d.c, visit "]), ("the limit on open calls, edition 4", endless("a4-pair"), 3, [broke + "stack guard at d.c"])]
++for i, (name, d, due, words) in enumerate(ENDS):
++    s, f, n = W / ("%d.json" % i), W / str(i), W / ("%d.note" % i); s.write_text(json.dumps(d)); x, said = tool("run", s, f, n, "--seconds", 20)
++    if not n.exists(): expect(name, False, said); continue
++    claim, head = claimed(n.read_text()), n.read_text().split("\n")[0]
++    expect(name + ": the note", x == due and claim[0].startswith(words[0]) and claim[1:len(words)] == words[1:] and head.startswith("NOT A RECORD: a run without its list of steps"), (x, said))
++    if "open calls" in name: expect(name + ": in plain words, and at the limit that the note names", re.search(r"visit (\d+): too many calls were open at once", claim[0])[1] == re.search(r"its limits +(\d+) open", n.read_text())[1], claim)
++    q = program(f, s.read_bytes()); expect(name + ": the program writes no record", q.returncode == (2 if due == 3 and "refused" in name else due) and not q.stdout, (q.returncode, q.stdout[:80]))
++    settle(name + ": compared", n.read_text(), s, *((3, "NOTHING TO COMPARE") if due == 3 else (3, "BOTH REFUSED") if due == 2 else (0, "SAME END")), "--folder", f)
++
++s, f, good = W / "0.json", W / "0", (W / "0.note").read_text(); raw = s.read_bytes()
++# The ends of the command itself. None is 0, and 1 of `run` says that nothing was run.
++q = program(f, raw, stderr=open("/dev/full", "wb")); expect("the program's last lines can't be written", q.returncode == 3, q.returncode)
++for name, words, a in [("no such start", "There is no file", ("run", W / "none.json", W / "n1", W / "n1.note")), ("no folder for the note", "There is no folder for the note", ("run", s, W / "n2", W / "none/n.note")), ("a note is there already", "There is a file", ("run", s, W / "n3", W / "1.note")),
++        ("no such compiler", "There is no compiler", ("run", s, W / "n4", W / "n4.note", "--cc", "no-gcc")), ("a word that it doesn't know", "usage", ("run", s, W / "n5", W / "n5.note", "--fast"))]:
++    x, said = tool(*a); expect(name, x == 1 and said.startswith(words) and not a[2].exists() and "Traceback" not in said, (x, said))
++for name, a in [("check: no such note", (W / "none.note", s, "--evaluator", o.evaluator)), ("check: no such start", (W / "0.note", W / "none.json", "--evaluator", o.evaluator)), ("check: no evaluator there", (W / "0.note", s, "--evaluator", W / "none")),
++        ("check: the list is there already", (W / "0.note", s, "--evaluator", o.evaluator, "--record", s)), ("check: no evaluator given", (W / "0.note", s))]:
++    x, said = tool("check", *a); expect(name, x == 3 and "Traceback" not in said and "SAME" not in said, (x, said))
++expect("check: the start isn't touched by that", s.read_bytes() == raw, "")
++big, rn.lc.BLOCK = rn.lc.BLOCK, 1000
++try: parted = rn.record(o.evaluator, raw, "ordinary", 20)
++except (TypeError, ValueError) as e: parted = ({}, 0, "", 0, str(e))
++rn.lc.BLOCK = big; expect("check: lines that come in parts", parted == rn.record(o.evaluator, raw, "ordinary", 20) and parted[3] == 5 and parted[0].get("answer") == "6", parted)
++x, said = tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", W / "0.list"); kept = (W / "0.list").read_text().split("\n")
++expect("the list can be had afterwards", x == 0 and len(kept) == 6 and '"kind":"public-projection"' in kept[4] and "kept in" in said, (x, said))
++x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", "/dev/full"); expect("check: the list can't be kept there", x == 3, x)
++x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, stdout=open("/dev/full", "wb")); expect("check: nobody can read the verdict", x == 3, x)
++x, _ = tool("run", s, W / "full", W / "full.note", stdout=open("/dev/full", "wb")); expect("the note stands though the screen is gone", x == 5 and rn.parts((W / "full.note").read_bytes())[1] is None, x)
++x, said = tool("run", s, W / "small", W / "small.note", preexec_fn=lambda: (signal.signal(signal.SIGXFSZ, signal.SIG_IGN), resource.setrlimit(resource.RLIMIT_FSIZE, (1000, 1000)))); expect("no room on the disk to compile", x == 3 and not (W / "small.note").exists() and "NOT COMPILED" in said, (x, said))
++def within(name, due, start_, words=None, **more):
++    n = W / (name + ".note"); err = os.dup(2); null = os.open(os.devnull, os.O_WRONLY); out = os.dup(1); sys.stdout.flush(); os.dup2(null, 1)
++    try: x = rn.note_of(more.pop("folder", f), start_, n, **more)
++    finally: sys.stdout.flush(); os.dup2(out, 1); [os.close(k) for k in (err, null, out)]
++    said = claimed(n.read_text()) if n.exists() else None; expect(name, x == due and (said is None if words is None else said and words in said[0]), (x, said))
++within("the program is gone", 3, raw, folder=W / "no program")
++big = json.dumps(doubling).encode(); rn.lc.build(big, W / "big", note=True); (W / "big/open-calls").write_text("64\n")
++within("too slow", 3, big, "it took more than 0.5 s and was ended", folder=W / "big", seconds=.5)
++expect("storage is bounded at 4 GB", re.search(r"RLIMIT_AS, \(4 << 30, 4 << 30\)", (HERE / "linux-compile.py").read_text()), "")
++rn.lc.storage = lambda: resource.setrlimit(resource.RLIMIT_AS, (200 << 20, 200 << 20)); within("no more storage", 3, big, "there was no more storage", folder=W / "big", seconds=20)
++rn.lc.storage = lambda: resource.setrlimit(resource.RLIMIT_CPU, (1, 1)); within("killed from outside", 3, big, "ended from outside by signal", folder=W / "big", seconds=20)
++b = W / "big.json"; b.write_bytes(big); q = subprocess.Popen([sys.executable, str(HERE / "run-note.py"), "run", str(b), str(W / "ended"), str(W / "ended.note")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++alive = lambda: any(c.is_symlink() and os.path.realpath(c) == str(W / "ended/program") for c in pathlib.Path("/proc").glob("[0-9]*/exe") if os.access(c, os.R_OK)); begun = time.time()
++while not alive() and time.time() < begun + 20: time.sleep(.05)
++was = alive(); q.terminate(); x = q.wait(10); time.sleep(.2); expect("the command is ended: its program ends too, and there is no note", was and x == 143 and not alive() and not (W / "ended.note").exists(), (was, x))
++
++body = good.rsplit("end of note", 1)[0]; made, limit = (next(l + "\n" for l in body.split("\n") if l.startswith(w)) for w in ("made by", "its limits")); at = ("--folder", f)
++for name, a, b, words, more in [("another answer", "answer  6", "answer  7", "THE NOTE IS WRONG", ()), ("a step more", "for 4 paid", "for 5 paid", "THE NOTE IS WRONG", ()), ("another rest", "claimed left    ", "claimed left    1", "THE NOTE IS WRONG", ()),
++        ("a line more", "\nclaimed price", "\nclaimed proof   checked\nclaimed price", "THE NOTE IS WRONG", ()), ("empty lines at its end", "but no forgery.\n", "but no forgery.\n\n\n", "THE NOTE IS WRONG", ()), ("another maker", made, "made by sha256  " + "0" * 64 + "\n", "ANOTHER BUILD", at),
++        ("another limit", limit, "its limits      999999 open calls at most\n", "ANOTHER BUILD", at), ("two makers", made, "made by sha256  " + "0" * 64 + "\n" + made, "THIS IS NO WHOLE NOTE", at), ("no maker", made, "", "THIS IS NO WHOLE NOTE", ()),
++        ("no word that it is no record", "NOT A RECORD: a", "A", "THIS IS NO WHOLE NOTE", ())]:
++    assert body.count(a) == 1, name; settle("changed: " + name, sealed(body.replace(a, b)), s, 1, words, *more)
++settle("changed by accident", good.replace("answer  6", "answer  7"), s, 1, "THIS IS NO WHOLE NOTE"); settle("a note of another start", good, W / "1.json", 1, "ANOTHER START")
++os.environ.update(LOOM_NOTE="1", CFLAGS="-DLOOM_NOTE"); rn.lc.build(raw, W / "whole"); q = program(W / "whole", raw); expect("the same start with its record: exit 0, and no word of a note", q.returncode == 0 and q.stdout and not q.stderr and b"loom note" not in (W / "whole/program").read_bytes(), q.stderr)
++print("%d failed" % len(failed) if failed else "all right"); sys.exit(bool(failed))
