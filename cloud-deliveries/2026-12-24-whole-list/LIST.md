@@ -41,7 +41,7 @@ It begins on main at `e2c7b8b8`. There edition 4 is in, but not the record of it
 | 29 | `format-once` | once-and-note 2 | – | 3, +200 −4 | `087c88e0ca214a6a4ac16346a3f7b8343344e7410130fd44a29d776889a1e33b` | `b89c4e54168d` |
 | 30 | `reader-that-ends` | algebra-read 17 | one theorem got another number | 8, +775 −7 | `3573bcf37d7dd161e774585c23f50077c750a30e171cdfe24532a5390f95b8ba` | `17573a5f6a35` |
 | 31 | `proofs-edition-3` | three-for-math v-0, v, x; algebra-read 18, the part on edition 3 | joined here | 48, +3980 −8 | `8f7ff018fadb749b4cba5f25e0dfb950ad815b4c0fcd83c71f9813fc4f5dbd84` | `c346f42d83e0` |
-| 32 | `proofs-edition-4` | three-for-math w, y-1; two-certificates 1; one-list p, s; fractions-read u: their proofs | joined here; one clash of names, numbers 24 and 25, two files moved to `data`; one theorem more | 64, +7376 −22 | `079a0d73ac5dcd67acadf02f38a79b5f9f4b57c022ce80fbb0b788ec237585ed` | `b22b6c1e694c` |
+| 32 | `proofs-edition-4` | three-for-math w, y-1; two-certificates 1; one-list p, s; fractions-read u: their proofs | joined here; one clash of names, numbers 24 and 25, two files moved to `data`; one theorem more | 64, +7383 −22 | `cfc8c0867ef2284883ec9520604320d32828067c4af4154efc3904a00f734d3b` | `a04f396fcbbf` |
 
 ## The owner's questions
 
@@ -49,19 +49,19 @@ It begins on main at `e2c7b8b8`. There edition 4 is in, but not the record of it
 
 | Question | What | From | Needs | Patch, SHA-256 | Pages | Tree with a yes to all |
 |---|---|---|---|---|---|---|
-| **1** | two editions | one-list a | the freeze | `owner/q1-two-editions`, `995a2e695182fb6eb8a8eda41342654c5e7d06d68a32d312033d238fa2c7d137` | 8 | `3ae825e09034` |
-| **2** | the browser runs both | one-list n, o; cookbook-and-peak 01 to 06 | 1 | `owner/q2-browser`, `0b50572d2ee6f857f6c2c43dc00df3e0cec86181dec6ebf68d9df3a26027f0fd` | 8 | `21776dcf4484` |
-| **3** | a new shelf with programs 16 to 20 | one-list b, c, f, h, m, t; the order and the second page are mine | 1 | `owner/q3-shelf`, `672e259d6a95fa28f98f48d03a565272a661e1b0bd528f55c2e1fd743f9bb1fa` | 5 | `14e89d5195c6` |
-| **4: 21** | program 21, colours of a map | one-list k | 3 | `owner/q4-program-21`, `2ad1c808ec79fdc495f94146921863c9e7edbc4f8a5c45ed45dfb63d1f9a5326` | 7 | `bd18e13e80ec` |
-| **4: 22** | program 22, two circuits | one-list l | 3 | `owner/q4-program-22`, `9ecdf1928575c568abca72cb8dbd53eddbc81c1587cf7c2c670ff0a2cb1e2d72` | 4 | `1ecae533868a` |
-| **4: 23** | program 23, conditions that nothing can satisfy | two-certificates 2 | 3 | `owner/q4-program-23`, `57fd36c8a5445db76588a4677e61183761da0f53b39c764fb98099f3678b8965` | 6 | `1e160fccf082` |
-| **4: 24** | program 24, linear inequalities | three-for-math y-2; the fourth input is from algebra-read l | 3 | `owner/q4-program-24`, `c56c2e94cffe311e140060456514ac89287341ea589456025023d97f94e11902` | 5 | `76b751761d22` |
-| **4: 25** | program 25, never negative, by squares | two-certificates 3, there number 24 | 3 | `owner/q4-program-25`, `a16340210ea818323f6219f3f3c1f69483f7cc66f25d2db1f3e0cbe71b46ae6a` | 4 | `4d383bbd3b46` |
-| **5** | numbers below 0, fractions and patterns to copy | one-list e, p; fractions-read u; cookbook-and-peak 07 | 1 | `owner/q5-things-to-copy`, `7a3e39d90a32884ad430d738c87703fcd268c1efbb2a73c1f7ce680d724d2899` | 3 | `32891f3984e3` |
-| **6** | what a proof is | one-list i, j, q, v; three-for-math w-2 | 1 | `owner/q6-what-proved-means`, `ddd4736cce2563a5ffe12af86d5ff3d94831019b87650fe3e2a3081d5f4ca86c` | 6 | `864895c7d9ac` |
-| **7** | compile on Linux | one-list g, u | 1 | `owner/q7-compile-on-linux`, `fc681613e33b5a88fa4cfd62a5917027741a8f9a01317c7f51b7fd302dc84c3d` | 3 | `c09f01277fae` |
-| **8** | how much to allow | one-list s; three-for-math v, x | 1 | none, only pages | 4 | `c3052dcb899e` |
-| **9** | small gaps on the pages | one-list d, r; algebra-read k without its second program | 1 | `owner/q9-small-gaps`, `3f3fe84dfd4ff589f74fe2d8e3b27d2ef73cf6d1f9b266dbf3a34fe269d060e4` | 10 | `e80dcf7630a3` |
+| **1** | two editions | one-list a | the freeze | `owner/q1-two-editions`, `995a2e695182fb6eb8a8eda41342654c5e7d06d68a32d312033d238fa2c7d137` | 8 | `6699e3141442` |
+| **2** | the browser runs both | one-list n, o; cookbook-and-peak 01 to 06 | 1 | `owner/q2-browser`, `0b50572d2ee6f857f6c2c43dc00df3e0cec86181dec6ebf68d9df3a26027f0fd` | 8 | `9fe1e243fded` |
+| **3** | a new shelf with programs 16 to 20 | one-list b, c, f, h, m, t; the order and the second page are mine | 1 | `owner/q3-shelf`, `672e259d6a95fa28f98f48d03a565272a661e1b0bd528f55c2e1fd743f9bb1fa` | 5 | `0623e2410882` |
+| **4: 21** | program 21, colours of a map | one-list k | 3 | `owner/q4-program-21`, `2ad1c808ec79fdc495f94146921863c9e7edbc4f8a5c45ed45dfb63d1f9a5326` | 7 | `e67fd7619eb2` |
+| **4: 22** | program 22, two circuits | one-list l | 3 | `owner/q4-program-22`, `9ecdf1928575c568abca72cb8dbd53eddbc81c1587cf7c2c670ff0a2cb1e2d72` | 4 | `1a0ac103584d` |
+| **4: 23** | program 23, conditions that nothing can satisfy | two-certificates 2 | 3 | `owner/q4-program-23`, `57fd36c8a5445db76588a4677e61183761da0f53b39c764fb98099f3678b8965` | 6 | `a6fb555fea37` |
+| **4: 24** | program 24, linear inequalities | three-for-math y-2; the fourth input is from algebra-read l | 3 | `owner/q4-program-24`, `c56c2e94cffe311e140060456514ac89287341ea589456025023d97f94e11902` | 5 | `3670eec4826f` |
+| **4: 25** | program 25, never negative, by squares | two-certificates 3, there number 24 | 3 | `owner/q4-program-25`, `a16340210ea818323f6219f3f3c1f69483f7cc66f25d2db1f3e0cbe71b46ae6a` | 4 | `a6f2fad970ea` |
+| **5** | numbers below 0, fractions and patterns to copy | one-list e, p; fractions-read u; cookbook-and-peak 07 | 1 | `owner/q5-things-to-copy`, `7a3e39d90a32884ad430d738c87703fcd268c1efbb2a73c1f7ce680d724d2899` | 3 | `9ada37f219de` |
+| **6** | what a proof is | one-list i, j, q, v; three-for-math w-2 | 1 | `owner/q6-what-proved-means`, `ddd4736cce2563a5ffe12af86d5ff3d94831019b87650fe3e2a3081d5f4ca86c` | 6 | `1cc0ddacb23d` |
+| **7** | compile on Linux | one-list g, u | 1 | `owner/q7-compile-on-linux`, `fc681613e33b5a88fa4cfd62a5917027741a8f9a01317c7f51b7fd302dc84c3d` | 3 | `3ded31f3419e` |
+| **8** | how much to allow | one-list s; three-for-math v, x | 1 | none, only pages | 4 | `85670198b84d` |
+| **9** | small gaps on the pages | one-list d, r; algebra-read k without its second program | 1 | `owner/q9-small-gaps`, `3f3fe84dfd4ff589f74fe2d8e3b27d2ef73cf6d1f9b266dbf3a34fe269d060e4` | 10 | `88c7003c7236` |
 
 **Why every choice holds.** A file that one question alone touches is in that question's patch, and in no other step after the series. A file that several touch stands in `pages/`, with a mark round each piece that hangs on an answer; `apply.py` puts it together. So no patch ever meets another's lines. [checks/choices.py](checks/choices.py) goes through all 2113 allowed choices.
 
@@ -103,4 +103,4 @@ It begins on main at `e2c7b8b8`. There edition 4 is in, but not the record of it
 | cookbook-and-peak `fit/a-two-editions` | made for another list |
 | the twins in cookbook-and-peak `later/` | wait for a written form |
 
-Trees: series alone `b22b6c1e694cbc36fe25ea7c6a87bd751ca36418`; with all, on the stand-in, `e80dcf7630a31235aa0f714d35befce578b4b361`.
+Trees: series alone `a04f396fcbbfeb65fa2f06bd1ba3c806922b79bd`; with all, on the stand-in, `88c7003c72365e4c4975a67fa51fed20f84d6082`.

@@ -7271,7 +7271,7 @@ index 289e131f1ab0cc5b8b48c7fe759686ee3c07c1a9..589c526a2e8935aa9a81d6043c0b44bb
    same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
    same3 "13-code-distance" LoomE3.ShelfCode.program
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index e740b1de78976b3c815fcca89a119d81fcec4a8c..68eed929cae22af1796a8cbaa97573a3c1cd8dbc 100644
+index e740b1de78976b3c815fcca89a119d81fcec4a8c..c655adfb4af8ca0303bef2e4203e3436555715dc 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -16,15 +16,24 @@ PROGRAMS = {                                     # and in each one operation, as
@@ -7378,7 +7378,7 @@ index e740b1de78976b3c815fcca89a119d81fcec4a8c..68eed929cae22af1796a8cbaa97573a3
  """),
      ("a yes of 22 speaks of the input of zeros only, all proofs mended", "Shelf4/Circuits/Answered.lean", "circuitsRun", "circuitsRun0", """
  theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x k o)
-@@ -198,6 +238,51 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+@@ -198,6 +238,58 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
  """),
      ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
      ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),
@@ -7396,10 +7396,17 @@ index e740b1de78976b3c815fcca89a119d81fcec4a8c..68eed929cae22af1796a8cbaa97573a3
 +    (hrun : LoomE4.Runs program σ (.tuple [.nat h, .nat s, polyVal P, W]) g o) (hr : o.result = .returned (.nat 1)) (y : Nat → Int) : 0 ≤ eval y P := neverNegative0 hrun hr y
 +"""),
 +    ("a quotient of a negative number is rounded towards 0", "Shelf4/Signed/Library.lean", '⟨"dividePositive", "s42"⟩ (.nat 1)', '⟨"dividePositive", "s42"⟩ (.nat 0)'),
-+    ("the remainder of a signed division may be as large as the divisor, all proofs mended", "Shelf4/Signed/Proved.lean", "theorem divide_value", "theorem divide_value0", """
++    ("the remainder of a signed division may be as large as the divisor, all proofs mended", "Shelf4/Signed/Proved.lean", [
++        ("Shelf4/Signed/Proved.lean", "theorem divide_value", "theorem divide_value0"), ("Shelf4/Fractions/Proved.lean", "Signed.divide_value ", "Signed.divide_value0 ")], """
 +theorem LoomE4.Signed.divide_value {P : LoomE4.Program} {at_ : Nat → Nat} (h : LoomE4.Signed.Has P at_) {v : LoomE4.Value} {x : Int} (hv : LoomE4.Signed.Stands v x) {d : Nat} (hd : 0 < d) :
 +    ∃ (q : Int) (r : Nat), P.value (at_ 9) [v, .nat d] = some (.tuple [LoomE4.Signed.signed q, .nat r]) ∧ x = q * d + r ∧ r ≤ d :=
 +  let ⟨q, r, a, b, c⟩ := LoomE4.Signed.divide_value0 h hv hd; ⟨q, r, a, b, Nat.le_of_lt c⟩
++"""),
++    ("a product shown by 12 on edition 4 no longer says that no factor is a constant, all proofs mended", "Shelf4/Older.lean", "theorem productRun {", "theorem productRun0 {", """
++open BothEditions LoomE3.ShelfPoly LoomE3.Poly12.Generated in
++theorem LoomE4.Older12.productRun {σ : LoomE4.Schedule} {y : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program.on4 σ y k o) (hr : o.result = .returned (.case ⟨"answer", 3⟩ 0 (.tuple []))) :
++    ∃ as bs cs, y = lift (question as (factors bs cs)) ∧ as.getLastD 0 = 1 ∧ IsProduct (fractions as) (fractions bs) (fractions cs) :=
++  let ⟨as, bs, cs, e, h1, h2, _⟩ := LoomE4.Older12.productRun0 h hr; ⟨as, bs, cs, e, h1, h2⟩
 +"""),
 +    ("in 24 right multipliers get their yes only if there is an unknown, all proofs mended", "Shelf4/Inequalities/Exists.lean", [
 +        ("Shelf4/Inequalities/Exists.lean", "theorem accepts_noSolution ", "theorem accepts_noSolution0 "), ("Shelf4/Inequalities/Exists.lean", "(accepts_noSolution (ask", "(accepts_noSolution0 (ask"),

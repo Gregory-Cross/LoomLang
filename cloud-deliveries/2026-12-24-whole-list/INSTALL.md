@@ -63,7 +63,15 @@ py -3 -B "$P\apply.py" $REPO "$WORK\after" --yes 1,3,4,6 --not 23; $LASTEXITCODE
 
 **What the PC must still run before a push:** 0, A, B, E, F, G, H. The largest is **G**: step 29, `format-once`, gives every image of editions 3 and 4 new bytes and makes all receipts new. If that doesn't fit the day, stop before it with `--until 28`; then nothing of the owner's can go in yet.
 
-**Memory and time** of A and B: the table in REPORT.md. 4 GB free are enough for each, one at a time.
+**Memory and time.** Side by side, A and B took 20.5 minutes on Linux with four processors, one after the other about 50. Each needs 4 GB free (`E3` and `E4` 2 GB). **Shorter, 13.6 minutes:** `--fresh` builds the same files up to three times, so build once, in the new clone, which holds no compiled file yet:
+
+~~~powershell
+cd "$WORK\after\reference\lean\E4-shelf"
+$env:LEAN_NUM_THREADS = "4"
+lake build Shelf4 LoomE4.Decode Shelf.Pell.ShelfAudit Shelf4.Network.Pins Shelf; $LASTEXITCODE      # 0; 8 minutes and 8 GB on Linux
+~~~
+
+Then A and B **without** `--fresh`, in four windows; the longest took 4 minutes. All four at once hold 12 GB; with less memory `E3-shelf` and `E4-shelf` one after the other. It is from nothing just as well, if the clone is new.
 
 **4. Take it over**
 
