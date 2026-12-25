@@ -1,0 +1,1 @@
+No evaluator or solver run. Live public primary-paper lookup through web search; see SOURCE-LOOKUP.md. Hand arithmetic only for mathematical outcomes. Local Python read-only SHA-256 on 324 staged input paths and generated manifests; no author scripts or mathematical domains executed. Manifest writing is bookkeeping only.
