@@ -21,4 +21,4 @@ for n, x in enumerate(lines, 1):
 if lines and lines[-1].get("kind") not in ("public-projection", "pre-entry"): wrong.append("the last line, with the ending, is missing")
 print("last line:", json.dumps(lines[-1].get("projection", lines[-1]), ensure_ascii=False) if lines else "none")
 if left is None: sys.exit("nothing to check: no line of this record holds a balance")
-print("\n".join(wrong) if wrong else "The sums agree."); sys.exit(1 if wrong else 0)
+print("\n".join(wrong) if wrong else "The sums agree. Not checked: the prices, the result, and which program ran."); sys.exit(1 if wrong else 0)

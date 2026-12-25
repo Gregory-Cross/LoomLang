@@ -15,7 +15,7 @@ line  step         site                   paid           left
    3  literal      main.right           [1, 0]        [37, 5]
    4  add          main.sum            [33, 3]         [4, 2]
 last line: {"later_readable_state": {}, "public_actions": [], "result": 7}
-The sums agree.
+The sums agree. Not checked: the prices, the result, and which program ran.
 ```
 
 Each pair is work, then construction. The run begins with [40, 5]. It enters `main`, reads x, reads the 2, adds, and ends with 7.

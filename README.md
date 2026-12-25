@@ -32,7 +32,7 @@ Nine short pages, in this order:
 
 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
 2. [Write a program](docs/start/WRITE.md) of your own, with [ten patterns to copy](docs/start/PATTERNS.md), from a choice to a search, and [a long loop](docs/start/LONG-LOOPS.md). It needs numbers below 0? [Ten definitions to copy](docs/start/NEGATIVE.md) compute with them, and [nine more](docs/start/FRACTIONS.md) with fractions.
-3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it. The script there only adds up the payments: a record whose result somebody has changed passes it.
 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
 6. [Everything on one page](docs/start/SHEET.md): all expressions and prices of editions 3 and 4, to look things up in.
