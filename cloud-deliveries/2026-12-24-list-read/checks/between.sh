@@ -1,5 +1,5 @@
-# the quick checks after each step of the list: between.sh CLONE NUMBER_OF_PART PARTS
-. ~/.lenv; d=$(mktemp -d $S/bt.XXX); git clone -q --shared $S/all $d/r; cd $d/r; i=0
+# the quick checks after each step of the list: between.sh PART PARTS CLONE   (part 0 to PARTS-1; CLONE is what apply.py made)
+d=$(mktemp -d); git clone -q --shared "$3" $d/r; cd $d/r; i=0
 for c in $(git rev-list --reverse 245002522a91d8e6eb3c36109ffcab9914420c83..HEAD); do i=$((i+1)); [ $((i % $2)) = $1 ] || continue; git checkout -q $c; r=""
  for x in "E3 pins" "E3 quotes" "E4 pins" "E4 quotes" "E4 edition3"; do set -- $1 $2 $x; ( cd reference/lean/$3; [ -f checks/$4.py ] || exit 0; python3 -B checks/$4.py >/dev/null 2>&1 ) || r="$r $3/$4"; done
  python3 -B - <<'P' || r="$r catalogue"
