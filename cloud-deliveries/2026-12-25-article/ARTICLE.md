@@ -2,7 +2,7 @@
 
 Ask a program whether there is a cheaper route. It searches, a time limit strikes, and the function returns `false`. Whoever called it reads: no, there is none. But nobody found that out. Somewhere on the way, "I stopped looking" became "no".
 
-Loom is a small, unfinished language that keeps the two apart. AI agents built nearly all of it, under one person's direction. This is what it does, what is known about it, and what went wrong. The lessons at the end don't need Loom.
+Loom is a small, unfinished language that keeps the two apart. AI agents built nearly all of it, under one person's direction. This is what it does, what is known about it, and what went wrong. The lessons don't need Loom.
 
 ## Three ways to end
 

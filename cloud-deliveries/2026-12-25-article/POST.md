@@ -6,9 +6,9 @@ Loom is a small, unfinished programming language in which almost every operation
 
 For its smallest example, a program that adds 2, the price is proved for every input. From 2 upwards it is 4 · (a + p + 2), where a is the number of binary digits of the input and p that of 2a + 8. You can check it by hand: adding 2 to 3 costs 32, and with 31 there is no answer. The proof is about the written rules. The software is only tested.
 
-AI agents did nearly all of the work, under one person's direction. The project looked for a mathematical job that needs the language and has found none so far. One of its checkers was written again in the proof assistant Lean alone, and that did the job too.
+AI agents did nearly all of the work, under one person's direction. The project looked for a mathematical job that needs the language and has found none. One of its checkers was written again in the proof assistant Lean alone, and that did the job too.
 
-The article says what went wrong, and what to do first: one real job with existing tools. It tells how a stranger tested the manual by building from it and writing down every place where they had to choose.
+The article says what went wrong, and what to do first: one real job with existing tools. It tells how a stranger tested the manual: by building from it and noting every place where they had to choose.
 
 ## Three titles
 
