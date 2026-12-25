@@ -119,7 +119,7 @@ index 5c964b7aae9726127375ed1e36f9390aa5621dfc..3369c4e718817b52dec8595d054f096d
 +    (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) : ∃ s n q more, FileSays bytes s ∧
 +      BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := double_any ht c h yes
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index 98b86cad7ecaf6243c40540a149b233c0514fc82..9c60739d1de56cc75d6663409f6d19d0f5e81c94 100644
+index f46db128cbe2dbe5a0449bca21d9bb961fa61deb..d7967bd104a526b00e1dcc5077424b0a76196f99 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -26,7 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
@@ -141,11 +141,28 @@ index 98b86cad7ecaf6243c40540a149b233c0514fc82..9c60739d1de56cc75d6663409f6d19d0
 +theorem LoomE4.FromFile.double_any {bytes : ByteArray} {t : LoomE4.Decode.J} (ht : LoomE4.Written.File bytes t)
 +    (c : LoomE4.Written.Coded.Carries t LoomE4.FromFile.p06.program LoomE4.FromFile.p06.declarations LoomE4.FromFile.p06.pool false) {o : LoomE4.Outcome}
 +    (h : LoomE4.Written.FileRuns bytes o) (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) :
-+    ∃ s n q more, LoomE4.Written.FileSays bytes s ∧ LoomE4.BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := LoomE4.FromFile.double_any0 ht c h yes
++    ∃ s n q more, LoomE4.Written.FileSays bytes s ∧ BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := LoomE4.FromFile.double_any0 ht c h yes
 +"""),
                                         # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
                                                   # a list as old text: other files too, each (file, text, instead)
                                                   # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
+@@ -122,13 +130,14 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
+     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
+         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
+         ("Shelf4/Older.lean", "returned_back", "returned_back0"),
+-        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
++        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code", "Small"))], """
+ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
+     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
+ """),
+     ("the theorem on 03 for edition 4 speaks of numbers only, all proofs mended", "Shelf4/First.lean", [
+-        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03")], """
++        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03"),
++        ("Shelf4/FromFile/Small.lean", "First03.whole", "First03.whole0")], """
+ theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
+     LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
+ """),
 diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
 index def45bbe279a93f63784128c228f81af9a099b0d..0c4e0d647c247874cd204b0d906b0157eb72a465 100644
 --- a/reference/lean/E4-shelf/checks/fingerprints.txt

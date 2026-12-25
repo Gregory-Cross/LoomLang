@@ -17,7 +17,7 @@ python3 -B add.py --behind CLONE WHOLE_LIST                           # the four
 | 35 | `file-read` | mine | see below |
 | 36 | `two-small-programs` | mine | programs 03 and 06 ([09](09-more.md)) |
 
-Made on the whole list at `e2562bc2`, its last commit, which has its report, and on main at `24500252`. It moved while I worked (one planted fault more in `check.py`); `add.py` said `STOP` before step 34 until I had fitted 34 to 36 anew. Trees: before 33 `a78c457cf4316515b7cdf09acb4f91c97a7aaa7e`, after 36 `f869d27e9b77a1c5e712268fce7ce4912ed21233`, with a yes to all `c0d37ae04be306f5efab6a6431f6b0d34b89e8fe`. The proof folders are the same bytes with and without the owner's answers.
+Made on the whole list at `e2562bc2`, its last commit, which has its report, and on main at `24500252`. It moved while I worked (one planted fault more in `check.py`); `add.py` said `STOP` before step 34 until I had fitted 34 to 36 anew. Trees: before 33 `a78c457cf4316515b7cdf09acb4f91c97a7aaa7e`, after 36 `8cf8cd10d393e4315512af8066ce6690c6572574`, with a yes to all `7ace3121e8b9b33e2e1961c544c222a7ed1d0c05`. The proof folders are the same bytes with and without the owner's answers.
 
 SHA-256, message and tree of each: [plan.json](plan.json).
 

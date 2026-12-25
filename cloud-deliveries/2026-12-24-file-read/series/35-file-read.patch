@@ -145,7 +145,7 @@ index e6dbfc715a9e07fb4689c6ac7317228cccb57e73..5c964b7aae9726127375ed1e36f9390a
 +    (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
 +      (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index d60e1e362f0350f5bbb069d2c32b10f45377cbfb..98b86cad7ecaf6243c40540a149b233c0514fc82 100644
+index d60e1e362f0350f5bbb069d2c32b10f45377cbfb..f46db128cbe2dbe5a0449bca21d9bb961fa61deb 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -26,6 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
@@ -208,6 +208,16 @@ index d60e1e362f0350f5bbb069d2c32b10f45377cbfb..98b86cad7ecaf6243c40540a149b233c
                                                   # a list as old text: other files too, each (file, text, instead)
                                                   # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
                                                   # and the pins must object too, when somebody writes the fingerprints anew without reading
+@@ -117,7 +121,8 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
+ """),
+     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
+         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
+-        ("Shelf4/Older.lean", "returned_back", "returned_back0")], """
++        ("Shelf4/Older.lean", "returned_back", "returned_back0"),
++        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
+ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
+     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
 diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
 index 42274f2052372e234c4d91ffed7ea1c89b6ab532..def45bbe279a93f63784128c228f81af9a099b0d 100644
 --- a/reference/lean/E4-shelf/checks/fingerprints.txt
