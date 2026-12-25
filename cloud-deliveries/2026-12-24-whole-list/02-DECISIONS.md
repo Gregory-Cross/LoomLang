@@ -18,7 +18,7 @@ SOURCE: read or run here, unless marked.
 
 ## 3. The allowance of 13: three-for-math's formula
 
-By its report it is never larger than fractions-read's in work, and up to 43 % smaller. Both hold for right and wrong certificates of the same form. I didn't compare the two proofs line by line.
+The two work formulas differ in one factor only: (n + 2)(2^m + 2m + 4) here, (n + 3)(2^m + 3m + 4) there. So this one is always smaller, up to 43 % by its report. Both hold for right and wrong certificates of the same form.
 
 ## 4. `series/17` or the judge: the judge
 

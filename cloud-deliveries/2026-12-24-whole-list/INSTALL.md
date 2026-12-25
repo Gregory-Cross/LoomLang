@@ -48,7 +48,7 @@ py -3 -B "$P\apply.py" $REPO "$WORK\after" --yes 1,3,4,6 --not 23; $LASTEXITCODE
 | | Command, `py -3 -B` before it | Must end with | On Windows |
 |---|---|---|---|
 | 0 | in `reference\lean\E3` and `E4`: `checks\pins.py`, `checks\quotes.py`; in `E4`: `checks\edition3.py` | exit 0, a second each | yes |
-| A | in `reference\lean\E3` and `E4`: `checks\build.py --fresh` | `kernel again: N3 files passed, from nothing`; N4 | yes |
+| A | in `reference\lean\E3` and `E4`: `checks\build.py --fresh` | `kernel again: 36 files passed, from nothing`; `65 files passed` | yes |
 | B | in `E3-shelf` and `E4-shelf`: `checks\check.py --fresh` | `kernel again: 129 files passed`; `276 files passed` | yes |
 | C | after a build there: `checks\check.py --faults WORD` for `product`, `allowance`, ` 23`, ` 24`, ` 25`, `definitions in`, `fraction` | `… as they should be` | yes |
 | D | in `reference\lean\E3`: `checks\false.py` | all refused, one honest file passes | yes |
@@ -59,7 +59,7 @@ py -3 -B "$P\apply.py" $REPO "$WORK\after" --yes 1,3,4,6 --not 23; $LASTEXITCODE
 | I | with 2: `node playground\test\edition4.mjs`; `alive.mjs`; `compare.mjs --reference EV` | `all as worked out by hand`; `all as it should be`; `0 differ` in each part | yes |
 | J | `docs/start/check_pages.py` | `… as printed, 0 not` | no, Linux |
 | K | with 5: `docs/start/signed_check.py 1000`, `docs/start/fractions_check.py`; with 6: `docs/start/prove/check_page.py` | `0 not`; `0 not`; `as they say` | no, Linux |
-| L | `compiler/linux_compile_test.py EV`, `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `All passed.`; `PASS 12 runs of 12 due` | no, Linux |
+| L | `compiler/linux_compile_test.py EV`, `compiler/m2/development/a4_real.py NEW_FOLDER EV` | `All passed.`; `PASS 12 runs of 12 due`. Needs clang 18: clang 22 refused a file here because of a warning on two versions of gcc | no, Linux |
 
 **What the PC must still run before a push:** 0, A, B, E, F, G, H. The largest is **G**: step 29, `format-once`, gives every image of editions 3 and 4 new bytes and makes all receipts new. If that doesn't fit the day, stop before it with `--until 28`; then nothing of the owner's can go in yet.
 
