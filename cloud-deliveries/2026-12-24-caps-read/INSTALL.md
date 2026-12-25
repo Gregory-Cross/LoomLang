@@ -5,7 +5,7 @@ PROPOSED. For **Windows PowerShell 5.1. On Windows all of it is NOT RUN;** the s
 Fitted to main `e4a12b5d42c3ba3f624e17a7b81fc308b78a1b55`, which already holds patches 33 to 40.
 
 - One window, the blocks in order. Behind `#` stands what must be seen. **Anything else: stop.**
-- Hold the build slot, the run slot and the memory cap as AGENTS.md says. One Lean at a time. **For block 4 the cap must be @CAP GB**, not its usual 1 GB.
+- Hold the build slot, the run slot and the memory cap as AGENTS.md says. One Lean at a time. **For block 4 the cap must be 6 GB**, not its usual 1 GB.
 
 ## 1. Fetch, onto a new clone
 
@@ -57,14 +57,14 @@ py -3 -B compiler/check_pins.py | Select-String 'unresolved|"status"'; $LASTEXIT
 Close the browser and all else that is large.
 
 ```powershell
-"{0:N1} GB free" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB)      # @FREE or more, else close something first
+"{0:N1} GB free" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB)      # 4.5 or more, else close something first
 $env:LEAN_NUM_THREADS = '1'
 Set-Location "$WORK\after\reference\lean\E4-shelf"
 lake build Shelf4 LoomE4.Decode Shelf.Pell.ShelfAudit Shelf4.Network.Pins Shelf; $LASTEXITCODE      # "Build completed successfully", 0
-py -3 -B checks/check.py; $LASTEXITCODE                               # @CHECK, 0
+py -3 -B checks/check.py; $LASTEXITCODE                               # "fingerprints: 175 theorems, 0 moved or new", "kernel again: 313 files passed, from nothing; 13726 proofs", 0
 ```
 
-@MEM
+**Time and memory.** SOURCE, on Linux, four processors, with other work beside it: the build from nothing 595 s with three threads; the check 271 s, its largest single program 3.7 GB resident, of which compiled files that the system may drop are a part. The new files need 1.8 GB at most while they are built; the largest old one 2.7 GB (SOURCE: the page of the whole list). INFERENCE for the PC with one thread: the build 25 to 45 minutes, the check about 10.
 
 If memory runs out in the middle: `lake build` goes on where it stopped; type it again.
 
