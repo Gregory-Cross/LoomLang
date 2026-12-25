@@ -13,7 +13,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = '0f64aefaf93f4ae4692d9ddb630070fa72cf84a6934af12be19c521e83dc8fc3'
+CAT_SHA = 'fee17b77f054ed25a4443c157d9f2edeebccf7361ca95bc29e5d7102e48db21c'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -204,6 +204,17 @@ def adapt(kind, data):
         require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
         number = lambda s: int('0'+s[::-1], 2)
         return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
+    if kind == 'refutation':
+        # [1, -3] is "x1 or not x3": two numbers whose binary digits say which variables stand in it, plain and with a not.
+        obj(q, 'clauses'); obj(e, 'steps')
+        def clause(c):
+            require(all(v and abs(v) <= 4096 for v in vec(c, integer)), 'a variable has a number from 1 to 4096, with a minus sign for its negation')
+            return tuple(sum({1 << (s*v-1) for v in c if s*v > 0}) for s in (1, -1))
+        def step(r):
+            require(type(r) is list and len(r) == 2, 'a step is [clause, [numbers of earlier clauses]]')
+            return clause(r[0]) + vec(r[1])
+        F = vec(q['clauses'], clause)
+        return (len(F), F + vec(e['steps'], step)), 1
     raise ValueError('unknown example kind')
 
 
@@ -361,6 +372,7 @@ def meaning(end,claim):
     if 'result' not in end:return 'UNKNOWN' if claim else 'NO_RETURN'
     if claim is None:return 'RETURNED'
     if raw(end['result'])==raw(claim):return 'SHOWN'
+    if claim==1:return 'NOT_SHOWN'          # 23 and 25 say with other numbers, or ⟨k⟩, what is wrong
     # Program 12 rejects with 0, and 13 answers option.0 to a table of the wrong shape.
     if end['result'] in ('truth.0(⟨⟩)','option.0(⟨⟩)',0):return 'NOT_SHOWN'
     return 'UNKNOWN'

@@ -26,6 +26,7 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
 | Is there no cheaper way from here to there? | [09](09-shortest-walk/README.md) |
 | How many colours does this map need? | [21](21-colours/README.md) |
 | Do these two circuits always say the same? | [22](22-circuits/README.md) |
+| Can these conditions, each a choice of yes or no, all be met at once? | [23](23-refutation/README.md), also for a proof that a solver wrote |
 
 [All programs](ALL.md) are on a page of their own: one for each thing that the language can do, and more questions.
 
@@ -65,6 +66,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
 
 ## Where they come from
 
-An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 is a shorter form that another AI session made of one of its programs. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16 and 17 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 and those with a number above 22 are shorter forms that other AI sessions made of programs of that model. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16, 17 and those above 22 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
 
 Next: [what edition 4 is good for](../docs/start/EDITION-4.md), or [a page for a language model](../docs/start/MODEL.md).

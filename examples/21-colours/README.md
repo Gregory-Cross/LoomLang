@@ -28,7 +28,7 @@ If several things are wrong, the program names the one it meets first: it looks 
 
 ## Where it doesn't help
 
-The second input is Nevada with the five states around it: California, Oregon, Idaho, Utah, Arizona, numbered from 0 in this order, Nevada first. These five form a ring, and each has a border with Nevada. Two colours don't do for a ring of five, so it needs three, and Nevada a fourth. Four is right, and the colouring in the input is right too. But no four of these states are all joined. The program gets Nevada, California, Oregon and Idaho, finds that California and Idaho have no common border, and answers `5`. Any other four fail as well: for this map there is no evidence of this kind. A search through all colourings would settle it, but this program makes none.
+The second input is Nevada with the five states around it: California, Oregon, Idaho, Utah, Arizona, numbered from 0 in this order, Nevada first. These five form a ring, and each has a border with Nevada. Two colours don't do for a ring of five, so it needs three, and Nevada a fourth. Four is right, and the colouring in the input is right too. But no four of these states are all joined. The program gets Nevada, California, Oregon and Idaho, finds that California and Idaho have no common border, and answers `5`. Any other four fail as well: for this map there is no evidence of this kind. A search through all colourings would settle it, but this program makes none. [Program 23](../23-refutation/README.md) checks evidence of another kind that three colours aren't enough here.
 
 ## What is proved
 
