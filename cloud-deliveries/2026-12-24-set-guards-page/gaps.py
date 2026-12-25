@@ -74,7 +74,7 @@ def rows():
     B = dict(EMPTY, c=["case", "a", 2, 0, "e"])
     yield "ground-on-two-paths", "265", "one bad case at two places of the offered tuple gives two grounds", start("a", READ, x=["tuple", ["c", "c"]], pool=B), E2
     yield "ground-listed-twice", "264p", "each place in builtin_pool is a root of its own", start("a", READ, pool=B, builtin_pool=["c", "c"]), E2
-    yield "out-of-range-and-not-covered", "264e", "a number out of range covers nothing: two grounds", start("a", dict(r=["case_of", "s", "a", [[0, "t"], [5, "u"]], None], s=P, t=P, u=P), declarations=[["a", 2]]), E2
+    yield "out-of-range-and-not-covered", "264e 452", "a number out of range covers nothing: two grounds", start("a", dict(r=["case_of", "s", "a", [[0, "t"], [2, "u"]], None], s=P, t=P, u=P), declarations=[["a", 2]]), E2
     yield "choice-of-none", "264f", "a choice with count 0 is covered without a branch; 5 isn't one of its cases", start("a", dict(r=["case_of", "s", "a", [], None], s=P), declarations=[["a", 0]]), (0, OUT("option.0(⟨⟩)"), [998, 100])
     yield "visit-0-of-nothing", "264j", "visit 0 and an unknown occurrence are two grounds for linked-exact", start("a", READ, select=["d", "nowhere", 0]), E2
     yield "entry-of-another-definition", "264l", "it is known and structural", start("a", READ, defs=dict(f=dict(parameters=["q"], root="b", sites=dict(b=["local", "f.q"]))), select=["f", "entry", 1]), (0, ("ground", "structural-selection"), None)
@@ -87,6 +87,31 @@ def rows():
     # the offered walk and the one visit of the literal n: get.outside costs h(t)+h(i)+1 = 1+20+1 = 22, with entry and two reads 25
     yield "100000-visits", "264q", "contract 36: offered and literal roots share 100,000 visits", walk(99999), (0, OUT("option.0(⟨⟩)"), [975, 100])
     yield "100001-visits", "264r", "one more is too many", walk(100000), E2
+    # ---- roots, and a name declared twice
+    CASE = lambda *c: dict(EMPTY, c=["case", *c, "e"])
+    yield "offered-case-of-another-count", "449a", "the count of a stored case is compared with the declared one", start("a", READ, x=["case", "a", 3, 0, "e"], pool=EMPTY, declarations=[["a", 2]]), (0, ("ground", "choice-descriptor-outside-program"), None)
+    yield "offered-case-undeclared", "449b", "and there must be one", start("a", READ, x=["case", "a", 2, 0, "e"], pool=EMPTY), (0, ("ground", "choice-descriptor-outside-program"), None)
+    yield "listed-case-of-another-count", "449c", "the same at a root of builtin_pool", start("a", READ, pool=CASE("a", 3, 0), builtin_pool=["c"], declarations=[["a", 2]]), (0, ("ground", "choice-descriptor-outside-program"), None)
+    yield "listed-case-out-of-range", "449d", "a stored number is compared with the stored count there too", start("a", READ, pool=CASE("a", 2, 2), builtin_pool=["c"], declarations=[["a", 2]]), (0, ("ground", "root-case-number-out-of-range"), None)
+    # option.0(5) times itself: wrong kind, 1+1+1; entry and two reads 3
+    yield "option-0-of-a-number", "451", "it isn't the admitted none", start("a", dict(r=["prim", "mul", ["s", "s"]], s=P), x=["case", "option", 2, 0, "y"], pool=dict(y=5)), (0, OUT("option.0(⟨⟩)"), [994, 100])
+    # ---- one document with every form of a list, changed at one place
+    import copy
+    def forms(change):
+        d = start("a", dict(r=["let", "s", "t"], s=["tuple", ["u", "v"]], u=["length", "w"], w=["literal", "t"], v=["case", "a", 0, "k"], k=P, t=["prim", "add", ["m", "n"]], m=["get", "o", "z"], o=["local", "d.r"], z=["literal", "n"], n=["call", "f", ["q"]], q=["case_of", "j", "a", [[0, "g"]], None], j=["literal", "c"], g=P),
+                  pool=dict(n=["natural", 1, "0"], t=["tuple", []], c=["case", "a", 1, 0, "t"]), declarations=[["a", 1]], defs=dict(f=ruled([([["con", "a", 0, [VAR("i")]]], "b"), ([VAR("i")], "c")], dict(b=["local", "f.r0.i"], c=["local", "f.r1.i"]), "q")), stop=(["d", "g", 9], "hold"))
+        change(d); return d
+    # entry; t (1); its length 1+1 = [2,1]; 5 (1); a.0(5) 3+2 = [5,2]; the pair 1+1+2+1 = [5,3]; its read, 0 and get 2+1 make 5; c, 5 and the call 3; the read of i 1; 0+5: a = 1, b = 3, m = 3, p = bits(12) = 4, w = 4+4+16+8 = 32, c = 3
+    yield "every-form", "", "the document that the next ones change", forms(lambda d: 0), (0, OUT(5), [1000 - 1 - 1 - 2 - 1 - 5 - 5 - 5 - 3 - 1 - 32, 100 - 1 - 2 - 3 - 3])
+    S = lambda s: lambda d: d["program"]["definitions"]["d"]["sites"][s]
+    HEAD = lambda i: lambda d: d["program"]["definitions"]["f"]["rules"][i]["patterns"][0]
+    at = [("natural-of-the-pool", lambda d: d["pool"]["n"]), ("tuple-of-the-pool", lambda d: d["pool"]["t"]), ("case-of-the-pool", lambda d: d["pool"]["c"]), ("local", S("o")), ("literal", S("w")), ("let", S("r")), ("call", S("n")), ("tuple", S("s")), ("case", S("v")), ("prim", S("t")),
+          ("operands", lambda d: S("t")(d)[2]), ("length", S("u")), ("get", S("m")), ("analysis", S("q")), ("branch", lambda d: S("q")(d)[3][0]), ("variable", HEAD(1)), ("constructor", HEAD(0)), ("declaration", lambda d: d["declarations"][0]), ("selection", lambda d: d["selection"]), ("selection-of-the-schedule", lambda d: d["context"]["schedule"]["selection"])]
+    for i, (n, where) in enumerate(at): yield "one-too-many-in-" + n, "447" + chr(97 + i), "a list with one item too many", forms(lambda d: where(d).append(d["program"]["definitions"]["d"]["sites"].setdefault("y", P) and "y" if n == "operands" else 0)), E2
+    put = lambda where, i, v: lambda d: where(d).__setitem__(i, v)
+    for i, (n, change) in enumerate([("the-choice-of-a-stored-case", put(at[2][1], 1, 7)), ("the-count-of-a-stored-case", put(at[2][1], 2, "1")), ("a-variable", put(HEAD(1), 1, 7)), ("the-choice-of-a-pattern", put(HEAD(0), 1, 7)), ("the-choice-of-a-written-case", put(S("v"), 1, 7)),
+                                     ("the-choice-of-an-analysis", put(S("q"), 2, 7)), ("the-definition-of-the-selection", put(at[18][1], 0, 7)), ("the-occurrence-of-the-selection", put(at[18][1], 1, 7)), ("the-visit-of-the-selection", put(at[18][1], 2, "1")), ("a-declared-name", lambda d: d["declarations"].append([7, 1]))]):
+        yield "another-kind-at-" + n, "448" + chr(97 + i), "a number where a text is due, or the reverse", forms(change), E2
     # ---- the text of a record
     yield "choices-beyond-the-first-plane", "291a", "members are sorted by the bytes of their names, not by UTF-16", start("a", READ, declarations=[["\U0001F600", 1], ["\uE000", 1]]), (0, OUT(5), [998, 100])
     yield "line-separator-in-a-text", "292d", "U+2028 stands as it is", start("a", READ, context=dict(admission="\u2028\u2029")), (0, OUT(5), [998, 100])

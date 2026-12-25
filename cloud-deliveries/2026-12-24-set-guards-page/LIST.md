@@ -548,3 +548,14 @@ SOURCE: left, sentences of EDITION.md, MEMBERS.md and DIVISION-PRICE.md of editi
 | 444 | Its manifest lists the places chosen, also if empty. | Missing. |
 | 445 | All checks of the moves come before the first move. | An argument is overwritten before it is read (swap). |
 | 446 | A build that lacks some of the 42 rows doesn't start such a program; no line, neither 0 nor 2. | Exit 2, or it starts. |
+
+## Added later: what the blind changes of generic.py found and I had overlooked
+
+| No | Sentence | Misreading |
+|---|---|---|
+| 447 | A value of another form than the one that the edition names is a document error (E3-a, kept). | A list with one item too many is taken, and the item is overlooked. |
+| 448 | ... of another kind. | A number where a text is due, or a text where a number is due, is taken. |
+| 449 | For each root path a missing declaration or an unequal count gives a ground (E3-d, kept). | The count isn't compared, or not at every kind of root. |
+| 450 | A name with no unique resolution gives no missing-name or count fault. | It counts as undeclared, or its first count is used. |
+| 451 | The admitted none is option.0(⟨⟩). | Any option.0 of the pool is taken for it. |
+| 452 | A number out of range covers nothing. | A number just at the count covers. |
