@@ -229,6 +229,15 @@ theorem LoomE3.ShelfDifference.everyRun {x σ k o} (h : LoomE3.Runs program σ x
     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),
     ("the edition lets a question in only if its certificate is let in", "Shelf/Prime/Proved.lean", "theorem enters_good {n c} (h : Good n c) :", "theorem enters_good {n c} (h : Good n c) (_ : c.ok program = true) :"),
     ("a walk may use an edge against its direction", "Shelf/Walk/WalkMath.lean", "e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)", "e ∈ G → Walk G e.u t es → Walk G e.v t (e :: es)"),
+    ("the allowance of 09 is too small", "Shelf/Walk/Price/Allowance.lean", "let k := 9 * m + 3 * n + 2 * p + 10", "let k := 9 * m + 3 * n + p + 10"),
+    ("the end of a loop is free in 09", "Shelf/Walk/Price/Arrays.lean", "def arrEnd (B:Nat):Pair:=bill B 3 1 0 0 0 0 0 0", "def arrEnd (B:Nat):Pair:=bill B 3 0 0 0 0 0 0 0"),
+    ("the allowance of 09 is enough for a yes only, all proofs mended", "Shelf/Walk/Price/Allowance.lean", "theorem enough", "theorem enough0", """
+open LoomE3 LoomE3.WalkAllowance LoomE3.ShortestShelf in
+theorem LoomE3.WalkAllowance.enough {n M s t p : Nat} {G : List Edges.Edge} {c : Value} (hM : n ≤ M) (hG : graphForm n M s t G) (hc : Formed n M c p) {k : Pair}
+    (hk : allowance n G.length p M ≤ k) (_ : ∃ a b q, Returns program (entryInput n s t G c) (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b])) q) :
+    ∃ o v, Runs program none (entryInput n s t G c) k o ∧ (∀ o', Runs program none (entryInput n s t G c) k o' → o' = o) ∧
+      o.result = .returned v ∧ total o.trace ≤ allowance n G.length p M := enough0 hM hG hc hk
+"""),
     ("a definition's false example is called true", "Shelf/Proved.lean", "example : ¬ checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)", "example : checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)"),
     ("a price is off by one", "Shelf/Proved.lean", "0 .empty) ⟨5445, 433⟩", "0 .empty) ⟨5444, 433⟩"),
     ("the theorem on 10 speaks of a0 > 0 only", "Shelf/Proved.lean", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome}", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome} (_ : 0 < a0 := by omega)"),
@@ -258,7 +267,23 @@ theorem LoomE3.ShelfPoly.irreducibleRun (σ : LoomE3.Schedule) (x : LoomE3.Value
         Constant (g.map fun a : Int => (a : Rat)) ∨ Constant (h.map fun a : Int => (a : Rat)) :=
   let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun _ _ => h3 _ _⟩
 """),
+    ("evidence for a product may have a constant factor", "Shelf/Poly/Product.lean", "1 ∧ 2 ≤ cs.length ∧", "1 ∧ 1 ≤ cs.length ∧"),
+    ("a product shown by 12 no longer says that no factor is a constant, all proofs mended", "Shelf/Poly/Product.lean", "productRun", "wholeProduct", """
+theorem LoomE3.ShelfPoly.productRun (σ : LoomE3.Schedule) (x : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs LoomE3.Poly12.Generated.program σ x k o)
+    (hy : o.result = .returned (LoomE3.ShelfPoly.yes 0)) : ∃ as bs cs, x = LoomE3.ShelfPoly.question as (LoomE3.ShelfPoly.factors bs cs) ∧ as.getLastD 0 = 1 ∧
+      LoomE3.ShelfPoly.IsProduct (LoomE3.ShelfPoly.fractions as) (LoomE3.ShelfPoly.fractions bs) (LoomE3.ShelfPoly.fractions cs) :=
+  let ⟨as, bs, cs, e, h1, hp, _⟩ := LoomE3.ShelfPoly.wholeProduct σ x k o h hy; ⟨as, bs, cs, e, h1, hp⟩
+"""),
     ("a certificate of kind 2 for 12 needs no rows", "Shelf/Poly/Certificates.lean", "as.getLastD 0=1 ∧ rs≠[] ∧ as.length<8", "as.getLastD 0=1 ∧ True ∧ as.length<8"),
+    ("the allowance of 13 is too small", "Shelf/Code/Price/Allowance.lean", "(2 ^ m + 2 * m + 4)", "(2 ^ m + m + 1)"),
+    ("one round too few is counted in 13", "Shelf/Code/Price/PairLoop.lean", "Rounds.splitBill k (loopSeg B n) (roundEnd B)", "Rounds.splitBill (k-1) (loopSeg B n) (roundEnd B)"),
+    ("the allowance of 13 is enough for a yes only, all proofs mended", "Shelf/Code/Price/Allowance.lean", "theorem enough", "theorem enough0", """
+theorem LoomE3.CodeAllowance.enough {n m d : Nat} {G W : List (List Nat)} {c w : List Nat} (h : LoomE3.CodeAllowance.Formed n m G W c w) {k : LoomE3.Pair}
+    (hk : LoomE3.CodeAllowance.allowance n m d ≤ k) (_ : ∃ p, LoomE3.Returns LoomE3.ShelfCode.program (LoomE3.CodeAllowance.mainInput n d G c w W) (.case ⟨"code", 4⟩ 0 .empty) p) :
+    ∃ o v, LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o ∧
+      (∀ o', LoomE3.Runs LoomE3.ShelfCode.program none (LoomE3.CodeAllowance.mainInput n d G c w W) k o' → o' = o) ∧
+      o.result = .returned v ∧ LoomE3.total o.trace ≤ LoomE3.CodeAllowance.allowance n m d := LoomE3.CodeAllowance.enough0 h hk
+"""),
     ("the program of 13 in Lean lets a row hold a 2", "Shelf/Code/Program.lean", """(.lit ⟨"vecScan","s9"⟩ (.nat 1))""", """(.lit ⟨"vecScan","s9"⟩ (.nat 2))"""),
     ("two choices of rows count as two words", "Shelf/Code/Distance.lean", "∀ S T, word n G S ≠ word n G T → d ≤", "∀ S T, S ≠ T → d ≤"),
     ("the theorem on 13 only says that no two words are nearer", "Shelf/Code/Distance.lean", "  (∃ S T, word n G S ≠ word n G T ∧ distance (word n G S) (word n G T) = d) ∧\n", ""),

@@ -1,12 +1,15 @@
 import Shelf.Proved
+import Shelf.Walk.Price.Allowance
 import Shelf.Pell.ShelfAudit
 import Shelf.Double
 import Shelf.Prime.Proved
 import Shelf.Code.Proved
+import Shelf.Code.Price.Allowance
 import Shelf.Planar.Proved
 import Shelf.Difference
-import Shelf.Poly.Proved
+import Shelf.Poly.Product
 import Shelf.Table.Typed
 import Shelf.Pell.Any
 import Shelf.First
 import LoomE3.Renamed
+import Shelf.Price.Rounds

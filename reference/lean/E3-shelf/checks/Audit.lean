@@ -19,12 +19,13 @@ def named : List Name := [
     `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
   /- 09 -/ `LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.ShortestShelf.shelfNoPathRun, `LoomE3.ShortestShelf.shelfNegativeRun,
     `LoomE3.ShortestShelf.graphTrichotomy, `LoomE3.ShelfProved.enters_finite, `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative,
+    `LoomE3.WalkAllowance.enough,
   /- 10 -/ `LoomE3.ShelfProved.smallestRun, `LoomE3.ShelfPell.smallest, `LoomE3.ShelfPell.acceptsLeast, `LoomE3.ShelfProved.enters_pell,
     `LoomE3.ShelfPell.everyRun, `LoomE3.ShelfPell.yes_iff,
   /- 11 -/ `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar, `LoomE3.ShelfPlanar.Rotation.one_step,
   /- 12 -/ `LoomE3.ShelfPoly.irreducibleRun, `LoomE3.ShelfPoly.yes_iff_good, `LoomE3.ShelfPoly.accepts, `LoomE3.ShelfPoly.enters_poly,
-    `LoomE3.ShelfPoly.Irreducible.scaled,
-  /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos,
+    `LoomE3.ShelfPoly.Irreducible.scaled, `LoomE3.ShelfPoly.productRun, `LoomE3.ShelfPoly.product_iff, `LoomE3.ShelfPoly.product_exists,
+  /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos, `LoomE3.CodeAllowance.enough,
   /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
     `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
@@ -44,6 +45,8 @@ example : 1 = 2 := by decide
 /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
 
 /-! 01 to 05. `Returns` is written out below under "any program". A number has `bits` binary digits, 0 has one. -/
+example (n : Nat) : bits n = if n < 2 then 1 else n.log2 + 1 := by
+  unfold bits; match n with | 0 => rfl | 1 => rfl | n + 2 => simp [show ¬ n + 2 < 2 by omega]
 example (x : Value) : Returns First01.program x (match x with | .nat n => .nat (n + 2) | _ => .case ⟨"option", 2⟩ 0 (.tuple []))
     (match x with
       | .nat n => ⟨5 + bits n + 3 * (max (bits n) 2 + 1) + 4 * bits (2 * (bits n + 2 + 2)), bits (n + 2)⟩
@@ -193,6 +196,28 @@ example (G : List Edges.Edge) (n s t : Nat) : (finiteAnswer G n s t ↔ ∃ (q :
     (noPathAnswer G n s t ↔ ∃ q : Input, (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧ ∃ p, Returns program (encodeCert q (noPathCert q)) noPathResult p) ∧
     (negativeAnswer G n s t ↔ ∃ (q : Input) (v : Nat) (pre cyc post : List Nat), (q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t) ∧
       ∃ p, Returns program (encodeCert q (negativeCert v pre cyc post)) unboundedResult p) := ⟨.rfl, .rfl, .rfl⟩
+/-- How much is enough for 09: any certificate of one of the three forms, right or not, with p edges named in it and no number above M. -/
+example (n m p M s t : Nat) (G : List Edges.Edge) (c x : Value) (B k : Nat) (hB : B = bits (max 6 (max m ((p + 3) * M)))) (hk : k = 9 * m + 3 * n + 2 * p + 10)
+    (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hn : 1 ≤ n ∧ n ≤ M) (hm : G.length = m)
+    (hG : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n ∧ e.a ≤ M ∧ e.b ≤ M ∧ (e.a = 0 ∨ e.b = 0)) (hx : x = .tuple [.nat n, .nat s, .nat t, .tuple (G.map fun e => .tuple [.nat e.u, .nat e.v, .tuple [.nat e.a, .nat e.b]]), c])
+    (hc : (∃ (S T : List Nat) (P : List (Nat × Nat)) (path : List Nat), S.length = n ∧ T.length = n ∧ P.length = n ∧ (∀ i ∈ S, i ≤ M) ∧ (∀ i ∈ T, i ≤ M) ∧
+          (∀ i ∈ P, i.1 ≤ M ∧ i.2 ≤ M) ∧ (∀ i ∈ path, i ≤ M) ∧ p = path.length ∧
+          c = .tuple [.nat 0, .tuple (S.map .nat), .tuple (T.map .nat), .tuple (P.map fun i => .tuple [.nat i.1, .nat i.2]), .tuple (path.map .nat)]) ∨
+        (∃ S : List Nat, S.length = n ∧ (∀ i ∈ S, i ≤ M) ∧ p = 0 ∧ c = .tuple [.nat 1, .tuple (S.map .nat)]) ∨
+        (∃ (v : Nat) (pre cyc post : List Nat), v ≤ M ∧ (∀ i ∈ pre, i ≤ M) ∧ (∀ i ∈ cyc, i ≤ M) ∧ (∀ i ∈ post, i ≤ M) ∧ p = pre.length + cyc.length + post.length ∧
+          c = .tuple [.nat 2, .nat v, .tuple (pre.map .nat), .tuple (cyc.map .nat), .tuple (post.map .nat)]))
+    (a : Pair) (hW : k * (25 * B + 18 * bits (4 * B + 4) + 55) ≤ a.W) (hC : k * (2 * B + 6) ≤ a.C) :
+    ∃ o v, Runs program none x a o ∧ (∀ o', Runs program none x a o' → o' = o) ∧ o.result = .returned v := by
+  have f : WalkAllowance.Formed n M c p := by
+    rcases hc with ⟨S, T, P, path, h1, h2, h3, h4, h5, h6, h7, rfl, rfl⟩ | ⟨S, h1, h2, rfl, rfl⟩ | ⟨v, pre, cyc, post, h1, h2, h3, h4, rfl, rfl⟩
+    · exact .distance S T P path ⟨h1, h2, h3, h4, h5, h6, h7⟩
+    · exact .noWalk S ⟨h1, h2⟩
+    · exact .noLeast v pre cyc post ⟨h1, h2, h3, h4⟩
+  subst hk hB hx hm
+  obtain ⟨o, v, h1, h2, h3, _⟩ := WalkAllowance.enough hn.2 ⟨hn.1, hs.1, hs.2, ht.1, ht.2, hG⟩ f (k := a) ⟨hW, hC⟩
+  exact ⟨o, v, h1, h2, h3⟩
+/-- The numbers on the page of 09. -/
+example : WalkAllowance.allowance 2 1 1 2 = ⟨6615, 378⟩ := by decide
 end
 
 /-! 10. The second is the statement of the first proof of this program, which spoke of a run with the exact price. -/
@@ -306,6 +331,17 @@ example (r : Nat × List (List Nat)) (rs : List (Nat × List (List Nat))) (f : L
     rl (r :: rs) = .tuple [.tuple [.nat r.1, fl r.2], rl rs] ∧ fl [] = .tuple [] ∧ fl (f :: fs) = .tuple [nl f, fl fs] ∧ nl [] = .tuple [] ∧ nl (a :: f) = .tuple [.nat a, nl f] :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 example (x : Value) : Generated.program.enters none x = x.ok Generated.program := enters_poly x
+/-- `answer.0(⟨⟩)`: f is the product of the two polynomials handed in, neither is a constant, and so f isn't irreducible. -/
+example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs Generated.program σ x k o) (hy : o.result = .returned (.case ⟨"answer", 3⟩ 0 (.tuple []))) :
+    ∃ as bs cs : List Int, x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 0 (.tuple [IntList.pl bs, IntList.pl cs])] ∧ as.getLastD 0 = 1 ∧
+      IsProduct (as.map fun a : Int => (a : Rat)) (bs.map fun a : Int => (a : Rat)) (cs.map fun a : Int => (a : Rat)) ∧
+      ¬ Constant (bs.map fun a : Int => (a : Rat)) ∧ ¬ Constant (cs.map fun a : Int => (a : Rat)) ∧ ¬ Irreducible (as.map fun a : Int => (a : Rat)) := productRun σ x k o h hy
+example (x : Value) : (∃ σ k o, Runs Generated.program σ x k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 0 (.tuple []))) ↔
+    ∃ as bs cs : List Int, x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 0 (.tuple [IntList.pl bs, IntList.pl cs])] ∧
+      2 ≤ as.length ∧ as.getLastD 0 = 1 ∧ 2 ≤ bs.length ∧ bs.getLastD 0 = 1 ∧ 2 ≤ cs.length ∧ cs.getLastD 0 = 1 ∧ as = mulP bs cs := product_iff x
+/-- Whatever can be split has evidence of this kind. -/
+example (as : List Int) (hl : 2 ≤ as.length) (h1 : as.getLastD 0 = 1) (hn : ¬ Irreducible (as.map fun a : Int => (a : Rat))) :
+    ∃ bs cs q, Returns Generated.program (.tuple [IntList.pl as, .case ⟨"claim", 3⟩ 0 (.tuple [IntList.pl bs, IntList.pl cs])]) (.case ⟨"answer", 3⟩ 0 (.tuple [])) q := product_exists as hl h1 hn
 end
 
 /-! 13 -/
@@ -323,6 +359,18 @@ example (n : Nat) (G : List (List Nat)) (S : Nat → Bool) : word n G S = (List.
 example (x y : List Nat) : distance x y = ((List.range x.length).filter fun i => (x[i]?).getD 0 ≠ (y[i]?).getD 0).length := rfl
 example (n d : Nat) (G : List (List Nat)) (h : Least n G d) : 0 < d ∧ 0 < n ∧ G ≠ [] := least_pos h
 example (x : Value) : ShelfCode.program.enters none x = x.ok ShelfCode.program := ShelfCode.enters_code x
+/-- How much is enough for 13: any numbers 0 and 1 in rows of the right lengths, right evidence or not. -/
+example (n m d : Nat) (G lower : List (List Nat)) (choice word : List Nat) (B k : Nat) (hB : B = bits (max 6 (max n (max m (max (2 ^ m) d)))))
+    (hk : k = (n + 2) * (2 ^ m + 2 * m + 4)) (hG : G.length = m ∧ ∀ r ∈ G, r.length = n ∧ ∀ x ∈ r, x < 2) (hc : choice.length = m ∧ ∀ x ∈ choice, x < 2)
+    (hw : word.length = n ∧ ∀ x ∈ word, x < 2) (hl : lower.length = 2 ^ m ∧ ∀ r ∈ lower, r.length = n ∧ ∀ x ∈ r, x < 2)
+    (a : Pair) (hW : k * (25 * B + 20 * bits (4 * B + 4) + 62) ≤ a.W) (hC : k * (2 * B + 7) ≤ a.C) (x : Value)
+    (hx : x = .tuple [.nat n, .tuple (G.map fun r => .tuple (r.map .nat)), .nat d, .nat 0, .tuple [.tuple (choice.map .nat), .tuple (word.map .nat)], .tuple (lower.map fun r => .tuple (r.map .nat))]) :
+    ∃ o v, Runs ShelfCode.program none x a o ∧ (∀ o', Runs ShelfCode.program none x a o' → o' = o) ∧ o.result = .returned v := by
+  subst hk hB hx
+  obtain ⟨o, v, h1, h2, h3, _⟩ := CodeAllowance.enough ⟨hG.1, hG.2, hc.1, hc.2, hw.1, hw.2, hl.1, hl.2⟩ (k := a) ⟨hW, hC⟩
+  exact ⟨o, v, h1, h2, h3⟩
+/-- The numbers on the page of 13. -/
+example : CodeAllowance.allowance 3 1 3 = ⟨9480, 520⟩ := by decide
 end
 
 /-! 14. First the whole program, then `read` and `change` in any program that has them. A way is a list of digits below 4, a change a way and a number. -/
