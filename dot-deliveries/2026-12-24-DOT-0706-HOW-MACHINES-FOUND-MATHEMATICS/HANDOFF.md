@@ -1,0 +1,6 @@
+# Status: PARTIAL
+Twenty case literature map finished, table and replayable coding counts frozen. All 260 staged public input hashes verified. The selection spans distinct mathematical objects and computational roles, 1976–2026. Incomplete historical timing/primary original implementation fields remain unknown. The latest cases are a public author-submitted mathematical construction and a preprint; no claim peer-reviewed. Zero globally unclosed gaps established; three evidenced recurring burdens are proposed, with counterexamples to any broad universal absence claim.
+Lessons: representation is the recurrent lever; independent proof of encoding, coverage and output often costs as much as the search, and a prior failed idea can reveal exactly the mathematical obstruction. The sample selects success, so do not read frequency as causal effect.
+New ideas: prioritize paired representation-to-witness bridges, a frozen disagreement ledger that gives counterexamples mathematical meaning, and costed provenance graphs linking source to independently checked certificate. Compare ordinary CAS/Python+proof libraries as real rivals.
+No historical experiment or new native execution; no Git writes. Secondary source gaps stated in REFERENCES.md. Awaiting independent reader arithmetic review separately (table and counts SHA sealed).
+2026-12-25T05:47:42Z
