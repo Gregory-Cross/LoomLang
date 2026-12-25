@@ -24,20 +24,34 @@ def frames(report, called):
     if lost := sorted(met - said.keys()): raise ValueError("this compiler gives no fixed stack size for " + ", ".join(lost))
     return {f: said.get(f, 1) for f in called}
 
-def build(raw, folder, compiler="gcc"):
-    """Two steps: the compiler reports the frames of a first program, and from them the bundle works out how many calls may be open."""
+def build(raw, folder, compiler="gcc", note=False):
+    """Two steps: the compiler reports the frames of a first program, and from them the bundle works out how many calls may be open.
+    `note`: a program that keeps no list of its steps. Only run-note.py asks for it."""
     import a1_bundle, a1_emit
     a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
     def cc(units, *more):
         for name, text in units.items(): (folder / name).write_bytes(text)
         subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
-    units, _ = a1_bundle.bundle(raw, "production", None, 0); folder.mkdir()
+    units, _ = a1_bundle.bundle(raw, "production", None, 0, note=note); folder.mkdir()
     cc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
     if not (folder / "program.su").is_file(): raise ValueError(compiler + " doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang")
-    units, meta = a1_bundle.finish(raw, "production", None, frames((folder / "program.su").read_text(), a1_bundle.generated(raw)), 0)
+    units, meta = a1_bundle.finish(raw, "production", None, frames((folder / "program.su").read_text(), a1_bundle.generated(raw)), 0, note=note)
     cc(units, *sorted(n for n in units if n.endswith(".c")), "-o", "program")
     if not (folder / "program").is_file(): raise ValueError(compiler + " says that all is well and has made no program")
     return meta["stack"]["D"]
+
+def ready(start, folder, compiler):
+    """What must be right before anything is compiled. Gives the new folder and the compiler, both as whole paths, and leaves room for the calls."""
+    folder = folder.resolve()
+    if folder.exists(): sys.exit("The folder exists already: choose another name.")
+    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
+    if not start.is_file(): sys.exit("There is no file " + str(start))
+    if not (cc := shutil.which(compiler)): sys.exit("There is no compiler " + compiler)
+    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+    if 0 <= soft < STACK:                                     # -1 is no limit
+        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
+        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
+    return folder, os.path.abspath(cc)                        # it is called in the new folder
 
 def known(compiler):
     """Its name for the first lines, and a word of warning if its records were never compared."""
@@ -49,13 +63,14 @@ def known(compiler):
     if not all("#define %s 1\n" % x in said for x in ("__x86_64__", "__LP64__")): return "%s %d: never tried on this kind of machine, only on x86-64" % (name, n)
     return "%s %d%s" % (name, n, "" if n in tried else ": this version was never tried, others were")
 
+def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))      # for a started program
+
 class Side:
     """A started program: what it wrote is counted and digested, not kept."""
     words = REFUSED
     def __init__(self, command, given, env={}, fds=()):
         self.err, f = tempfile.TemporaryFile(), tempfile.TemporaryFile(); f.write(given); f.seek(0)
-        limit = lambda: resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
-        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=limit)
+        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=storage)
         self.size, self.sha, self.tail, self.held, self.open = 0, hashlib.sha256(), b"", b"", True
     def read(self):
         self.held = b = os.read(self.p.stdout.fileno(), BLOCK); self.open = bool(b)
@@ -120,18 +135,10 @@ def main():
     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
     p.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
     p.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); p.add_argument("--seconds", type=float, default=600)
-    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9"); folder = o.folder.resolve()
+    o = p.parse_args(); 0 < o.seconds < 1e9 or p.error("--seconds: a number above 0 and below 10^9")
     print("Trial build on Linux. It shows nothing about the Windows build and proves nothing about the compiler.")
-    if folder.exists(): sys.exit("The folder exists already: choose another name.")
-    if folder.is_relative_to(M2.parents[1]): sys.exit("Choose a folder outside the repository.")
-    if not o.start.is_file(): sys.exit("There is no file " + str(o.start))
     if not (o.evaluator.is_file() and os.access(o.evaluator, os.X_OK)): sys.exit("There is no evaluator that can run at " + str(o.evaluator))
-    if not (cc := shutil.which(o.cc)): sys.exit("There is no compiler " + o.cc)
-    cc = os.path.abspath(cc)                                  # it is called in the new folder
-    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
-    if 0 <= soft < STACK:                                     # -1 is no limit
-        if 0 <= hard < STACK: sys.exit("The stack limit here is below 2 MiB (ulimit -Hs): the program could crash.")
-        resource.setrlimit(resource.RLIMIT_STACK, (STACK, hard))
+    folder, cc = ready(o.start, o.folder, o.cc)
     print("Compiler:", known(cc)); raw = o.start.read_bytes()
     try: print("Compiled:", folder / "program", "with room for", build(raw, folder, cc), "open calls")
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as e: sys.exit("NOT COMPILED, nothing compared: " + str(e))
