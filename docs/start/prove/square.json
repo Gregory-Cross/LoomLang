@@ -1,0 +1,31 @@
+{
+ "batch": "proof",
+ "start": "square-4",
+ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+ "pool": {"zero": 0, "one": 1, "arg": 4},
+ "admissions": {"input": "arg"},
+ "offered": ["input"],
+ "grant": {"W": 100000, "C": 100000},
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": ["square", "look", 1],
+ "program": {"entry": "square", "definitions": {
+  "square": {"parameters": ["n"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[1, "zero"]], "sum"],
+    "test": ["prim", "compare", ["n1", "z0"]],
+    "n1": ["local", "square.n"],
+    "z0": ["literal", "zero"],
+    "zero": ["literal", "zero"],
+    "sum": ["prim", "add", ["previous", "odd"]],
+    "previous": ["call", "square", ["smaller"]],
+    "smaller": ["prim", "sub", ["n2", "one1"]],
+    "n2": ["local", "square.n"],
+    "one1": ["literal", "one"],
+    "odd": ["prim", "sub", ["twice", "one2"]],
+    "twice": ["prim", "add", ["n3", "n4"]],
+    "n3": ["local", "square.n"],
+    "n4": ["local", "square.n"],
+    "one2": ["literal", "one"]
+  }}
+ }}
+}

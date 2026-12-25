@@ -1,0 +1,29 @@
+{
+ "batch": "proof",
+ "start": "evens-4",
+ "context": {"admission": "A0", "admission_map": "M0", "build": "B0", "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"}, "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+ "pool": {"zero": 0, "one": 1, "arg": 4},
+ "admissions": {"input": "arg"},
+ "offered": ["input"],
+ "grant": {"W": 100000, "C": 100000},
+ "declarations": [],
+ "builtin_pool": [],
+ "selection": ["evens", "look", 1],
+ "program": {"entry": "evens", "definitions": {
+  "evens": {"parameters": ["n"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[1, "zero"]], "sum"],
+    "test": ["prim", "compare", ["n1", "z0"]],
+    "n1": ["local", "evens.n"],
+    "z0": ["literal", "zero"],
+    "zero": ["literal", "zero"],
+    "sum": ["prim", "add", ["previous", "twice"]],
+    "previous": ["call", "evens", ["smaller"]],
+    "smaller": ["prim", "sub", ["n2", "one1"]],
+    "n2": ["local", "evens.n"],
+    "one1": ["literal", "one"],
+    "twice": ["prim", "add", ["n3", "n4"]],
+    "n3": ["local", "evens.n"],
+    "n4": ["local", "evens.n"]
+  }}
+ }}
+}
