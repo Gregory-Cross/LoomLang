@@ -21,7 +21,7 @@ Every program has two inputs or more. A run pays *work* for effort and *construc
 
 | Your question | Program |
 |---|---|
-| Is this number a prime? | [08](08-prime-proof-tree/README.md), for any below 300, and [16](16-proth-prime/README.md), for large ones of the form k · 2^e + 1 |
+| Is this number a prime? | [08](08-prime-proof-tree/README.md), for primes below 300, and [16](16-proth-prime/README.md), for large ones of the form k · 2^e + 1 |
 | How many primes are below N? | [19](19-primes-below/README.md) |
 | Is there no cheaper way from here to there? | [09](09-shortest-walk/README.md) |
 | Can these inequalities or equations all hold? Is this meal the cheapest that has all I need? | [24](24-linear-inequalities/README.md) |
@@ -44,7 +44,7 @@ Programs 16 to 20, and all with a higher number, say on their pages what each an
 
 Programs 08 to 13 reject in more than one way: with `truth.0(⟨⟩)`, with 0 or with `option.0(⟨⟩)`. If a line begins with `Nothing compared:`, `run.py` refused the input and nothing was run, for example because a question isn't of the kind that the program takes.
 
-The prices of these programs can't be read off their pages. Run one on something small first: with larger numbers they grow fast.
+For 09 and 13 their pages say how much is always enough. For the others, run one on something small first: with larger numbers the prices grow fast.
 
 ## Try your own input
 

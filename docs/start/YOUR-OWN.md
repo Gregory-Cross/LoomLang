@@ -86,4 +86,4 @@ For your own `my-walk.json` the second name ends with `-my-walk.start.json`. Tak
 
 ## Another question?
 
-Programs 08 to 13 of [the shelf](../../examples/README.md) take other certificates in the same way: the page of each says what its numbers mean, and its `input-1.json` is a file to copy. For a problem that has no checker yet, [write one](WRITE.md). A good checker says no to everything that isn't a right certificate, also to a list that is too short or names a place twice.
+Programs 08 to 13, 16, 17, 21 and 23 to 25 of [the shelf](../../examples/README.md) take other certificates in the same way: the page of each says what its numbers mean, and its `input-1.json` is a file to copy. For a problem that has no checker yet, [write one](WRITE.md). A good checker says no to everything that isn't a right certificate, also to a list that is too short or names a place twice.

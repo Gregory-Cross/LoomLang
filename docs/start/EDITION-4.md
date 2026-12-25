@@ -107,7 +107,7 @@ Edition 3 pays less than a third of the work and writes 3 times more lines. Each
 
 ## What an answer rests on
 
-For programs 16, 17 and 18 it has been [proved](../../reference/lean/E4-shelf/README.md), with the proof checker Lean, that a yes is right. For 18 a no is proved right too, and for 19, which counts primes, every answer. Sentence 1 above has only a proof by hand. This holds if the program is run by the rules of edition 4 as they are written down in Lean; that the evaluator follows them has been tested, not proved.
+For programs 16, 17 and 18 it has been [proved](../../reference/lean/E4-shelf/README.md), with the proof checker Lean, that a yes is right. For 18 a no is proved right too, and for 19, which counts primes, every answer. What is proved for 20 to 25 stands on their pages. Sentence 1 above has only a proof by hand. This holds if the program is run by the rules of edition 4 as they are written down in Lean; that the evaluator follows them has been tested, not proved.
 
 The answer 0 in 16 and `truth.0(⟨⟩)` in 17 only reject the certificate. In 18 `truth.0(⟨⟩)` says that the input isn't a network. The programs in `edition-4/` have been tested, not proved.
 
