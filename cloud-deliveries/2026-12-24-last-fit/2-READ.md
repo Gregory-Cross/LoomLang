@@ -20,7 +20,7 @@ Read against a fault, not for a confirmation. SOURCE and RAN unless marked. A su
 | 10 | the note is what stands on the output | with the error output closed, `Compiler: …` stood before it | gone |
 
 - **Seen to fail:** the new tests on the old scripts: 11 fail in one file and 1 in the other. With step 45: 120 and 57 pass.
-- **Two planted faults of behind-list had gone idle** through step 45 (22 and 27: the line moved to the other script). They are at their new place, and eight more are planted for step 45 ([checks/faults_a.py](checks/faults_a.py)): FA_RESULT.
+- **Two planted faults of behind-list had gone idle** through step 45 (22 and 27: the line moved to the other script). They are at their new place, and eight more are planted for step 45 ([checks/faults_a.py](checks/faults_a.py)): 36 of 36 seen, the clean tree passes ([results](results/faults-A.txt)).
 - *Tried without finding anything:* names (long, not ASCII, not valid, a dangling link), a file made meanwhile, no rights, a full or read-only disk, signals at 60 moments, SIGTERM twice, six false evaluators, endless writers, clang with a space in the folder.
 - *Left:* two equal records whose last line has more than 8 MB would be called BROKEN OFF, never SAME; no real start was found that gets there.
 
@@ -28,7 +28,7 @@ Read against a fault, not for a confirmation. SOURCE and RAN unless marked. A su
 
 **Step 55: no fault found.**
 
-- The limit is asked first and in bytes, as the page says it. `documentOfBytes_size` says "8,000,000 at most", and the planted reader with one byte more stops the build. A reader that takes one byte *less* breaks no theorem; the fingerprints notice it, since the function stands under them. On the joined tree Lean and the evaluator both take 8,000,000 bytes and both refuse one more: SIZE_RESULT.
+- The limit is asked first and in bytes, as the page says it. `documentOfBytes_size` says "8,000,000 at most", and the planted reader with one byte more stops the build. A reader that takes one byte *less* breaks no theorem; the fingerprints notice it, since the function stands under them. On the joined tree Lean and the evaluator both take 8,000,000 bytes and both refuse one more: seen ([checks/size.py](checks/size.py)).
 - `admits` got one premise more, and both files that use it give it. No theorem on files lost anything: a longer file has no run now.
 - Not the same is edition 3's Lean reader: it still has no such limit. Nobody says that it has.
 

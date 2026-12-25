@@ -80,14 +80,14 @@ $env:LEAN_NUM_THREADS = '1'
 cd "$WORK\after\reference\lean\E4-shelf"
 lake build Shelf4 LoomE4.Decode Shelf.Pell.ShelfAudit Shelf4.Network.Pins Shelf; $LASTEXITCODE      # "Build completed successfully", 0
 cd ..\E4
-py -3 -B checks\build.py; $LASTEXITCODE                               # "E4_BUILD_LINE", 0
+py -3 -B checks\build.py; $LASTEXITCODE                               # "fingerprints: 154 theorems, 0 moved or new" and "kernel again: 76 files passed, from nothing; 7908 proofs", 0
 foreach ($T in 'pins', 'quotes', 'edition3', 'compare', 'later', 'testset') { py -3 -B "checks\$T.py" | Select-Object -Last 1; "$T exit $LASTEXITCODE" }      # six times exit 0
 lake env lean checks/Statements.lean; $LASTEXITCODE                   # "statements: 1076, the pinned ones", 0
 lake build '@loomE3/LoomE3'; $LASTEXITCODE                            # 0
 lake env lean checks/Beside.lean; $LASTEXITCODE                       # 0
 lake env lean --run checks/Trees.lean; $LASTEXITCODE                  # "0 on which the two comparisons differ", 0
 cd ..\E4-shelf
-py -3 -B checks\check.py; $LASTEXITCODE                               # "SHELF_LINE", 0
+py -3 -B checks\check.py; $LASTEXITCODE                               # "fingerprints: 182 theorems, 0 moved or new" and "kernel again: 296 files passed, from nothing; 13551 proofs", 0
 ~~~
 
 **5. C: its proofs.** Of the repository's pages also `README.md` and `WHAT-IS-CHECKED.md` change.
@@ -103,7 +103,7 @@ py -3 -B checks\check.py; $LASTEXITCODE                               # the four
 |---|---|
 | `texts: 18, all as the compiler writes them` | 1 s |
 | `build: passed in ..` | 2 min, 2.9 GB. On a tree where block 4 ran, less |
-| `Text: kernel again: 23 files passed, from nothing; 2805 proofs, on Lean's three axioms at most` (with B in: C_WITH_B files) | 1 min, 2.8 GB |
+| `Text: kernel again: 23 files passed, from nothing; 2805 proofs, on Lean's three axioms at most` (the same with B in and without) | 1 min, 2.8 GB |
 | `fingerprints: 25 theorems, 0 moved or new`. **The 25 counts**: a theorem that is off the list isn't missed otherwise | |
 
 **That is the whole theorem, and four texts. With less than 6 GB free stop here**, and say so in the commit of the day. Else:
@@ -119,9 +119,9 @@ About 11 minutes there. **If `tool:` says WRONG, stop, and don't build `Texts` b
 | | Time on Linux | Largest single program, own |
 |---|---|---|
 | B, `lake build` from nothing | 687 s with two threads (SOURCE: behind-list) | **4.9 GB**, one file near the end, `FromFile/PrimeRead.lean` |
-E4_ROW
-SHELF_ROW
-TEXT_ROW
+| B, `E4`, `checks\build.py`, on one processor | 290 s | 2.0 GB, compiled files included |
+| B, `E4-shelf`, `checks\check.py`, on one processor | 450 s | **5.4 GB**, the judge |
+| C, `checks\check.py`, then with `--texts` | 181 s, then 678 s | 2.9 GB, then **5.6 GB** (`Three`), compiled files included; own 3.8 GB |
 
 - INFERENCE for the PC, with one thread: B 60 to 90 minutes, C 20 to 40.
 - **6 GB is just enough and no more** for the end of the build of B, for the judge of the shelf and for `Three` in C. With a page file on, Windows gets through a short lack, slowly.

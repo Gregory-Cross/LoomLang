@@ -20,7 +20,7 @@ Main's steps went up to 40. A begins at 41, B at 51, C at 61, so there is room b
 | **C** 61 to 65 | text-folder-read 01 to 05 |
 | C 66 | text-folder-read 06, written anew, and one page more |
 
-A_MENDS
+**A 45 is new**: ten faults that the reading of 43 found ([2-READ.md](2-READ.md)).
 
 **No file belongs to two of A, B and C.** So each goes in alone, any two, or all, in any order, and the tree at the end is the same (tried, [results/script.txt](results/script.txt)). [fit.py](fit.py) puts them on a new clone; the messages are in [plan.json](plan.json).
 
@@ -35,7 +35,7 @@ A_MENDS
 | `README.md`, the row *Proofs* (C) | rewritten: "Nothing is proved" is gone | the old 06 doesn't apply. The same sentence stands in the new row. "Not proved … anything about the code of … the compiler" stays true beside it: a file is checked, not the compiler |
 | `examples/README.md` (B's sentence) | three other sentences | applies. Read at its place: "The other two are not proved" stands above it and still means the two conditions before it |
 | `E4-shelf/README.md` (B) | the row on program 12 | applies; the lines don't touch |
-| `E4-shelf/checks/fingerprints.txt` (B) | one theorem more, `proth` | applies. 0 moved |
+| `E4-shelf/checks/fingerprints.txt` (B) | one theorem more, `proth` | applies. 182 theorems now, 0 moved |
 | `E4/checks/edition3.txt` | new digests of edition 3's checks | B and C change nothing in `E3`, so nothing moves |
 | `docs/start/check_pages.py`, `COMPILE.md` (A) | nothing since the whole list | applies |
 
