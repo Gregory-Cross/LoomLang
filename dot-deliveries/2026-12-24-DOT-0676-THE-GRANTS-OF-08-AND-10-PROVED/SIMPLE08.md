@@ -1,0 +1,5 @@
+# Proposed one-count sufficient pair for 08 (frozen before run outcomes)
+
+Read the admitted value using the existing Size.size traversal. D=max(3,maximum width of every natural and tuple arity in the submitted value); K=1+L+I+R, where L/I/R count potential certificate leaves, internal nodes and rows by occurrence (the root checker adds 1). Nonprime routes use zero tree counts. This is the count of entries to be checked, not the count of distinct prime names. If evidence is not yet certified, the width is **not** automatically the width of the claimed prime. For valid ordinary evidence the two are closely related.
+
+Let h=bits(6D+4). **Grant (W,C)=K·(5D³+90D²+D(72h+188)+76h+166, 12D²+23D+32)**, multiplication coordinatewise. This conservative pair should dominate every component of the exact prior formula for D≥3. The exact formula is still preferable when the separate counts and gamma terms are available. New proof will need actual E4 source bridge and universal component comparison; initial status proposed, not guaranteed host execution. The page can state it in one line with the definitions of D,K,h. 

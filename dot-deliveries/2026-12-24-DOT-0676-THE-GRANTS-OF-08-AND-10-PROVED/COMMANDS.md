@@ -1,0 +1,12 @@
+All source files come from explicitly named current public input commits and explicitly expanded prior OUTPUT manifests. Verify SHA-256/byte lengths and preserve exact base. INPUT_BINDINGS lists the 576 explicit rows and 296 expanded rows (872 total staged rows); manifest rechecks are not extra unique files. The current reference E4 core is bound; CACHE-CORE records 13 exact reused object/source/borrow hash triples from the explicitly bound 0668 build log and input manifest compared to current bound source. Prime Shelf4 modules extracted from the two named proofs-joined patches' new-file hunks; graph08 exact data. SOURCE08.json records their digests. No source-file edits in the repository, no earlier unbound source, no previous patch of the E4 core.
+
+Set WORK to a new scratch stage, LEAN434 to Lean 4.34 core, LOCK to the common build slot. Build script uses one blocking slot per module, 180s acquisition, 150s run, 8GiB VAS, -j1. Module order: Shelf4.Cost.Answer (recursive import replay), Condensed676, Simple676, GoodWidth676, BindPrime676, Join676. Graph20 reader is explicitly bound from 0668; BindPrime676 compares decoded graph with Generated.program. Use current bound E3/E3-shelf/E4 source directories and exact extracted E4-shelf source. 
+```
+python -B build.py "$WORK" "$LEAN434" "$LOCK" Shelf4.Cost.Answer Simple676 GoodWidth676 BindPrime676 Join676
+```
+Fresh regular Linux reference image via exact current named reference/ocaml/linux-quickstart.py with existing OCaml4.14.1 toolchain, no unbound source. Build uses shared slot and official source-lock checks. For replay, use current bound examples/run.py adapter and graph08 resolved graph, official a4-pair profile. generate08.py makes the frozen 40 healthy primes and exact proposed grants (prior_prime_panel.py bound from 0673, math input only).
+```
+python -B generate08.py "$GRAPH08" "$ADAPTER" PANEL08-FROZEN.json
+python -B run08group.py "$GRAPH08" "$ADAPTER" PANEL08-FROZEN.json "$EVALUATOR" "$LOCK" YOUR_RESULTS.jsonl
+```
+run08group resumes only already-completed rows in its own result file, exact SHA replay; one blocking 180s wait per group of at most five pre-frozen ordinary starts, 60s and 4GiB per individual, existing shelf stream and input limits, no raw records held. Earlier R0 wait and R1 scheduler attempts retained; final parent-approved grouping only changes timing/lease scheduling, not start, grant, runtime or per-run cap. No fault runs. See Pell helper's exact separate replay instructions.
