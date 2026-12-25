@@ -1,0 +1,22 @@
+Sound705.lean:20:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Sound705.lean:83:30: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Sound705.lean:84:8: error: Type mismatch
+  hy
+has type
+  (if (follow db (l :: ls) s.hints).fst = true then
+        ((checkSteps (db ++ [l :: ls]) ss).fst,
+          1 + (follow db (l :: ls) s.hints).snd + (checkSteps (db ++ [l :: ls]) ss).snd)
+      else (Result.bad db.length, 1 + (follow db (l :: ls) s.hints).snd)).fst =
+    Result.yes
+but is expected to have type
+  (checkSteps (db ++ [s.clause]) ss).fst = Result.yes
+Sound705.lean:83:30: warning: This simp argument is unused:
+  if_pos h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [checkSteps, he, List.isEmpty_cons, Bool.false_eq_true, ite_false] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Sound705.lean:98:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Sound705.lean:100:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+'Refute705.checker_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

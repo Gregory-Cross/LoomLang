@@ -1,0 +1,62 @@
+Sound705.lean:12:18: error: Expected type must not contain free variables
+  ¬false = { var := l.var, pos := !false }.pos
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Sound705.lean:12:18: error: Expected type must not contain free variables
+  ¬true = { var := l.var, pos := !true }.pos
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Sound705.lean:19:16: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Sound705.lean:82:8: error: Type mismatch: After simplification, term
+  hy
+ has type
+  (if (follow db (l :: ls) s.hints).fst = true then
+        ((checkSteps (db ++ [l :: ls]) ss).fst,
+          1 + (follow db (l :: ls) s.hints).snd + (checkSteps (db ++ [l :: ls]) ss).snd)
+      else (Result.bad db.length, 1 + (follow db (l :: ls) s.hints).snd)).fst =
+    Result.yes
+but is expected to have type
+  (checkSteps (db ++ [l :: ls]) ss).fst = Result.yes
+Sound705.lean:96:4: error: Type mismatch: After simplification, term
+  hy
+ has type
+  (if ∀ (x_1 : Clause), x_1 ∈ (normalize x).initial → ¬x_1 = [] then
+        ((checkSteps (normalize x).initial (normalize x).steps).fst,
+          prepCharge x + (normalize x).initial.length + 1 + (checkSteps (normalize x).initial (normalize x).steps).snd)
+      else (Result.initialBad, prepCharge x + (normalize x).initial.length + 1)).fst =
+    Result.yes
+but is expected to have type
+  (checkSteps (normalize x).initial (normalize x).steps).fst = Result.yes
+Sound705.lean:97:2: error: unsolved goals
+case neg
+x : Input
+a : Nat → Bool
+ha : AllSat a x.initial
+y : Input := normalize x
+hn : AllSat a y.initial
+hz : ¬(y.initial.all fun c => !List.isEmpty c) = true
+hf : (y.initial.all fun c => !List.isEmpty c) = false
+hy :
+  (if ∀ (x_1 : Clause), x_1 ∈ (normalize x).initial → ¬x_1 = [] then
+        ((checkSteps (normalize x).initial (normalize x).steps).fst,
+          prepCharge x + (normalize x).initial.length + 1 + (checkSteps (normalize x).initial (normalize x).steps).snd)
+      else (Result.initialBad, prepCharge x + (normalize x).initial.length + 1)).fst =
+    Result.yes
+⊢ False
+Sound705.lean:98:16: warning: This simp argument is unused:
+  ← show normalize x = y by rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [check, hf] at hy
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Sound705.lean:98:43: warning: This simp argument is unused:
+  hf
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [check, ← show normalize x = y by rfl] at hy
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Refute705.checker_sound' depends on axioms: [propext, sorryAx, Quot.sound]

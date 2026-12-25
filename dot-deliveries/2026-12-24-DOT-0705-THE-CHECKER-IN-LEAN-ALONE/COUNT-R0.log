@@ -1,0 +1,102 @@
+Count705.lean:55:9: error: unsolved goals
+case cons.none
+db : List Clause
+D F : Nat
+hd : ∀ (c : Clause), c ∈ db → List.length c ≤ D
+i : Nat
+hs : List Nat
+ih : ∀ (fs : Clause), List.length fs + hs.length ≤ F → (follow db fs hs).snd ≤ (hs.length + 1) * quote D F
+fs : Clause
+hf : List.length fs + (i :: hs).length ≤ F
+hfs : List.length fs + 1 ≤ F + 1
+hg : db[i]? = none
+⊢ 1 ≤ hs.length + 1 + 1 + (hs.length * (D * F) + D * F + D * F + (hs.length * D + D + D))
+Count705.lean:62:37: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  1 * ?n
+in the target expression
+  1 + List.length c * (List.length fs + 1) ≤ hs.length * quote D F + (1 + 1) * quote D F
+
+case cons.some.nil
+db : List Clause
+D F : Nat
+hd : ∀ (c : Clause), c ∈ db → List.length c ≤ D
+i : Nat
+hs : List Nat
+ih : ∀ (fs : Clause), List.length fs + hs.length ≤ F → (follow db fs hs).snd ≤ (hs.length + 1) * quote D F
+fs : Clause
+hf : List.length fs + (i :: hs).length ≤ F
+hfs : List.length fs + 1 ≤ F + 1
+c : Clause
+hg : db[i]? = some c
+hc : List.length c ≤ D
+hb : 1 + List.length c * (List.length fs + 1) ≤ quote D F
+hr : residual fs c = []
+⊢ 1 + List.length c * (List.length fs + 1) ≤ hs.length * quote D F + (1 + 1) * quote D F
+Count705.lean:74:39: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  1 * ?n
+in the target expression
+  1 + List.length c * (List.length fs + 1) ≤ hs.length * quote D F + (1 + 1) * quote D F
+
+case cons.some.cons.cons
+db : List Clause
+D F : Nat
+hd : ∀ (c : Clause), c ∈ db → List.length c ≤ D
+i : Nat
+hs : List Nat
+ih : ∀ (fs : Clause), List.length fs + hs.length ≤ F → (follow db fs hs).snd ≤ (hs.length + 1) * quote D F
+fs : Clause
+hf : List.length fs + (i :: hs).length ≤ F
+hfs : List.length fs + 1 ≤ F + 1
+c : Clause
+hg : db[i]? = some c
+hc : List.length c ≤ D
+hb : 1 + List.length c * (List.length fs + 1) ≤ quote D F
+l l' : Lit
+ls : List Lit
+hr : residual fs c = l :: l' :: ls
+⊢ 1 + List.length c * (List.length fs + 1) ≤ hs.length * quote D F + (1 + 1) * quote D F
+Count705.lean:91:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Count705.lean:91:38: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Count705.lean:100:29: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Count705.lean:100:38: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+Count705.lean:102:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+Count705.lean:118:34: error: Application type mismatch: The argument
+  z
+has type
+  Step
+but is expected to have type
+  Clause
+in the application
+  dedup_len z
+Count705.lean:118:48: error: Application type mismatch: The argument
+  z
+has type
+  Step
+but is expected to have type
+  Clause
+in the application
+  raw_len x z
+Count705.lean:118:51: error: unsolved goals
+x : Input
+y : Input := normalize x
+D : Nat := rawLits x
+H : Nat := hintsTotal x.steps
+hd : ∀ (c : Clause), c ∈ y.initial → List.length c ≤ D
+z : Step
+hz : z ∈ x.steps
+hm :
+  { clause := dedup z.clause, hints := z.hints } ∈
+    List.map (fun s => { clause := dedup s.clause, hints := s.hints }) x.steps
+⊢ sorry () ∈ x.initial ∨ ∃ a, a ∈ x.steps ∧ a.clause = sorry ()
+Count705.lean:126:7: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Count705.lean:129:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+Count705.lean:118:84: warning: This simp argument is unused:
+  hz
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rawClauses, List.mem_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Refute705.follow_bound' depends on axioms: [propext, sorryAx, Quot.sound]
+'Refute705.steps_bound' depends on axioms: [propext, sorryAx, Quot.sound]
+'Refute705.checker_bound' depends on axioms: [propext, sorryAx, Quot.sound]
