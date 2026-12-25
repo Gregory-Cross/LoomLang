@@ -1,0 +1,313 @@
+'LoomE4.Squares.square_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Squares.square_neg' depends on axioms: [propext, Quot.sound]
+'LoomE4.Squares.square_end' depends on axioms: [propext, Quot.sound]
+'LoomE4.Squares.square_step_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Squares.square_widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Squares.square_neg_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Squares.square_end_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+<SCRATCH>/lean/SquareBudget25.lean:32:3: error: Type mismatch: After simplification, term
+  square_end_cap B sig A D C hX hsb ha hd hc hz
+ has type
+  @LE.le Pair instLEPair (squareEndPrice sig A D C) (squareBill B)
+but is expected to have type
+  @LE.le Pair instLEPair (squareEndPrice sig A D C)
+    ({ W := (squareBill B).W, C := (squareBill B).C } + { W := 0, C := 0 } + { W := 0, C := 0 })
+<SCRATCH>/lean/SquareBudget25.lean:39:43: error: Tactic `rfl` failed: The left-hand side
+  (fst✝, snd✝)
+is not definitionally equal to the right-hand side
+  (w, v, P)
+
+case mk
+W : List Weight25
+h t sig K E b0 B N : Nat
+hb0 : 3 ≤ b0
+hB : B = b0 + 2 * E
+ht : 1 ≤ t
+hK : bits K ≤ b0
+hI : bits (t ^ N - 1) ≤ B
+hE : sig * (t ^ N - 1) ≤ E
+hEb : bits E ≤ B
+hN : bits N ≤ B
+hwl : bits W.length ≤ B
+hh : bits h ≤ B
+htb : bits t ≤ B
+hsb : bits sig ≤ B
+hW :
+  ∀ (w : Weight25),
+    w ∈ W →
+      bits (List.length w.snd.snd) ≤ B ∧
+        coeffSum w.snd.snd ^ 2 ≤ K ∧
+          w.fst + w.snd.fst ≤ K ∧
+            ∀ (u : Term25), u ∈ w.snd.snd → u.snd.snd.length ≤ N ∧ ∀ (d : Nat), d ∈ u.snd.snd → d < h ∧ d < t
+wide : ∀ (x : Nat), x ≤ K * 2 ^ (2 * E) → bits x ≤ B
+hKbig : K ≤ K * 2 ^ (2 * E)
+hX : 3 ≤ B
+i : Nat
+ih :
+  ∀ (A D C : Nat),
+    i ≤ W.length →
+      A + D + weightMass (List.take i W) * 2 ^ (2 * E) ≤ K * 2 ^ (2 * E) →
+        C + weightMass (List.take i W) ≤ K →
+          ∃ z p, Call program 2 (envSquares W i h t sig A D C) (Value.nat z) p ∧ p ≤ squareCap B b0 E W i
+A D C : Nat
+hi : i + 1 ≤ W.length
+hroom : A + D + weightMass (List.take (i + 1) W) * 2 ^ (2 * E) ≤ K * 2 ^ (2 * E)
+hCr : C + weightMass (List.take (i + 1) W) ≤ K
+hil : i < W.length
+item : Weight25 := W[i]
+w : Nat := item.fst
+v : Nat := item.snd.fst
+P : Poly25 := item.snd.snd
+fst✝ : Nat
+snd✝ : Nat × Poly25
+⊢ (fst✝, snd✝) = (w, v, P)
+<SCRATCH>/lean/SquareBudget25.lean:40:69: error: No goals to be solved
+<SCRATCH>/lean/SquareBudget25.lean:50:49: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g_1 ≥ 0
+  f_1 ≥ 0
+  f_1 - g_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  z ≥ 0
+  y ≥ 0
+  x ≥ 0
+  u ≥ 0
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  q - r ≥ 1
+  p ≥ 0
+  p - y - z ≥ 0
+  p - b_1 ≥ 0
+  p - c_1 ≥ 0
+  p - g_1 ≤ -1
+  o ≥ 0
+  o - p ≥ 0
+  o - s - u - x ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  c ≥ 1
+  b ≥ 0
+  b - f ≥ 0
+  a ≥ 3
+  a - 2*b ≥ 3
+  a - 2*b - d ≥ 0
+  a - e ≥ 0
+  a - g ≥ 0
+  a - j ≥ 0
+  a - k ≥ 0
+  a - l ≥ 0
+  a - m ≥ 0
+  a - n ≥ 0
+  a - a_1 ≥ 0
+  a - d_1 ≥ 0
+  a - e_1 ≥ 0
+where
+ a := ↑B
+ b := ↑E
+ c := ↑t
+ d := ↑(bits K)
+ e := ↑(bits (t ^ N - 1))
+ f := ↑sig * ↑(t ^ N - 1)
+ g := ↑(bits E)
+ j := ↑(bits N)
+ k := ↑(bits W.length)
+ l := ↑(bits h)
+ m := ↑(bits t)
+ n := ↑(bits sig)
+ o := ↑K * ↑(2 ^ (2 * E))
+ p := ↑K
+ q := ↑W.length
+ r := ↑i
+ s := ↑A
+ u := ↑D
+ x := ↑(weightMass (List.take (i + 1) W)) * ↑(2 ^ (2 * E))
+ y := ↑C
+ z := ↑(weightMass (List.take (i + 1) W))
+ a_1 := ↑(bits (List.length P))
+ b_1 := ↑(coeffSum P) * ↑(coeffSum P)
+ c_1 := ↑item.fst
+ d_1 := ↑(bits (i + 1))
+ e_1 := ↑(bits v)
+ f_1 := ↑G * ↑G
+ g_1 := ↑(coeffSum P)
+<SCRATCH>/lean/SquareBudget25.lean:79:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  w_2 ≥ 0
+  v_2 ≥ 0
+  u_2 ≥ 0
+  t_2 ≥ 0
+  s_2 ≥ 0
+  r_2 ≥ 0
+  q_2 ≥ 0
+  p_2 ≥ 0
+  o_2 ≥ 0
+  o_2 - s_2 - t_2 ≤ 0
+  n_2 ≥ 0
+  m_2 ≥ 0
+  l_2 ≥ 0
+  l_2 - q_2 - r_2 ≤ 0
+  k_2 ≥ 0
+  j_2 ≥ 0
+  j_2 + n_2 + o_2 - p_2 ≥ 0
+  i_2 ≥ 0
+  h_2 ≥ 0
+  g_2 ≥ 0
+  g_2 + h_2 + i_2 - j_2 ≥ 0
+  f_2 ≥ 0
+  f_2 + k_2 + l_2 - m_2 ≥ 0
+  e_2 ≥ 0
+  d_2 ≥ 0
+  d_2 + k_2 - m_2 + q_2 + u_2 + v_2 + w_2 ≤ -1
+  c_2 ≥ 0
+  c_2 + d_2 + e_2 - f_2 ≥ 0
+  b_2 ≥ 0
+  a_2 ≥ 0
+  a_2 + b_2 ≥ 0
+  z_1 ≥ 0
+  y_1 ≥ 0
+  y_1 + z_1 ≥ 0
+  x_1 ≥ 0
+  w_1 ≥ 0
+  v_1 ≥ 0
+  u_1 ≥ 0
+  t_1 ≥ 0
+  s_1 ≥ 0
+  s_1 + x_1 ≥ 0
+  r_1 ≥ 0
+  q_1 ≥ 0
+  p_1 ≥ 0
+  o_1 ≥ 0
+  o_1 - p_1 - q_1 ≥ 0
+  n_1 ≥ 0
+  m_1 ≥ 0
+  l_1 ≥ 0
+  k_1 ≥ 0
+  k_1 - r_1 ≥ 0
+  j_1 ≥ 0
+  i_1 ≥ 0
+  h_1 ≥ 0
+  g_1 ≥ 0
+  f_1 ≥ 0
+  e_1 ≥ 0
+  d_1 ≥ 0
+  c_1 ≥ 0
+  b_1 ≥ 0
+  a_1 ≥ 0
+  y ≥ 0
+  y - a_1 ≥ 1
+  x ≥ 0
+  x - e_1 - s_1 - x_1 ≥ 0
+  x - e_1 - w_1 - x_1 ≥ 0
+  x - g_1 ≥ 0
+  x - h_1 ≥ 0
+  x - k_1 ≥ 0
+  x - n_1 ≥ 0
+  u ≥ 0
+  u - x ≥ 0
+  u - b_1 - c_1 - d_1 ≥ 0
+  u - b_1 - c_1 - t_1 - u_1 - v_1 ≥ 0
+  u - l_1 ≥ 0
+  u - m_1 ≥ 0
+  s ≥ 0
+  q ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  k ≥ 0
+  j ≥ 0
+  g ≥ 0
+  f ≥ 1
+  e ≥ 0
+  e - k ≥ 0
+  d ≥ 3
+  d - 2*e ≥ 3
+  d - 2*e - g ≥ 0
+  d - j ≥ 0
+  d - l ≥ 0
+  d - m ≥ 0
+  d - n ≥ 0
+  d - o ≥ 0
+  d - q ≥ 0
+  d - s ≥ 0
+  d - f_1 ≥ 0
+  d - i_1 ≥ 0
+  d - j_1 ≥ 0
+where
+ d := ↑B
+ e := ↑E
+ f := ↑t
+ g := ↑(bits K)
+ j := ↑(bits (t ^ N - 1))
+ k := ↑sig * ↑(t ^ N - 1)
+ l := ↑(bits E)
+ m := ↑(bits N)
+ n := ↑(bits W.length)
+ o := ↑(bits h)
+ q := ↑(bits t)
+ s := ↑(bits sig)
+ u := ↑K * ↑(2 ^ (2 * E))
+ x := ↑K
+ y := ↑W.length
+ a_1 := ↑i
+ b_1 := ↑A
+ c_1 := ↑D
+ d_1 := ↑(weightMass (List.take (i + 1) W)) * ↑(2 ^ (2 * E))
+ e_1 := ↑C
+ f_1 := ↑(bits (List.length P))
+ g_1 := ↑(coeffSum P) * ↑(coeffSum P)
+ h_1 := ↑item.fst
+ i_1 := ↑(bits (i + 1))
+ j_1 := ↑(bits v)
+ k_1 := ↑(coeffSum P)
+ l_1 := ↑G * ↑(2 ^ E)
+ m_1 := ↑(coeffSum (List.take (List.length P) P)) * ↑(2 ^ E)
+ n_1 := ↑(coeffSum (List.take (List.length P) P))
+ o_1 := ↑(coeffSum P) * ↑(2 ^ E)
+ p_1 := ↑a
+ q_1 := ↑b
+ r_1 := ↑c
+ s_1 := ↑w * ↑(G * G)
+ t_1 := ↑w * ↑(a * b + a * b)
+ u_1 := ↑w * ↑(a * a + b * b)
+ v_1 := ↑(weightMass (List.take i W)) * ↑(2 ^ (2 * E))
+ w_1 := ↑w * ↑(c * c)
+ x_1 := ↑(weightMass (List.take (i + 1) W) - w * (G * G))
+ y_1 := ↑(termCount (List.take i W))
+ z_1 := ↑(List.length P)
+ a_2 := ↑(weightExpSum (List.take i W))
+ b_2 := ↑(expSum P)
+ c_2 := ↑(scale (i + 1) (squareBill B)).W
+ d_2 := ↑(scale (termCount (List.take i W) + i) (polyBill B b0 E)).W
+ e_2 := ↑(scale (weightExpSum (List.take i W) + termCount (List.take i W)) (placeBill B)).W
+ f_2 := ↑r.W
+ g_2 := ↑(scale (i + 1) (squareBill B)).C
+ h_2 := ↑(scale (termCount (List.take i W) + i) (polyBill B b0 E)).C
+ i_2 := ↑(scale (weightExpSum (List.take i W) + termCount (List.take i W)) (placeBill B)).C
+ j_2 := ↑r.C
+ k_2 := ↑(squareBill B).W
+ l_2 := ↑p.W
+ m_2 := ↑(squareStepPrice i (List.length P) w a b c A D C p r).W
+ n_2 := ↑(squareBill B).C
+ o_2 := ↑p.C
+ p_2 := ↑(squareStepPrice i (List.length P) w a b c A D C p r).C
+ q_2 := ↑(scale (List.length P + 1) (polyBill B b0 E)).W
+ r_2 := ↑(scale (expSum P + List.length P) (placeBill B)).W
+ s_2 := ↑(scale (List.length P + 1) (polyBill B b0 E)).C
+ t_2 := ↑(scale (expSum P + List.length P) (placeBill B)).C
+ u_2 := ↑(scale i (squareBill B)).W
+ v_2 := ↑(scale 1 (squareBill B)).W
+ w_2 := ↑(scale (weightExpSum (List.take i W) + termCount (List.take i W) + (expSum P + List.length P)) (placeBill B)).W
+'LoomE4.Squares.squares_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
