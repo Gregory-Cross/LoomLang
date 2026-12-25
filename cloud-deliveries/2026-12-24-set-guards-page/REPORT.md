@@ -57,5 +57,5 @@ If the set is opened again for another reason, take these eight first: `unmatche
 
 Files: `trials.py` plants `mis.py` in `ev.py`; `generic.py` makes the blind changes; `hand.py` holds the answers by hand; `make.py` writes the patch's data; `limits.py`, `compiled.py` and `e3view.py` are named above or in their first lines.
 
-Lessons: plant changes nobody chose, after your own list: 2,868 blind ones found five kinds of gap that 446 sentences read with care had missed.
+Lessons: plant changes nobody chose, after your own list: 2,868 blind ones led to seven sentences that my list of 446 had missed.
 New ideas: PROPOSED (1) run `trials.py` on each later set before its trial, so that gaps show while the set can still grow; (2) give each later set one document with every form of a list and its one-place changes; (3) try each limit of a compiled program inside an analysis and at a call with rules, since the lines after a stop differ there.
