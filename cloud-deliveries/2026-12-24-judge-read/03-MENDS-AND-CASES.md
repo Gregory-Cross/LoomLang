@@ -40,3 +40,8 @@ NOT RUN: a level 2^24 deep as a text; texts so large that memory ends (Lean woul
 - Before this patch the kept cases were those of `false.py`. By their contents (INFERENCE, not run one by one) about 25 of the 41 would have gone unseen there: every fault in how the text is read, and most of those in the fingerprint.
 - A fault in my own tests showed the same way: at first three cases couldn't fail for the part they were named after (the universe of a constant, the size of a sort, the names of variables), because something else in them differed too. They are now apart.
 - Only `false.py` notices four: the first name of a block alone is looked at; axioms looked for in the declaration alone; `sorryAx` among the three; a definition in the place of the theorem. So both files are needed.
+
+## Tried once, not kept
+
+`tools/probe*.py`, some 40 more texts, on patch 21's judge or the mended one: helper names of the kernel through a second definition; the cut number of parameters with recursor, parts, eta and nested sorts (all behave as with the small number); universes named as the kernel names its own; sorts whose universe decides whether data may be taken out;
+a constant, a sort and a universe with the empty name (they pass, and are as true as others). No falsehood.
