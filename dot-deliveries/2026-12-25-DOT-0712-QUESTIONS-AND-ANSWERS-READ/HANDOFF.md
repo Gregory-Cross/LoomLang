@@ -1,0 +1,3 @@
+PARTIAL / textual RETURN: correct Q6, Q11 and Q12 and qualify other answers as in TABLE.md and the proposed candidate-only patch. Native healthy observations selected aggregates only; five patch cases and all operational diagnostic/fault/guard/limit questions NOT RUN. Missing historical INPUT and E3 byte-cases remain open. No Git writes.
+Lessons: Separate normative facts, scope of a comparer, and actual observations; a general free-wording clause does not cancel a more specific diagnostic requirement.
+New ideas: Label interpretation uncertainty independently of judge coverage; make one fully sourced question/answer packet per disputed scope and a separate ordinary healthy result control.
