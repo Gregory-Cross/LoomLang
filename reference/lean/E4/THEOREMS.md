@@ -6,7 +6,7 @@ All statements hold for all programs, inputs and allowances. They hold with an i
 
 ## 1. Runs and prices
 
-1. **A run has exactly one end** (`run_exactly_one`, `Total`). For every program, input and allowance the run ends, and in one way only.
+1. **Every run ends, in one way only** (`run_exactly_one`, `Total`). Getting stuck counts too; it needs a program or input that isn't admitted.
 2. **The price doesn't depend on the allowance** (`price_independent`, `Allowance`). If a program finishes on an input with two allowances, both runs have the same events in the same order, the same result and the same price. *Finishes* means that it returns, or fails because no case fits.
 3. **A larger allowance** (`larger_allowance`, `Allowance`; `refused_agrees`, `Refused`). If a run finished, the run with a larger allowance is the same. If a run was refused, it is the beginning of the run with the larger allowance.
 4. **When a run finishes** (`finishes_iff_covers`, `Allowance`). If a program finishes on an input with some allowance, let p be the price of that run. Then with an allowance k it finishes if and only if k covers p. If there is no allowance with which it finishes, it has no price on this input.
@@ -80,6 +80,16 @@ Each has a theorem `solves`: for every input of the stated form, the program ret
 31. **⟨⌊n/2⌋, n mod 2⟩** for every natural n (`Halves.solves`). With a the width of n, the work is 4a + max(1, a−1) + 4(width(2a+4) + width(2a+6)) + 15, and the construction max(1, a−1) + 4.
 32. **The greatest common divisor** of any two naturals, by repeated division (`Euclid.solves`). The price is given by a recursion that follows the divisions.
 33. **The six programs of edition 3**, and its lemma for loops (`Programs/`).
+
+## 8. Programs of the shelf
+
+These are proved in a folder of their own, [../E4-shelf](../E4-shelf/README.md), which has the statements in full and its own check. The first three hold for a run on any input, with any allowance and any schedule.
+
+34. **A certificate that a number is prime**, program 08 (`ShelfPrime.primeRun`). If a run returns `prime.0(⟨⟩)`, the input was a question about a number n, and n is prime.
+35. **The least Pell solution**, program 10 (`ShelfPell.smallestRun`). If a run returns `pell.0(⟨⟩)`, the input was ⟨d, x, y, 0, a0, rows⟩, and x and y are the least solution of x² = d·y² + 1 in positive whole numbers.
+36. **The least distance of a binary code**, program 13 (`ShelfCode.distanceRun`). If a run returns `code.0(⟨⟩)`, the input was a question about a code and a number d, and d is the code's least distance.
+37. **What program 08 may cost** (`Cost.enough`). An allowance that covers a formula in the size of the input is enough for every input that the edition lets in: without a schedule the run returns, and with the yes exactly if the certificate is right.
+38. **The same inputs get a yes on both editions**, for each of the three programs (`BothEditions.same_yes`, `PellBoth.same_yes`, `CodeBoth.same_yes`), each with some allowance and some schedule.
 
 ## What isn't proved
 

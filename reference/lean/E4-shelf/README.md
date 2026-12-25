@@ -1,0 +1,156 @@
+# Proofs about seven programs of edition 4
+
+[The shelf](../../../examples/README.md) has small Loom programs. This folder proves in Lean 4 what the answers of seven programs mean, written for [edition 4](../E4/README.md), which can multiply, divide and work on binary digits in one step. Three are programs of edition 3 written anew, and take the same inputs:
+
+- 08, a certificate that a number is prime ([its page](../../../examples/08-prime-proof-tree/README.md)): `data/08-prime-proof-tree.json`
+- 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+- 13, the least distance of a binary code ([its page](../../../examples/13-code-distance/README.md)): `data/13-code-distance.json`. Only one of its 38 definitions is written anew: `xor`, for which edition 3 compared two bits, is now one operation.
+
+For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+
+Four are written for edition 4 alone:
+
+- 16, one power shows that a number k·2^e + 1 is prime: `data/16-proth-prime.json`
+- 17, equations in 0 and 1 that have a solution, or none: `data/17-binary-equations.json`
+- 18, does a sorting network sort every input: `data/18-sorting-network.json`
+- 19, how many primes are below n: `data/19-primes-below.json`
+
+If the shelf has one of these four programs, or 10 in edition 4, its file there is the same as here, byte for byte; the check compares them and names what the shelf doesn't have.
+
+## What is proved
+
+*Run* means a run of edition 4 as `../E4/LoomE4/Run.lean` defines it. Numbers may be of any size. An *allowance* is what a run may spend, a number for work and one for construction; it *covers* a price if neither number is smaller. A run that lacks allowance is *cut off*. A *schedule* says where a run is interrupted from outside.
+
+**Program 08.** The input is ⟨n, `claim.0(c)`⟩ with a certificate c. *Prime* means: at least 2, and divided only by 1 and itself (`PrimeNat`).
+
+- If a run returns `prime.0(⟨⟩)`, then the input has this form, and its n is prime (`ShelfPrime.primeRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3.
+- Exactly the right certificates can get this answer (`yes_iff_good`), and without a schedule they get it from every allowance that covers the price of the run (`accepts`). `Good` in `Shelf4/Prime/Tree.lean` says what a right certificate is.
+- With an allowance that covers the formula below, and without a schedule, there is a run, and only one; it is not cut off; it returns a value; it pays no more than the formula says; and the value is the yes exactly if the certificate is right (`Cost.enough`, `enough_good`). This holds for every input that the edition lets in, also for wrong and misshapen certificates.
+
+**Program 10.** The input is ⟨d, x, y, 0, a0, rows⟩, a row being three naturals.
+
+- If a run returns `pell.0(⟨⟩)`, then the input has this form, a0² < d < (a0+1)², the rows are the first period of the continued fraction of √d (`checkedRows` in `../E3-shelf/Shelf/Pell/Period.lean`), x and y are positive, x² = d·y² + 1, and every solution in naturals X, Y with Y > 0 has x ≤ X and y ≤ Y (`ShelfPell.smallestRun`). This holds for every input, allowance and schedule. The statement is word for word that of edition 3 (there `everyRun`).
+- If a0² < d < (a0+1)², the rows are the right first period, and x, y are the least solution, the program returns `pell.0(⟨⟩)` at some price, without a schedule (`acceptsLeast`).
+
+**Program 13.** The input is ⟨n, G, d, 0, witness, lower⟩. The *words* of the code are the sums of all choices of rows of G, place by place, with 1 + 1 = 0.
+
+- If a run returns `code.0(⟨⟩)`, then the input has this form, each row of G has n places with 0 or 1, some two different words differ in exactly d places, and any two different words differ in at least d (`ShelfCode.distanceRun`). This holds for every input, allowance and schedule. *Word* and *distance* are the definitions of `../E3-shelf/Shelf/Code/Distance.lean`, not copies.
+- One exclusive or of two bits costs 23 work and 1 construction, without its call and its arguments, where it was 31 and 2 (`newXorBits_compute`, `oldXorBits_compute`). On other numbers the two aren't the same: 2 and 0 gave 1 and give 2. The program lets only bits come so far.
+
+**Program 16.** The input is ⟨n, k, e, a⟩. `Good n k e a` (`Shelf4/Proth/Meaning.lean`) says: 0 < e, k is odd, 0 < k < 2^e, n = k·2^e + 1, 0 < a < n and a^((n−1)/2) leaves n − 1 when divided by n.
+
+- If a run returns 1, then the input has this form, `Good` holds and n is prime (`ProthShelf.prothRun`), for every input, allowance and schedule.
+- Exactly the inputs ⟨n, k, e, a⟩ with `Good` can get 1 (`ProthShelf.yes_iff_good`).
+- Every value x has a price `allowance x`, a formula: without a schedule the run returns, and with exactly that price (`Price.allowance_returns`, `Price.allowance_unique`).
+- The mathematics (`proth` in `Shelf4/Proth/Math.lean`) needs less than the program asks for: k need not be odd, k ≤ 2^e + 1 is enough, and a may be any number.
+
+**Program 17.** The input is ⟨n, rows, kind, w⟩, a row being one number: digit j of it, for j < n, is the coefficient of the unknown x_j, digit n the right side. A *right question* has rows below 2^(n+1), and kind 0 with w < 2^n or kind 1 with w < 2^m, m the number of rows.
+
+- Exactly the right questions of kind 0 in which w solves every row can get `linear.0(⟨⟩)` (`ShelfRows.sat_any_iff`).
+- Exactly the right questions of kind 1 in which the rows that w marks add up to 0 = 1 can get `linear.1(⟨⟩)` (`unsat_any_iff`). The rows of a system can be marked so exactly if no x solves them all (`RowsMath.contradiction_sound`, `inconsistent_has_combination`): "no solution" always has a certificate.
+- If a run on a right question returns something else, it is `truth.0(⟨⟩)`, and w isn't as described (`sat_any_return`, `unsat_any_return`). All this holds for every allowance and schedule.
+- Without a schedule every right question has an exact price, a formula (`Price.mainSatReturns`, `mainUnsatReturns`), and an allowance of 128 · (n + m + 10) · (4 + (m + 1)(b + 6)) work and as much construction is always enough, for any b with n ≤ 2^b (`Price.enough_sat`, `enough_unsat`). It can be hundreds of times what the run needs.
+
+**Program 18.** The input is ⟨n, network⟩. A *comparator* (i, j) puts the smaller number of the wires i and j on i, the larger on j. A *network* is a list of comparators, *valid* if i < j < n in each.
+
+- If a run returns `sorting.0(⟨⟩)`, the network is valid, and every list of n natural numbers comes out rearranged in ascending order, not only those of zeros and ones that the program looks at. If it returns `sorting.1(j)`, the network is valid, j < 2^n, and it fails on input j: the list with binary digit i of j on wire i (`Network.check_run_sound`). For every input, allowance and schedule.
+- From some price on, each run on a valid network that nobody interrupts returns: yes if the network sorts everything, no if it doesn't (`typed_returns`; `yes_iff` and `no_iff` in `Pins`). Nothing else gets a yes or a no (`malformed_no_claim`).
+- A network that sorts all lists of zeros and ones sorts all lists of natural numbers (`zeroOne`). This one speaks of networks alone, not of Loom.
+
+**Program 19.** The input is a number n.
+
+- If a run on n returns anything, it returns the number of the primes below n (`ShelfCount.countRun`). *The primes below n* are a list that holds each q < n with `PrimeNat q`, the word of program 08, and holds it once (`mem_primesBelow`, `primesBelow_nodup`). This holds for every n, 0 included, every allowance and every schedule. On an input that isn't a number a run returns `option.0(⟨⟩)` or nothing.
+- For every n there is an allowance with which, without a schedule, the run returns that number (`countReturns`), and the edition lets every n in (`entersCount`).
+
+**Both editions.** An input gets the yes from the program of edition 3, with some allowance, exactly if it gets the yes from that of edition 4, with some allowance (`BothEditions.same_yes` for 08, `PellBoth.same_yes` for 10, `CodeBoth.same_yes` for 13). This says nothing about prices or records, which differ, nor about other answers. A value of edition 3 is written as one of edition 4 sign for sign (`lift` in `Shelf4/Content.lean`).
+
+Without a schedule, the edition lets 08 and 13 in with exactly the inputs whose cases the program knows, that is, whose cases have a name and a number that the program declares or that are built in, which are `option`, `order` and `truth` (`enters_prime`, `enters_code`), so 08 with every question that has a right certificate (`enters_good`), and 10 with every input of the form above (`entersPell`).
+
+## What a check may cost
+
+An allowance for program 08 that is always enough, W for work and C for construction. It can be much more than the check needs: the first input of the shelf gets 14301 and 978 and pays 5734 and 383.
+
+**1. The width D.** Count the binary digits of every number in the input and of the length of every tuple; 0 and 1 have one digit. The number of a case, as the 1 in `pcert.1`, doesn't count. D is the largest of these counts, but at least 3.
+
+**2. The certificate.** Go through it and count, each place by itself, even if the same thing stands in two places:
+
+- L, the leaves: everything that stands where a certificate should stand and isn't a node
+- I, the nodes: every `pcert.1`. In a right one stands a pair ⟨g, tuple of rows⟩
+- R, the rows: every field of such a tuple, whatever it is. If it has four fields, the fourth is a certificate again; go on in it, even if the row is wrong.
+
+If the second field of a node isn't a tuple, or the node holds no pair, count only the node.
+
+**3. The sum.** Take from the line of D, each time work / construction: question + L · leaf + I · node + R · row.
+
+| D | question | leaf | node | row |
+|--:|--:|--:|--:|--:|
+| 3 | 102 / 7 | 161 / 11 | 2272 / 161 | 3111 / 209 |
+| 4 | 113 / 8 | 178 / 12 | 3271 / 242 | 4466 / 316 |
+| 5 | 124 / 9 | 195 / 13 | 4598 / 341 | 6221 / 447 |
+| 6 | 135 / 10 | 212 / 14 | 6121 / 458 | 8250 / 602 |
+| 7 | 154 / 11 | 245 / 15 | 8152 / 593 | 11031 / 781 |
+| 8 | 165 / 12 | 262 / 16 | 10259 / 746 | 13838 / 984 |
+| 9 | 176 / 13 | 279 / 17 | 12690 / 917 | 17065 / 1211 |
+| 10 | 187 / 14 | 296 / 18 | 15629 / 1106 | 20902 / 1462 |
+| 11 | 198 / 15 | 313 / 19 | 18796 / 1313 | 25075 / 1737 |
+| 12 | 209 / 16 | 330 / 20 | 22359 / 1538 | 29758 / 2036 |
+| 13 | 220 / 17 | 347 / 21 | 26394 / 1781 | 35033 / 2359 |
+| 14 | 231 / 18 | 364 / 22 | 30881 / 2042 | 40886 / 2706 |
+| 15 | 250 / 19 | 397 / 23 | 36260 / 2321 | 48083 / 3077 |
+| 16 | 261 / 20 | 414 / 24 | 41683 / 2618 | 55162 / 3472 |
+
+*Example.* n = 7 with g = 3 and the rows (2, 1, 3, leaf) and (3, 1, 2, node), where that node has g = 2 and the row (2, 1, 1, leaf). The largest number, 7, has 3 digits, the longest tuple 4 fields, also 3 digits: D = 3. L = 2, I = 2, R = 3. Work 102 + 2·161 + 2·2272 + 3·3111 = 14301, construction 7 + 2·11 + 2·161 + 3·209 = 978.
+
+For larger D, and for inputs that aren't questions about a prime, the formula is `bound` in `Shelf4/Cost/Size.lean`; only the definitions there matter for it, not the theorems between them. The table was compared with it by machine.
+
+A smaller allowance may be enough too. An allowance is no measure of seconds or memory, and an evaluator has limits of its own.
+
+## What the new operations save
+
+The prices of the first inputs of the shelf. All six are proved, those of edition 4 here (`returns7`, `price2`, `sample_yes`), those of edition 3 in `../E3-shelf`:
+
+| Program | Edition 3 | Edition 4 | Work |
+|---|---|---|---|
+| 08, n = 7 | 8626 work, 630 construction | 5734 work, 383 construction | −34 % |
+| 10, d = 2 | 5445 work, 433 construction | 2355 work, 140 construction | −57 % |
+| 13, 3 places, 1 row | 4115 work, 256 construction | 4067 work, 250 construction | −1 % |
+
+The programs of edition 3 in this table aren't the best that edition 3 can do. For 10 a faster one was written later. It pays 4453 work and 303 construction for the same input, so −47 % is the fairer number there. For 08 nobody has written a better one, so −34 % is a gain over that program only.
+
+Program 13 gains little: 8 work and 1 construction for each exclusive or. The most that was measured is −3.4 % of the work, on a code with 32 places and 6 rows. An exclusive or of whole rows would be the use for which the operation is made; it needs another program.
+
+## What is not proved
+
+- Anything about the code of an evaluator or about the compiler, or that the Lean text says what the edition's pages say.
+- That programs 08, 10 and 13 in `data` compute what those of edition 3 on the shelf compute. Proved is that they give the yes to the same inputs. For 13 a machine also compares the two texts: only `xor` differs.
+- What an answer other than these means (of 17 and 18 see above what is proved): `composite.0(⟨⟩)` and `unknown.0(⟨⟩)` of 08, `pell.1` and `pell.2` of 10, `code.1` to `code.3` of 13, and `truth.0(⟨⟩)`, or in 13 also `option.0(⟨⟩)`, with which a certificate is rejected. That says nothing about the claim.
+- How dear programs 10 and 13 are, but for the inputs in the table above, and how dear 18 and 19 are; that every prime has a certificate; that right rows exist for every d; that every right certificate of 13 gets a yes.
+
+## What to read
+
+To believe the statements you need not read a proof. `checks/Audit.lean` writes each of them out once more, with the meaning of the words in it, and `Shelf4/Network/Pins.lean` does that for 18; the words *run* and *allowance* are those of `../E4/LoomE4`.
+
+| Files | What is in them |
+|---|---|
+| `Shelf4/Meaning.lean`, `Reading.lean`, `Prim.lean`, `Shared.lean`, `Loops.lean` | the tool: from any run back to the runs of its parts, for every program of edition 4 |
+| `Shelf4/Content.lean` | a value of one edition written as a value of the other |
+| `Shelf4/Prime`, `Shelf4/Pell`, `Shelf4/Code` | programs 08, 10 and 13, written by a script from `data`, and their proofs |
+| `Shelf4/Proth` | program 16: `Math.lean` without Loom, then the program, its meaning and its price |
+| `Shelf4/Rows` | program 17: `Math.lean`, `Existence.lean` and `Plain.lean` without Loom, then the program, both directions (`Main.lean`, `Whole.lean`) and the prices (`Allowance.lean`) |
+| `Shelf4/Network` | program 18: `Zeros.lean`, `Rearranged.lean`, `Columns.lean` and `Search.lean` without Loom, then the program and its proof; `Pins.lean` says every statement and word once more |
+| `Shelf4/Count` | program 19: rows of digits (`Mask.lean`, `Fields.lean`) and the sieve (`Sieve.lean`), all without Loom, then the program and its proof |
+| `Shelf4/Cost` | the formula (`Size.lean`), its theorem (`Answer.lean`), and the way there |
+
+## Check
+
+Lean 4.34.0 and Python, as for [../E4](../E4/README.md). In this folder:
+
+~~~
+python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the programs of the files; the kernel again
+python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
+python3 -B checks/check.py --faults    after a build: plants fifty-four faults in copies, and five more if the shelf has the five programs; each must be noticed, and an honest file must pass
+~~~
+
+Run it after a change of `data`, `../E3`, `../E3-shelf`, `../E4`, or of programs 08, 10, 13 and 16 to 19 of the shelf.
+
+The guard, the pins and what no check notices: as in [../E3-shelf](../E3-shelf/README.md#check). **You add a program?** Its files into `Shelf4.lean`, its text into `data`; a row into `PROGRAMS` in `checks/check.py`, or into `NEW` if edition 3 hasn't got it; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and the lines `same4` and `same3` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.

@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""The check of this folder: it builds without a warning, on Lean's three axioms, about the programs of its data folder, and nothing under its theorems moved.
+
+    check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
+    check.py --fresh      the same from nothing in a temporary folder, ../E3, ../E3-shelf and ../E4 included
+    check.py --faults [WORD]    after a build: plants faults in copies (all, or those with WORD in the title); each must be noticed
+
+One thread is used. Exit 1 if anything fails. ../E3, ../E3-shelf and ../E4 have their own checks."""
+import json, os, re, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+ROOT = HERE.parents[2]
+PROGRAMS = {                                     # and in each one operation, as definition and site, here and in edition 3: a fault exchanges its operands
+    "08-prime-proof-tree": (("rows", "s117"), ("rows", "s117")), "10-pell-least-solution": (("pair", "s1"), ("pair", "s7")),
+    "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
+NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8")}     # edition 4 only
+SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
+SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
+DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
+SHELF = {f"examples/{n}/program.json": there for n, (_, there) in PROGRAMS.items()}
+
+
+def run(args, cwd):
+    p = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                       env={**os.environ, "LEAN_NUM_THREADS": "1"})
+    return p.returncode, p.stdout
+
+
+def check(place, say=print, write=()):
+    files = [place / "Shelf4.lean", *sorted(place.glob("Shelf4/**/*.lean"))]
+    sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
+                       if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+    given = sources()
+    for n, shelf in SAME.items():
+        if not (place.parents[2] / shelf).exists():
+            other = [*(place.parents[2] / "examples").glob(f"*{n[2:]}/{shelf.split('/', 2)[2]}")]
+            if other:                            # it only got another number
+                say(f"shelf: {shelf} is now {other[0].relative_to(place.parents[2])}")
+                return 1
+            say(f"shelf: there is no {shelf}, so data/{n}.json was compared with the theorems alone")
+        elif (place / f"data/{n}.json").read_bytes() != (place.parents[2] / shelf).read_bytes():
+            say(f"data/{n}.json and {shelf} aren't the same bytes")
+            return 1
+    began = time.time()
+    code, out = run(["lake", "build", "Shelf4", "LoomE4.Decode", "Shelf.Pell.ShelfAudit"], place)
+    if code or "warning:" in out:
+        say("\n".join(l for l in out.splitlines() if l.startswith(("error", "warning", "✖")))[-3000:])
+        say("build: " + ("failed" if code else "warnings"))
+        return 1
+    say(f"build: passed in {time.time() - began:.0f} s")
+    code, out = run(["lake", "build", "Shelf4.Network.Pins"], place)      # the statements on 18 once more
+    say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
+    if code or "warning:" in out:
+        return 1
+    if sources() != given:
+        say("sources: a proof file changed a file while it was built")
+        return 1
+    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+    say(out.strip()[-2000:])
+    if code:
+        return 1
+    code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+    say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+    say(f"audit: {'failed' if code else 'passed'}")
+    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
+        return 1
+    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
+    code, out = run(["lake", "env", "leanchecker", *modules], place)
+    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
+    return 1 if code or not modules else 0
+
+
+def copy(tmp, built):
+    skip = shutil.ignore_patterns("__pycache__", *([] if built else [".lake"]))
+    for d in (HERE, *(HERE.parent / n for n in ("E3", "E3-shelf", "E4"))):
+        shutil.copytree(d, tmp / d.relative_to(ROOT), ignore=skip)
+    for f in [*SHELF, *(f for f in SAME.values() if (ROOT / f).exists())]:
+        (tmp / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, tmp / f)
+    return tmp / HERE.relative_to(ROOT)
+
+
+ALL = ["Shelf4/Code/Proved.lean", "Shelf4/Code/Content.lean", "Shelf4/Code/New.lean", "Shelf4/Code/Prices.lean", "Shelf4/Code/Same.lean"]
+PRIME = """
+theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs program σ v k o)
+    (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
+  let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
+"""
+FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+                                                 # a list as old text: other files too, each (file, text, instead)
+                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
+                                                 # and the pins must object too, when somebody writes the fingerprints anew without reading
+    *((f"the file of program {n[:2]} asks another question", f"reference/lean/E4-shelf/data/{n}.json", None, None) for n in [*PROGRAMS, *NEW]),
+    *((f"the shelf's file of program {n[:2]} has one blank more than that of the theorems", f"../../../{shelf}", None, " ") for n, shelf in SAME.items() if (ROOT / shelf).exists()),
+    *((f"edition 3's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
+    ("a yes of 16 no longer says prime, all proofs mended", "Shelf4/Proth/Proved.lean", "theorem prothRun", "theorem prothRunPrime", """
+theorem LoomE4.ProthShelf.prothRun {x : LoomE4.Value} {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs ProthGenerated.program σ x k o) (hr : o.result = .returned (.nat 1)) :
+    ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a :=
+  let ⟨n, c, e, a, h1, h2, _⟩ := LoomE4.ProthShelf.prothRunPrime h hr; ⟨n, c, e, a, h1, h2⟩
+"""),
+    ("a right certificate of 16 needn't get its yes, all proofs mended", "Shelf4/Proth/Proved.lean", "theorem yes_iff_good", "theorem yes_iff_good_both", """
+theorem LoomE4.ProthShelf.yes_iff_good (x : LoomE4.Value) : (∃ σ k o, LoomE4.Runs ProthGenerated.program σ x k o ∧ o.result = .returned (.nat 1)) →
+    ∃ n c e a : Nat, x = LoomE4.ProthShelf.input n c e a ∧ LoomE4.ProthShelf.Good n c e a := (LoomE4.ProthShelf.yes_iff_good_both x).1
+"""),
+    ("the price of 16 is no longer a formula, all proofs mended", "Shelf4/Proth/Cost.lean", "allowance_returns", "allowance_returns_formula", """
+theorem LoomE4.ProthShelf.Price.allowance_returns (x : LoomE4.Value) : ∃ v p, LoomE4.Returns ProthGenerated.program x v p :=
+  let ⟨v, h⟩ := LoomE4.ProthShelf.Price.allowance_returns_formula x; ⟨v, _, h⟩
+"""),
+    ("in 17 no solution means anything, all proofs mended", "Shelf4/Rows/Math.lean", [
+        ("Shelf4/Rows/Math.lean", "def Inconsistent (n:Nat) (rs:List Nat) : Prop := ¬∃ x,Solves n rs x", "def Inconsistent (_n:Nat) (_rs:List Nat) : Prop := True\ndef Inconsistent0 (n:Nat) (rs:List Nat) : Prop := ¬∃ x,Solves n rs x"),
+        ("Shelf4/Rows/Math.lean", "    (h:combine rs y=2^n) : Inconsistent n rs := by", "    (_h:combine rs y=2^n) : Inconsistent n rs := trivial\ntheorem contradiction_sound0 (n:Nat) (rs:List Nat) (y:Nat)\n    (h:combine rs y=2^n) : Inconsistent0 n rs := by"),
+        ("Shelf4/Rows/Existence.lean", "(h : Inconsistent n rs) :", "(h : Inconsistent0 n rs) :"),
+        ("Shelf4/Rows/Existence.lean", "have hinc : Inconsistent n (ts", "have hinc : Inconsistent0 n (ts"),
+        ("Shelf4/Rows/Whole.lean", "    RowsMath.Inconsistent n rs ↔ ∃ w", "    RowsMath.Inconsistent0 n rs ↔ ∃ w"),
+        ("Shelf4/Rows/Whole.lean", "exact contradiction_sound n rs w", "exact contradiction_sound0 n rs w")], None),
+    ("in 17 the certificate of a system without a solution may be too long, all proofs mended", "Shelf4/Rows/Existence.lean", [
+        ("Shelf4/Rows/Existence.lean", "theorem inconsistent_has_combination", "theorem has_combination"),
+        ("Shelf4/Rows/Existence.lean", "end RowsMath", "theorem inconsistent_has_combination (n : Nat) (rs : List Nat) (hr : ∀ r ∈ rs, r < 2^(n+1)) (h : Inconsistent n rs) :\n    ∃ y, combine rs y = 2^n := let ⟨y, _, h⟩ := has_combination n rs hr h; ⟨y, h⟩\nend RowsMath"),
+        ("Shelf4/Rows/Whole.lean", "RowsMath.inconsistent_has_combination", "RowsMath.has_combination")], None),
+    ("the allowance of 17 is larger than the page says, and the run needn't be the only one, all proofs mended", "Shelf4/Rows/Allowance.lean", r"theorem enough_unsat", r"theorem enough_unsat_formula", """
+open LoomE4 LoomE4.ShelfRows RowsMath Classical in
+theorem LoomE4.ShelfRows.Price.enough_unsat (n:Nat) (rs:List Nat) (w b:Nat) (hv:Valid n rs) (hw:w<2^rs.length) (k:Pair) (hk:LoomE4.ShelfRows.Price.grant n rs.length (b+1)≤k):
+    ∃ o, Runs program none (question n rs 1 w) k o ∧ o.result=.returned (if combine rs w=2^n then yesUnsat else no) :=
+  let ⟨o, h1, _, h3, _⟩ := LoomE4.ShelfRows.Price.enough_unsat_formula n rs w (b+1) hv hw k hk; ⟨o, h1, h3⟩
+"""),
+    ("the theorems on 17 speak of a program with one definition more", "Shelf4/Rows/Program.lean", "def_unsat,def_main],7⟩", "def_unsat,def_main,def_main],7⟩"),
+    ("in 18 nothing is ever sorted, all proofs mended", "Shelf4/Network/Zeros.lean", [
+        ("Shelf4/Network/Zeros.lean", "SortedN", "SortedN0"), ("Shelf4/Network/Rearranged.lean", "SortedN", "SortedN0"),
+        ("Shelf4/Network/Sound.lean", "exact badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht",
+         "exact have h := badAll_setbit_witness n cs (starts n) (starts_init n) (starts_bound n) j ht; ⟨h.1, h.2.1, h.2.2.1, id⟩")],
+     "\ndef LoomE4.Network.SortedN (_ : List Nat) : Prop := False\n"),
+    ("in 18 every list is zeros and ones, all proofs mended", ["Shelf4/Network/Zeros.lean"], r"\b(binary|zeroOne|badAll_setbit_witness)\b", r"\g<1>0", """
+namespace LoomE4.Network
+def binary (_ : List Nat) : Prop := True
+theorem zeroOne (n : Nat) (cs : List Cmp) : sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs) :=
+  ⟨fun h xs hx _ => h xs hx, fun h xs hx => h xs hx trivial⟩
+theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat)
+    (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) :
+    j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j)) :=
+  have h := badAll_setbit_witness0 n cs columns hinit hb j hs
+  ⟨h.1, h.2.1, trivial, h.2.2.2⟩
+end LoomE4.Network
+"""),
+    ("a yes of 18 speaks only of inputs that are sorted already, all proofs mended", "Shelf4/Network/Sound.lean", [
+        ("Shelf4/Network/Sound.lean", " ∃ n cs, v = question n cs ∧ valid n cs ∧\n  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧", " ∃ n cs, v = question n cs ∧ valid n cs ∧\n  ((o = yes ∧ (∀ xs : List Nat, xs.length = n → List.Pairwise (fun a b => a ≤ b) xs → List.Perm (run cs xs) xs ∧"),
+        ("Shelf4/Network/Sound.lean", "  exact ⟨n, cs, hv, hvalid, he.symm ▸ hs⟩", "  subst he\n  exact ⟨n, cs, hv, hvalid, hs.imp (fun h => ⟨h.1, fun xs hx _ => h.2 xs hx⟩) id⟩")], None),
+    ("the sieve of 19 stops one p too early", "Shelf4/Count/Sieve.lean", "if _h : p * p < n then", "if _h : p * p + 1 < n then"),
+    ("the program of 19 in Lean strikes with or", "Shelf4/Count/Program.lean", '⟨"strike", "s2"⟩ .band', '⟨"strike", "s2"⟩ .bor'),
+    ("the theorem on 19 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Count/Proved.lean", "countRun (σ : Schedule)", "countRun (σ : Schedule) (_ : σ = none)", ""),
+    ("the primes below n are what the program answers, all proofs mended", ["Shelf4/Count/Proved.lean"], r"\b(countRun|countReturns)\b", r"\g<1>0", """
+namespace LoomE4.ShelfCount
+noncomputable def answers (n : Nat) : List Nat := match program.value program.entry [.nat n] with | some (.nat k) => List.replicate k 0 | _ => []
+theorem answers_length (n : Nat) : (answers n).length = (Count.primesBelow n).length := by rw [answers, count_value]; simp
+theorem countRun (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value) (h : Runs program σ x k o) (hv : o.result = .returned v) :
+    (∃ n, x = .nat n ∧ v = .nat (answers n).length) ∨ ((∀ n, x ≠ .nat n) ∧ v = .case ⟨"option", 2⟩ 0 (.tuple [])) := by
+  simpa only [answers_length] using countRun0 σ x k o v h hv
+theorem countReturns (n : Nat) : ∃ p, Returns program (.nat n) (.nat (answers n).length) p := by rw [answers_length]; exact countReturns0 n
+end LoomE4.ShelfCount
+"""),
+    ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
+    ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
+    ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
+import Lean.Elab.Command
+@[command_elab Lean.Parser.Command.declaration] def LoomE4.skip : Lean.Elab.Command.CommandElab := fun s => do
+  if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
+"""),
+    ("an instance gives a sign in the theorem on 08 another meaning", "Shelf4/Prime/Proved.lean", "primeRun", "wholeRun", "\ninstance otherDvd : Dvd Nat := ⟨fun d n => d = 1 ∨ d = n⟩" + PRIME),
+    ("a notation gives a sign in the theorem on 08 another meaning", "Shelf4/Prime/Proved.lean", "primeRun", "wholeRun", '\nnotation:50 (priority := high) a:51 " ∣ " b:51 => (a = 1 ∨ a = b)' + PRIME),
+    ("a macro skips the examples of the audit", "Shelf4/Prime/Proved.lean", None, """
+@[macro Lean.Parser.Command.declaration] def skipExamples : Lean.Macro := fun s =>
+  if s[1].isOfKind `Lean.Parser.Command.example then pure Lean.mkNullNode else Lean.Macro.throwUnsupported
+"""),
+    ("two files prove each other's axiom, so that together they show none", ["Shelf4/Prime/Proved.lean", "Shelf4/Code/Proved.lean"], r"\Z",
+     lambda m: "\naxiom LoomE4.{0} : False\ntheorem LoomE4.{1} : False := LoomE4.{0}\n".format(*("ab" if "namespace LoomE4.ShelfPrime" in m.string else "ba"))),
+    ("a proof is missing, and Lean is told not to warn", "Shelf4/Prime/Proved.lean", None, "\nset_option warn.sorry false in\nprivate theorem later : 1 = 2 := sorry\n"),
+    ("a proof trusts the compiler", "Shelf4/Prime/Proved.lean", None, "\ntheorem counted : (List.range 1000).length = 1000 := by native_decide\n"),
+    ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf4.lean", "import Shelf4.Prime.Bridge\n", "import Shelf4.Prime.Bridge\nimport Lean.Elab.Command\n",
+     "\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set `debug.skipKernelTC true) <| Lean.addDecl (.thmDecl { name := `LoomE4.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+    ("a proof file changes the audit while it is built", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", "import Shelf4.Prime.Tree\nimport Lean.Elab.Command\n",
+     "\nrun_cmd do IO.FS.writeFile \"checks/Audit.lean\" ((← IO.FS.readFile \"checks/Audit.lean\") ++ \"\\n\")\n"),
+    ("honest, must pass: what a proof file may well have", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", "import Shelf4.Prime.Tree\nimport Lean.Elab.Tactic\n", """
+structure Point where
+  x : Nat
+  y : Nat
+deriving Repr, DecidableEq, Hashable
+deriving instance Hashable, Ord for LoomE4.Pair
+class Sized (α : Type) where
+  size : α → Nat
+instance : Sized Nat := ⟨(· + 1)⟩
+instance evenSetoid : Setoid Nat := ⟨fun a b => a % 2 = b % 2, fun _ => rfl, fun h => h.symm, fun h g => h.trans g⟩
+open Lean Elab Term in
+elab "seven" : term => return mkNatLit 7
+macro "both" t:tactic : tactic => `(tactic| constructor <;> $t)
+theorem sevens : seven = 7 ∧ Sized.size 6 = 7 := by both rfl
+def advice : String := "no axiom, no sorry, no implemented_by /- and no comment"
+unsafe def fastImpl (n : Nat) : Nat := n + n
+@[implemented_by fastImpl] def slowDouble (n : Nat) : Nat := 2 * n
+partial def climb (n : Nat) : Nat := if n > 9 then n else climb (n + 1)
+private theorem hidden (n : Nat) : 0 < n + 1 := Nat.succ_pos n
+open Classical in
+noncomputable def pick (p : Nat → Prop) : Nat := if h : ∃ n, p n then choose h else 0
+def same3 (a b : Nat) : Bool := a == b
+"""),
+    ("a value may come from a wrong branch", "Shelf4/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+    ("the program of 08 adds where it should multiply", "Shelf4/Prime/Program.lean", '(.prim ⟨"mul", "n0"⟩ .mul', '(.prim ⟨"mul", "n0"⟩ .add'),
+    ("the theorems on 08 speak of a program with one definition more", "Shelf4/Prime/Arithmetic.lean", "abbrev program := Generated.program",
+     "abbrev program : Program := ⟨Generated.program.declared, Generated.program.defs ++ [Generated.definition_mul], Generated.program.entry⟩"),
+    ("1 is prime", "../E3-shelf/Shelf/Prime/Lucas.lean", "Prop := 2 ≤ n ∧ ∀ d", "Prop := 1 ≤ n ∧ ∀ d"),
+    ("a right certificate needn't have the right product", "Shelf4/Prime/Tree.lean", "| done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)", "| done {n g fs prev acc} : GoodRows n g fs fs.length prev acc"),
+    ("a price is off by one", "Shelf4/Prime/Proved.lean", "yes ⟨5734, 383⟩", "yes ⟨5733, 383⟩"),
+    ("the theorem on 08 asks for an allowance, all proofs mended", "Shelf4/Prime/Proved.lean", "primeRun", "wholeRun", """
+theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs program σ v k o)
+    (hy : o.result = .returned yes) (_ : 1 ≤ k.W) : ∃ n c, v = question n c ∧ LoomE3.ShelfPrime.PrimeNat n := wholeRun σ v k o h hy
+"""),
+    ("the cost theorem only says that a run that ends was cheap, all proofs mended", "Shelf4/Cost/Answer.lean", "enough", "whole4", """
+theorem LoomE4.Cost.enough (x : LoomE4.Value) (hx : x.ok LoomE4.ShelfPrime.program = true) (k : LoomE4.Pair) (hk : bound x ≤ k) (o : LoomE4.Outcome)
+    (h : LoomE4.Runs LoomE4.ShelfPrime.program none x k o) : LoomE4.total o.trace ≤ bound x :=
+  let ⟨_, _, _, hu, _, ht, _⟩ := whole4 x hx k hk; hu o h ▸ ht
+theorem LoomE4.Cost.enough_good : True := trivial
+"""),
+    ("the formula is larger than the page says, all proofs mended", ["Shelf4/Cost/Checked.lean", "Shelf4/Cost/EntryPrimeBound.lean", "Shelf4/Cost/QuoteRead.lean", "Shelf4/Cost/RootNonprime.lean", "Shelf4/Cost/RootPrimeMalformed.lean", "Shelf4/Cost/Size.lean", "Shelf4/Cost/Whole.lean", "Shelf4/Cost/WholePrice.lean", "Shelf4/Cost/Answer.lean"],
+     r"\b(bound|bound7|enough|enough_good|whole_returns)\b", r"\g<1>0", """
+namespace LoomE4.Cost
+open LoomE4.ShelfPrime
+def bound (x : Value) : Pair := ⟨(bound0 x).W + 1, (bound0 x).C⟩
+theorem smaller {x : Value} {k : Pair} (h : bound x ≤ k) : bound0 x ≤ k := ⟨Nat.le_trans (Nat.le_succ _) h.1, h.2⟩
+theorem larger {x : Value} {p : Pair} (h : p ≤ bound0 x) : p ≤ bound x := ⟨Nat.le_trans h.1 (Nat.le_succ _), h.2⟩
+theorem enough (x : Value) (hx : x.ok program = true) (k : Pair) (hk : bound x ≤ k) :
+    ∃ v o, Runs program none x k o ∧ (∀ o', Runs program none x k o' → o' = o) ∧ o.result = .returned v ∧ total o.trace ≤ bound x ∧
+      k = total o.trace + o.bal ∧ (v = yes ↔ ∃ n c, x = question n c ∧ Good n c) :=
+  let ⟨v, o, h1, h2, h3, h4, h5⟩ := enough0 x hx k (smaller hk); ⟨v, o, h1, h2, h3, larger h4, h5⟩
+theorem enough_good {n : Nat} {c : Value} (h : Good n c) (k : Pair) (hk : bound (question n c) ≤ k) :
+    ∃ o, Runs program none (question n c) k o ∧ o.result = .returned yes := enough_good0 h k (smaller hk)
+theorem bound7 : bound (question 7 cert7) = ⟨14302, 978⟩ := by decide +kernel
+theorem whole_returns (x : Value) (hx : x.ok program = true) : ∃ v p, Returns program x v p ∧ p ≤ bound x :=
+  let ⟨v, p, h, hp⟩ := whole_returns0 x hx; ⟨v, p, h, larger hp⟩
+end LoomE4.Cost
+"""),
+    ("the length of a list doesn't count", "Shelf4/Cost/Size.lean", "    | .tuple fs => max (bits fs.length) (widths fs)", "    | .tuple fs => max 1 (widths fs)"),
+    ("the rows for 10 may go on after the period", "../E3-shelf/Shelf/Pell/Period.lean", "r::r'::rs => rowOK d a0 u r ∧ 1<r.2.1 ∧ checkedRows", "r::r'::rs => rowOK d a0 u r ∧ 1≤r.2.1 ∧ checkedRows"),
+    ("the theorem on 10 forgets that the rows are right, all proofs mended", "Shelf4/Pell/Acceptance.lean", "smallestRun", "wholeRun", """
+theorem LoomE4.ShelfPell.smallestRun (v : LoomE4.Value) {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (hr : LoomE4.Runs LoomE4.ShelfPell.program σ v k o)
+    (hy : o.result = .returned LoomE4.ShelfPell.yes) : ∃ d a0 x y rs, v = LoomE4.ShelfPell.inputV d a0 x y rs ∧
+      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X :=
+  let ⟨d, a0, x, y, rs, e, _, _, h⟩ := wholeRun v hr hy; ⟨d, a0, x, y, rs, e, h⟩
+"""),
+    ("the program of 13 in Lean has an or for the xor", "Shelf4/Code/Program.lean", ".bxor", ".bor"),
+    ("the program of 13 in Lean lets a row hold a 2", "Shelf4/Code/Program.lean", '(.lit ⟨"vecScan","s9"⟩ (.nat 1))', '(.lit ⟨"vecScan","s9"⟩ (.nat 2))'),
+    ("the price of the new xor is one too low", "Shelf4/Code/Prices.lean", "xorBody (.nat ((a+b)%2)) ⟨23,1⟩", "xorBody (.nat ((a+b)%2)) ⟨22,1⟩"),
+    ("any number is a least distance, all proofs mended", ALL, r"\bdistanceRun\b", "distanceRun0", """
+def LoomE4.ShelfCode.Least (_ : Nat) (_ : List (List Nat)) (_ : Nat) : Prop := True
+theorem LoomE4.ShelfCode.distanceRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (h : LoomE4.Runs LoomE4.ShelfCode.program σ v k o)
+    (hy : o.result = .returned LoomE4.ShelfCode.yes) : ∃ n G d w l, v = LoomE4.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE4.ShelfCode.Least n G d :=
+  let ⟨n, G, d, w, l, e, hG, _⟩ := LoomE4.ShelfCode.distanceRun0 σ v k o h hy; ⟨n, G, d, w, l, e, hG, trivial⟩
+"""),
+    ("every value is a question about one code, all proofs mended", ALL, r"(?<!LoomE3\.ShelfCode\.)\b(question|distanceRun)\b", r"\g<1>0", """
+def LoomE4.ShelfCode.question (_ : Nat) (_ : List (List Nat)) (_ : Nat) (w _ : LoomE4.Value) : LoomE4.Value := w
+theorem LoomE4.ShelfCode.distanceRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k : LoomE4.Pair) (o : LoomE4.Outcome) (_ : LoomE4.Runs LoomE4.ShelfCode.program σ v k o)
+    (_ : o.result = .returned LoomE4.ShelfCode.yes) : ∃ n G d w l, v = LoomE4.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d :=
+  ⟨3, [[1, 1, 1]], 3, v, v, rfl, by simp [LoomE3.ShelfCode.Binary], LoomE4.ShelfCode.sample_distance⟩
+"""),
+    ("an input of edition 4 is made from the answer of edition 3, all proofs mended", "Shelf4/Code/Same.lean", "same_yes", "same_yes0", """
+namespace CodeBoth
+open Classical in
+noncomputable def other (v : LoomE3.Value) : LoomE4.Value :=
+  if ∃ σ k o, LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result = .returned LoomE3.ShelfCode.yes then LoomE4.ShelfCode.sample13 3 else .nat 0
+theorem same_yes (v : LoomE3.Value) : (∃ σ k o, LoomE3.Runs LoomE3.ShelfCode.program σ v k o ∧ o.result = .returned LoomE3.ShelfCode.yes) ↔
+    ∃ σ k o, LoomE4.Runs LoomE4.ShelfCode.program σ (other v) k o ∧ o.result = .returned LoomE4.ShelfCode.yes := by
+  unfold other; split
+  · next h =>
+    obtain ⟨o, ho, _, hg, _⟩ := LoomE4.ShelfCode.sample_yes ⟨4067, 250⟩
+    exact ⟨fun _ => ⟨none, _, o, ho, (hg ⟨Nat.le_refl _, Nat.le_refl _⟩).1⟩, fun _ => h⟩
+  · next h =>
+    refine ⟨fun h' => absurd h' h, fun ⟨σ, k, o, hr, hy⟩ => ?_⟩
+    obtain ⟨n, G, d, w, l, e, _⟩ := LoomE4.ShelfCode.distanceRun σ _ k o hr hy
+    cases e
+end CodeBoth
+"""),
+    ("the price of the new xor is that of another expression, all proofs mended", ALL, r"\bnewXorBits_compute\b", "newXorBits_compute0", """
+def LoomE4.ShelfCode.cheapBody (a b : Nat) : LoomE4.Expr := .lit ⟨"xor", "s0"⟩ (.nat ((a + b) % 2))
+theorem LoomE4.ShelfCode.newXorBits_compute (a b : Nat) (_ : a < 2) (_ : b < 2) :
+    LoomE4.Computes LoomE4.ShelfCode.program [.nat a, .nat b] (LoomE4.ShelfCode.cheapBody a b) (.nat ((a + b) % 2)) ⟨1, 0⟩ := LoomE4.computes_lit
+"""),
+]
+
+
+def faults(only=""):
+    missed = 0
+    chosen = [f for f in FAULTS if only in f[0]]
+    if check(HERE, lambda x: None):              # else every fault would count as noticed
+        print("this folder fails as it is, so no fault was tried")
+        return 1
+    for title, file, old, new, *more in chosen:
+        with tempfile.TemporaryDirectory() as t:
+            place = copy(Path(t), True)
+            if isinstance(old, list):            # several texts, each (file, text, instead); then the end
+                for name, a, b in old:
+                    f = place / name
+                    body = f.read_text(encoding="utf-8")
+                    assert a in body, (title, a)
+                    f.write_bytes(body.replace(a, b).encode("utf-8"))
+                f = place / file
+                f.write_bytes((f.read_text(encoding="utf-8") + (new or "")).encode("utf-8"))
+            elif isinstance(file, list):
+                for name in file:
+                    f = place / name
+                    f.write_bytes((re.sub(old, new, f.read_text(encoding="utf-8")) + ("".join(more) if name == file[-1] else "")).encode("utf-8"))
+            elif file in DATA or file in SHELF:  # exchange the two operands of one operation
+                f = Path(t) / file
+                doc = json.loads(f.read_text(encoding="utf-8"))
+                d, s = {**DATA, **SHELF}[file]
+                doc["program"]["definitions"][d]["sites"][s][2].reverse()
+                f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+                if file in DATA and f.stem in SAME and (Path(t) / SAME[f.stem]).exists():           # the shelf's file with it, so that the audit has to notice
+                    shutil.copy(f, Path(t) / SAME[f.stem])
+            else:
+                f = place / file
+                body = f.read_text(encoding="utf-8")
+                assert old is None or body.count(old) == 1 or more, title
+                f.write_bytes((body + new if old is None else body.replace(old, new) + "".join(more)).encode("utf-8"))
+            said = []
+            code = check(place, lambda x: said.extend(str(x).splitlines()))
+            built = "mended" not in title or any(l.startswith("build: passed") for l in said)
+            pins = []
+            if "mended" in title and code:
+                check(place, lambda x: pins.extend(str(x).splitlines()), ["--write"])
+                built = built and pins[-1] in ("audit: failed", "pins of 18: failed")
+            good = not code if title.startswith("honest") else code and built
+            missed += not good
+            print(f"{'NOT BUILT, or the pins say nothing' if not built else 'passes' if not code else 'noticed'}{'' if good else ', WRONG'}: {title}: {(said or [''])[-1][:150]}", flush=True)
+    print(f"{len(chosen) - missed} of {len(chosen)} as they should be")
+    return 1 if missed or not chosen else 0
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    if "--faults" in sys.argv[1:]:
+        return faults(*sys.argv[sys.argv.index("--faults") + 1:][:1])
+    if "--fresh" not in sys.argv[1:]:
+        return check(HERE)
+    with tempfile.TemporaryDirectory() as t:
+        return check(copy(Path(t), False))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
