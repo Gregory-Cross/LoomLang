@@ -1,0 +1,12 @@
+PopCount.lean:420:44: error: Tactic `decide` failed for proposition
+  PackedCount.fold 37 1 6 = 3
+because its `Decidable` instance
+  instDecidableEqNat (PackedCount.fold 37 1 6) 3
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (PackedCount.fold 37 1 6).beq 3 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+'PackedCount.fold_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackedCount.repeated_bits' depends on axioms: [propext, Quot.sound]

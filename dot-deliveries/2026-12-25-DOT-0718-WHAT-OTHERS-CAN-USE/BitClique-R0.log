@@ -1,0 +1,22 @@
+BitClique.lean:198:46: error: Tactic `decide` failed for proposition
+  RamseyMath.search [2, 5, 2] 3 3 0 (2 ^ 3 - 1) 0 0 = 0
+because its `Decidable` instance
+  instDecidableEqNat (RamseyMath.search [2, 5, 2] 3 3 0 (2 ^ 3 - 1) 0 0) 0
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (RamseyMath.search [2, 5, 2] 3 3 0 (2 ^ 3 - 1) 0 0).beq 0 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+BitClique.lean:199:58: error: Tactic `decide` failed for proposition
+  RamseyMath.search [2, 5, 2] 3 2 0 7 0 0 = 4
+because its `Decidable` instance
+  instDecidableEqNat (RamseyMath.search [2, 5, 2] 3 2 0 7 0 0) 4
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `instDecidableEqNat` and `Nat.decEq`, reduction got stuck at the `Decidable` instance
+  match h : (RamseyMath.search [2, 5, 2] 3 2 0 7 0 0).beq 4 with
+  | true => isTrue ⋯
+  | false => isFalse ⋯
+'RamseyMath.no_spoiler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyMath.found_spoiler' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,374 @@
+file	line	name	group	screen-status	statement header (source, normalized)
+E3/LoomE3/Programs/Pell.lean	33	divisorAdvance	PELL	pure	private theorem divisorAdvance (d m z a t : Int) (h : d-m*m=z*t) : d-(z*a-m)*(z*a-m) = z*(t-z*a*a+2*a*m)
+E3/LoomE3/Programs/Pell.lean	36	floorNext	PELL	pure	private theorem floorNext (d a0 m z a t : Int) (hl : a0*a0<d) (hu : d<(a0+1)*(a0+1)) (hm : 0≤m ∧ m≤a0) (hz : 0<z) (ha : 1≤a) (hf : a*z≤a0+m ∧ a0+m<(a+1)*z) (ht : d-m*m=z*t) : let M
+E3/LoomE3/Programs/Pell.lean	71	tailStep	PELL	pure	private theorem tailStep (d m z a M Z p q r s : Int) (hz0 : z≠0) (hm : M=z*a-m) (hz : d-M*M=z*Z) (h1 : m*p-d*q= -z*r) (h2 : p-m*q=z*s) : M*(a*p+r)-d*(a*q+s)= -Z*p ∧ (a*p+r)-M*(a*q+s)=Z*q
+E3/LoomE3/Programs/Pell.lean	85	floorAtZero	PELL	pure	private theorem floorAtZero (d a0 : Nat) (h : floorBound d a0) : floorInv d a0 (start a0)
+E3/LoomE3/Programs/Pell.lean	93	floorLift	PELL	pure	private theorem floorLift (d a0 : Nat) (u : State) (h : floorBound d a0) (hf : floorInv d a0 u) : ∃ t : Int, 0 ≤ (u.z:Int)*(u.a:Int)-(u.m:Int) ∧ (u.z:Int)*(u.a:Int)-(u.m:Int) ≤ (a0:Int) ∧ 0 < t ∧ t ≤ (a0:Int)+(u.z:Int)*(u.a:Int)-(u.m:Int) ∧ (d:Int)-((u.z:Int)*(u.a:Int)-(u.m:Int))*((u.z:Int)*(u.a:Int)-(u.m:Int))=(u.z:Int)*t
+E3/LoomE3/Programs/Pell.lean	123	floorExact	PELL	pure	theorem floorExact (d a0 : Nat) (u : State) (h : floorBound d a0) (hf : floorInv d a0 u) : u.m ≤ u.z*u.a ∧ (next d a0 u).m ≤ a0 ∧ 0 < (next d a0 u).z ∧ (next d a0 u).z ≤ a0+(next d a0 u).m ∧ d-(next d a0 u).m*(next d a0 u).m = u.z*(next d a0 u).z
+E3/LoomE3/Programs/Pell.lean	152	floorAtNext	PELL	pure	private theorem floorAtNext (d a0 : Nat) (u : State) (h : floorBound d a0) (hf : floorInv d a0 u) : floorInv d a0 (next d a0 u)
+E3/LoomE3/Programs/Pell.lean	167	floorInvariant	PELL	pure	theorem floorInvariant (d a0 n : Nat) (h : floorBound d a0) : floorInv d a0 (state d a0 n)
+E3/LoomE3/Programs/Pell.lean	178	posInvariant	PELL	pure	theorem posInvariant (d a0 n : Nat) (h : floorBound d a0) : posInv (state d a0 n)
+E3/LoomE3/Programs/Pell.lean	215	tailInvariant	PELL	pure	theorem tailInvariant (d a0 n : Nat) (h : floorBound d a0) : tailInv d a0 (state d a0 n)
+E3/LoomE3/Programs/Pell.lean	249	loopInvariant	PELL	pure	theorem loopInvariant (d a0 n : Nat) (h : floorBound d a0) : invariant d a0 (state d a0 n)
+E3/LoomE3/Programs/Pell.lean	256	qMono	PELL	pure	private theorem qMono (d a0 i j : Nat) (h : floorBound d a0) (hij : i ≤ j) : (state d a0 i).q ≤ (state d a0 j).q
+E3/LoomE3/Programs/Pell.lean	275	belowSum	PELL	pure	private theorem belowSum (d x y p q : Int) (hd : 0 < d) (hq : 0 < q) (hy : q ≤ y) (he : x*x=d*y*y+1) (hn : p*p<d*q*q) : (x+p)*(x+p)<d*(y+q)*(y+q)
+E3/LoomE3/Programs/Pell.lean	302	sqCompare	PELL	pure	private theorem sqCompare (a b : Int) (hb : 0 ≤ b) (h : a*a < b*b) : a < b
+E3/LoomE3/Programs/Pell.lean	308	ratioLt	PELL	pure	private theorem ratioLt (d p q P Q : Int) (hq : 0 < q) (hP : 0 ≤ P) (hQ : 0 < Q) (hl : p*p < d*q*q) (hr : d*Q*Q ≤ P*P) : p*Q < P*q
+E3/LoomE3/Programs/Pell.lean	321	aboveRatio	PELL	pure	private theorem aboveRatio (d x y p q : Int) (hp : 0 ≤ p) (hq : 0 < q) (hy : q ≤ y) (he : x*x=d*y*y+1) (hn : d*q*q<p*p) : x*q ≤ p*y
+E3/LoomE3/Programs/Pell.lean	338	negativeCoeff	PELL	pure	private theorem negativeCoeff (A B q Q y : Int) (hq : 0<q) (hY : y<Q) (hry : y=A*q+B*Q) (hB : 0<B) (hy : 0<y) : A<0
+E3/LoomE3/Programs/Pell.lean	346	betweenBelow	PELL	pure	private theorem betweenBelow (d x y p q P Q A B : Int) (hd : 0 < d) (hx : 0 < x) (hP : 0 < P) (hq : 0 < q) (hy : q ≤ y) (hY : y<Q) (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q) (hl : p*p<d*q*q) (hr : d*Q*Q<P*P) : B=0
+E3/LoomE3/Programs/Pell.lean	365	betweenAbove	PELL	pure	private theorem betweenAbove (d x y p q P Q A B : Int) (hx : 0 < x) (hp : 0 < p) (hq : 0 < q) (hy : q ≤ y) (hY : y<Q) (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q) (hl : d*q*q<p*p) (hr : P*P<d*Q*Q) : B=0
+E3/LoomE3/Programs/Pell.lean	387	between	PELL	pure	private theorem between (d x y p q P Q A B : Int) (hd : 0 < d) (hx : 0 < x) (hp : 0 < p) (hP : 0 < P) (hq : 0 < q) (hy : q ≤ y) (hY : y<Q) (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q) (hn : (p*p<d*q*q ∧ d*Q*Q<P*P) ∨ (d*q*q<p*p ∧ P*P<d*Q*Q)) : B=0
+E3/LoomE3/Programs/Pell.lean	397	qGrowth	PELL	pure	private theorem qGrowth (d a0 k : Nat) (h : floorBound d a0) : k+1 ≤ (state d a0 (k+1)).q
+E3/LoomE3/Programs/Pell.lean	413	crossing	PELL	pure	private theorem crossing (d a0 Y : Nat) (hy : 0 < Y) (j : Nat) (hj : Y < (state d a0 j).q) : ∃ i, (state d a0 i).q ≤ Y ∧ Y < (state d a0 (i+1)).q
+E3/LoomE3/Programs/Pell.lean	423	normSign	PELL	pure	theorem normSign (d a0 k : Nat) (h : floorBound d a0) : let u
+E3/LoomE3/Programs/Pell.lean	435	basisReconstruction	PELL	pure	private theorem basisReconstruction (x y p q r s : Int) (h : det p q r s=1 ∨ det p q r s= -1) : ∃ A B : Int, x=A*p+B*r ∧ y=A*q+B*s
+E3/LoomE3/Programs/Pell.lean	446	scalarPell	PELL	pure	private theorem scalarPell (d x y A p q : Int) (hx : x=A*p) (hy : y=A*q) (hn : norm d x y=1) : A=1 ∨ A= -1
+E3/LoomE3/Programs/Pell.lean	472	adjacentFacts	PELL	pure	private theorem adjacentFacts (d a0 i : Nat) (h : floorBound d a0) : let u
+E3/LoomE3/Programs/Pell.lean	512	solutionIndex	PELL	pure	theorem solutionIndex (d a0 X Y : Nat) (h : floorBound d a0) (hy : 0 < Y) (eq : X*X = d*Y*Y+1) : ∃ i, (state d a0 i).p = X ∧ (state d a0 i).q = Y
+E3/LoomE3/Programs/Pell.lean	553	firstHit_minimal	PELL	pure	theorem firstHit_minimal (d a0 n X Y : Nat) (h : floorBound d a0) (hn : hit d (state d a0 n)) (first : ∀ j, j < n → ¬ hit d (state d a0 j)) (hy : 0 < Y) (eq : X*X = d*Y*Y+1) : (state d a0 n).q ≤ Y ∧ (state d a0 n).p ≤ X
+E3/LoomE3/Programs/Pell.lean	577	advanceGuards	PELL	pure	theorem advanceGuards (d a0 n : Nat) (h : floorBound d a0) : let u
+E3/LoomE3/Programs/Pell.lean	592	hitOfSolution	PELL	pure	theorem hitOfSolution (d a0 X Y : Nat) (h : floorBound d a0) (hy : 0 < Y) (eq : X*X=d*Y*Y+1) : ∃ n, hit d (state d a0 n)
+E3/LoomE3/Width.lean	9	bits_pos	WIDTH	near	theorem bits_pos (n : Nat) : 1 ≤ bits n
+E3/LoomE3/Width.lean	13	lt_two_pow_bits	WIDTH	near	theorem lt_two_pow_bits (n : Nat) : n < 2 ^ bits n
+E3/LoomE3/Width.lean	20	two_pow_le	WIDTH	near	theorem two_pow_le {n : Nat} (h : n ≠ 0) : 2 ^ (bits n - 1) ≤ n
+E3/LoomE3/Width.lean	25	lt_two_pow_iff_bits_le	WIDTH	near	theorem lt_two_pow_iff_bits_le {n k : Nat} (hk : 1 ≤ k) : n < 2 ^ k ↔ bits n ≤ k
+E3/LoomE3/Width.lean	37	lt_bits_of_two_pow_le	WIDTH	near	theorem lt_bits_of_two_pow_le {n k : Nat} (h : 2 ^ k ≤ n) : k < bits n
+E3/LoomE3/Width.lean	41	bits_eq	WIDTH	near	theorem bits_eq {n k : Nat} (h : 2 ^ k ≤ n) (h' : n < 2 ^ (k + 1)) : bits n = k + 1
+E3/LoomE3/Width.lean	47	bits_mono	WIDTH	near	theorem bits_mono {x y : Nat} (h : x ≤ y) : bits x ≤ bits y
+E3/LoomE3/Width.lean	51	compare_width	WIDTH	near	theorem compare_width {x y : Nat} (h : bits x < bits y) : x < y
+E3/LoomE3/Width.lean	58	add_range	WIDTH	mixed	theorem add_range (x y : Nat) : addLo (bits x) (bits y) ≤ bits (x + y) ∧ bits (x + y) ≤ addHi (bits x) (bits y)
+E3/LoomE3/Width.lean	87	sub_range	WIDTH	near	theorem sub_range (x y : Nat) : subLo (bits x) (bits y) ≤ bits (x - y) ∧ bits (x - y) ≤ subHi (bits x) (bits y)
+E3/LoomE3/Width.lean	128	bits_two_pow	WIDTH	near	theorem bits_two_pow (k : Nat) : bits (2 ^ k) = k + 1
+E3/LoomE3/Width.lean	132	bits_double	WIDTH	near	theorem bits_double {j r : Nat} (hj : 1 ≤ j) (hr : r < 2) : bits (2 * j + r) = bits j + 1
+E3/LoomE3/Width.lean	143	bits_ones	WIDTH	near	theorem bits_ones (k : Nat) : bits (2 ^ (k + 1) - 1) = k + 1
+E3-shelf/Shelf/Code/Distance.lean	33	part_lt	HAM	near	theorem part_lt {G S i j} : part G S i j < 2
+E3-shelf/Shelf/Code/Distance.lean	34	part_succ	HAM	near	theorem part_succ {G S i j} : part G S i (j + 1) = (part G S i j + if S j then at_ (G[j]?.getD []) i else 0) % 2
+E3-shelf/Shelf/Code/Distance.lean	38	part_xor	HAM	near	theorem part_xor {G S T i j} : part G (fun r => S r != T r) i j = (part G S i j + part G T i j) % 2
+E3-shelf/Shelf/Code/Distance.lean	43	at_word	HAM	near	theorem at_word {n G S i} (h : i < n) : at_ (word n G S) i = part G S i G.length
+E3-shelf/Shelf/Code/Distance.lean	45	distance_ones	HAM	near	theorem distance_ones {n G S T} : distance (word n G S) (word n G T) = ones n G fun r => S r != T r
+E3-shelf/Shelf/Code/Distance.lean	52	same_word	HAM	near	theorem same_word {n G S T} : ones n G (fun r => S r != T r) = 0 ↔ word n G S = word n G T
+E3-shelf/Shelf/Code/Distance.lean	66	least_of_ones	HAM	near	theorem least_of_ones {n G d S} (hd : 0 < d) (hS : ones n G S = d) (h : ∀ T, ones n G T = 0 ∨ d ≤ ones n G T) : Least n G d
+E3-shelf/Shelf/Pell/Least.lean	12	lag	PELL	near	theorem lag (d a0 i : Nat) : (state d a0 i).r = (before d a0 i).2.1 ∧ (state d a0 i).s = (before d a0 i).2.2.2
+E3-shelf/Shelf/Pell/Period.lean	13	rowsUnique	PELL	pure	theorem rowsUnique (d a0 : Nat) (u : State) (m z a : Nat) (hp : 0<u.z) (hz : 0<z) (hm : m+u.m=u.a*u.z) (he : d=m*m+u.z*z) (ha : a*z≤a0+m) (hb : a0+m<(a+1)*z) : data (next d a0 u)=(m,z,a)
+E3-shelf/Shelf/Pell/Period.lean	27	dataCongr	PELL	pure	theorem dataCongr (d a0 : Nat) (u v : State) (h : data u=data v) : data (next d a0 u)=data (next d a0 v)
+E3-shelf/Shelf/Pell/Period.lean	33	dataRepeat	PELL	pure	theorem dataRepeat (d a0 L j : Nat) (hc : complete d a0 L) (hj : 0<j) : data (state d a0 (L+j))=data (state d a0 j)
+E3-shelf/Shelf/Pell/Period.lean	53	detFlip	PELL	pure	theorem detFlip (d a0 i : Nat) : detAt d a0 (i+1) = -detAt d a0 i
+E3-shelf/Shelf/Pell/Period.lean	57	detParity	PELL	pure	theorem detParity (d a0 i : Nat) : detAt d a0 i = if i%2=0 then -1 else 1
+E3-shelf/Shelf/Pell/Period.lean	64	indexNorm	PELL	pure	theorem indexNorm (d a0 i : Nat) (h : floorBound d a0) : let u
+E3-shelf/Shelf/Pell/Period.lean	76	hitIff	PELL	pure	theorem hitIff (d a0 i : Nat) (h : floorBound d a0) : hit d (state d a0 i) ↔ (state d a0 (i+1)).z=1 ∧ i%2=1
+E3-shelf/Shelf/Pell/Period.lean	95	noBeforePeriod	PELL	pure	theorem noBeforePeriod (d a0 L i : Nat) (h : floorBound d a0) (hc : complete d a0 L) (hi : i+1<L) : ¬ hit d (state d a0 i)
+E3-shelf/Shelf/Pell/Period.lean	101	noSecondInterior	PELL	pure	theorem noSecondInterior (d a0 L i : Nat) (h : floorBound d a0) (hc : complete d a0 L) (hi : L<i+1) (hj : i+1<2*L) : ¬ hit d (state d a0 i)
+E3-shelf/Shelf/Pell/Period.lean	115	firstIndex	PELL	pure	theorem firstIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) : let i
+E3-shelf/Shelf/Pell/Period.lean	145	shiftZero	PELL	pure	theorem shiftZero (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) : shiftEq d (state d a0 (L-1)) (state d a0 0) (state d a0 L)
+E3-shelf/Shelf/Pell/Period.lean	182	shiftStep	PELL	pure	theorem shiftStep (d a0 : Nat) (u v w : State) (h : shiftEq d u v w) (ha : (next d a0 w).a=(next d a0 v).a) : shiftEq d u (next d a0 v) (next d a0 w)
+E3-shelf/Shelf/Pell/Period.lean	197	shiftAll	PELL	pure	theorem shiftAll (d a0 L j : Nat) (h : floorBound d a0) (hc : complete d a0 L) : shiftEq d (state d a0 (L-1)) (state d a0 j) (state d a0 (L+j))
+E3-shelf/Shelf/Pell/Period.lean	210	answerIndex	PELL	pure	theorem answerIndex (d a0 L : Nat) (h : floorBound d a0) (hc : complete d a0 L) : let i
+E3-shelf/Shelf/Pell/Period.lean	243	acceptedSmallest	PELL	pure	theorem acceptedSmallest (d a0 L x y : Nat) (h : floorBound d a0) (hc : complete d a0 L) (ha : answer d a0 L=(x,y)) : 0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧ ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X
+E3-shelf/Shelf/Pell/Period.lean	278	rowMatches	PELL	pure	theorem rowMatches (d a0 i : Nat) (r : Row) (h : floorBound d a0) (hc : rowOK d a0 (state d a0 i) r) : data (state d a0 (i+1))=r
+E3-shelf/Shelf/Pell/Period.lean	285	checkedFinal	PELL	pure	theorem checkedFinal (d a0 i : Nat) (rs : List Row) (h : floorBound d a0) (hc : checkedRows d a0 (state d a0 i) rs) : 0<rs.length ∧ data (state d a0 (i+rs.length))=(a0,1,2*a0)
+E3-shelf/Shelf/Pell/Period.lean	304	checkedInterior	PELL	pure	theorem checkedInterior (d a0 i k : Nat) (rs : List Row) (h : floorBound d a0) (hc : checkedRows d a0 (state d a0 i) rs) (hk : 0<k) (hkl : k<rs.length) : (state d a0 (i+k)).z≠1
+E3-shelf/Shelf/Pell/Period.lean	325	checkedComplete	PELL	pure	theorem checkedComplete (d a0 : Nat) (rs : List Row) (h : floorBound d a0) (hc : checkedRows d a0 (start a0) rs) : complete d a0 rs.length
+E3-shelf/Shelf/Pell/Period.lean	334	checkedAnswerSmallest	PELL	pure	theorem checkedAnswerSmallest (d a0 x y : Nat) (rs : List Row) (h : floorBound d a0) (hc : checkedRows d a0 (start a0) rs) (ha : answer d a0 rs.length=(x,y)) : 0<x ∧ 0<y ∧ x*x=d*y*y+1 ∧ ∀ X Y : Nat, 0<Y → X*X=d*Y*Y+1 → y≤Y ∧ x≤X
+E3-shelf/Shelf/Planar/Rotation.lean	59	Chain.trans	ROT	near	theorem Chain.trans {S : Nat → Nat → Prop} {a b c} (h : Chain S a b) (h' : Chain S b c) : Chain S a c
+E3-shelf/Shelf/Planar/Rotation.lean	63	Joined.symm	ROT	near	theorem Joined.symm {E a b} (h : Joined E a b) : Joined E b a
+E3-shelf/Shelf/Planar/Rotation.lean	68	Chain.keeps	ROT	near	theorem Chain.keeps {α : Type} {S : Nat → Nat → Prop} {P : Nat → Prop} {f : Nat → α} (hS : ∀ a b, P a → S a b → P b ∧ f b = f a) {a b} (h : Chain S a b) (ha : P a) : P b ∧ f b = f a
+E3-shelf/Shelf/Planar/Rotation.lean	74	opposite_lt	ROT	near	theorem opposite_lt {d m} (h : d < 2 * m) : opposite d < 2 * m
+E3-shelf/Shelf/Planar/Rotation.lean	75	opposite_opposite	ROT	near	theorem opposite_opposite {d} : opposite (opposite d) = d
+E3-shelf/Shelf/Planar/Rotation.lean	76	next_lt	ROT	near	theorem next_lt {i n} (h : i < n) : next i n < n
+E3-shelf/Shelf/Planar/Rotation.lean	79	dart_edge	ROT	near	theorem dart_edge {E d} (h : d < 2 * E.length) : (tail E d, tail E (opposite d)) ∈ E ∨ (tail E (opposite d), tail E d) ∈ E
+E3-shelf/Shelf/Planar/Rotation.lean	91	Rotation.one_step	ROT	near	theorem Rotation.one_step {n E R} (h : Rotation n E R) (hE : ∀ e ∈ E, e.1 < n ∧ e.2 < n) {d : Nat} (hd : d < 2 * E.length) : (∃ d', d' < 2 * E.length ∧ ∀ e, Step E R d e ↔ e = d') ∧ ∃ d', d' < 2 * E.length ∧ ∀ e, e < 2 * E.length → (Step E R e d ↔ e = d')
+E3-shelf/Shelf/Planar/Rotation.lean	155	Tables.tail_lt	ROT	near	theorem Tables.tail_lt {d} (h : d < 2 * E.length) : tail E d < n
+E3-shelf/Shelf/Planar/Rotation.lean	160	Tables.rotation	ROT	near	theorem Tables.rotation : Rotation n E R
+E3-shelf/Shelf/Planar/Rotation.lean	172	Tables.to_root	ROT	near	theorem Tables.to_root (k u : Nat) (hk : depth u = k) (hu : u < n) : Joined E u (root u)
+E3-shelf/Shelf/Planar/Rotation.lean	186	Tables.joined	ROT	near	theorem Tables.joined {u v} (hu : u < n) (hv : v < n) : Joined E u v ↔ root v = root u
+E3-shelf/Shelf/Planar/Rotation.lean	199	Tables.step	ROT	near	theorem Tables.step {d d'} (hd : d < 2 * E.length) : Step E R d d' ↔ ∃ f, H[face d]? = some f ∧ f[next (place d) f.length]? = some d'
+E3-shelf/Shelf/Planar/Rotation.lean	213	Tables.row_chain	ROT	near	theorem Tables.row_chain {h i j d e : Nat} {f : List Nat} (hf : H[h]? = some f) (hi : f[i]? = some d) (hij : i ≤ j) (hj : f[j]? = some e) : SameFace E R d e
+E3-shelf/Shelf/Planar/Rotation.lean	227	Tables.same_face	ROT	near	theorem Tables.same_face {d e} (hd : d < 2 * E.length) : SameFace E R d e ↔ e < 2 * E.length ∧ face e = face d
+E3-shelf/Shelf/Planar/Rotation.lean	246	Tables.face_joined	ROT	near	theorem Tables.face_joined {d e} (hd : d < 2 * E.length) (h : SameFace E R d e) : root (tail E e) = root (tail E d)
+E3-shelf/Shelf/Planar/Rotation.lean	259	Tables.faces_eq	ROT	near	theorem Tables.faces_eq {u} (hu : u < n) : count (fun h => root (tail E (at_ (H[h]?.getD []) 0)) = root u) H.length = faces E R u
+E3-shelf/Shelf/Planar/Rotation.lean	289	Tables.eulerTwo	ROT	near	theorem Tables.eulerTwo : EulerTwo n E R
+E3-shelf/Shelf/Poly/Certificates.lean	198	residueZero	POLY	near	theorem residueZero (a : Int) (p : Nat) (hp : 0<p) : intRes a p = 0 ↔ (Int.ofNat p) ∣ a
+E3-shelf/Shelf/Poly/Certificates.lean	210	lowerOK_iff	POLY	near	theorem lowerOK_iff (p : Nat) (hp : 0<p) (as : List Int) : lowerOK p as = true ↔ ∀ i, i+1<as.length → (Int.ofNat p) ∣ coeffZ as i
+E3-shelf/Shelf/Poly/Certificates.lean	227	headCoeff	POLY	near	theorem headCoeff (as : List Int) : as.headD 0=coeffZ as 0
+E3-shelf/Shelf/Poly/Certificates.lean	229	eisOK_iff	POLY	near	theorem eisOK_iff (as : List Int) (p s : Nat) : eisOK as p s=true ↔ (p=2∨p=3∨p=5∨p=7) ∧ (s=0∨s=1) ∧ (∀ i, i+1<(shifted as s).length → Int.ofNat p ∣ coeffZ (shifted as s) i) ∧ ¬ Int.ofNat (p*p) ∣ coeffZ (shifted as s) 0
+E3-shelf/Shelf/Poly/Certificates.lean	247	scaleOne	POLY	near	theorem scaleOne (as : List Int) : scaleP 1 as=as
+E3-shelf/Shelf/Poly/Certificates.lean	252	addLonger	POLY	near	theorem addLonger (a b : List Int) (h : a.length < b.length) : (addP a b).length=b.length ∧ (addP a b).getLastD 0=b.getLastD 0
+E3-shelf/Shelf/Poly/Certificates.lean	273	mulOne	POLY	near	theorem mulOne (as : List Int) : mulP [1] as=as
+E3-shelf/Shelf/Poly/Certificates.lean	278	mulXOne	POLY	near	theorem mulXOne (as : List Int) (h : as ≠ []) : mulP [1,1] as=addP as (0::as)
+E3-shelf/Shelf/Poly/Certificates.lean	285	shiftShape	POLY	near	theorem shiftShape (as : List Int) (h : as.getLastD 0=1) : (shiftP as).length=as.length ∧ (shiftP as).getLastD 0=1
+E3-shelf/Shelf/Poly/Certificates.lean	312	shiftedShape	POLY	near	theorem shiftedShape (as : List Int) (s : Nat) (h : as.getLastD 0=1) : (shifted as s).length=as.length ∧ (shifted as s).getLastD 0=1
+E3-shelf/Shelf/Poly/Certificates.lean	346	claimEisenGood	POLY	mixed	theorem claimEisenGood (as : List Int) (p s : Nat) (hg : EisenCertGood as p s) : program.value 49 [pl as,eisCert p s]=some (ans 1)
+E3-shelf/Shelf/Poly/Certificates.lean	387	certIrreducible	POLY	near	theorem certIrreducible {as : List Int} {p s : Nat} (h : EisenCertGood as p s) : MathGauss.IrreducibleQ as
+E3-shelf/Shelf/Poly/MathInt.lean	41	coeff_consP	POLY	pure	theorem coeff_consP (a : Int) (as : List Int) (i : Nat) : coeffZ (consP a as) i = coeffZ (a::as) i
+E3-shelf/Shelf/Poly/MathInt.lean	47	coeff_addP	POLY	pure	theorem coeff_addP (a b : List Int) (i : Nat) : coeffZ (addP a b) i = coeffZ a i + coeffZ b i
+E3-shelf/Shelf/Poly/MathInt.lean	58	coeff_scaleP	POLY	pure	theorem coeff_scaleP (b : Int) (a : List Int) (i : Nat) : coeffZ (scaleP b a) i = coeffZ a i * b
+E3-shelf/Shelf/Poly/MathInt.lean	72	convZ_nil	POLY	pure	theorem convZ_nil (a : List Int) (i : Nat) : convZ a [] i=0
+E3-shelf/Shelf/Poly/MathInt.lean	77	coeff_mulP	POLY	pure	theorem coeff_mulP (a b : List Int) (i : Nat) : coeffZ (mulP a b) i=convZ a b i
+E3-shelf/Shelf/Poly/MathInt.lean	107	prime_dvd_mul	POLY	pure	theorem prime_dvd_mul {p : Nat} (hp : Prime p) {a b : Int} (h : (p:Int) ∣ a*b) : (p:Int) ∣ a ∨ (p:Int) ∣ b
+E3-shelf/Shelf/Poly/MathInt.lean	118	prime_factor	POLY	pure	theorem prime_factor (n : Nat) (hn : 2 ≤ n) : ∃ p, Prime p ∧ p ∣ n
+E3-shelf/Shelf/Poly/MathInt.lean	146	dvd_conv_low	POLY	pure	theorem dvd_conv_low {p : Int} (a b : List Int) (i : Nat) (hb : ∀ j, j ≤ i → p ∣ coeff b j) : p ∣ conv a b i
+E3-shelf/Shelf/Poly/MathInt.lean	157	no_zero_mod	POLY	pure	theorem no_zero_mod {p : Nat} (hp : Prime p) (a b : List Int) (h : ∀ i, (p:Int) ∣ conv a b i) : (∀ i, (p:Int) ∣ coeff a i) ∨ (∀ i, (p:Int) ∣ coeff b i)
+E3-shelf/Shelf/Poly/MathInt.lean	190	coeff_map	POLY	pure	theorem coeff_map (f : Int → Int) (h : f 0 = 0) (as : List Int) (i : Nat) : coeff (as.map f) i = f (coeff as i)
+E3-shelf/Shelf/Poly/MathInt.lean	196	dvd_all_divide	POLY	pure	theorem dvd_all_divide {p : Int} (a : List Int) (h : ∀ i, p ∣ coeff a i) : ∃ a' : List Int, a'.length=a.length ∧ ∀ i, coeff a i=p*coeff a' i
+E3-shelf/Shelf/Poly/MathInt.lean	205	conv_scale_left	POLY	pure	theorem conv_scale_left {p : Int} {a a' : List Int} (b : List Int) (h : ∀ i, coeff a i=p*coeff a' i) : ∀ i, conv a b i=p*conv a' b i
+E3-shelf/Shelf/Poly/MathInt.lean	238	conv_scale_right	POLY	pure	theorem conv_scale_right {p : Int} {b b' : List Int} (a : List Int) (h : ∀ i, coeff b i=p*coeff b' i) : ∀ i, conv a b i=p*conv a b' i
+E3-shelf/Shelf/Poly/MathInt.lean	246	degree_div	POLY	pure	theorem degree_div {p : Int} {a a' : List Int} {m : Nat} (ha : Degree a m) (h : ∀ i, coeff a i=p*coeff a' i) (hp : p≠0) : Degree a' m
+E3-shelf/Shelf/Poly/MathInt.lean	256	degree_coeff_ge	POLY	pure	theorem degree_coeff_ge {a b : List Int} {m n : Nat} (ha : Degree a m) (hb : Degree b n) : (∀ i, m+n<i → conv a b i=0) ∧ conv a b (m+n)=coeff a m*coeff b n
+E3-shelf/Shelf/Poly/MathInt.lean	285	least_nondiv	POLY	pure	theorem least_nondiv {p : Int} (a : List Int) (m : Nat) (h : ∃ i ≤ m, ¬ p∣coeff a i) : ∃ i ≤ m, (¬ p∣coeff a i) ∧ ∀ j, j<i → p∣coeff a j
+E3-shelf/Shelf/Poly/MathInt.lean	312	first_conv	POLY	pure	theorem first_conv {p : Int} (a b : List Int) (i j : Nat) (ha : ∀ k, k<i → p∣coeff a k) (hb : ∀ k, k<j → p∣coeff b k) : p ∣ conv a b (i+j) - coeff a i*coeff b j
+E3-shelf/Shelf/Poly/MathInt.lean	344	degree_unique	POLY	pure	theorem degree_unique {a : List Int} {m n : Nat} (ha : Degree a m) (hb : Degree a n) : m=n
+E3-shelf/Shelf/Poly/MathInt.lean	351	divide_cancel	POLY	pure	theorem divide_cancel {p x y : Int} (hp : p≠0) (h : p*x=p*y) : x=y
+E3-shelf/Shelf/Poly/MathInt.lean	354	descent	POLY	pure	theorem descent (f : List Int) (m n : Nat) (hm : 0<m) (hn : 0<n) (d e : Nat) (hd : 0<d) (he : 0<e) (a b : List Int) (ha : Degree a m) (hb : Degree b n) (hda : coeff a m=(d:Int)) (heb : coeff b n=(e:Int)) (h : ∀ i, conv a b i=(d:Int)*(e:Int)*coeff f i) : IntegralFactor f
+E3-shelf/Shelf/Poly/MathInt.lean	435	gauss	POLY	pure	theorem gauss {f : List Int} {N : Nat} (hf : Degree f N) (hf1 : coeff f N=1) (hr : RationalFactor f) : IntegralFactor f
+E3-shelf/Shelf/Poly/MathInt.lean	506	prime_not_dvd_one	POLY	pure	theorem prime_not_dvd_one {p : Nat} (hp : Prime p) : ¬(p:Int)∣(1:Int)
+E3-shelf/Shelf/Poly/MathInt.lean	513	integral_eisen	POLY	pure	theorem integral_eisen {f : List Int} {N : Nat} (hf : Degree f N) (hf1 : coeff f N=1) {p : Nat} (hp : Prime p) (hlow : ∀ i,i<N→(p:Int)∣coeff f i) (hc : ¬((p*p:Nat):Int)∣coeff f 0) : ¬IntegralFactor f
+E3-shelf/Shelf/Poly/MathInt.lean	547	eisen	POLY	pure	theorem eisen {f : List Int} {N : Nat} (hf : Degree f N) (hf1 : coeff f N=1) {p : Nat} (hp : Prime p) (hlow : ∀ i,i<N→(p:Int)∣coeff f i) (hc : ¬((p*p:Nat):Int)∣coeff f 0) : IrreducibleQ f
+E3-shelf/Shelf/Poly/MathInt.lean	570	EqP.refl	POLY	pure	theorem EqP.refl (a : List Int) : EqP a a
+E3-shelf/Shelf/Poly/MathInt.lean	571	EqP.symm	POLY	pure	theorem EqP.symm {a b : List Int} (h : EqP a b) : EqP b a
+E3-shelf/Shelf/Poly/MathInt.lean	572	EqP.trans	POLY	pure	theorem EqP.trans {a b c : List Int} (h : EqP a b) (k : EqP b c) : EqP a c
+E3-shelf/Shelf/Poly/MathInt.lean	574	ca	POLY	pure	theorem ca (a b : List Int) (i : Nat) : coeff (addS a b) i=coeff a i+coeff b i
+E3-shelf/Shelf/Poly/MathInt.lean	579	cs	POLY	pure	theorem cs (x : Int) (a : List Int) (i : Nat) : coeff (scaleS x a) i=x*coeff a i
+E3-shelf/Shelf/Poly/MathInt.lean	582	cm	POLY	pure	theorem cm (a b : List Int) (i : Nat) : coeff (mulS a b) i=conv a b i
+E3-shelf/Shelf/Poly/MathInt.lean	587	addCong	POLY	pure	theorem addCong {a b c d : List Int} (h : EqP a b) (k : EqP c d) : EqP (addS a c) (addS b d)
+E3-shelf/Shelf/Poly/MathInt.lean	591	mulCong	POLY	pure	theorem mulCong {a b c d : List Int} (h : EqP a b) (k : EqP c d) : EqP (mulS a c) (mulS b d)
+E3-shelf/Shelf/Poly/MathInt.lean	601	conv_nil_right	POLY	pure	theorem conv_nil_right (a : List Int) (i : Nat) : conv a [] i=0
+E3-shelf/Shelf/Poly/MathInt.lean	606	conv_cons_right	POLY	pure	theorem conv_cons_right (a : List Int) (b : Int) (bs : List Int) (i : Nat) : conv a (b::bs) (i+1)=b*coeff a (i+1)+conv a bs i
+E3-shelf/Shelf/Poly/MathInt.lean	617	conv_comm	POLY	pure	theorem conv_comm (a b : List Int) (i : Nat) : conv a b i=conv b a i
+E3-shelf/Shelf/Poly/MathInt.lean	625	conv_add_right	POLY	pure	theorem conv_add_right (a b c : List Int) (i : Nat) : conv a (addS b c) i=conv a b i+conv a c i
+E3-shelf/Shelf/Poly/MathInt.lean	634	conv_add_left	POLY	pure	theorem conv_add_left (a b c : List Int) (i : Nat) : conv (addS a b) c i=conv a c i+conv b c i
+E3-shelf/Shelf/Poly/MathInt.lean	638	mulAddL	POLY	pure	theorem mulAddL (a b c : List Int) : EqP (mulS (addS a b) c) (addS (mulS a c) (mulS b c))
+E3-shelf/Shelf/Poly/MathInt.lean	641	mulAddR	POLY	pure	theorem mulAddR (a b c : List Int) : EqP (mulS a (addS b c)) (addS (mulS a b) (mulS a c))
+E3-shelf/Shelf/Poly/MathInt.lean	644	mulScaleR	POLY	pure	theorem mulScaleR (x : Int) (a b : List Int) : EqP (mulS a (scaleS x b)) (scaleS x (mulS a b))
+E3-shelf/Shelf/Poly/MathInt.lean	647	mulAssoc	POLY	pure	theorem mulAssoc (a b c : List Int) : EqP (mulS (mulS a b) c) (mulS a (mulS b c))
+E3-shelf/Shelf/Poly/MathInt.lean	666	trCons	POLY	pure	theorem trCons (s x : Int) (a : List Int) : translate s (x::a)=addS [x] (mulS [s,1] (translate s a))
+E3-shelf/Shelf/Poly/MathInt.lean	668	translate_cong	POLY	pure	theorem translate_cong (s : Int) {a b : List Int} (h : EqP a b) : EqP (translate s a) (translate s b)
+E3-shelf/Shelf/Poly/MathInt.lean	698	translate_add	POLY	pure	theorem translate_add (s : Int) (a b : List Int) : EqP (translate s (addS a b)) (addS (translate s a) (translate s b))
+E3-shelf/Shelf/Poly/MathInt.lean	714	translate_scale	POLY	pure	theorem translate_scale (s x : Int) (a : List Int) : EqP (translate s (scaleS x a)) (scaleS x (translate s a))
+E3-shelf/Shelf/Poly/MathInt.lean	725	translate_zero_cons	POLY	pure	theorem translate_zero_cons (s : Int) (a : List Int) : EqP (translate s (0::a)) (mulS [s,1] (translate s a))
+E3-shelf/Shelf/Poly/MathInt.lean	729	conv_single	POLY	pure	theorem conv_single (x : Int) (a : List Int) (i : Nat) : conv [x] a i=x*coeff a i
+E3-shelf/Shelf/Poly/MathInt.lean	732	translate_mul	POLY	pure	theorem translate_mul (s : Int) (a b : List Int) : EqP (translate s (mulS a b)) (mulS (translate s a) (translate s b))
+E3-shelf/Shelf/Poly/MathInt.lean	745	tr_degree	POLY	pure	theorem tr_degree (s : Int) (a : List Int) (m : Nat) (ha : Degree a m) : Degree (translate s a) m ∧ coeff (translate s a) m=coeff a m
+E3-shelf/Shelf/Poly/MathInt.lean	780	translate_scale_factor	POLY	pure	theorem translate_scale_factor (s : Int) {f a b : List Int} {d e : Nat} (h : ∀ i, conv a b i=(d:Int)*(e:Int)*coeff f i) : ∀ i, conv (translate s a) (translate s b) i=(d:Int)*(e:Int)*coeff (translate s f) i
+E3-shelf/Shelf/Poly/MathInt.lean	788	rational_translate	POLY	pure	theorem rational_translate (s : Int) (f : List Int) (h : RationalFactor f) : RationalFactor (translate s f)
+E3-shelf/Shelf/Poly/MathInt.lean	793	coeffZ_eq	POLY	pure	theorem coeffZ_eq (a : List Int) (i : Nat) : coeffZ a i=coeff a i
+E3-shelf/Shelf/Poly/MathInt.lean	798	convZ_eq	POLY	pure	theorem convZ_eq (a b : List Int) (i : Nat) : convZ a b i=conv a b i
+E3-shelf/Shelf/Poly/MathInt.lean	803	addP_eq	POLY	pure	theorem addP_eq (a b : List Int) : EqP (addP a b) (addS a b)
+E3-shelf/Shelf/Poly/MathInt.lean	807	mulP_eq	POLY	pure	theorem mulP_eq (a b : List Int) : EqP (mulP a b) (mulS a b)
+E3-shelf/Shelf/Poly/MathInt.lean	811	consP_eq	POLY	pure	theorem consP_eq (a : Int) (as : List Int) : EqP (consP a as) (a::as)
+E3-shelf/Shelf/Poly/MathInt.lean	815	shiftP_eq	POLY	pure	theorem shiftP_eq (a : List Int) : EqP (shiftP a) (translate 1 a)
+E3-shelf/Shelf/Poly/MathInt.lean	822	coeff_length_zero	POLY	pure	theorem coeff_length_zero (a : List Int) (i : Nat) (hi : a.length≤i) : coeff a i=0
+E3-shelf/Shelf/Poly/MathInt.lean	830	coeff_last	POLY	pure	theorem coeff_last (a : List Int) (h : a ≠ []) : coeff a (a.length-1)=a.getLastD 0
+E3-shelf/Shelf/Poly/MathInt.lean	844	monic_degree	POLY	pure	theorem monic_degree (a : List Int) (h : a.getLastD 0=1) : Degree a (a.length-1) ∧ coeff a (a.length-1)=1
+E3-shelf/Shelf/Poly/MathInt.lean	854	allowed_prime	POLY	pure	theorem allowed_prime (p : Nat) (h : p=2∨p=3∨p=5∨p=7) : Prime p
+E3-shelf/Shelf/Poly/MathInt.lean	861	eisen_shift_irreducible	POLY	pure	theorem eisen_shift_irreducible (as : List Int) (p s : Nat) (hmono : as.getLastD 0=1) (_hdeg : 2≤as.length) (hp : p=2∨p=3∨p=5∨p=7) (hs : s=0∨s=1) (hlower : ∀ i, i+1<as.length → (Int.ofNat p) ∣ coeffZ (if s=0 then as else shiftP as) i) (hconst : ¬ (Int.ofNat (p*p)) ∣ coeffZ (if s=0 then as else shiftP as) 0) : IrreducibleQ as
+E3-shelf/Shelf/Poly/MathInt.lean	892	coeff_take_lt	POLY	pure	theorem coeff_take_lt (a : List Int) (k i : Nat) (hi : i<k) : coeff (a.take k) i=coeff a i
+E3-shelf/Shelf/Poly/MathInt.lean	904	degree_len	POLY	pure	theorem degree_len {a : List Int} {m : Nat} (h : Degree a m) : m<a.length
+E3-shelf/Shelf/Poly/MathInt.lean	911	trim_length	POLY	pure	theorem trim_length {a : List Int} {m : Nat} (h : Degree a m) : (trim a m).length=m+1
+E3-shelf/Shelf/Poly/MathInt.lean	916	trim_eq	POLY	pure	theorem trim_eq {a : List Int} {m : Nat} (h : Degree a m) : EqP (trim a m) a
+E3-shelf/Shelf/Poly/MathInt.lean	923	trim_last	POLY	pure	theorem trim_last {a : List Int} {m : Nat} (h : Degree a m) (hl : coeff a m=1) : (trim a m).getLastD 0=1
+E3-shelf/Shelf/Poly/MathInt.lean	931	degree_eq	POLY	pure	theorem degree_eq {a b : List Int} {m : Nat} (h : EqP a b) (hb : Degree b m) : Degree a m
+E3-shelf/Shelf/Poly/MathInt.lean	938	consP_len_le	POLY	pure	theorem consP_len_le (a : Int) (as : List Int) : (consP a as).length≤as.length+1
+E3-shelf/Shelf/Poly/MathInt.lean	943	scaleP_len_le	POLY	pure	theorem scaleP_len_le (a : Int) (bs : List Int) : (scaleP a bs).length≤bs.length
+E3-shelf/Shelf/Poly/MathInt.lean	952	addP_len_le	POLY	pure	theorem addP_len_le (a b : List Int) : (addP a b).length≤max a.length b.length
+E3-shelf/Shelf/Poly/MathInt.lean	966	mulP_len_le	POLY	pure	theorem mulP_len_le (a b : List Int) : (mulP a b).length≤a.length+b.length-1
+E3-shelf/Shelf/Poly/MathInt.lean	983	eq_list_of_coeff	POLY	pure	theorem eq_list_of_coeff {a b : List Int} (hl : a.length=b.length) (h : EqP a b) : a=b
+E3-shelf/Shelf/Poly/MathInt.lean	998	monic_product_list	POLY	pure	theorem monic_product_list {f a b : List Int} {m n : Nat} (hf : f.getLastD 0=1) (ha : Degree a m) (hb : Degree b n) (hla : a.length=m+1) (hlb : b.length=n+1) (hprod : ∀ i,conv a b i=coeff f i) : f=mulP a b ∧ f.length=m+n+1
+E3-shelf/Shelf/Poly/MathInt.lean	1021	trimmed_product	POLY	pure	theorem trimmed_product {f a b : List Int} {m n : Nat} (hf : f.getLastD 0=1) (ha : Degree a m) (hb : Degree b n) (hprod : ∀ i,conv a b i=coeff f i) : f=mulP (trim a m) (trim b n) ∧ f.length=m+n+1
+E3-shelf/Shelf/Poly/MathInt.lean	1038	rational_transfer_core	POLY	pure	theorem rational_transfer_core (f : List Int) (hf : f.getLastD 0=1) (_hlen : 2≤f.length) (hr : RationalFactor f) : ∃ g h : List Int, g.getLastD 0=1 ∧ 2≤g.length ∧ h.getLastD 0=1 ∧ 2≤h.length ∧ f=mulP g h ∧ 2*(g.length-1)≤f.length-1
+E3-shelf/Shelf/Poly/MathMod.lean	34	coeff_add	POLY	pure	theorem coeff_add (a b : List Nat) (i : Nat) : coeff (add a b) i = coeff a i + coeff b i
+E3-shelf/Shelf/Poly/MathMod.lean	44	coeff_scale	POLY	pure	theorem coeff_scale (a : Nat) (b : List Nat) (i : Nat) : coeff (scale a b) i = a * coeff b i
+E3-shelf/Shelf/Poly/MathMod.lean	50	coeff_ge_length	POLY	pure	theorem coeff_ge_length {a : List Nat} {i : Nat} (h : a.length ≤ i) : coeff a i = 0
+E3-shelf/Shelf/Poly/MathMod.lean	61	congruent_refl	POLY	pure	theorem congruent_refl (p : Nat) (a : List Nat) : Congruent p a a
+E3-shelf/Shelf/Poly/MathMod.lean	63	congruent_trans	POLY	pure	theorem congruent_trans {p : Nat} {a b c : List Nat} (h : Congruent p a b) (k : Congruent p b c) : Congruent p a c
+E3-shelf/Shelf/Poly/MathMod.lean	67	congruent_symm	POLY	pure	theorem congruent_symm {p : Nat} {a b : List Nat} (h : Congruent p a b) : Congruent p b a
+E3-shelf/Shelf/Poly/MathMod.lean	70	congruent_add	POLY	pure	theorem congruent_add {p : Nat} {a b c d : List Nat} (h : Congruent p a b) (k : Congruent p c d) : Congruent p (add a c) (add b d)
+E3-shelf/Shelf/Poly/MathMod.lean	77	congruent_cons	POLY	pure	theorem congruent_cons {p a b : Nat} {as bs : List Nat} (h : a % p = b % p) (k : Congruent p as bs) : Congruent p (a::as) (b::bs)
+E3-shelf/Shelf/Poly/MathMod.lean	99	step_length	POLY	pure	theorem step_length (p t c : Nat) (r d : List Nat) (h : r.length = d.length) : (stepN p t c r d).length = d.length
+E3-shelf/Shelf/Poly/MathMod.lean	110	step_reduced	POLY	pure	theorem step_reduced {p : Nat} (hp : 0 < p) (t c : Nat) (r d : List Nat) : Reduced p (stepN p t c r d)
+E3-shelf/Shelf/Poly/MathMod.lean	124	rem_length	POLY	pure	theorem rem_length (p : Nat) (d f : List Nat) : (remN p d f).length = d.length
+E3-shelf/Shelf/Poly/MathMod.lean	129	rem_reduced	POLY	pure	theorem rem_reduced {p : Nat} (hp : 0 < p) (d f : List Nat) : Reduced p (remN p d f)
+E3-shelf/Shelf/Poly/MathMod.lean	134	submod_add_back	POLY	pure	theorem submod_add_back {p c t b : Nat} (hp : 0 < p) (hc : c < p) : (((c+p-(t*b)%p)%p) + t*b) % p = c
+E3-shelf/Shelf/Poly/MathMod.lean	146	step_relation	POLY	pure	theorem step_relation {p : Nat} (hp : 0 < p) (t c : Nat) (r d : List Nat) (h : r.length = d.length) (hr : Reduced p r) (hc : c < p) (ht : t = r.getLastD c) : Congruent p (add (stepN p t c r d) (scale t (d ++ [1]))) (c::r)
+E3-shelf/Shelf/Poly/MathMod.lean	179	coeff_zero_replicate	POLY	pure	theorem coeff_zero_replicate (n i : Nat) : coeff (List.replicate n 0) i = 0
+E3-shelf/Shelf/Poly/MathMod.lean	184	coeff_all_zero	POLY	pure	theorem coeff_all_zero {a : List Nat} (h : ∀ x ∈ a, x=0) (i : Nat) : coeff a i = 0
+E3-shelf/Shelf/Poly/MathMod.lean	193	coeff_mul_cons	POLY	pure	theorem coeff_mul_cons (t : Nat) (q d : List Nat) (i : Nat) : coeff (mul (t::q) d) i = t * coeff d i + coeff (0 :: mul q d) i
+E3-shelf/Shelf/Poly/MathMod.lean	197	mod_add_congr	POLY	pure	theorem mod_add_congr {a b c d p : Nat} (h : a%p=b%p) (k : c%p=d%p) : (a+c)%p=(b+d)%p
+E3-shelf/Shelf/Poly/MathMod.lean	201	last_default_nonempty	POLY	pure	theorem last_default_nonempty (a : List Nat) (h : a ≠ []) (c : Nat) : a.getLastD 0 = a.getLastD c
+E3-shelf/Shelf/Poly/MathMod.lean	209	horner_decomp	POLY	pure	theorem horner_decomp {p : Nat} (hp : 0 < p) (d f : List Nat) (hd : d ≠ []) (hf : Reduced p f) : ∃ q, Congruent p f (add (mul q (d++[1])) (remN p d f))
+E3-shelf/Shelf/Poly/MathMod.lean	245	horner_factor	POLY	pure	theorem horner_factor {p : Nat} (hp : 0 < p) (d f : List Nat) (hd : d ≠ []) (hf : Reduced p f) (hz : ∀ x ∈ remN p d f, x=0) : Factor p f (d++[1])
+E3-shelf/Shelf/Poly/MathMod.lean	256	coeff_append_one	POLY	pure	theorem coeff_append_one (d : List Nat) : coeff (d++[1]) d.length = 1
+E3-shelf/Shelf/Poly/MathMod.lean	261	degree_monic	POLY	pure	theorem degree_monic {p : Nat} (hp : 1 < p) (d : List Nat) : Degree p (d++[1]) d.length
+E3-shelf/Shelf/Poly/MathMod.lean	272	congruent_mul	POLY	pure	theorem congruent_mul {p : Nat} {a b : List Nat} (h : Congruent p a b) (d : List Nat) : Congruent p (mul a d) (mul b d)
+E3-shelf/Shelf/Poly/MathMod.lean	312	mod_cancel_left	POLY	pure	theorem mod_cancel_left {p a b c : Nat} (hp : 0<p) (h : (c+a)%p=(c+b)%p) : a%p=b%p
+E3-shelf/Shelf/Poly/MathMod.lean	329	high_zero	POLY	pure	theorem high_zero {p : Nat} (d a : List Nat) (h : ∀ i, d.length ≤ i → coeff (mul a (d++[1])) i % p = 0) : Congruent p a []
+E3-shelf/Shelf/Poly/MathMod.lean	355	high_injective	POLY	pure	theorem high_injective {p : Nat} (hp : 0<p) (d a b : List Nat) (h : ∀ i, d.length ≤ i → coeff (mul a (d++[1])) i % p = coeff (mul b (d++[1])) i % p) : Congruent p a b
+E3-shelf/Shelf/Poly/MathMod.lean	381	coeff_mem	POLY	pure	theorem coeff_mem {a : List Nat} {x : Nat} (h : x ∈ a) : ∃ i, coeff a i=x
+E3-shelf/Shelf/Poly/MathMod.lean	390	horner_factor_converse	POLY	pure	theorem horner_factor_converse {p : Nat} (hp : 0<p) (d f : List Nat) (hd : d ≠ []) (hf : Reduced p f) (hF : Factor p f (d++[1])) : ∀ x ∈ remN p d f, x=0
+E3-shelf/Shelf/Poly/MathMod.lean	415	bezout	POLY	pure	theorem bezout (a b : Nat) : ∃ u v : Int, (a.gcd b : Int) = u*(a:Int)+v*(b:Int)
+E3-shelf/Shelf/Poly/MathMod.lean	432	gcd_one	POLY	pure	theorem gcd_one {p a : Nat} (hp:Prime p) (ha:0<a) (hb:a<p) : a.gcd p=1
+E3-shelf/Shelf/Poly/MathMod.lean	439	inverse	POLY	pure	theorem inverse {p a : Nat} (hp:Prime p) (ha:0<a) (hb:a<p) : ∃ b:Nat, b<p ∧ (a*b)%p=1
+E3-shelf/Shelf/Poly/MathMod.lean	459	no_zero_divisors	POLY	pure	theorem no_zero_divisors {p a b:Nat} (hp:Prime p) (ha:0<a) (hA:a<p) (hb:0<b) (hB:b<p) : (a*b)%p ≠ 0
+E3-shelf/Shelf/Poly/MathMod.lean	475	EqP.mod	POLY	pure	theorem EqP.mod {a b : List Nat} (h : EqP a b) (p : Nat) : Congruent p a b
+E3-shelf/Shelf/Poly/MathMod.lean	482	coeff_mul	POLY	pure	theorem coeff_mul (a b : List Nat) (i : Nat) : coeff (mul a b) i=convolution a b i
+E3-shelf/Shelf/Poly/MathMod.lean	487	conv_nil_right	POLY	pure	theorem conv_nil_right (a : List Nat) (i : Nat) : convolution a [] i=0
+E3-shelf/Shelf/Poly/MathMod.lean	492	conv_cons_right	POLY	pure	theorem conv_cons_right (a : List Nat) (x : Nat) (xs : List Nat) (i : Nat) : convolution a (x::xs) (i+1)=x*coeff a (i+1)+convolution a xs i
+E3-shelf/Shelf/Poly/MathMod.lean	503	conv_comm	POLY	pure	theorem conv_comm (a b : List Nat) (i : Nat) : convolution a b i=convolution b a i
+E3-shelf/Shelf/Poly/MathMod.lean	511	mul_comm_exact	POLY	pure	theorem mul_comm_exact (a b : List Nat) : EqP (mul a b) (mul b a)
+E3-shelf/Shelf/Poly/MathMod.lean	514	mul_comm	POLY	pure	theorem mul_comm (p : Nat) (a b : List Nat) : Congruent p (mul a b) (mul b a)
+E3-shelf/Shelf/Poly/MathMod.lean	517	conv_add_right	POLY	pure	theorem conv_add_right (a b c : List Nat) (i : Nat) : convolution a (add b c) i=convolution a b i+convolution a c i
+E3-shelf/Shelf/Poly/MathMod.lean	526	conv_add_left	POLY	pure	theorem conv_add_left (a b c : List Nat) (i : Nat) : convolution (add a b) c i=convolution a c i+convolution b c i
+E3-shelf/Shelf/Poly/MathMod.lean	530	mul_add_right_exact	POLY	pure	theorem mul_add_right_exact (a b c : List Nat) : EqP (mul a (add b c)) (add (mul a b) (mul a c))
+E3-shelf/Shelf/Poly/MathMod.lean	533	conv_scale_right	POLY	pure	theorem conv_scale_right (x : Nat) (a b : List Nat) (i : Nat) : convolution a (scale x b) i=x*convolution a b i
+E3-shelf/Shelf/Poly/MathMod.lean	539	conv_scale_left	POLY	pure	theorem conv_scale_left (x : Nat) (a b : List Nat) (i : Nat) : convolution (scale x a) b i=x*convolution a b i
+E3-shelf/Shelf/Poly/MathMod.lean	543	mul_scale_left_exact	POLY	pure	theorem mul_scale_left_exact (x : Nat) (a b : List Nat) : EqP (mul (scale x a) b) (scale x (mul a b))
+E3-shelf/Shelf/Poly/MathMod.lean	546	mul_scale_right_exact	POLY	pure	theorem mul_scale_right_exact (x : Nat) (a b : List Nat) : EqP (mul a (scale x b)) (scale x (mul a b))
+E3-shelf/Shelf/Poly/MathMod.lean	549	mul_assoc_exact	POLY	pure	theorem mul_assoc_exact (a b c : List Nat) : EqP (mul (mul a b) c) (mul a (mul b c))
+E3-shelf/Shelf/Poly/MathMod.lean	563	mul_assoc	POLY	pure	theorem mul_assoc (p : Nat) (a b c : List Nat) : Congruent p (mul (mul a b) c) (mul a (mul b c))
+E3-shelf/Shelf/Poly/MathMod.lean	566	congruent_mul_right	POLY	pure	theorem congruent_mul_right {p : Nat} (a : List Nat) {b c : List Nat} (h : Congruent p b c) : Congruent p (mul a b) (mul a c)
+E3-shelf/Shelf/Poly/MathMod.lean	570	congruent_mul_both	POLY	pure	theorem congruent_mul_both {p : Nat} {a b c d : List Nat} (h : Congruent p a b) (k : Congruent p c d) : Congruent p (mul a c) (mul b d)
+E3-shelf/Shelf/Poly/MathMod.lean	574	congruent_scale	POLY	pure	theorem congruent_scale {p x : Nat} {a b : List Nat} (h : Congruent p a b) : Congruent p (scale x a) (scale x b)
+E3-shelf/Shelf/Poly/MathMod.lean	579	mul_one_exact	POLY	pure	theorem mul_one_exact (a : List Nat) : EqP (mul a [1]) a
+E3-shelf/Shelf/Poly/MathMod.lean	584	mul_one	POLY	pure	theorem mul_one (p : Nat) (a : List Nat) : Congruent p (mul a [1]) a
+E3-shelf/Shelf/Poly/MathMod.lean	587	mul_zero	POLY	pure	theorem mul_zero (p : Nat) (a : List Nat) : Congruent p (mul a []) []
+E3-shelf/Shelf/Poly/MathMod.lean	590	monic_cancel	POLY	pure	theorem monic_cancel {p : Nat} (hp : 0<p) (d : List Nat) {a b : List Nat} (h : Congruent p (mul a (d++[1])) (mul b (d++[1]))) : Congruent p a b
+E3-shelf/Shelf/Poly/MathMod.lean	594	monic_cancel_left	POLY	pure	theorem monic_cancel_left {p : Nat} (hp : 0<p) (d : List Nat) {a b : List Nat} (h : Congruent p (mul (d++[1]) a) (mul (d++[1]) b)) : Congruent p a b
+E3-shelf/Shelf/Poly/MathMod.lean	599	degree_congr	POLY	pure	theorem degree_congr {p : Nat} {a b : List Nat} {n : Nat} (h : Congruent p a b) (d : Degree p a n) : Degree p b n
+E3-shelf/Shelf/Poly/MathMod.lean	603	degree_unique	POLY	pure	theorem degree_unique {p : Nat} {a : List Nat} {m n : Nat} (hm : Degree p a m) (hn : Degree p a n) : m=n
+E3-shelf/Shelf/Poly/MathMod.lean	609	degree_exists	POLY	pure	theorem degree_exists {p : Nat} (a : List Nat) (h : ¬Congruent p a []) : ∃ n, Degree p a n
+E3-shelf/Shelf/Poly/MathMod.lean	631	leading_product	POLY	pure	theorem leading_product {p : Nat} (a b : List Nat) (m n : Nat) (ha : Degree p a m) (hb : Degree p b n) : (∀ i,m+n<i→coeff (mul a b) i%p=0) ∧ coeff (mul a b) (m+n)%p=(coeff a m*coeff b n)%p
+E3-shelf/Shelf/Poly/MathMod.lean	669	degree_mul	POLY	pure	theorem degree_mul {p : Nat} (hp : PrimeInverse.Prime p) {a b : List Nat} {m n : Nat} (ha : Degree p a m) (hb : Degree p b n) : Degree p (mul a b) (m+n)
+E3-shelf/Shelf/Poly/MathMod.lean	685	coeff_tail	POLY	pure	theorem coeff_tail (a : List Nat) (i : Nat) : coeff a.tail i=coeff a (i+1)
+E3-shelf/Shelf/Poly/MathMod.lean	687	low_length	POLY	pure	theorem low_length (p : Nat) (a : List Nat) (n : Nat) : (lowCoeffs p a n).length=n
+E3-shelf/Shelf/Poly/MathMod.lean	692	low_reduced	POLY	pure	theorem low_reduced {p : Nat} (hp : 0<p) (a : List Nat) (n : Nat) : Reduced p (lowCoeffs p a n)
+E3-shelf/Shelf/Poly/MathMod.lean	702	low_spec	POLY	pure	theorem low_spec (p : Nat) (a : List Nat) (n i : Nat) : coeff (lowCoeffs p a n++[1]) i = if i<n then coeff a i%p else if i=n then 1 else 0
+E3-shelf/Shelf/Poly/MathMod.lean	716	monic_literal	POLY	pure	theorem monic_literal {p : Nat} (hp : 1<p) (d : List Nat) : Monic p (d++[1])
+E3-shelf/Shelf/Poly/MathMod.lean	719	monic_repr	POLY	pure	theorem monic_repr {p : Nat} (hp : 1<p) {a : List Nat} {n : Nat} (h : Degree p a n) (h1 : coeff a n%p=1) : ∃ d, d.length=n ∧ Reduced p d ∧ Congruent p a (d++[1])
+E3-shelf/Shelf/Poly/MathMod.lean	732	monic_congr	POLY	pure	theorem monic_congr {p : Nat} {a b : List Nat} (h : Congruent p a b) (ha : Monic p a) : Monic p b
+E3-shelf/Shelf/Poly/MathMod.lean	736	monic_nonzero	POLY	pure	theorem monic_nonzero {p : Nat} {a : List Nat} (h : Monic p a) : ¬Congruent p a []
+E3-shelf/Shelf/Poly/MathMod.lean	741	monic_mul	POLY	pure	theorem monic_mul {p : Nat} (hp : 1<p) {a b : List Nat} (ha : Monic p a) (hb : Monic p b) : Monic p (mul a b)
+E3-shelf/Shelf/Poly/MathMod.lean	750	monic_quotient	POLY	pure	theorem monic_quotient {p : Nat} (hp : 1<p) {a b : List Nat} (ha : Monic p a) (hab : Monic p (mul a b)) : Monic p b
+E3-shelf/Shelf/Poly/MathMod.lean	768	normalize_lead	POLY	pure	theorem normalize_lead {p : Nat} (hp : PrimeInverse.Prime p) {a : List Nat} {n : Nat} (ha : Degree p a n) : ∃ u : Nat, u<p ∧ (u*(coeff a n))%p=1 ∧ Monic p (scale u a) ∧ Degree p (scale u a) n
+E3-shelf/Shelf/Poly/MathMod.lean	785	normalize_nonzero	POLY	pure	theorem normalize_nonzero {p : Nat} (hp : PrimeInverse.Prime p) {a : List Nat} (ha : ¬Congruent p a []) : ∃ n u : Nat, ∃ d : List Nat, u<p ∧ d.length=n ∧ Reduced p d ∧ Degree p a n ∧ Congruent p (scale u a) (d++[1])
+E3-shelf/Shelf/Poly/MathMod.lean	805	coeff_neg	POLY	pure	theorem coeff_neg (p : Nat) (a : List Nat) (i : Nat) : coeff (negN p a) i=(p-coeff a i%p)%p
+E3-shelf/Shelf/Poly/MathMod.lean	814	coeff_sub	POLY	pure	theorem coeff_sub (p : Nat) (a b : List Nat) (i : Nat) : coeff (subN p a b) i=coeff a i+(p-coeff b i%p)%p
+E3-shelf/Shelf/Poly/MathMod.lean	818	congruent_neg	POLY	pure	theorem congruent_neg {p : Nat} {a b : List Nat} (h : Congruent p a b) : Congruent p (negN p a) (negN p b)
+E3-shelf/Shelf/Poly/MathMod.lean	822	congruent_sub	POLY	pure	theorem congruent_sub {p : Nat} {a b c d : List Nat} (h : Congruent p a c) (k : Congruent p b d) : Congruent p (subN p a b) (subN p c d)
+E3-shelf/Shelf/Poly/MathMod.lean	826	residue_add_neg	POLY	pure	theorem residue_add_neg {p : Nat} (hp : 0<p) (x : Nat) : (x+(p-x%p)%p)%p=0
+E3-shelf/Shelf/Poly/MathMod.lean	835	add_neg	POLY	pure	theorem add_neg {p : Nat} (hp : 0<p) (a : List Nat) : Congruent p (add a (negN p a)) []
+E3-shelf/Shelf/Poly/MathMod.lean	839	neg_unique	POLY	pure	theorem neg_unique {p : Nat} (hp : 0<p) {a b : List Nat} (h : Congruent p (add a b) []) : Congruent p b (negN p a)
+E3-shelf/Shelf/Poly/MathMod.lean	846	add_sub_left	POLY	pure	theorem add_sub_left {p : Nat} (hp : 0<p) (a b : List Nat) : Congruent p (subN p (add a b) a) b
+E3-shelf/Shelf/Poly/MathMod.lean	855	mul_neg	POLY	pure	theorem mul_neg {p : Nat} (hp : 0<p) (a b : List Nat) : Congruent p (mul a (negN p b)) (negN p (mul a b))
+E3-shelf/Shelf/Poly/MathMod.lean	863	mul_sub	POLY	pure	theorem mul_sub {p : Nat} (hp : 0<p) (a b c : List Nat) : Congruent p (mul a (subN p b c)) (subN p (mul a b) (mul a c))
+E3-shelf/Shelf/Poly/MathMod.lean	897	dvd_refl	POLY	pure	theorem dvd_refl (a:A) : Dvd R a a
+E3-shelf/Shelf/Poly/MathMod.lean	898	dvd_zero	POLY	pure	theorem dvd_zero (a:A) : Dvd R a R.zero
+E3-shelf/Shelf/Poly/MathMod.lean	899	dvd_trans	POLY	pure	theorem dvd_trans {a b c:A} (h:Dvd R a b) (k:Dvd R b c) : Dvd R a c
+E3-shelf/Shelf/Poly/MathMod.lean	903	dvd_mul_right	POLY	pure	theorem dvd_mul_right {a b:A} (c:A) (h:Dvd R a b) : Dvd R a (R.mul b c)
+E3-shelf/Shelf/Poly/MathMod.lean	906	dvd_mul_left	POLY	pure	theorem dvd_mul_left {a b:A} (c:A) (h:Dvd R a b) : Dvd R a (R.mul c b)
+E3-shelf/Shelf/Poly/MathMod.lean	908	dvd_add	POLY	pure	theorem dvd_add {a b c:A} (h:Dvd R a b) (k:Dvd R a c) : Dvd R a (R.add b c)
+E3-shelf/Shelf/Poly/MathMod.lean	912	dvd_sub	POLY	pure	theorem dvd_sub {a b c:A} (h:Dvd R a b) (k:Dvd R a c) : Dvd R a (R.sub b c)
+E3-shelf/Shelf/Poly/MathMod.lean	920	gcdScaled	POLY	pure	theorem gcdScaled (a b : A) : ∃ d, Dvd R d a ∧ Dvd R d b ∧ ∀ (s t:A), Dvd R t (R.mul s a) → Dvd R t (R.mul s b) → Dvd R t (R.mul s d)
+E3-shelf/Shelf/Poly/MathMod.lean	946	irreducible_prime	POLY	pure	theorem irreducible_prime {p a b:A} (hp:Irred R p) (h:Dvd R p (R.mul a b)) : Dvd R p a ∨ Dvd R p b
+E3-shelf/Shelf/Poly/MathMod.lean	994	degree_of_divisor	POLY	pure	theorem degree_of_divisor (fs:List A) (g h:A) (hf:∀ a∈fs, M.monic a ∧ Irred M.R a) (hg:M.monic g) (hh:M.monic h) (he:prod M fs=M.R.mul g h) : Chosen (fs.map M.R.deg) (M.R.deg g)
+E3-shelf/Shelf/Poly/MathMod.lean	1039	coeff_normal	POLY	pure	theorem coeff_normal (p:Nat) (a:List Nat) (i:Nat) : coeff (normal p a) i=coeff a i%p
+E3-shelf/Shelf/Poly/MathMod.lean	1054	normal_congruent	POLY	pure	theorem normal_congruent (p:Nat) (a:List Nat) : Congruent p a (normal p a)
+E3-shelf/Shelf/Poly/MathMod.lean	1058	normal_zero	POLY	pure	theorem normal_zero {p:Nat} (a:List Nat) (h:Congruent p a []) : normal p a=[]
+E3-shelf/Shelf/Poly/MathMod.lean	1066	normal_eq	POLY	pure	theorem normal_eq {p:Nat} {a b:List Nat} (h:Congruent p a b) : normal p a=normal p b
+E3-shelf/Shelf/Poly/MathMod.lean	1077	normal_reduced	POLY	pure	theorem normal_reduced {p:Nat} (hp:0<p) (a:List Nat) : Reduced p (normal p a)
+E3-shelf/Shelf/Poly/MathMod.lean	1089	normal_length_le	POLY	pure	theorem normal_length_le (p:Nat) (a:List Nat) : (normal p a).length≤a.length
+E3-shelf/Shelf/Poly/MathMod.lean	1096	normal_last_nonzero	POLY	pure	theorem normal_last_nonzero {p:Nat} (a:List Nat) (h:normal p a≠[]) : (normal p a).getLastD 0 ≠ 0
+E3-shelf/Shelf/Poly/MathMod.lean	1110	normal_idem	POLY	pure	theorem normal_idem (p:Nat) (a:List Nat) : normal p (normal p a)=normal p a
+E3-shelf/Shelf/Poly/MathMod.lean	1113	coeff_last	POLY	pure	theorem coeff_last (a:List Nat) (ha:a≠[]) : coeff a (a.length-1)=a.getLastD 0
+E3-shelf/Shelf/Poly/MathMod.lean	1130	mk_val	POLY	pure	theorem mk_val {p:Nat} (a:P p) : mk p a.val=a
+E3-shelf/Shelf/Poly/MathMod.lean	1131	mk_surj	POLY	pure	theorem mk_surj {p:Nat} (a:P p) : ∃ x:List Nat, a=mk p x
+E3-shelf/Shelf/Poly/MathMod.lean	1132	mk_eq	POLY	pure	theorem mk_eq {p:Nat} {a b:List Nat} : mk p a=mk p b ↔ Congruent p a b
+E3-shelf/Shelf/Poly/MathMod.lean	1147	add_mk	POLY	pure	theorem add_mk {p:Nat} (a b:List Nat) : addQ (mk p a) (mk p b)=mk p (add a b)
+E3-shelf/Shelf/Poly/MathMod.lean	1149	mul_mk	POLY	pure	theorem mul_mk {p:Nat} (a b:List Nat) : mulQ (mk p a) (mk p b)=mk p (mul a b)
+E3-shelf/Shelf/Poly/MathMod.lean	1151	monic_mk	POLY	pure	theorem monic_mk {p:Nat} (a:List Nat) : monicQ (mk p a) ↔ Monic p a
+E3-shelf/Shelf/Poly/MathMod.lean	1154	degree_normal	POLY	pure	theorem degree_normal {p:Nat} (hp:0<p) {a:List Nat} (ha:¬Congruent p a []) : Degree p (normal p a) ((normal p a).length-1)
+E3-shelf/Shelf/Poly/MathMod.lean	1172	deg_mk	POLY	pure	theorem deg_mk {p:Nat} (hp:0<p) {a:List Nat} {n:Nat} (h:Degree p a n) : degQ (mk p a)=n
+E3-shelf/Shelf/Poly/MathMod.lean	1176	degree_of_monic	POLY	pure	theorem degree_of_monic {p:Nat} (hp:0<p) {a:List Nat} (ha:Monic p a) : Degree p a (degQ (mk p a))
+E3-shelf/Shelf/Poly/MathMod.lean	1181	add_zeroQ	POLY	pure	theorem add_zeroQ {p:Nat} (x:P p) : addQ x (zeroQ p)=x
+E3-shelf/Shelf/Poly/MathMod.lean	1185	mul_zeroQ	POLY	pure	theorem mul_zeroQ {p:Nat} (x:P p) : mulQ x (zeroQ p)=zeroQ p
+E3-shelf/Shelf/Poly/MathMod.lean	1189	mul_oneQ	POLY	pure	theorem mul_oneQ {p:Nat} (x:P p) : mulQ x (oneQ p)=x
+E3-shelf/Shelf/Poly/MathMod.lean	1193	mul_commQ	POLY	pure	theorem mul_commQ {p:Nat} (x y:P p) : mulQ x y=mulQ y x
+E3-shelf/Shelf/Poly/MathMod.lean	1198	mul_assocQ	POLY	pure	theorem mul_assocQ {p:Nat} (x y z:P p) : mulQ (mulQ x y) z=mulQ x (mulQ y z)
+E3-shelf/Shelf/Poly/MathMod.lean	1204	mul_addQ	POLY	pure	theorem mul_addQ {p:Nat} (x y z:P p) : mulQ x (addQ y z)=addQ (mulQ x y) (mulQ x z)
+E3-shelf/Shelf/Poly/MathMod.lean	1211	monic_oneQ	POLY	pure	theorem monic_oneQ {p:Nat} (hp:1<p) : monicQ (oneQ p)
+E3-shelf/Shelf/Poly/MathMod.lean	1213	monic_mulQ	POLY	pure	theorem monic_mulQ {p:Nat} (hp:1<p) (a b:P p) (ha:monicQ a) (hb:monicQ b) : monicQ (mulQ a b)
+E3-shelf/Shelf/Poly/MathMod.lean	1219	monic_quotientQ	POLY	pure	theorem monic_quotientQ {p:Nat} (hp:1<p) (a b:P p) (ha:monicQ a) (hab:monicQ (mulQ a b)) : monicQ b
+E3-shelf/Shelf/Poly/MathMod.lean	1225	degree_oneQ	POLY	pure	theorem degree_oneQ {p:Nat} (hp:1<p) : degQ (oneQ p)=0
+E3-shelf/Shelf/Poly/MathMod.lean	1227	degree_mulQ	POLY	pure	theorem degree_mulQ {p:Nat} (hp:PrimeInverse.Prime p) (a b:P p) (ha:monicQ a) (hb:monicQ b) : degQ (mulQ a b)=degQ a+degQ b
+E3-shelf/Shelf/Poly/MathMod.lean	1235	cancel_leftQ	POLY	pure	theorem cancel_leftQ {p:Nat} (hp:1<p) (a b c:P p) (ha:monicQ a) (h:mulQ a b=mulQ a c) : b=c
+E3-shelf/Shelf/Poly/MathMod.lean	1249	mul_associate	POLY	pure	theorem mul_associate {p u:Nat} {b d q:List Nat} (h:Congruent p (scale u b) d) : Congruent p (mul q d) (mul b (scale u q))
+E3-shelf/Shelf/Poly/MathMod.lean	1255	divisionQ	POLY	pure	theorem divisionQ {p:Nat} (hp:PrimeInverse.Prime p) (a b:P p) (hb:b≠zeroQ p) : ∃ q r, a=addQ (mulQ b q) r ∧ (r=zeroQ p ∨ degQ r<degQ b)
+E3-shelf/Shelf/Poly/MathMod.lean	1296	sub_mk	POLY	pure	theorem sub_mk {p:Nat} (a b:List Nat) : subQ (mk p a) (mk p b)=mk p (subN p a b)
+E3-shelf/Shelf/Poly/MathMod.lean	1298	add_sub_leftQ	POLY	pure	theorem add_sub_leftQ {p:Nat} (hp:0<p) (a b:P p) : subQ (addQ a b) a=b
+E3-shelf/Shelf/Poly/MathMod.lean	1303	mul_subQ	POLY	pure	theorem mul_subQ {p:Nat} (hp:0<p) (a b c:P p) : mulQ a (subQ b c)=subQ (mulQ a b) (mulQ a c)
+E3-shelf/Shelf/Poly/MathMod.lean	1323	mul_scalar	POLY	pure	theorem mul_scalar (p u:Nat) (a:List Nat) : Congruent p (mul a [u]) (scale u a)
+E3-shelf/Shelf/Poly/MathMod.lean	1329	degree_monic_list	POLY	pure	theorem degree_monic_list {p:Nat} (hp:1<p) (a:List Nat) (hn:a≠[]) (hl:a.getLastD 0=1) : Degree p a (a.length-1)
+E3-shelf/Shelf/Poly/MathMod.lean	1336	monic_list	POLY	pure	theorem monic_list {p:Nat} (hp:1<p) (a:List Nat) (hn:a≠[]) (hl:a.getLastD 0=1) : Monic p a
+E3-shelf/Shelf/Poly/MathMod.lean	1340	nonzero_mk	POLY	pure	theorem nonzero_mk {p:Nat} {a:List Nat} : mk p a ≠ zeroQ p ↔ ¬Congruent p a []
+E3-shelf/Shelf/Poly/MathMod.lean	1343	degree_nonzeroQ	POLY	pure	theorem degree_nonzeroQ {p:Nat} (hp:0<p) (a:P p) (ha:a≠zeroQ p) : Degree p a.val (degQ a)
+E3-shelf/Shelf/Poly/MathMod.lean	1348	deg_mul_nonzeroQ	POLY	pure	theorem deg_mul_nonzeroQ {p:Nat} (hp:PrimeInverse.Prime p) (a b:P p) (ha:a≠zeroQ p) (hb:b≠zeroQ p) : degQ (mulQ a b)=degQ a+degQ b
+E3-shelf/Shelf/Poly/MathMod.lean	1354	unit_if_degree_zero	POLY	pure	theorem unit_if_degree_zero {p:Nat} (hp:PrimeInverse.Prime p) (a:P p) (hn:a≠zeroQ p) (hd:degQ a=0) : Unit (euclid hp) a
+E3-shelf/Shelf/Poly/MathMod.lean	1368	not_unit_pos_degree	POLY	pure	theorem not_unit_pos_degree {p:Nat} (hp:PrimeInverse.Prime p) (a:P p) (ha:0<degQ a) : ¬Unit (euclid hp) a
+E3-shelf/Shelf/Poly/MathMod.lean	1388	monic_associate_factor	POLY	pure	theorem monic_associate_factor {p:Nat} (hp:PrimeInverse.Prime p) (b c:List Nat) {n:Nat} (hb:Degree p b n) : ∃ d:List Nat,d.length=n ∧ Reduced p d ∧ Factor p (mul b c) (d++[1])
+E3-shelf/Shelf/Poly/MathMod.lean	1417	monic_irred_of_noSmall	POLY	pure	theorem monic_irred_of_noSmall {p:Nat} (hp:PrimeInverse.Prime p) (f:List Nat) (hflen:2≤f.length) (hf:f.getLastD 0=1) (hsmall:∀d:List Nat,0<d.length→2*d.length≤f.length-1→Reduced p d→¬Factor p f (d++[1])) : Irred (euclid hp) (mk p f)
+E3-shelf/Shelf/Prime/Arithmetic.lean	20	halve	PRIME	near	theorem halve (y p : Nat) (hp : 0 < p) : y % (p + p) < p ∧ y % p = y % (p + p) ∧ y / p = 2 * (y / (p + p)) ∨ p ≤ y % (p + p) ∧ y % p = y % (p + p) - p ∧ y / p = 2 * (y / (p + p)) + 1
+E3-shelf/Shelf/Prime/Arithmetic.lean	30	once	PRIME	near	theorem once {y p : Nat} (hp : p ≤ y) (h : y < p + p) : y / p = 1 ∧ y % p = y - p
+E3-shelf/Shelf/Prime/Lucas.lean	14	twoPrime	PRIME	pure	theorem twoPrime : PrimeNat 2
+E3-shelf/Shelf/Prime/Lucas.lean	23	least	PRIME	pure	theorem least (P : Nat → Prop) (m : Nat) (hm : P m) : ∃ d, P d ∧ ∀ i, i < d → ¬ P i
+E3-shelf/Shelf/Prime/Lucas.lean	30	primeDivisor	PRIME	pure	theorem primeDivisor (m : Nat) (hm : 1 < m) : ∃ p, PrimeNat p ∧ p ∣ m
+E3-shelf/Shelf/Prime/Lucas.lean	40	prime_dvd_mul	PRIME	pure	theorem prime_dvd_mul {p a b : Nat} (hp : PrimeNat p) (h : p ∣ a * b) : p ∣ a ∨ p ∣ b
+E3-shelf/Shelf/Prime/Lucas.lean	45	not_dvd_one	PRIME	pure	theorem not_dvd_one {p : Nat} (hp : PrimeNat p) : ¬ p ∣ 1
+E3-shelf/Shelf/Prime/Lucas.lean	48	prime_dvd_pow	PRIME	pure	theorem prime_dvd_pow {p q k : Nat} (hp : PrimeNat p) (h : p ∣ q ^ k) : p ∣ q
+E3-shelf/Shelf/Prime/Lucas.lean	67	prime_dvd_product	PRIME	pure	theorem prime_dvd_product {p n g : Nat} (hp : PrimeNat p) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r) (h : p ∣ product rs) : ∃ r ∈ rs, p = r.q
+E3-shelf/Shelf/Prime/Lucas.lean	81	power_multiple	PRIME	pure	theorem power_multiple {n g d : Nat} (hn : 1 < n) (hd : g ^ d % n = 1) (k : Nat) : g ^ (d * k) % n = 1
+E3-shelf/Shelf/Prime/Lucas.lean	85	least_dvd	PRIME	pure	theorem least_dvd {n g d k : Nat} (hn : 1 < n) (hd : 0 < d) (h1 : g ^ d % n = 1) (hmin : ∀ i, i < d → ¬ (0 < i ∧ g ^ i % n = 1)) (hk : g ^ k % n = 1) : d ∣ k
+E3-shelf/Shelf/Prime/Lucas.lean	94	order_full	PRIME	pure	theorem order_full {n g : Nat} (hn : 1 < n) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r) (hp : product rs = n - 1) (h1 : g ^ (n - 1) % n = 1) (i : Nat) (hi : 0 < i) (hin : i < n - 1) : g ^ i % n ≠ 1
+E3-shelf/Shelf/Prime/Lucas.lean	110	nodup_map	PRIME	pure	theorem nodup_map {f : Nat → Nat} {xs : List Nat} (h : xs.Nodup) (inj : ∀ a ∈ xs, ∀ b ∈ xs, f a = f b → a = b) : (xs.map f).Nodup
+E3-shelf/Shelf/Prime/Lucas.lean	122	prime_of_order	PRIME	pure	theorem prime_of_order {n g : Nat} (hn : 1 < n) (h1 : g ^ (n - 1) % n = 1) (ho : ∀ i, 0 < i → i < n - 1 → g ^ i % n ≠ 1) : PrimeNat n
+E3-shelf/Shelf/Prime/Lucas.lean	162	lucas	PRIME	pure	theorem lucas {n g : Nat} (hn : 1 < n) (rs : List Factor) (hr : ∀ r ∈ rs, FactorOK n g r) (hp : product rs = n - 1) (h1 : g ^ (n - 1) % n = 1) : PrimeNat n
+E3-shelf/Shelf/Prime/Tree.lean	114	row_bounds	PRIME	near	theorem row_bounds {n q k t acc : Nat} (hn : 1 < n) (hq : 1 < q) (ha : 0 < acc) (ht : q * t = n - 1) (hk : acc * q ^ k ≤ n - 1) : q < n ∧ k ≤ n - 1 ∧ 0 < t ∧ t ≤ n - 1 ∧ 0 < acc * q ^ k
+E3-shelf/Shelf/Prime/Tree.lean	142	good_prime	PRIME	near	theorem good_prime {n c} (h : Good n c) : PrimeNat n
+E3-shelf/Shelf/Table/TableHistory.lean	12	written_history	TABLE	pure	theorem written_history {t:Tree α} (hf:Full d t) (xs:List (Key×α)) (hx:∀ kv∈xs,kv.1.length=d) : ∃ u,writeAll t xs=some u ∧ Full d u ∧ ∀ j:Key, j.length=d → read u j=lastValue (read t j) j xs
+E3-shelf/Shelf/Table/TableHistory.lean	27	zero_history	TABLE	pure	theorem zero_history (d:Nat) (init:α) (xs:List (Key×α)) (hx:∀ kv∈xs,kv.1.length=d) : ∃ u,writeAll (zeros d init) xs=some u ∧ Full d u ∧ ∀ j:Key,j.length=d → read u j=lastValue (some init) j xs
+E3-shelf/Shelf/Table/TableHistory.lean	37	readSum_history	TABLE	pure	theorem readSum_history (t:Tree Nat) (ks:List Key) (acc:Nat) (f:Key→Nat) (hf:∀ j∈ks,read t j=some (f j)) : readSum t ks acc=some (acc+(ks.map f).sum)
+E3-shelf/Shelf/Table/TableHistory.lean	55	rank_lt	TABLE	pure	theorem rank_lt (k:Key) : rank k < 4^k.length
+E3-shelf/Shelf/Table/TableHistory.lean	63	rank_injective_fixed	TABLE	pure	theorem rank_injective_fixed (k j:Key) (hlen:k.length=j.length) (he:rank k=rank j) : k=j
+E3-shelf/Shelf/Table/TableMath.lean	41	digits	TABLE	pure	theorem digits (i : Fin 4) : i=0 ∨ i=1 ∨ i=2 ∨ i=3
+E3-shelf/Shelf/Table/TableMath.lean	47	full_select	TABLE	pure	theorem full_select (ha:Full d a) (hb:Full d b) (hc:Full d c) (he:Full d e) (i:Fin 4) : Full d (select i a b c e)
+E3-shelf/Shelf/Table/TableMath.lean	53	full_replace	TABLE	pure	theorem full_replace (hw:Full d w) (ha:Full d a) (hb:Full d b) (hc:Full d c) (he:Full d e) (i:Fin 4) : Full (d+1) (replace i w a b c e)
+E3-shelf/Shelf/Table/TableMath.lean	60	read_replace	TABLE	pure	theorem read_replace (i j:Fin 4) (w a b c e:Tree α) (ks:Key) : read (replace i w a b c e) (j::ks) = if j=i then read w ks else read (select j a b c e) ks
+E3-shelf/Shelf/Table/TableMath.lean	67	zeros_full	TABLE	pure	theorem zeros_full (d:Nat) (v:α) : Full d (zeros d v)
+E3-shelf/Shelf/Table/TableMath.lean	72	read_full	TABLE	pure	theorem read_full (hf:Full d t) (hk:k.length=d) : ∃ x, read t k=some x
+E3-shelf/Shelf/Table/TableMath.lean	87	change_full	TABLE	pure	theorem change_full {t:Tree α} (hf:Full d t) (hk:k.length=d) (v:α) : ∃ u, change t k v=some u ∧ Full d u
+E3-shelf/Shelf/Table/TableMath.lean	105	change_read	TABLE	pure	theorem change_read (hf:Full d t) (hk:k.length=d) (hj:j.length=d) (h:change t k v=some u) : read u j = if j=k then some v else read t j
+E3-shelf/Shelf/Table/TableMath.lean	139	read_same	TABLE	pure	theorem read_same (hf:Full d t) (hk:k.length=d) (h:change t k v=some u) : read u k=some v
+E3-shelf/Shelf/Table/TableMath.lean	142	read_other	TABLE	pure	theorem read_other (hf:Full d t) (hk:k.length=d) (hj:j.length=d) (h:change t k v=some u) (hne:j≠k) : read u j=read t j
+E3-shelf/Shelf/Table/TableMath.lean	148	functional_update	TABLE	pure	theorem functional_update (hf:Full d t) (hk:k.length=d) (h:change t k v=some u) : ∀ j, j.length=d → read u j = update (read t) k v j
+E3-shelf/Shelf/Table/TableMath.lean	151	read_zeros	TABLE	pure	theorem read_zeros (d:Nat) (v:α) (k:Key) (hk:k.length=d) : read (zeros d v) k=some v
+E3-shelf/Shelf/Walk/Encoding.lean	8	indexedWalkExists	WALK	near	theorem indexedWalkExists {G : List Edges.Edge} {s t : Nat} {es : List Edge} (h : Walk (mapped G) s t es) : ∃ (ids : List Nat) (c a b : Nat → Nat), ids.length = es.length ∧ c 0 = s ∧ a 0 = 0 ∧ b 0 = 0 ∧ c ids.length = t ∧ (↑(a ids.length) : Int) - ↑(b ids.length) = cost es ∧ ∀ i, i < ids.length → ∃ (j : Nat) (e : Edges.Edge), ids[i]? = some j ∧ 1 ≤ j ∧ j ≤ G.length ∧ G[j-1]? = some e ∧ e.u = c i ∧ c (i+1) = e.v ∧ a (i+1) = a i + e.a ∧ b (i+1) = b i + e.b
+E3-shelf/Shelf/Walk/Encoding.lean	54	signedGood	WALK	near	theorem signedGood (z : Int) : potGood (signed z) = true
+E3-shelf/Shelf/Walk/Encoding.lean	60	signedInt	WALK	near	theorem signedInt (z : Int) : (↑(signed z).1 : Int) - ↑(signed z).2 = z
+E3-shelf/Shelf/Walk/Encoding.lean	63	bitGood	WALK	near	theorem bitGood (p : Prop) : maskGood (bit p) = true
+E3-shelf/Shelf/Walk/Encoding.lean	66	bitMark	WALK	near	theorem bitMark (p : Prop) : bit p = 1 ↔ p
+E3-shelf/Shelf/Walk/Encoding.lean	71	arrayLength	WALK	near	theorem arrayLength (n : Nat) (f : Nat → α) : (array n f).length = n
+E3-shelf/Shelf/Walk/Encoding.lean	72	arrayAt	WALK	near	theorem arrayAt (f : Nat → α) (hv : 1 ≤ v ∧ v ≤ n) : (array n f)[v-1]? = some (f v)
+E3-shelf/Shelf/Walk/Encoding.lean	76	arrayAll	WALK	near	theorem arrayAll (f : Nat → α) (good : α → Bool) (h : ∀ v, good (f v) = true) : (array n f).all good = true
+E3-shelf/Shelf/Walk/GraphMath.lean	4	walkAppend	WALK	near	theorem walkAppend {G : List CertifiedWalk.Edge} {s t u es fs} (h₁ : Walk G s t es) (h₂ : Walk G t u fs) : Walk G s u (es ++ fs)
+E3-shelf/Shelf/Walk/GraphMath.lean	9	costAppend	WALK	near	theorem costAppend (es fs : List CertifiedWalk.Edge) : cost (es ++ fs) = cost es + cost fs
+E3-shelf/Shelf/Walk/GraphMath.lean	19	vertexLength	WALK	near	theorem vertexLength (s : Nat) (es : List Edge) : (vertices s es).length = es.length+1
+E3-shelf/Shelf/Walk/GraphMath.lean	22	walkVerticesCons	WALK	near	theorem walkVerticesCons {G : List Edge} {e : Edge} {t : Nat} {es : List Edge} (_h : Walk G e.v t es) : vertices e.u (e::es) = e.u :: vertices e.v es
+E3-shelf/Shelf/Walk/GraphMath.lean	26	walkSplitVertex	WALK	near	theorem walkSplitVertex {G : List Edge} {s t v : Nat} {es : List Edge} (h : Walk G s t es) (hv : v ∈ vertices s es) : ∃ xs ys, es = xs ++ ys ∧ Walk G s v xs ∧ Walk G v t ys
+E3-shelf/Shelf/Walk/GraphMath.lean	42	eraseRepeat	WALK	near	theorem eraseRepeat {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (noNeg : ∀ v xs z ys, Walk G s v xs → Walk G v v z → Walk G v t ys → 0 ≤ cost z) (hn : ¬ (vertices s es).Nodup) : ∃ fs, Walk G s t fs ∧ fs.length < es.length ∧ cost fs ≤ cost es
+E3-shelf/Shelf/Walk/GraphMath.lean	66	simplifyWalk	WALK	near	theorem simplifyWalk {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (noNeg : ∀ v xs z ys, Walk G s v xs → Walk G v v z → Walk G v t ys → 0 ≤ cost z) : ∃ fs, Walk G s t fs ∧ (vertices s fs).Nodup ∧ cost fs ≤ cost es
+E3-shelf/Shelf/Walk/GraphMath.lean	77	verticesIn	WALK	near	theorem verticesIn {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (hs : 1 ≤ s ∧ s ≤ n) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) : ∀ v ∈ vertices s es, v ∈ (List.range n).map (·+1)
+E3-shelf/Shelf/Walk/GraphMath.lean	96	simplifyBound	WALK	near	theorem simplifyBound {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (hs : 1 ≤ s ∧ s ≤ n) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) (noNeg : ∀ v xs z ys, Walk G s v xs → Walk G v v z → Walk G v t ys → 0 ≤ cost z) : ∃ fs, Walk G s t fs ∧ fs.length ≤ n-1 ∧ cost fs ≤ cost es
+E3-shelf/Shelf/Walk/GraphMath.lean	110	walkMemWords	WALK	near	theorem walkMemWords {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (hl : es.length ≤ k) : es ∈ words G k
+E3-shelf/Shelf/Walk/GraphMath.lean	124	bestInList	WALK	near	theorem bestInList (G : List Edge) (s t : Nat) (ls : List (List Edge)) (existsGood : ∃ es ∈ ls, Walk G s t es) : ∃ es ∈ ls, Walk G s t es ∧ ∀ fs ∈ ls, Walk G s t fs → cost es ≤ cost fs
+E3-shelf/Shelf/Walk/GraphMath.lean	158	wordsLength	WALK	near	theorem wordsLength {G : List Edge} {es : List Edge} (h : es ∈ words G k) : es.length ≤ k
+E3-shelf/Shelf/Walk/GraphMath.lean	170	shortestExists	WALK	near	theorem shortestExists (G : List Edge) (s t n : Nat) (hs : 1 ≤ s ∧ s ≤ n) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) (reachable : ∃ es, Walk G s t es) (noNeg : ∀ v xs z ys, Walk G s v xs → Walk G v v z → Walk G v t ys → 0 ≤ cost z) : ∃ es, Walk G s t es ∧ es.length ≤ n-1 ∧ ∀ fs, Walk G s t fs → cost es ≤ cost fs
+E3-shelf/Shelf/Walk/GraphMath.lean	187	reach_trans	WALK	near	theorem reach_trans {G : List Edge} {a b c : Nat} (h : Reach G a b) (h' : Reach G b c) : Reach G a c
+E3-shelf/Shelf/Walk/GraphMath.lean	192	potentialsExist	WALK	near	theorem potentialsExist (G : List Edge) (s t n : Nat) (hs : 1 ≤ s ∧ s ≤ n) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) (reachable : Reach G s t) (noNeg : ∀ v xs z ys, Walk G s v xs → Walk G v v z → Walk G v t ys → 0 ≤ cost z) : ∃ (P : Nat → Int) (es : List Edge), P s = 0 ∧ Walk G s t es ∧ es.length ≤ n-1 ∧ cost es = P t ∧ (∀ e ∈ G, Relevant G s t e.u → Relevant G s t e.v → P e.v - P e.u ≤ e.w)

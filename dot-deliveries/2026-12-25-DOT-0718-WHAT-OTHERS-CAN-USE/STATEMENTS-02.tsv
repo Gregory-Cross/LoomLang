@@ -1,0 +1,334 @@
+file	line	name	group	screen-status	statement header (source, normalized)
+E3-shelf/Shelf/Walk/GraphMath.lean	234	repeatClosed	WALK	near	theorem repeatClosed {G : List Edge} {v : Nat} {zs : List Edge} (hz : Walk G v v zs) (k : Nat) : ∃ ws, Walk G v v ws ∧ cost ws = (k : Int)*cost zs
+E3-shelf/Shelf/Walk/GraphMath.lean	242	unboundedMath	WALK	near	theorem unboundedMath {G : List Edge} {s t v : Nat} {xs zs ys : List Edge} (hx : Walk G s v xs) (hz : Walk G v v zs) (hy : Walk G v t ys) (hn : cost zs < 0) : ∀ B : Int, ∃ ws, Walk G s t ws ∧ cost ws < B
+E3-shelf/Shelf/Walk/GraphMath.lean	262	splitCycle	WALK	near	theorem splitCycle {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (hn : ¬ (vertices s es).Nodup) : ∃ v xs z ys, Walk G s v xs ∧ Walk G v v z ∧ Walk G v t ys ∧ 0 < z.length ∧ z.length ≤ es.length ∧ (xs++ys).length < es.length ∧ cost es = cost (xs++ys) + cost z
+E3-shelf/Shelf/Walk/GraphMath.lean	281	simplifyUnweighted	WALK	near	theorem simplifyUnweighted {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) : ∃ fs, Walk G s t fs ∧ (vertices s fs).Nodup
+E3-shelf/Shelf/Walk/GraphMath.lean	290	shortUnweighted	WALK	near	theorem shortUnweighted {G : List Edge} {s t : Nat} {es : List Edge} (h : Walk G s t es) (hs : 1 ≤ s ∧ s ≤ n) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) : ∃ fs, Walk G s t fs ∧ fs.length ≤ n-1
+E3-shelf/Shelf/Walk/GraphMath.lean	299	smallNegativeCycleBound	WALK	near	theorem smallNegativeCycleBound {G : List Edge} {s t v : Nat} {es : List Edge} (k : Nat) (hk : es.length ≤ k) (h : Walk G v v es) (hn : cost es < 0) (reach : Relevant G s t v) (hg : ∀ e ∈ G, 1 ≤ e.u ∧ e.u ≤ n ∧ 1 ≤ e.v ∧ e.v ≤ n) : ∃ u zs, Relevant G s t u ∧ Walk G u u zs ∧ zs.length ≤ n ∧ cost zs < 0 ∧ 1 ≤ u ∧ u ≤ n
+E3-shelf/Shelf/Walk/GraphOther.lean	4	graphNoPath	WALK	mixed	theorem graphNoPath (G : List Edges.Edge) (n s t : Nat) (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hg : G.all (Edges.Edge.good n) = true) (hn : ¬ LoomE3.ShortestExist.Reach (LoomE3.ShortestExist.mapped G) s t) : ∃ q : Input, q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t ∧ ∃ p, Returns program (encodeCert q (noPathCert q)) noPathResult p
+E3-shelf/Shelf/Walk/GraphOther.lean	50	graphNegative	WALK	mixed	theorem graphNegative (G : List Edges.Edge) (n s t : Nat) (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hg : G.all (Edges.Edge.good n) = true) (hneg : ∃ v zs, LoomE3.ShortestExist.Relevant (LoomE3.ShortestExist.mapped G) s t v ∧ CertifiedWalk.Walk (LoomE3.ShortestExist.mapped G) v v zs ∧ CertifiedWalk.cost zs < 0) : ∃ (q : Input) (v : Nat) (pre cyc post : List Nat), q.G = G ∧ q.n = n ∧ q.s = s ∧ q.t = t ∧ ∃ p, Returns program (encodeCert q (negativeCert v pre cyc post)) unboundedResult p
+E3-shelf/Shelf/Walk/Trichotomy.lean	17	finiteAnswerMath	WALK	near	theorem finiteAnswerMath {G : List Edges.Edge} {n s t : Nat} (h : finiteAnswer G n s t) : ∃ es, Walk (mapped G) s t es ∧ ∀ fs, Walk (mapped G) s t fs → cost es ≤ cost fs
+E3-shelf/Shelf/Walk/Trichotomy.lean	28	noPathAnswerMath	WALK	near	theorem noPathAnswerMath {G : List Edges.Edge} {n s t : Nat} (h : noPathAnswer G n s t) : ¬ LoomE3.ShortestExist.Reach (mapped G) s t
+E3-shelf/Shelf/Walk/Trichotomy.lean	37	negativeAnswerMath	WALK	near	theorem negativeAnswerMath {G : List Edges.Edge} {n s t : Nat} (h : negativeAnswer G n s t) : ∀ B : Int, ∃ es, Walk (mapped G) s t es ∧ cost es < B
+E3-shelf/Shelf/Walk/Trichotomy.lean	48	graphTrichotomy	WALK	near	theorem graphTrichotomy (G : List Edges.Edge) (n s t : Nat) (hs : 1 ≤ s ∧ s ≤ n) (ht : 1 ≤ t ∧ t ≤ n) (hg : G.all (Edges.Edge.good n) = true) : (finiteAnswer G n s t ∧ ¬ noPathAnswer G n s t ∧ ¬ negativeAnswer G n s t) ∨ (noPathAnswer G n s t ∧ ¬ finiteAnswer G n s t ∧ ¬ negativeAnswer G n s t) ∨ (negativeAnswer G n s t ∧ ¬ finiteAnswer G n s t ∧ ¬ noPathAnswer G n s t)
+E3-shelf/Shelf/Walk/WalkMath.lean	17	forward	WALK	pure	theorem forward (S : Nat → Prop) {G : List Edge} (cl : ∀ e ∈ G, S e.u → S e.v) {s t es} (h : Walk G s t es) : S s → S t
+E3-shelf/Shelf/Walk/WalkMath.lean	23	backward	WALK	pure	theorem backward (T : Nat → Prop) {G : List Edge} (cl : ∀ e ∈ G, T e.v → T e.u) {s t es} (h : Walk G s t es) : T t → T s
+E3-shelf/Shelf/Walk/WalkMath.lean	29	lower	WALK	pure	theorem lower {G : List Edge} {S T : Nat → Prop} {P : Nat → Int} (f : ∀ e ∈ G, S e.u → S e.v) (b : ∀ e ∈ G, T e.v → T e.u) (ine : ∀ e ∈ G, S e.u → T e.u → S e.v → T e.v → P e.v - P e.u ≤ e.w) {s t es} (h : Walk G s t es) (hs : S s) (ht : T t) : P t - P s ≤ cost es
+E3-shelf/Shelf/Walk/WalkMath.lean	44	shortest	WALK	pure	theorem shortest {G : List Edge} {S T : Nat → Prop} {P : Nat → Int} (f : ∀ e ∈ G, S e.u → S e.v) (b : ∀ e ∈ G, T e.v → T e.u) (ine : ∀ e ∈ G, S e.u → T e.u → S e.v → T e.v → P e.v - P e.u ≤ e.w) {s t es} (_h : Walk G s t es) (hs : S s) (ht : T t) (tight : cost es = P t - P s) : ∀ other, Walk G s t other → cost es ≤ cost other
+E3-shelf/Shelf/Walk/WalkMath.lean	54	ineqEncoding	WALK	pure	theorem ineqEncoding (aa ab ba bb wa wb : Nat) : ba + ab + wb ≤ aa + wa + bb ↔ ( (↑ba : Int) - (↑bb : Int)) - ( (↑aa : Int) - (↑ab : Int)) ≤ (↑wa : Int) - (↑wb : Int)
+E4/LoomE4/DivisionRange.lean	10	div_of	WIDTH	near	theorem div_of {q r y : Nat} (h : r < y) : (y * q + r) / y = q ∧ (y * q + r) % y = r
+E4/LoomE4/DivisionRange.lean	17	div_exact	WIDTH	near	theorem div_exact {a b : Nat} (hb : 2 ≤ b) (hab : b ≤ a) (c : Nat) : (∃ x y, bits x = a ∧ bits y = b ∧ 3 + bits (x / y) + bits (x % y) = c) ↔ max 5 (a - b + 4) ≤ c ∧ c ≤ a + 4 ∧ ¬ (a = 3 ∧ b = 2 ∧ c = 7)
+E4/LoomE4/LongDivision.lean	180	step_one_place	DIGIT	near	theorem step_one_place (b K n d : Nat) (M : Machine) (t : Action) (j : Nat) : (t.spot ≠ some (.buffer j) → (step b K n d M t).buffer j = M.buffer j) ∧ (t.spot ≠ some (.store j) → (step b K n d M t).store j = M.store j)
+E4/LoomE4/LongDivision.lean	187	schedule_spots	DIGIT	near	theorem schedule_spots (a b : Nat) : ∀ t ∈ schedule a b, ∀ i, (t.spot = some (.buffer i) → i < b + 1) ∧ (t.spot = some (.store i) → i < a - b + 1)
+E4/LoomE4/LongDivision.lean	195	flatMap_length	DIGIT	near	theorem flatMap_length {α β : Type} (f : α → List β) (c : Nat) (l : List α) (h : ∀ x, (f x).length = c) : (l.flatMap f).length = l.length * c
+E4/LoomE4/LongDivision.lean	202	parts_length	DIGIT	near	theorem parts_length (b K : Nat) : (sizeSteps b K).length = (b + 1) + K * ((b + 1) + 1) + b ∧ (emissionSteps b K).length = K + b + 3
+E4/LoomE4/LongDivision.lean	211	schedule_length	DIGIT	near	theorem schedule_length {a b : Nat} (h : b ≤ a) : (schedule a b).length = (b + 1) + (a - b + 1) * ((b + 1) + 1) + b + (a + 4)
+E4/LoomE4/LongDivision.lean	222	value_lt	DIGIT	near	theorem value_lt (β : Nat → Bool) (m : Nat) : value β m < 2 ^ m
+E4/LoomE4/LongDivision.lean	227	value_congr	DIGIT	near	theorem value_congr {β γ : Nat → Bool} {m : Nat} (h : ∀ i, i < m → β i = γ i) : value β m = value γ m
+E4/LoomE4/LongDivision.lean	233	value_testBit	DIGIT	near	theorem value_testBit (n m : Nat) : value n.testBit m = n % 2 ^ m
+E4/LoomE4/LongDivision.lean	239	testBit_value	DIGIT	near	theorem testBit_value (β : Nat → Bool) {m i : Nat} (h : i < m) : (value β m).testBit i = β i
+E4/LoomE4/LongDivision.lean	254	value_shift	DIGIT	near	theorem value_shift (β : Nat → Bool) (x : Bool) (m : Nat) : value (shift β x) (m + 1) = x.toNat + 2 * value β m
+E4/LoomE4/LongDivision.lean	261	value_not	DIGIT	near	theorem value_not (β : Nat → Bool) (m : Nat) : value (fun i => !β i) m + value β m + 1 = 2 ^ m
+E4/LoomE4/LongDivision.lean	271	signed_eq	DIGIT	near	theorem signed_eq (b : Nat) (β : Nat → Bool) : signed b β = (value β (b + 1) : Int) - 2 ^ (b + 1) * (β b).toNat
+E4/LoomE4/LongDivision.lean	276	follow_append	DIGIT	near	theorem follow_append (b K n d : Nat) (l l' : List Action) (M : Machine) : follow b K n d (l ++ l') M = follow b K n d l' (follow b K n d l M)
+E4/LoomE4/LongDivision.lean	279	digit_sum	DIGIT	near	theorem digit_sum (u v w : Bool) : (lowDigit u v w).toNat + 2 * (highDigit u v w).toNat = u.toNat + v.toNat + w.toNat
+E4/LoomE4/LongDivision.lean	282	value_put	DIGIT	near	theorem value_put (β : Nat → Bool) (m : Nat) (x : Bool) : value (put β m x) (m + 1) = value β m + 2 ^ m * x.toNat
+E4/LoomE4/LongDivision.lean	285	foldl_congr	DIGIT	near	theorem foldl_congr {α β : Type} {f g : α → β → α} {l : List β} (h : ∀ A, ∀ i ∈ l, f A i = g A i) (A : α) : l.foldl f A = l.foldl g A
+E4/LoomE4/LongDivision.lean	291	add_place	DIGIT	near	theorem add_place {m s t c u v r w e : Nat} (h : s + 2 ^ m * c = t) (h' : u + 2 * v = r + w + c) (he : e = 2 ^ m * r + 2 ^ m * w) : (s + 2 ^ m * u) + 2 ^ (m + 1) * v = t + e
+E4/LoomE4/LongDivision.lean	298	loads_follow	DIGIT	near	theorem loads_follow (b K n d : Nat) (M : Machine) : let M'
+E4/LoomE4/LongDivision.lean	335	columns_follow	DIGIT	near	theorem columns_follow {b d : Nat} (hd : d < 2 ^ b) (K n k : Nat) (M : Machine) (m : Nat) (hm : m ≤ b + 1) : let M'
+E4/LoomE4/LongDivision.lean	369	remainders_follow	DIGIT	near	theorem remainders_follow (b K n d : Nat) (M : Machine) (m : Nat) : let M'
+E4/LoomE4/LongDivision.lean	398	follow_store	DIGIT	near	theorem follow_store (b K n d : Nat) (l : List Action) (h : ∀ t ∈ l, ∀ i, t.spot ≠ some (.store i)) (M : Machine) : (follow b K n d l M).store = M.store
+E4/LoomE4/LongDivision.lean	412	Between.inside	DIGIT	near	theorem Between.inside {b n d k : Nat} {M : Machine} (hd : 0 < d) (h : Between b n d k M) : -(d : Int) ≤ signed b M.buffer ∧ signed b M.buffer < d
+E4/LoomE4/LongDivision.lean	418	next_digit	DIGIT	near	theorem next_digit {d : Nat} (hd : 0 < d) (n k : Nat) : let r
+E4/LoomE4/LongDivision.lean	442	loads_between	DIGIT	near	theorem loads_between {b K n d : Nat} (hb : 1 ≤ b) (hd : 2 ^ (b - 1) ≤ d) (hn : n < 2 ^ (b - 1 + K)) (M : Machine) : Between b n d K (follow b K n d (loads b) M) ∧ (follow b K n d (loads b) M).hand.notes = M.hand.notes
+E4/LoomE4/LongDivision.lean	460	round_between	DIGIT	near	theorem round_between {b d : Nat} (hd : 0 < d) (hb : d < 2 ^ b) (K n k : Nat) {M : Machine} (h : Between b n d (k + 1) M) : let M'
+E4/LoomE4/LongDivision.lean	505	roundsTo_step	DIGIT	near	theorem roundsTo_step (b : Nat) {K k : Nat} (h : k < K) : roundsTo b K k = roundsTo b K (k + 1) ++ round b k
+E4/LoomE4/LongDivision.lean	510	rounds_between	DIGIT	near	theorem rounds_between {b d : Nat} (hd : 0 < d) (hb : d < 2 ^ b) (K n : Nat) {M : Machine} (h : Between b n d K M) (j : Nat) : ∀ k, k + j = K → let M'
+E4/LoomE4/LongDivision.lean	531	remainders_digits	DIGIT	near	theorem remainders_digits {b d : Nat} (hd : 0 < d) (hb : d < 2 ^ b) (K n : Nat) {M : Machine} (h : Between b n d 0 M) : let M'
+E4/LoomE4/LongDivision.lean	556	quotient_noted	DIGIT	near	theorem quotient_noted (q K : Nat) (A : Notes) (h : A.widthQ ≠ 0) : (List.range K).reverse.foldl (fun A i => A.quotient i (q.testBit i)) A = A
+E4/LoomE4/LongDivision.lean	564	quotient_width	DIGIT	near	theorem quotient_width {q K : Nat} (hK : 1 ≤ K) (hq : q < 2 ^ K) (A : Notes) (h : A.widthQ = 0) : (List.range K).reverse.foldl (fun A i => A.quotient i (q.testBit i)) A = { A with widthQ
+E4/LoomE4/LongDivision.lean	582	remainder_width	DIGIT	near	theorem remainder_width {r b : Nat} (hb : 1 ≤ b) (hr : r < 2 ^ b) (A : Notes) : (List.range b).foldl (fun A i => A.remainder i (r.testBit i)) A = { A with widthR
+E4/LoomE4/LongDivision.lean	606	quotient_formed	DIGIT	near	theorem quotient_formed (q K : Nat) (A : Notes) (h : A.widthQ ≤ K) : (List.range K).reverse.foldl (fun A i => A.copyQ i (q.testBit i)) A = { A with cells
+E4/LoomE4/LongDivision.lean	626	remainder_formed	DIGIT	near	theorem remainder_formed (r b : Nat) (A : Notes) (h : A.widthR ≤ b) : (List.range b).reverse.foldl (fun A i => A.copyR i (r.testBit i)) A = { A with cells
+E4/LoomE4/LongDivision.lean	655	formed_numbers	DIGIT	near	theorem formed_numbers (q r : Nat) (l : List Cell) (h : l = quotientCells q ++ remainderCells r ++ [.head, .slot false, .slot true]) : numberQ l = q ∧ numberR l = r ∧ l.length = 3 + bits q + bits r
+E4/LoomE4/LongDivision.lean	676	widths	DIGIT	near	theorem widths {n d : Nat} (hd : 0 < d) (h : bits d ≤ bits n) : 1 ≤ bits d ∧ 2 ^ (bits d - 1) ≤ d ∧ d < 2 ^ bits d ∧ n < 2 ^ (bits d - 1 + (bits n - bits d + 1)) ∧ n / d < 2 ^ (bits n - bits d + 1) ∧ n % d < 2 ^ bits d
+E4/LoomE4/LongDivision.lean	687	size_pass_keeps	DIGIT	near	theorem size_pass_keeps {n d : Nat} (hd : 0 < d) (h : bits d ≤ bits n) (M : Machine) (hq : M.hand.notes.widthQ = 0) : let b
+E4/LoomE4/LongDivision.lean	704	copies_follow	DIGIT	near	theorem copies_follow (b K n d : Nat) (l : List Nat) (M : Machine) : follow b K n d (l.map .copyQ) M = ⟨M.buffer, M.store, { M.hand with notes
+E4/LoomE4/LongDivision.lean	724	emission_copies	DIGIT	near	theorem emission_copies (b K n d : Nat) (M : Machine) : let M'
+E4/LoomE4/LongDivision.lean	737	buffer_enough	DIGIT	near	theorem buffer_enough {n d : Nat} (hd : 0 < d) (h : bits d ≤ bits n) (M : Machine) (k : Nat) (hk : k ≤ bits n - bits d + 1) : let K
+E4/LoomE4/LongDivision.lean	755	division_steps	DIGIT	near	theorem division_steps {n d : Nat} (hd : 0 < d) (h : bits d ≤ bits n) (buffer store : Nat → Bool) (sign carry kept : Bool) : let a
+E4/LoomE4/LongDivision.lean	797	schedule_reads	DIGIT	near	theorem schedule_reads {n d : Nat} (hd : 0 < d) (h : bits d ≤ bits n) (sign : Bool) (k : Nat) : let a
+E4/LoomE4/LongProduct.lean	90	schedule_pairs	DIGIT	near	theorem schedule_pairs (a b i j : Nat) : .add i j ∈ schedule a b ↔ i < a ∧ j < b
+E4/LoomE4/LongProduct.lean	102	schedule_places	DIGIT	near	theorem schedule_places (a b : Nat) : ∀ t ∈ schedule a b, ∀ k, t.place = some k → k < a + b
+E4/LoomE4/LongProduct.lean	115	total_add	DIGIT	near	theorem total_add (f g : Nat → Nat) (n : Nat) : total (fun k => f k + g k) n = total f n + total g n
+E4/LoomE4/LongProduct.lean	120	total_zero	DIGIT	near	theorem total_zero (n : Nat) : total (fun _ => 0) n = 0
+E4/LoomE4/LongProduct.lean	128	partners_succ	DIGIT	near	theorem partners_succ (a b k : Nat) : partners (a + 1) b k = partners a b k ++ if a ≤ k ∧ k - a < b then [a] else []
+E4/LoomE4/LongProduct.lean	132	products_count	DIGIT	near	theorem products_count (a b n : Nat) (h : a + b ≤ n) : total (fun k => (partners a b k).length) n = a * b
+E4/LoomE4/LongProduct.lean	145	columns_total	DIGIT	near	theorem columns_total (x y a b n : Nat) (h : a + b ≤ n) : total (fun k => 2 ^ k * columnSum x y a b k) n = x % 2 ^ a * (y % 2 ^ b)
+E4/LoomE4/LongProduct.lean	170	size_length	DIGIT	near	theorem size_length (a b n : Nat) : ((List.range n).flatMap (column a b)).length = total (fun k => (partners a b k).length) n + n
+E4/LoomE4/LongProduct.lean	176	schedule_length	DIGIT	near	theorem schedule_length (a b : Nat) : (sizeSteps a b).length = a * b + (a + b) ∧ (emissionSteps a b).length = a + b ∧ (schedule a b).length = a * b + 2 * (a + b)
+E4/LoomE4/LongProduct.lean	185	follow_append	DIGIT	near	theorem follow_append (x y : Nat) (l l' : List Action) (M : Machine) : follow x y (l ++ l') M = follow x y l' (follow x y l M)
+E4/LoomE4/LongProduct.lean	188	adds_follow	DIGIT	near	theorem adds_follow (x y k : Nat) (l : List Nat) (M : Machine) : follow x y (l.map fun i => .add i (k - i)) M = ⟨M.store, { M.hand with sum
+E4/LoomE4/LongProduct.lean	198	columns_follow	DIGIT	near	theorem columns_follow (x y a b n : Nat) (M : Machine) (h : M.hand.sum = 0) : let M'
+E4/LoomE4/LongProduct.lean	223	width_noted	DIGIT	near	theorem width_noted {r n : Nat} (hn : 1 ≤ n) (hr : r < 2 ^ n) (w : Nat) : (List.range n).foldl (fun w k => note w k (r.testBit k)) w = bits r
+E4/LoomE4/LongProduct.lean	248	size_pass_keeps	DIGIT	near	theorem size_pass_keeps (x y : Nat) (store : Nat → Bool) : let a
+E4/LoomE4/LongProduct.lean	276	columnSum_le	DIGIT	near	theorem columnSum_le (x y a b k : Nat) : columnSum x y a b k ≤ a
+E4/LoomE4/LongProduct.lean	289	sum_small	DIGIT	near	theorem sum_small (x y b n m : Nat) (hm : m ≤ bits x) (store : Nat → Bool) : let a
+E4/LoomE4/LongProduct.lean	316	emission_copies	DIGIT	near	theorem emission_copies (x y a b : Nat) (M : Machine) : let M'
+E4/LoomE4/LongProduct.lean	338	cells_formed	DIGIT	near	theorem cells_formed (r n : Nat) (h : Hand) (hw : h.width ≤ n) : (List.range n).reverse.foldl (fun h k => h.form k (r.testBit k)) h = { h with cells
+E4/LoomE4/LongProduct.lean	366	product_steps	DIGIT	near	theorem product_steps (x y : Nat) (store : Nat → Bool) : let a
+E4/LoomE4/Steps.lean	17	fromPlaces_range	DIGIT	near	theorem fromPlaces_range (n k : Nat) : fromPlaces n (List.range k) = n % 2 ^ k
+E4/LoomE4/Steps.lean	25	fromPlaces_bits	DIGIT	near	theorem fromPlaces_bits (n : Nat) : fromPlaces n (List.range (bits n)) = n
+E4/LoomE4/Steps.lean	46	short_places	DIGIT	near	theorem short_places (a : Nat) : ShortStep.places (shortSteps a) = (List.range a).reverse
+E4/LoomE4/Steps.lean	55	short_steps_enough	DIGIT	near	theorem short_steps_enough {x y : Nat} (h : bits x < bits y) : let l
+E4/LoomE4/Steps.lean	90	sizePass_places	DIGIT	near	theorem sizePass_places {n k : Nat} (h : bits n ≤ k) : sizePass n k = (List.range' (bits n - 1) (k + 1 - bits n)).reverse
+E4/LoomE4/Steps.lean	111	bitwise_steps_enough	DIGIT	near	theorem bitwise_steps_enough (x y : Nat) : let a
+E4/LoomE4/Width.lean	6	testBit_top	WIDTH	near	theorem testBit_top {n : Nat} (h : n ≠ 0) : n.testBit (bits n - 1) = true
+E4/LoomE4/Width.lean	16	bits_lt_of_far	WIDTH	near	theorem bits_lt_of_far {x y : Nat} (h : bits (bits x) < bits y) : bits x < y
+E4/LoomE4/Width.lean	23	and_range	WIDTH	mixed	theorem and_range (x y : Nat) : andLo (bits x) (bits y) ≤ bits (x &&& y) ∧ bits (x &&& y) ≤ min (bits x) (bits y)
+E4/LoomE4/Width.lean	45	or_width	WIDTH	near	theorem or_width (x y : Nat) : bits (x ||| y) = max (bits x) (bits y)
+E4/LoomE4/Width.lean	55	xor_range	WIDTH	mixed	theorem xor_range (x y : Nat) : xorLo (bits x) (bits y) ≤ bits (x ^^^ y) ∧ bits (x ^^^ y) ≤ xorHi (bits x) (bits y)
+E4/LoomE4/Width.lean	102	shl_width	WIDTH	near	theorem shl_width (x y : Nat) : bits (x <<< y) = if x = 0 then 1 else bits x + y
+E4/LoomE4/Width.lean	117	shr_width	WIDTH	near	theorem shr_width (x y : Nat) : bits (x >>> y) = max 1 (bits x - y)
+E4/LoomE4/Width.lean	135	least_most	WIDTH	near	theorem least_most (y : Nat) : leastOf (bits y) ≤ y ∧ y ≤ mostOf (bits y)
+E4/LoomE4/Width.lean	179	bits_zero	WIDTH	near	theorem bits_zero : bits 0 = 1
+E4/LoomE4/Width.lean	181	andLo_attained	WIDTH	mixed	theorem andLo_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : ∃ x y, bits x = a ∧ bits y = b ∧ bits (x &&& y) = andLo a b
+E4/LoomE4/Width.lean	197	andHi_attained	WIDTH	near	theorem andHi_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : ∃ x y, bits x = a ∧ bits y = b ∧ bits (x &&& y) = min a b
+E4/LoomE4/Width.lean	209	xorLo_attained	WIDTH	mixed	theorem xorLo_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : ∃ x y, bits x = a ∧ bits y = b ∧ bits (x ^^^ y) = xorLo a b
+E4/LoomE4/Width.lean	221	xorHi_attained	WIDTH	near	theorem xorHi_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : ∃ x y, bits x = a ∧ bits y = b ∧ bits (x ^^^ y) = xorHi a b
+E4/LoomE4/Width.lean	249	bits_least_most	WIDTH	near	theorem bits_least_most {b : Nat} (hb : 1 ≤ b) : bits (leastOf b) = b ∧ bits (mostOf b) = b
+E4/LoomE4/Width.lean	258	shl_attained	WIDTH	mixed	theorem shl_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : (∃ x y, x ≠ 0 ∧ bits x = a ∧ bits y = b ∧ bits (x <<< y) = (shlQuote x y).lo) ∧ ∃ x y, x ≠ 0 ∧ bits x = a ∧ bits y = b ∧ bits (x <<< y) = (shlQuote x y).hi
+E4/LoomE4/Width.lean	268	shr_attained	WIDTH	mixed	theorem shr_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : (∃ x y, bits x = a ∧ bits y = b ∧ bits (x >>> y) = (shrQuote x y).lo) ∧ ∃ x y, bits x = a ∧ bits y = b ∧ bits (x >>> y) = (shrQuote x y).hi
+E4/LoomE4/Width.lean	294	lt_two_pow_mul	WIDTH	near	theorem lt_two_pow_mul {x y : Nat} : x * y < 2 ^ (bits x + bits y)
+E4/LoomE4/Width.lean	299	one_digit	WIDTH	near	theorem one_digit {x : Nat} (h : bits x = 1) : x = 0 ∨ x = 1
+E4/LoomE4/Width.lean	303	mul_range	WIDTH	mixed	theorem mul_range (x y : Nat) : mulLo (bits x) (bits y) ≤ bits (x * y) ∧ bits (x * y) ≤ mulHi (bits x) (bits y)
+E4/LoomE4/Width.lean	328	mul_attained	WIDTH	mixed	theorem mul_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) : (∃ x y, bits x = a ∧ bits y = b ∧ bits (x * y) = mulLo a b) ∧ ∃ x y, bits x = a ∧ bits y = b ∧ bits (x * y) = mulHi a b
+E4/LoomE4/Width.lean	372	div_short	WIDTH	near	theorem div_short {x y : Nat} (h : bits x < bits y) : x / y = 0 ∧ x % y = x
+E4/LoomE4/Width.lean	377	div_width	WIDTH	near	theorem div_width {x y : Nat} (hy : y ≠ 0) (h : bits y ≤ bits x) : bits (x / y) ≤ bits x - bits y + 1 ∧ bits (x % y) ≤ bits y
+E4/LoomE4/Width.lean	386	div_width_low	WIDTH	near	theorem div_width_low {x y : Nat} (hy : y ≠ 0) (h : bits y < bits x) : bits x - bits y ≤ bits (x / y)
+E4-shelf/Shelf4/Circuits/Columns.lean	40	read_bit	CIRCUIT	pure	theorem read_bit (j:Nat)(cols:List Nat)(i:Nat): (readLine 0 cols i).testBit j=readLine false (bitMap j cols) i
+E4-shelf/Shelf4/Circuits/Columns.lean	44	init_bit	CIRCUIT	pure	theorem init_bit (n j:Nat)(hj:j<2^n):bitMap j (initMasks n)=initBits n j
+E4-shelf/Shelf4/Circuits/Columns.lean	51	gate_bit	CIRCUIT	pure	theorem gate_bit (n j op a b:Nat)(hj:j<2^n): (maskOp (allMask n) op a b).testBit j=boolOp op (a.testBit j) (b.testBit j)
+E4-shelf/Shelf4/Circuits/Columns.lean	62	run_bit	CIRCUIT	pure	theorem run_bit (n j:Nat)(hj:j<2^n)(gs:List Gate)(cols:List Nat): bitMap j (maskRun (allMask n) cols gs)=boolRun (bitMap j cols) gs
+E4-shelf/Shelf4/Circuits/Columns.lean	71	out_bit	CIRCUIT	pure	theorem out_bit (n j:Nat)(hj:j<2^n)(gs:List Gate): (packedOut n gs).testBit j=bitOut n j gs
+E4-shelf/Shelf4/Circuits/Columns.lean	79	boundOp	CIRCUIT	pure	theorem boundOp (n op a b:Nat)(ha:a<2^(2^n))(hb:b<2^(2^n)): maskOp (allMask n) op a b<2^(2^n)
+E4-shelf/Shelf4/Circuits/Columns.lean	92	read_bound	CIRCUIT	pure	theorem read_bound (n:Nat)(cols:List Nat)(h:bounded n cols)(i:Nat):readLine 0 cols i<2^(2^n)
+E4-shelf/Shelf4/Circuits/Columns.lean	98	run_bound	CIRCUIT	pure	theorem run_bound (n:Nat)(gs:List Gate)(cols:List Nat)(h:bounded n cols):bounded n (maskRun (allMask n) cols gs)
+E4-shelf/Shelf4/Circuits/Columns.lean	107	starts_bound	CIRCUIT	pure	theorem starts_bound (n:Nat):bounded n (initMasks n)
+E4-shelf/Shelf4/Circuits/Columns.lean	113	packed_bound	CIRCUIT	pure	theorem packed_bound (n:Nat)(gs:List Gate):packedOut n gs<2^(2^n)
+E4-shelf/Shelf4/Circuits/Columns.lean	119	equal_iff	CIRCUIT	pure	theorem equal_iff (n:Nat)(a b:List Gate): packedOut n a=packedOut n b ↔ ∀ j<2^n,bitOut n j a=bitOut n j b
+E4-shelf/Shelf4/Circuits/Columns.lean	132	mismatch	CIRCUIT	pure	theorem mismatch (n:Nat)(a b:List Gate)(h:packedOut n a≠packedOut n b): ∃ j,j<2^n ∧ Network.findMask n (packedOut n a ^^^ packedOut n b) 0=j ∧ bitOut n j a≠bitOut n j b
+E4-shelf/Shelf4/Colours/Meaning.lean	27	clique_needs	COLOUR	pure	theorem clique_needs {n l : Nat} {rows q : List Nat} {f : Nat → Nat} (hf : Colouring n rows l f) (hq : ∀ a, a ∈ q → a < n) (hp : q.Pairwise fun a b => a < b ∧ Joined rows a b) : q.length ≤ l
+E4-shelf/Shelf4/Colours/Meaning.lean	38	right_least	COLOUR	pure	theorem right_least {n k : Nat} {rows c q : List Nat} (h : Right n k rows c q) : Least n rows k
+E4-shelf/Shelf4/Colours/Meaning.lean	45	evidence_iff	COLOUR	pure	theorem evidence_iff {n k : Nat} {rows : List Nat} (hg : Graph n rows) : (∃ c q, Right n k rows c q) ↔ (∃ f, Colouring n rows k f) ∧ ∃ q : List Nat, q.length = k ∧ (∀ a, a ∈ q → a < n) ∧ q.Pairwise fun a b => a < b ∧ Joined rows a b
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	12	lower	COLOUR	pure	theorem lower {n k l : Nat} {edge : Nat → Nat → Bool} {q : List Nat} (hq : Clique n k edge q) {f : Nat → Nat} (hf : Proper n l edge f) : k≤l
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	37	tight	COLOUR	pure	theorem tight {n k : Nat} {edge : Nat → Nat → Bool} {c : Nat → Nat} {q : List Nat} (h : Cert n k edge c q) : (∃ f, Proper n k edge f) ∧ ∀ l < k, ¬ ∃ f, Proper n l edge f
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	53	pair_iff	COLOUR	pure	theorem pair_iff (edge : Nat → Nat → Bool) (q : List Nat) : pairCheck edge q=true ↔ q.Pairwise (fun i j => i<j ∧ edge i j=true)
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	62	colour_iff	COLOUR	pure	theorem colour_iff (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) : ColourCheck n k edge c = true ↔ Proper n k edge c
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	73	clique_iff	COLOUR	pure	theorem clique_iff (n k : Nat) (edge : Nat → Nat → Bool) (q : List Nat) : CliqueCheck n k edge q=true ↔ Clique n k edge q
+E4-shelf/Shelf4/Colours/Price/ColourMath.lean	76	checker_iff	COLOUR	pure	theorem checker_iff (n k : Nat) (edge : Nat → Nat → Bool) (c : Nat → Nat) (q : List Nat) : (ColourCheck n k edge c && CliqueCheck n k edge q)=true ↔ Cert n k edge c q
+E4-shelf/Shelf4/Count/Fields.lean	38	pack_pair	COUNT	pure	theorem pack_pair (h a b : Nat) (xs : List Nat) : pack h (a::b::xs) = (2^(h+h)*pack h xs)+(2^h*b+a)
+E4-shelf/Shelf4/Count/Fields.lean	43	low_pair_lt	COUNT	pure	theorem low_pair_lt {h a b : Nat} (ha : a<2^h) (hb : b<2^h) : 2^h*b+a<2^(h+h)
+E4-shelf/Shelf4/Count/Fields.lean	50	and_split	COUNT	pure	theorem and_split (s x a m : Nat) (ha : a<2^s) : (2^s*x+a) &&& m = 2^s*(x&&&(m>>>s)) + (a&&&m)
+E4-shelf/Shelf4/Count/Fields.lean	65	low_one	COUNT	pure	theorem low_one (h a m : Nat) (ha : a<2^h) (hm : MaskPrefix h m 1) : a&&&m=a
+E4-shelf/Shelf4/Count/Fields.lean	79	low_pair	COUNT	pure	theorem low_pair (h a b m : Nat) (ha : a<2^h) (hb : b<2^h) (hm : MaskPrefix h m 2) : (2^h*b+a)&&&m=a
+E4-shelf/Shelf4/Count/Fields.lean	100	prefix_shorter	COUNT	pure	theorem prefix_shorter {h m l j : Nat} (hm : MaskPrefix h m l) (hj : j≤l) : MaskPrefix h m j
+E4-shelf/Shelf4/Count/Fields.lean	105	prefix_shift	COUNT	pure	theorem prefix_shift (h m l : Nat) (hm : MaskPrefix h m (l+2)) : MaskPrefix h (m>>>(h+h)) l
+E4-shelf/Shelf4/Count/Fields.lean	115	even_mask	COUNT	pure	theorem even_mask (h m : Nat) (xs : List Nat) (hb : Bounded h xs) (hm : MaskPrefix h m xs.length) : pack h xs &&& m = pack (h+h) (evens xs)
+E4-shelf/Shelf4/Count/Fields.lean	139	shift_pack	COUNT	pure	theorem shift_pack (h : Nat) (xs : List Nat) (hb : Bounded h xs) : pack h xs>>>h = pack h xs.tail
+E4-shelf/Shelf4/Count/Fields.lean	148	evens_cons	COUNT	pure	theorem evens_cons (a : Nat) (xs : List Nat) : evens (a::xs)=a::evens xs.tail
+E4-shelf/Shelf4/Count/Fields.lean	151	pack_pair_sum	COUNT	pure	theorem pack_pair_sum (h : Nat) (xs : List Nat) : pack (h+h) (evens xs) + pack (h+h) (evens xs.tail) = pack (h+h) (pairSums xs)
+E4-shelf/Shelf4/Count/Fields.lean	167	pair_stage	COUNT	pure	theorem pair_stage (h m : Nat) (xs : List Nat) (hb : Bounded h xs) (hm : MaskPrefix h m xs.length) : (pack h xs &&& m)+((pack h xs>>>h)&&& m) = pack (h+h) (pairSums xs)
+E4-shelf/Shelf4/Count/Fields.lean	178	pair_length	COUNT	pure	theorem pair_length (xs : List Nat) : 2*(pairSums xs).length=xs.length ∨ 2*(pairSums xs).length=xs.length+1
+E4-shelf/Shelf4/Count/Fields.lean	191	pair_exactLen	COUNT	pure	theorem pair_exactLen {h n : Nat} (xs : List Nat) (he : ExactLen h n xs.length) : ExactLen (h+h) n (pairSums xs).length
+E4-shelf/Shelf4/Count/Fields.lean	206	pair_counts	COUNT	pure	theorem pair_counts (h : Nat) (xs : List Nat) (hc : Counts h xs) : Counts (h+h) (pairSums xs)
+E4-shelf/Shelf4/Count/Fields.lean	226	pair_sum	COUNT	pure	theorem pair_sum (xs : List Nat) : (pairSums xs).sum=xs.sum
+E4-shelf/Shelf4/Count/Fields.lean	235	counts_bounded	COUNT	pure	theorem counts_bounded {h : Nat} {xs : List Nat} (hc : Counts h xs) : Bounded h xs
+E4-shelf/Shelf4/Count/Fields.lean	238	prefix_for_lanes	COUNT	pure	theorem prefix_for_lanes {h n l : Nat} (hh:0<h) (he:ExactLen h n l) : MaskPrefix h (repeatMask (2^h-1) (h+h) n) l
+E4-shelf/Shelf4/Count/Fields.lean	257	fold_pack	COUNT	pure	theorem fold_pack (n h : Nat) (xs : List Nat) (hh:0<h) (hc : Counts h xs) (he : ExactLen h n xs.length) : fold (pack h xs) h n = xs.sum
+E4-shelf/Shelf4/Count/Fields.lean	288	bits_length	COUNT	pure	theorem bits_length (n z : Nat) : (bits n z).length=n
+E4-shelf/Shelf4/Count/Fields.lean	293	bits_counts	COUNT	pure	theorem bits_counts (n z : Nat) : Counts 1 (bits n z)
+E4-shelf/Shelf4/Count/Fields.lean	304	pack_bits	COUNT	pure	theorem pack_bits (n z : Nat) (hz : z<2^n) : pack 1 (bits n z)=z
+E4-shelf/Shelf4/Count/Fields.lean	315	low_bit_count	COUNT	pure	theorem low_bit_count (n z : Nat) : bitCount (n+1) z = (if z.testBit 0 then 1 else 0)+bitCount n (z>>>1)
+E4-shelf/Shelf4/Count/Fields.lean	328	bits_sum	COUNT	pure	theorem bits_sum (n z : Nat) : (bits n z).sum=bitCount n z
+E4-shelf/Shelf4/Count/Fields.lean	338	fold_correct	COUNT	pure	theorem fold_correct (n z : Nat) (hz:z<2^n) : fold z 1 n = bitCount n z
+E4-shelf/Shelf4/Count/Mask.lean	7	period_sub	COUNT	pure	theorem period_sub {p span j:Nat} (hp:p∣span) (hj:span≤j) : (j-span)%p=j%p
+E4-shelf/Shelf4/Count/Mask.lean	14	block_expand	COUNT	pure	theorem block_expand {p span v:Nat} {f:Nat→Bool} (hp:p∣span) (h:Block p span v f): Block p (span+span) (v|||(v<<<span)) f
+E4-shelf/Shelf4/Count/Mask.lean	32	repeated	COUNT	pure	theorem repeated (p span N v:Nat) (f:Nat→Bool) (hs:0<span) (hp:p∣span) (h:Block p span v f): ∃ final, N≤final ∧ p∣final ∧ Block p final (repeatMask v span N) f
+E4-shelf/Shelf4/Count/Mask.lean	42	repeated_bits	COUNT	pure	theorem repeated_bits (p span N v:Nat) (f:Nat→Bool) (hs:0<span) (hp:p∣span) (h:Block p span v f) (j:Nat) (hj:j<N) : (repeatMask v span N).testBit j=f (j%p)
+E4-shelf/Shelf4/Count/Mask.lean	48	seed_multiple	COUNT	pure	theorem seed_multiple (p:Nat) (hp:0<p):Block p p 1 (fun r=>decide (r=0))
+E4-shelf/Shelf4/Count/Mask.lean	57	multiple_bits	COUNT	pure	theorem multiple_bits (p N j:Nat) (hp:0<p) (hj:j<N): (repeatMask 1 p N).testBit j=decide (j%p=0)
+E4-shelf/Shelf4/Count/Mask.lean	61	seed_low	COUNT	pure	theorem seed_low (h:Nat) (hh:0<h):Block (h+h) (h+h) (2^h-1) (fun r=>decide (r<h))
+E4-shelf/Shelf4/Count/Sieve.lean	10	small_divisor	COUNT	pure	theorem small_divisor {k : Nat} (hk : 2 ≤ k) (h : ¬ PrimeNat k) : ∃ d, 2 ≤ d ∧ d < k ∧ d * d ≤ k ∧ d ∣ k
+E4-shelf/Shelf4/Count/Sieve.lean	28	alive_end	COUNT	pure	theorem alive_end {n p k : Nat} (hs : n ≤ p * p) : Alive n p k ↔ k < n ∧ PrimeNat k
+E4-shelf/Shelf4/Count/Sieve.lean	41	alive_square	COUNT	pure	theorem alive_square {n p k : Nat} (hp : 2 ≤ p) (h : Alive n p k) (hd : p ∣ k) (hk : p < k) : p * p ≤ k
+E4-shelf/Shelf4/Count/Sieve.lean	52	alive_next	COUNT	pure	theorem alive_next {n p k : Nat} (hp : 2 ≤ p) : Alive n (p + 1) k ↔ Alive n p k ∧ ¬ (p * p ≤ k ∧ p ∣ k)
+E4-shelf/Shelf4/Count/Sieve.lean	65	alive_skip	COUNT	pure	theorem alive_skip {n p k : Nat} (hp : 2 ≤ p) (hpn : p < n) (h : ¬ Alive n p p) : Alive n (p + 1) k ↔ Alive n p k
+E4-shelf/Shelf4/Count/Sieve.lean	87	strike_bits	COUNT	pure	theorem strike_bits {n p a : Nat} (hp : 2 ≤ p) (h : Bits n p a) : Bits n (p + 1) (strike p (p * p) n a)
+E4-shelf/Shelf4/Count/Sieve.lean	100	and_bit	COUNT	pure	theorem and_bit {a p : Nat} : a &&& (1 <<< p) = 0 ↔ a.testBit p = false
+E4-shelf/Shelf4/Count/Sieve.lean	113	sieve_bits	COUNT	pure	theorem sieve_bits {n p a : Nat} (hp : 2 ≤ p) (h : Bits n p a) (k : Nat) : (sieve n p a).testBit k = true ↔ k < n ∧ PrimeNat k
+E4-shelf/Shelf4/Count/Sieve.lean	130	first_bits	COUNT	pure	theorem first_bits {n : Nat} (hn : 2 ≤ n) : Bits n 2 (2 ^ n - 4)
+E4-shelf/Shelf4/Count/Sieve.lean	142	mem_primesBelow	COUNT	pure	theorem mem_primesBelow {n q : Nat} : q ∈ primesBelow n ↔ q < n ∧ PrimeNat q
+E4-shelf/Shelf4/Count/Sieve.lean	143	primesBelow_nodup	COUNT	pure	theorem primesBelow_nodup (n : Nat) : (primesBelow n).Nodup
+E4-shelf/Shelf4/Count/Sieve.lean	145	bitCount_filter	COUNT	pure	theorem bitCount_filter (n z : Nat) : bitCount n z = ((List.range n).filter (z.testBit ·)).length
+E4-shelf/Shelf4/Count/Sieve.lean	151	count_primes	COUNT	pure	theorem count_primes {n : Nat} (hn : 2 ≤ n) : fold (sieve n 2 (2 ^ n - 4)) 1 n = (primesBelow n).length
+E4-shelf/Shelf4/Count/Sieve.lean	164	primesBelow_small	COUNT	pure	theorem primesBelow_small {n : Nat} (hn : n ≤ 2) : (primesBelow n).length = 0
+E4-shelf/Shelf4/Graph/FortyTwo.lean	9	red42	CLIQUE	near	theorem red42 : search rows42 42 5 0 (2^42-1) 0 0 = 0
+E4-shelf/Shelf4/Graph/FortyTwo.lean	10	blue42	CLIQUE	near	theorem blue42 : search rows42 42 5 0 (2^42-1) 0 1 = 0
+E4-shelf/Shelf4/Graph/FortyTwo.lean	11	bad42	CLIQUE	near	theorem bad42 : Bad 42 5 5 rows42
+E4-shelf/Shelf4/Graph/FortyTwo.lean	12	valid42	CLIQUE	near	theorem valid42 : Graph 42 rows42
+E4-shelf/Shelf4/Graph/FortyTwo.lean	17	graph42	CLIQUE	near	theorem graph42 (n : Nat) (h : Holds 5 5 n) : 43 ≤ n
+E4-shelf/Shelf4/Graph/FortyTwo.lean	18	ramsey55	CLIQUE	near	theorem ramsey55 (r : Nat) (h : Least 5 5 r) : 43 ≤ r
+E4-shelf/Shelf4/Graph/Math.lean	30	all_mask_bit	CLIQUE	pure	theorem all_mask_bit (n j:Nat)(h:j<n):(2^n-1).testBit j=true
+E4-shelf/Shelf4/Graph/Math.lean	33	neighbor_bit	CLIQUE	pure	theorem neighbor_bit (rs:List Nat)(n mode i j:Nat)(hj:j<n): (neighbors n (read rs i) mode).testBit j=permitted rs mode i j
+E4-shelf/Shelf4/Graph/Math.lean	38	maskOf_bit	CLIQUE	pure	theorem maskOf_bit (xs:List Nat)(j:Nat): (maskOf xs).testBit j=true ↔ j∈xs
+E4-shelf/Shelf4/Graph/Math.lean	44	length_interval	CLIQUE	pure	theorem length_interval (xs:List Nat)(i n:Nat) (h:∀ v∈xs,i≤v∧v<n) (hp:xs.Pairwise (·<·)):xs.length≤n-i
+E4-shelf/Shelf4/Graph/Math.lean	54	choice_bound	CLIQUE	pure	theorem choice_bound {rs:List Nat}{n mode k i C:Nat}{xs:List Nat} (h:ChoiceSet n rs mode k i C xs):k≤n-i
+E4-shelf/Shelf4/Graph/Math.lean	59	no_choices_zero	CLIQUE	pure	theorem no_choices_zero {rs:List Nat}{n mode k i C:Nat}(hk:k≠0)(hc:C>>>i=0): ¬∃ xs,ChoiceSet n rs mode k i C xs
+E4-shelf/Shelf4/Graph/Math.lean	70	choice_include	CLIQUE	pure	theorem choice_include (rs:List Nat)(n mode k i C:Nat)(hi:i<n)(hk:0<k)(hc:C.testBit i=true) (xs:List Nat): ChoiceSet n rs mode (k-1) (i+1) (C&&&neighbors n (read rs i) mode) xs → ChoiceSet n rs mode k i C (i::xs)
+E4-shelf/Shelf4/Graph/Math.lean	89	choice_skip	CLIQUE	pure	theorem choice_skip (rs:List Nat)(n mode k i C:Nat)(xs:List Nat): ChoiceSet n rs mode k (i+1) C xs→ChoiceSet n rs mode k i C xs
+E4-shelf/Shelf4/Graph/Math.lean	93	choice_split	CLIQUE	pure	theorem choice_split (rs:List Nat)(n mode k i C:Nat)(hk:0<k)(xs:List Nat) (h:ChoiceSet n rs mode k i C xs): (∃ ys,xs=i::ys ∧ C.testBit i=true ∧ ChoiceSet n rs mode (k-1) (i+1) (C&&&neighbors n (read rs i) mode) ys) ∨ ChoiceSet n rs mode k (i+1) C xs
+E4-shelf/Shelf4/Graph/Math.lean	119	search_correct	CLIQUE	pure	theorem search_correct (rs:List Nat)(n k i C A mode:Nat): (search rs n k i C A mode=0 ↔ ¬∃ xs,ChoiceSet n rs mode k i C xs) ∧ (search rs n k i C A mode≠0→∃ xs,ChoiceSet n rs mode k i C xs ∧ search rs n k i C A mode=(A|||maskOf xs)+1)
+E4-shelf/Shelf4/Graph/Math.lean	176	spoiled_iff_choice	CLIQUE	pure	theorem spoiled_iff_choice (rs:List Nat)(n mode k:Nat)(xs:List Nat): ChoiceSet n rs mode k 0 (2^n-1) xs↔Spoil n rs mode k xs
+E4-shelf/Shelf4/Graph/Math.lean	183	no_spoiler	CLIQUE	pure	theorem no_spoiler (rs:List Nat)(n mode k:Nat) : search rs n k 0 (2^n-1) 0 mode=0↔¬∃ xs,Spoil n rs mode k xs
+E4-shelf/Shelf4/Graph/Math.lean	187	found_spoiler	CLIQUE	pure	theorem found_spoiler (rs:List Nat)(n mode k:Nat) (h:search rs n k 0 (2^n-1) 0 mode≠0): ∃ xs,Spoil n rs mode k xs ∧ search rs n k 0 (2^n-1) 0 mode=maskOf xs+1
+E4-shelf/Shelf4/Graph/Textbook.lean	12	sorted_list	CLIQUE	pure	theorem sorted_list (n : Nat) (P : Nat → Prop) : ∀ (k : Nat) (l : List Nat), l.length = k → l.Nodup → (∀ v ∈ l, v < n ∧ P v) → ∃ xs : List Nat, xs.length = k ∧ (∀ v ∈ xs, v ∈ l) ∧ xs.Pairwise (· < ·)
+E4-shelf/Shelf4/Graph/Textbook.lean	20	spoil_of_kind	CLIQUE	pure	theorem spoil_of_kind (rs : List Nat) (n k mode : Nat) (R : Fin n → Fin n → Prop) (h : ∀ a b : Fin n, a ≠ b → R a b → permitted rs mode a b = true) (hk : Kind n k R) : ∃ xs, Spoil n rs mode k xs
+E4-shelf/Shelf4/Graph/Textbook.lean	37	property	CLIQUE	pure	theorem property (s t n : Nat) (h : Holds s t n) : RamseyProperty s t n
+E4-shelf/Shelf4/Graph/Threshold.lean	12	restrict_read	CLIQUE	pure	theorem restrict_read (rs:List Nat)(r i:Nat)(hi:i<r)(h:i<rs.length): read (restrict rs r) i = read rs i %2^r
+E4-shelf/Shelf4/Graph/Threshold.lean	15	restrict_adj	CLIQUE	pure	theorem restrict_adj (rs:List Nat)(r i j:Nat)(h:r≤rs.length)(hi:i<r)(hj:j<r): adj (restrict rs r) i j=adj rs i j
+E4-shelf/Shelf4/Graph/Threshold.lean	20	restrict_graph	CLIQUE	pure	theorem restrict_graph (rs:List Nat)(n r:Nat)(h:Graph n rs)(hr:r≤n): Graph r (restrict rs r)
+E4-shelf/Shelf4/Graph/Threshold.lean	36	lift_spoil	CLIQUE	pure	theorem lift_spoil (rs:List Nat)(n r mode k:Nat)(hr:r≤n)(h:n=rs.length) (xs:List Nat)(hs:Spoil r (restrict rs r) mode k xs):Spoil n rs mode k xs
+E4-shelf/Shelf4/Graph/Threshold.lean	53	lower_bound	CLIQUE	pure	theorem lower_bound (rs:List Nat)(n s t r:Nat)(hg:Graph n rs)(hb:Bad n s t rs) (hp:RamseyProperty s t r):n<r
+E4-shelf/Shelf4/Graph/Threshold.lean	61	ramsey_lower	CLIQUE	pure	theorem ramsey_lower (rs:List Nat)(n s t r:Nat)(hg:Graph n rs)(hb:Bad n s t rs) (h:IsRamseyNumber s t r):n<r
+E4-shelf/Shelf4/Inequalities/Exists.lean	100	whole_point	INEQ	near	theorem whole_point (n : Nat) (z : Nat → Rat) : ∃ (w : Nat → Int) (d : Nat), 0 < d ∧ ∀ j, j < n → (w j : Rat) / d = z j
+E4-shelf/Shelf4/Inequalities/Exists.lean	108	solves_congr	INEQ	near	theorem solves_congr {z z' : Nat → Rat} (h : ∀ j, j < n → z j = z' j) (hz : SolvesRows n m a s z) : SolvesRows n m a s z'
+E4-shelf/Shelf4/Inequalities/Exists.lean	114	whole_refutation	INEQ	near	theorem whole_refutation {n m : Nat} {a : Nat → Nat → Rat} {s b y} (h : Refutes m n a s b y) : ∃ z : Nat → Int, Refutes m n a s b fun i => (z i : Rat)
+E4-shelf/Shelf4/Inequalities/Math.lean	30	sum_congr	INEQ	pure	theorem sum_congr {n f g} (h : ∀ j, j < n → f j = g j) : sum n f = sum n g
+E4-shelf/Shelf4/Inequalities/Math.lean	34	sum_add	INEQ	pure	theorem sum_add {n f g} : sum n (fun j => f j + g j) = sum n f + sum n g
+E4-shelf/Shelf4/Inequalities/Math.lean	38	sum_mul	INEQ	pure	theorem sum_mul {n f} {c : Rat} : sum n (fun j => c * f j) = c * sum n f
+E4-shelf/Shelf4/Inequalities/Math.lean	42	sum_zero	INEQ	pure	theorem sum_zero {n f} (h : ∀ j, j < n → f j = 0) : sum n f = 0
+E4-shelf/Shelf4/Inequalities/Math.lean	46	sum_swap	INEQ	pure	theorem sum_swap {m n} {f : Nat → Nat → Rat} : sum m (fun i => sum n fun j => f i j) = sum n fun j => sum m fun i => f i j
+E4-shelf/Shelf4/Inequalities/Math.lean	50	sum_one	INEQ	pure	theorem sum_one {m k} (h : k < m) {f : Nat → Rat} {c : Rat} : sum m (fun i => (if i = k then c else 0) * f i) = c * f k
+E4-shelf/Shelf4/Inequalities/Math.lean	60	sum_rows	INEQ	pure	theorem sum_rows {m : Nat} {s : Nat → Sign} {l r y : Nat → Rat} (h : ∀ i, i < m → (s i).says (l i) (r i)) (hy : ∀ i, i < m → s i ≠ .eq → 0 ≤ y i) : sum m (fun i => y i * l i) ≤ sum m (fun i => y i * r i) ∧ ((∃ i, i < m ∧ s i = .lt ∧ 0 < y i) → sum m (fun i => y i * l i) < sum m (fun i => y i * r i))
+E4-shelf/Shelf4/Inequalities/Math.lean	81	combined	INEQ	pure	theorem combined {m n : Nat} {a : Nat → Nat → Rat} {s : Nat → Sign} {b x y c : Nat → Rat} (hx : Solves m n a s b x) (hy : ∀ i, i < m → s i ≠ .eq → 0 ≤ y i) (hc : ∀ j, j < n → sum m (fun i => y i * a i j) = c j) : (sum n fun j => c j * x j) ≤ sum m (fun i => y i * b i) ∧ ((∃ i, i < m ∧ s i = .lt ∧ 0 < y i) → (sum n fun j => c j * x j) < sum m fun i => y i * b i)
+E4-shelf/Shelf4/Inequalities/Math.lean	98	Refutes.none	INEQ	pure	theorem Refutes.none {m n a s b y} (h : Refutes m n a s b y) : ¬ ∃ x, Solves m n a s b x
+E4-shelf/Shelf4/Inequalities/Math.lean	125	Sums.join	INEQ	pure	theorem Sums.join {m n a s b} {p q : Line} {u w : Rat} (hu : 0 < u) (hw : 0 < w) (hp : Sums m n a s b p.c p.strict p.v) (hq : Sums m n a s b q.c q.strict q.v) : Sums m n a s b (p.join q u w).c (p.join q u w).strict (p.join q u w).v
+E4-shelf/Shelf4/Inequalities/Math.lean	147	lowest	INEQ	pure	theorem lowest (U : List (Bool × Rat)) : U = [] ∨ ∃ u, u ∈ U ∧ ∀ t, below t u → ∀ v, v ∈ U → below t v
+E4-shelf/Shelf4/Inequalities/Math.lean	163	highest	INEQ	pure	theorem highest (L : List (Bool × Rat)) : L = [] ∨ ∃ l, l ∈ L ∧ ∀ t, above t l → ∀ v, v ∈ L → above t v
+E4-shelf/Shelf4/Inequalities/Math.lean	172	between	INEQ	pure	theorem between {L U : List (Bool × Rat)} (h : ∀ l, l ∈ L → ∀ u, u ∈ U → apart l u) : ∃ t, (∀ l, l ∈ L → above t l) ∧ ∀ u, u ∈ U → below t u
+E4-shelf/Shelf4/Inequalities/Math.lean	181	eliminate	INEQ	pure	theorem eliminate {m n a s b} (k : Nat) (hk : k ≤ n) (L : List Line) (hs : ∀ l, l ∈ L → Sums m n a s b l.c l.strict l.v ∧ ∀ j, k ≤ j → j < n → l.c j = 0) : (∃ x, ∀ l, l ∈ L → l.holds k x) ∨ ∃ y, Refutes m n a s b y
+E4-shelf/Shelf4/Inequalities/Math.lean	277	one_of_two	INEQ	pure	theorem one_of_two (m n : Nat) (a : Nat → Nat → Rat) (s : Nat → Sign) (b : Nat → Rat) : (∃ x, Solves m n a s b x) ∨ ∃ y, Refutes m n a s b y
+E4-shelf/Shelf4/Inequalities/Math.lean	314	whole_numbers	INEQ	pure	theorem whole_numbers (m : Nat) (y : Nat → Rat) : ∃ d : Nat, 0 < d ∧ ∃ z : Nat → Int, ∀ i, i < m → (z i : Rat) = d * y i
+E4-shelf/Shelf4/Network/Columns.lean	10	seed	SORT	pure	theorem seed (i : Nat) : Column i (2^i+2^i) (((2^(2^i))-1) <<< (2^i))
+E4-shelf/Shelf4/Network/Columns.lean	31	period	SORT	pure	theorem period (i a j : Nat) (hd : i < a) : (2^a+j).testBit i = j.testBit i
+E4-shelf/Shelf4/Network/Columns.lean	34	expand	SORT	pure	theorem expand {i a v : Nat} (hi : i < a) (h : Column i (2^a) v) : Column i (2^(a+1)) (v ||| (v <<< (2^a)))
+E4-shelf/Shelf4/Network/Columns.lean	53	column_bounded	SORT	pure	theorem column_bounded {i a v : Nat} (h : Column i a v) : v < 2^a
+E4-shelf/Shelf4/Network/Columns.lean	65	repeat_correct	SORT	pure	theorem repeat_correct (n i a v : Nat) (hi : i < a) (ha : a ≤ n) (h : Column i (2^a) v) : Column i (2^n) (repeatMask (2^n) (2^a) v)
+E4-shelf/Shelf4/Network/Columns.lean	82	makeColumn_correct	SORT	pure	theorem makeColumn_correct (n i : Nat) (hi : i < n) : Column i (2^n) (makeColumn n i)
+E4-shelf/Shelf4/Network/Rearranged.lean	8	read_eq_get	SORT	pure	theorem read_eq_get (xs : List Nat) (i : Nat) (hi : i < xs.length) : read xs i = xs[i]
+E4-shelf/Shelf4/Network/Rearranged.lean	11	step_perm	SORT	pure	theorem step_perm (c : Cmp) (xs : List Nat) (h : c.1 < c.2 ∧ c.2 < xs.length) : List.Perm (step c xs) xs
+E4-shelf/Shelf4/Network/Rearranged.lean	22	run_perm	SORT	pure	theorem run_perm (n : Nat) (cs : List Cmp) (xs : List Nat) (hx : xs.length = n) (hv : valid n cs) : List.Perm (run cs xs) xs
+E4-shelf/Shelf4/Network/Rearranged.lean	32	sorted_between	SORT	pure	theorem sorted_between (xs : List Nat) (hs : SortedN xs) (i d : Nat) (h : i+d < xs.length) : read xs i ≤ read xs (i+d)
+E4-shelf/Shelf4/Network/Rearranged.lean	40	sorted_pairwise	SORT	pure	theorem sorted_pairwise (xs : List Nat) : SortedN xs ↔ List.Pairwise (fun a b => a ≤ b) xs
+E4-shelf/Shelf4/Network/Rearranged.lean	54	badAll_zero_iff_sorting	SORT	pure	theorem badAll_zero_iff_sorting (n : Nat) (cs : List Cmp) (columns : List Nat) (hv : valid n cs) (hinit : initial n columns) (hb : bounded (2^n) columns) : badAll (2^n) (runPacked cs columns) = 0 ↔ ∀ xs : List Nat, xs.length = n → List.Perm (run cs xs) xs ∧ List.Pairwise (fun a b => a ≤ b) (run cs xs)
+E4-shelf/Shelf4/Network/Search.lean	16	findMask_correct	SORT	pure	theorem findMask_correct (k mask lo : Nat) (hn : 0 < mask) (hb : mask < 2^(2^k)) : ∃ j, j < 2^k ∧ findMask k mask lo = lo+j ∧ mask.testBit j = true
+E4-shelf/Shelf4/Network/Zeros.lean	54	read_map	SORT	pure	theorem read_map (f : Nat → Nat) (hf : f 0 = 0) (xs : List Nat) (i : Nat) : read (xs.map f) i = f (read xs i)
+E4-shelf/Shelf4/Network/Zeros.lean	62	threshold_le_one	SORT	pure	theorem threshold_le_one (t x : Nat) : threshold t x ≤ 1
+E4-shelf/Shelf4/Network/Zeros.lean	63	threshold_mono	SORT	pure	theorem threshold_mono (t : Nat) {x y : Nat} (h : x ≤ y) : threshold t x ≤ threshold t y
+E4-shelf/Shelf4/Network/Zeros.lean	66	threshold_min	SORT	pure	theorem threshold_min (t x y : Nat) : threshold t (min x y) = min (threshold t x) (threshold t y)
+E4-shelf/Shelf4/Network/Zeros.lean	72	threshold_max	SORT	pure	theorem threshold_max (t x y : Nat) : threshold t (max x y) = max (threshold t x) (threshold t y)
+E4-shelf/Shelf4/Network/Zeros.lean	78	threshold_step	SORT	pure	theorem threshold_step (t : Nat) (c : Cmp) (xs : List Nat) : (step c xs).map (threshold t) = step c (xs.map (threshold t))
+E4-shelf/Shelf4/Network/Zeros.lean	82	threshold_run	SORT	pure	theorem threshold_run (t : Nat) (cs : List Cmp) (xs : List Nat) : (run cs xs).map (threshold t) = run cs (xs.map (threshold t))
+E4-shelf/Shelf4/Network/Zeros.lean	88	binary_threshold	SORT	pure	theorem binary_threshold (t : Nat) (xs : List Nat) : binary (xs.map (threshold t))
+E4-shelf/Shelf4/Network/Zeros.lean	94	zeroOne	SORT	pure	theorem zeroOne (n : Nat) (cs : List Cmp) : sorts n cs ↔ ∀ xs : List Nat, xs.length = n → binary xs → SortedN (run cs xs)
+E4-shelf/Shelf4/Network/Zeros.lean	116	bit_and	SORT	pure	theorem bit_and (j x y : Nat) : bit j (x &&& y) = min (bit j x) (bit j y)
+E4-shelf/Shelf4/Network/Zeros.lean	120	bit_or	SORT	pure	theorem bit_or (j x y : Nat) : bit j (x ||| y) = max (bit j x) (bit j y)
+E4-shelf/Shelf4/Network/Zeros.lean	127	packed_step_bit	SORT	pure	theorem packed_step_bit (j : Nat) (c : Cmp) (columns : List Nat) : bitAt j (stepPacked c columns) = step c (bitAt j columns)
+E4-shelf/Shelf4/Network/Zeros.lean	132	packed_run_bit	SORT	pure	theorem packed_run_bit (j : Nat) (cs : List Cmp) (columns : List Nat) : bitAt j (runPacked cs columns) = run cs (bitAt j columns)
+E4-shelf/Shelf4/Network/Zeros.lean	150	encode_lt	SORT	pure	theorem encode_lt (xs : List Nat) (h : binary xs) : encode xs < 2^xs.length
+E4-shelf/Shelf4/Network/Zeros.lean	160	inputBits_succ	SORT	pure	theorem inputBits_succ (n j : Nat) : inputBits (n+1) j = bit 0 j :: inputBits n (j/2)
+E4-shelf/Shelf4/Network/Zeros.lean	169	inputBits_encode	SORT	pure	theorem inputBits_encode (xs : List Nat) (h : binary xs) : inputBits xs.length (encode xs) = xs
+E4-shelf/Shelf4/Network/Zeros.lean	188	length_inputBits	SORT	pure	theorem length_inputBits (n j : Nat) : (inputBits n j).length = n
+E4-shelf/Shelf4/Network/Zeros.lean	189	binary_inputBits	SORT	pure	theorem binary_inputBits (n j : Nat) : binary (inputBits n j)
+E4-shelf/Shelf4/Network/Zeros.lean	195	binary_exhaust	SORT	pure	theorem binary_exhaust (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) : sorts n cs ↔ ∀ j, j < 2^n → SortedN (bitAt j (runPacked cs columns))
+E4-shelf/Shelf4/Network/Zeros.lean	211	packed_counterexample	SORT	pure	theorem packed_counterexample (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) (j : Nat) (hj : j < 2^n) (hbad : ¬ SortedN (bitAt j (runPacked cs columns))) : (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j))
+E4-shelf/Shelf4/Network/Zeros.lean	220	badMask_bit	SORT	pure	theorem badMask_bit (a b j : Nat) : (badMask a b).testBit j = (a.testBit j && !(b.testBit j))
+E4-shelf/Shelf4/Network/Zeros.lean	233	bad_bit	SORT	pure	theorem bad_bit (xs : List Nat) (j : Nat) : (bad xs).testBit j = true ↔ ∃ i, i+1 < xs.length ∧ (read xs i).testBit j = true ∧ (read xs (i+1)).testBit j = false
+E4-shelf/Shelf4/Network/Zeros.lean	251	bad_bit_not_sorted	SORT	pure	theorem bad_bit_not_sorted (xs : List Nat) (j : Nat) : (bad xs).testBit j = true ↔ ¬ SortedN (bitAt j xs)
+E4-shelf/Shelf4/Network/Zeros.lean	272	bounded_set	SORT	pure	theorem bounded_set (m : Nat) (xs : List Nat) (i a : Nat) (hx : bounded m xs) (ha : a < 2^m) : bounded m (xs.set i a)
+E4-shelf/Shelf4/Network/Zeros.lean	282	bounded_stepPacked	SORT	pure	theorem bounded_stepPacked (m : Nat) (c : Cmp) (xs : List Nat) (h : bounded m xs) : bounded m (stepPacked c xs)
+E4-shelf/Shelf4/Network/Zeros.lean	288	bounded_runPacked	SORT	pure	theorem bounded_runPacked (m : Nat) (cs : List Cmp) (xs : List Nat) (h : bounded m xs) : bounded m (runPacked cs xs)
+E4-shelf/Shelf4/Network/Zeros.lean	294	bad_bounded	SORT	pure	theorem bad_bounded (m : Nat) (xs : List Nat) (h : bounded m xs) : bad xs < 2^m
+E4-shelf/Shelf4/Network/Zeros.lean	304	bad_zero_iff_sorts	SORT	pure	theorem bad_zero_iff_sorts (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) (hb : bounded (2^n) columns) : bad (runPacked cs columns) = 0 ↔ sorts n cs
+E4-shelf/Shelf4/Network/Zeros.lean	328	badMask_all	SORT	pure	theorem badMask_all (m a b : Nat) (ha : a < 2^m) : a &&& ((2^m-1) ^^^ b) = badMask a b
+E4-shelf/Shelf4/Network/Zeros.lean	343	badAll_eq_bad	SORT	pure	theorem badAll_eq_bad (m : Nat) (xs : List Nat) (h : bounded m xs) : badAll m xs = bad xs
+E4-shelf/Shelf4/Network/Zeros.lean	357	badAll_zero_iff_sorts	SORT	pure	theorem badAll_zero_iff_sorts (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) (hb : bounded (2^n) columns) : badAll (2^n) (runPacked cs columns) = 0 ↔ sorts n cs
+E4-shelf/Shelf4/Network/Zeros.lean	364	badAll_setbit_witness	SORT	pure	theorem badAll_setbit_witness (n : Nat) (cs : List Cmp) (columns : List Nat) (hinit : initial n columns) (hb : bounded (2^n) columns) (j : Nat) (hs : (badAll (2^n) (runPacked cs columns)).testBit j = true) : j < 2^n ∧ (inputBits n j).length = n ∧ binary (inputBits n j) ∧ ¬ SortedN (run cs (inputBits n j))
+E4-shelf/Shelf4/Proth/Math.lean	10	period_le_nonzero	PROTH	pure	theorem period_le_nonzero {p g d : Nat} (hp:1<p) (h1:g^d%p=1) (hmin:∀ i,i<d→¬(0<i ∧ g^i%p=1)) : d≤p-1
+E4-shelf/Shelf4/Proth/Math.lean	43	square_minus_one_mod	PROTH	pure	theorem square_minus_one_mod (p:Nat) (hp:1<p) : (p-1)^2%p=1
+E4-shelf/Shelf4/Proth/Math.lean	55	power_two_order_bound	PROTH	pure	theorem power_two_order_bound {p g t:Nat} (hp:2<p) (hh:g^(2^t)%p=p-1) : 2^(t+1)<p
+E4-shelf/Shelf4/Proth/Math.lean	91	last_residue	PROTH	pure	theorem last_residue {n p:Nat} (hn:0<n) (hp:1<p) (hd:p∣n) : (n-1)%p=p-1
+E4-shelf/Shelf4/Proth/Math.lean	105	proth	PROTH	pure	theorem proth (n k e a:Nat) (he:0<e) (hk:0<k) (hsmall:k<2^e+2) (hn:n=k*2^e+1) (hw:a^((n-1)/2)%n=n-1) : PrimeNat n
+E4-shelf/Shelf4/Refute/Meaning.lean	21	not_holds	REFUTE	pure	theorem not_holds {a : Nat → Bool} {p q : Nat} : ¬ Holds a (p, q) ↔ AllFalse a p q
+E4-shelf/Shelf4/Refute/Meaning.lean	25	left_bit	REFUTE	pure	theorem left_bit (d p v : Nat) : (d ^^^ (d &&& p)).testBit v = (d.testBit v && !p.testBit v)
+E4-shelf/Shelf4/Refute/Meaning.lean	29	one_bit	REFUTE	pure	theorem one_bit {r v w : Nat} (h : r &&& (r - 1) = 0) (hv : r.testBit v = true) (hw : r.testBit w = true) : v = w
+E4-shelf/Shelf4/Refute/Meaning.lean	41	some_left	REFUTE	pure	theorem some_left : (∃ v, (d ^^^ (d &&& p)).testBit v = true ∧ a v = true) ∨ ∃ v, (e ^^^ (e &&& q)).testBit v = true ∧ a v = false
+E4-shelf/Shelf4/Refute/Meaning.lean	54	conflict	REFUTE	pure	theorem conflict (h : d ^^^ (d &&& p) = 0) (h' : e ^^^ (e &&& q) = 0) : False
+E4-shelf/Shelf4/Refute/Meaning.lean	60	forced_true	REFUTE	pure	theorem forced_true (h : (d ^^^ (d &&& p)) &&& (d ^^^ (d &&& p)) - 1 = 0) (h' : e ^^^ (e &&& q) = 0) : AllFalse a p (q ||| (d ^^^ (d &&& p)))
+E4-shelf/Shelf4/Refute/Meaning.lean	69	forced_false	REFUTE	pure	theorem forced_false (h : d ^^^ (d &&& p) = 0) (h' : (e ^^^ (e &&& q)) &&& (e ^^^ (e &&& q)) - 1 = 0) : AllFalse a (p ||| (e ^^^ (e &&& q))) q
+E4-shelf/Shelf4/Rows/Existence.lean	7	bitNat_bound	ROWS	pure	theorem bitNat_bound (b:Bool) : bitNat b < 2
+E4-shelf/Shelf4/Rows/Existence.lean	9	selector_cons	ROWS	pure	theorem selector_cons (r : Nat) (rs : List Nat) (y : Nat) (b : Bool) : combine (r::rs) (2*y+bitNat b) = (if b then r else 0) ^^^ combine rs y
+E4-shelf/Shelf4/Rows/Existence.lean	20	span_cons	ROWS	pure	theorem span_cons {rs : List Nat} {z r : Nat} (hz : Span rs z) (b : Bool) : Span (r::rs) ((if b then r else 0) ^^^ z)
+E4-shelf/Shelf4/Rows/Existence.lean	28	span_zero	ROWS	pure	theorem span_zero (rs:List Nat) : Span rs 0
+E4-shelf/Shelf4/Rows/Existence.lean	33	span_member	ROWS	pure	theorem span_member (rs:List Nat) (r:Nat) (hr:r∈rs) : Span rs r
+E4-shelf/Shelf4/Rows/Existence.lean	42	xor_select	ROWS	pure	theorem xor_select (r a b:Nat) (s t:Bool) : ((if s then r else 0)^^^a) ^^^ ((if t then r else 0)^^^b) = (if s^^t then r else 0)^^^(a^^^b)
+E4-shelf/Shelf4/Rows/Existence.lean	50	span_xor	ROWS	pure	theorem span_xor (rs:List Nat) {a b:Nat} (ha:Span rs a) (hb:Span rs b) : Span rs (a^^^b)
+E4-shelf/Shelf4/Rows/Existence.lean	74	span_combine	ROWS	pure	theorem span_combine (rs qs:List Nat) (h : ∀ r∈qs, Span rs r) (y:Nat) : Span rs (combine qs y)
+E4-shelf/Shelf4/Rows/Existence.lean	89	elim_even	ROWS	pure	theorem elim_even (p r:Nat) (hp : r.testBit 0=true → p.testBit 0=true) : (elim p r).testBit 0=false
+E4-shelf/Shelf4/Rows/Existence.lean	95	shift_combine	ROWS	pure	theorem shift_combine (rs:List Nat) (y:Nat) : combine (rs.map (·>>>1)) y = (combine rs y)>>>1
+E4-shelf/Shelf4/Rows/Existence.lean	103	combine_even	ROWS	pure	theorem combine_even (rs:List Nat) (h : ∀ r∈rs, r.testBit 0=false) (y:Nat) : (combine rs y).testBit 0=false
+E4-shelf/Shelf4/Rows/Existence.lean	116	dot_shift	ROWS	pure	theorem dot_shift (n r z:Nat) (b:Bool) : dot (n+1) r (2*z+bitNat b) = (dot n (r>>>1) z ^^ (r.testBit 0 && b))
+E4-shelf/Shelf4/Rows/Existence.lean	138	xor_agrees	ROWS	pure	theorem xor_agrees (n p r x : Nat) (hp:dot n p x=p.testBit n) (he:dot n (r^^^p) x=(r^^^p).testBit n) : dot n r x=r.testBit n
+E4-shelf/Shelf4/Rows/Existence.lean	147	lift_solution	ROWS	pure	theorem lift_solution (n:Nat) (rs:List Nat) (p z:Nat) (hp : ∀ r∈rs, r.testBit 0=true → p.testBit 0=true) (hz : Solves n ((rs.map (elim p)).map (·>>>1)) z) : ∃ x, Solves (n+1) rs x
+E4-shelf/Shelf4/Rows/Existence.lean	174	inconsistent_has_combination	ROWS	pure	theorem inconsistent_has_combination (n : Nat) (rs : List Nat) (hr : ∀ r ∈ rs, r < 2^(n+1)) (h : Inconsistent n rs) : ∃ y < 2^rs.length, combine rs y = 2^n
+E4-shelf/Shelf4/Rows/Math.lean	19	bitNat_inj	ROWS	pure	theorem bitNat_inj {a b:Bool} (h:bitNat a=bitNat b) : a=b
+E4-shelf/Shelf4/Rows/Math.lean	21	bitNat_low	ROWS	pure	theorem bitNat_low (z:Nat) : bitNat (z.testBit 0)=z&&&1
+E4-shelf/Shelf4/Rows/Math.lean	23	bitNat_rhs	ROWS	pure	theorem bitNat_rhs (r n:Nat) : bitNat (r.testBit n)=(r>>>n)&&&1
+E4-shelf/Shelf4/Rows/Math.lean	26	dot_parity	ROWS	pure	theorem dot_parity (n r x:Nat) : dot n r x=parity n (r&&&x)
+E4-shelf/Shelf4/Rows/Math.lean	30	xor_bool_assoc	ROWS	pure	theorem xor_bool_assoc (a b c:Bool) : ((a^^b)^^c)=(a^^(b^^c))
+E4-shelf/Shelf4/Rows/Math.lean	32	dot_xor	ROWS	pure	theorem dot_xor (n a b x:Nat) : dot n (a^^^b) x=(dot n a x ^^ dot n b x)
+E4-shelf/Shelf4/Rows/Math.lean	39	dot_zero	ROWS	pure	theorem dot_zero (n x:Nat) : dot n 0 x=false
+E4-shelf/Shelf4/Rows/Math.lean	43	dot_powBelow	ROWS	pure	theorem dot_powBelow (n k x:Nat) (h:n≤k) : dot n (2^k) x=false
+E4-shelf/Shelf4/Rows/Math.lean	48	combine_agrees	ROWS	pure	theorem combine_agrees (n:Nat) (rs:List Nat) (x y:Nat) (h:∀ r∈rs,dot n r x=r.testBit n) : dot n (combine rs y) x=(combine rs y).testBit n
+E4-shelf/Shelf4/Rows/Math.lean	63	contradiction_sound	ROWS	pure	theorem contradiction_sound (n:Nat) (rs:List Nat) (y:Nat) (h:combine rs y=2^n) : Inconsistent n rs
+E4-shelf/Shelf4/Rows/Math.lean	70	combine_step	ROWS	pure	theorem combine_step (r:Nat) (rs:List Nat) (y a:Nat) : (a^^^combine (r::rs) y) = ((a^^^(if y.testBit 0 then r else 0))^^^combine rs (y>>>1))
+E4-shelf/Shelf4/Squares/Meaning.lean	52	low_high_size	SQUARE	pure	theorem low_high_size (L : List (Int × Nat)) : (low L).natAbs + size (high L) ≤ size L
+E4-shelf/Shelf4/Squares/Meaning.lean	59	total_split	SQUARE	pure	theorem total_split (f : Nat → R) (L : List (Int × Nat)) : total f L = (low L : R) * f 0 + total (fun m => f (m + 1)) (high L)
+E4-shelf/Shelf4/Squares/Meaning.lean	66	total_shift	SQUARE	pure	theorem total_shift (B : Int) (L : List (Int × Nat)) : total (fun m => B ^ (m + 1)) L = B * total (fun m => B ^ m) L
+E4-shelf/Shelf4/Squares/Meaning.lean	72	all_zero	SQUARE	pure	theorem all_zero {R : Type} [Lean.Grind.CommRing R] {B : Nat} (n : Nat) : ∀ {L : List (Int × Nat)}, (∀ x, x ∈ L → x.2 < n) → size L < B → total (fun m => (B : Int) ^ m) L = 0 → ∀ f : Nat → R, total f L = 0
+E4-shelf/Shelf4/Squares/Meaning.lean	121	digits_zero	SQUARE	pure	theorem digits_zero (x : Nat → R) (t k i : Nat) : digits x t k i 0 = 1
+E4-shelf/Shelf4/Squares/Meaning.lean	126	digits_place	SQUARE	pure	theorem digits_place {x : Nat → R} {t : Nat} : ∀ {k i : Nat} {e : List Nat}, e.length ≤ k → (∀ n, n ∈ e → n < t) → digits x t k i (place t e) = mono x i e | k, i, [], _, _ => digits_zero x t k i | 0, _, _ :: _, h, _ => by simp at h | k + 1, i, n :: e, h, hd => by have hn
+E4-shelf/Shelf4/Squares/Meaning.lean	135	digits_add	SQUARE	pure	theorem digits_add {x : Nat → R} {h : Nat} : ∀ {k i : Nat} {e f : List Nat}, e.length ≤ k → f.length ≤ k → (∀ n, n ∈ e → n < h) → (∀ n, n ∈ f → n < h) → digits x (h + h - 1) k i (place (h + h - 1) e + place (h + h - 1) f) = mono x i e * mono x i f | k, i, [], f, _, hf, _, hd => by simp only [place, Nat.zero_add, mono] rw [digits_place hf fun n hn => by have
+E4-shelf/Shelf4/Squares/Meaning.lean	178	total_append	SQUARE	pure	theorem total_append (L M : List (Int × Nat)) : total f (L ++ M) = total f L + total f M
+E4-shelf/Shelf4/Squares/Meaning.lean	183	total_flat	SQUARE	pure	theorem total_flat {p : Poly} (h : ∀ u, u ∈ p → f (place t u.2.2) = g u) : total f (flat t p) = weigh g p
+E4-shelf/Shelf4/Squares/Meaning.lean	192	total_row	SQUARE	pure	theorem total_row {w : Nat} {u : Term} {q : Poly} (h : ∀ v, v ∈ q → f (place t u.2.2 + place t v.2.2) = g u * g v) : total f (row t w u q) = - ((w : R) * ((coeff u : R) * g u * weigh g q))
+E4-shelf/Shelf4/Squares/Meaning.lean	202	total_product	SQUARE	pure	theorem total_product {w : Nat} {q p : Poly} (h : ∀ u, u ∈ p → ∀ v, v ∈ q → f (place t u.2.2 + place t v.2.2) = g u * g v) : total f (product t w q p) = - ((w : R) * (weigh g p * weigh g q))
+E4-shelf/Shelf4/Squares/Meaning.lean	215	total_rest	SQUARE	pure	theorem total_rest {W : List (Nat × Poly)} (h : ∀ r, r ∈ W → ∀ u, u ∈ r.2 → ∀ v, v ∈ r.2 → f (place t u.2.2 + place t v.2.2) = g u * g v) : total f (rest t W) = - weighAll g W
+E4-shelf/Shelf4/Squares/Meaning.lean	224	weigh_eval	SQUARE	pure	theorem weigh_eval (x : Nat → R) (p : Poly) : weigh (fun u => mono x 0 u.2.2) p = eval x p
+E4-shelf/Shelf4/Squares/Meaning.lean	230	weigh_squares	SQUARE	pure	theorem weigh_squares (x : Nat → R) (W : List (Nat × Poly)) : weighAll (fun u => mono x 0 u.2.2) W = sumSquares x W
+E4-shelf/Shelf4/Squares/Meaning.lean	257	size_append	SQUARE	pure	theorem size_append (L M : List (Int × Nat)) : size (L ++ M) = size L + size M
+E4-shelf/Shelf4/Squares/Meaning.lean	261	coeff_abs	SQUARE	pure	theorem coeff_abs (u : Term) : (coeff u).natAbs ≤ u.1 + u.2.1
+E4-shelf/Shelf4/Squares/Meaning.lean	262	size_flat	SQUARE	pure	theorem size_flat (t : Nat) (p : Poly) : size (flat t p) ≤ sumC p
+E4-shelf/Shelf4/Squares/Meaning.lean	270	size_row	SQUARE	pure	theorem size_row (t w : Nat) (u : Term) (q : Poly) : size (row t w u q) ≤ w * ((u.1 + u.2.1) * sumC q)
+E4-shelf/Shelf4/Squares/Meaning.lean	280	size_product	SQUARE	pure	theorem size_product (t w : Nat) (q p : Poly) : size (product t w q p) ≤ w * (sumC p * sumC q)
+E4-shelf/Shelf4/Squares/Meaning.lean	287	size_rest	SQUARE	pure	theorem size_rest (t : Nat) (W : List (Nat × Poly)) : size (rest t W) ≤ allC W
+E4-shelf/Shelf4/Squares/Meaning.lean	295	own	SQUARE	pure	theorem own (c : Int) : (IntCast.intCast c : Int) = c
+E4-shelf/Shelf4/Squares/Meaning.lean	296	weigh_point	SQUARE	pure	theorem weigh_point (s t : Nat) (p : Poly) : weigh (fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) p = (sumA s t p : Int) - (sumB s t p : Int)
+E4-shelf/Shelf4/Squares/Meaning.lean	304	weigh_all_point	SQUARE	pure	theorem weigh_all_point (s t : Nat) (W : List (Nat × Poly)) : weighAll (fun u => ((2 ^ s : Nat) : Int) ^ place t u.2.2) W = (allB s t W : Int) - (allA s t W : Int)
+E4-shelf/Shelf4/Squares/Meaning.lean	319	long_enough	SQUARE	pure	theorem long_enough (L : List (List Nat)) : ∃ k, ∀ e, e ∈ L → e.length ≤ k
+E4-shelf/Shelf4/Squares/Meaning.lean	328	all_below	SQUARE	pure	theorem all_below (L : List (Int × Nat)) : ∃ n, ∀ x, x ∈ L → x.2 < n
+E4-shelf/Shelf4/Squares/Meaning.lean	340	agree	SQUARE	pure	theorem agree {h s : Nat} {P : Poly} {W : List (Nat × Poly)} (hP : Below (h + h - 1) P) (hW : ∀ r, r ∈ W → Below h r.2) (hs : sumC P + allC W < 2 ^ s) (he : sumA s (h + h - 1) P + allA s (h + h - 1) W = sumB s (h + h - 1) P + allB s (h + h - 1) W) {R : Type} [Lean.Grind.CommRing R] (x : Nat → R) : eval x P = sumSquares x W
+E4-shelf/Shelf4/Squares/Meaning.lean	366	square_nonneg	SQUARE	pure	theorem square_nonneg (a : R) : 0 ≤ a * a
+E4-shelf/Shelf4/Squares/Meaning.lean	371	squares_nonneg	SQUARE	pure	theorem squares_nonneg (x : Nat → R) (W : List (Nat × Poly)) : 0 ≤ sumSquares x W

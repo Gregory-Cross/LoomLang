@@ -1,0 +1,28 @@
+import DivisionWidths
+import BinaryRows
+import BitClique
+import PackedSort
+import PopCount
+#check DivisionWidths.div_exact
+#check RowsMath.inconsistent_iff_selector
+#check RowsMath.contradiction_sound
+#check RamseyMath.no_spoiler
+#check RamseyMath.found_spoiler
+#check PackedSort.badAll_zero_iff_sorts
+#check PackedSort.badAll_setbit_witness
+#check PackedSort.makeColumn_correct
+#check PackedCount.fold_correct
+#check PackedCount.repeated_bits
+example : ∃ x y, DivisionWidths.bits x = 3 ∧ DivisionWidths.bits y = 2 ∧
+  3 + DivisionWidths.bits (x/y) + DivisionWidths.bits (x%y) = 6 :=
+  (DivisionWidths.div_exact (a:=3) (b:=2) (by decide) (by decide) 6).2
+    ⟨by decide, by decide, by decide⟩
+example : RowsMath.Inconsistent 1 [1,3] :=
+  RowsMath.contradiction_sound 1 [1,3] 3 (by decide)
+example : ¬ ∃ xs, RamseyMath.Spoil 3 [2,5,2] 0 3 xs :=
+  (RamseyMath.no_spoiler [2,5,2] 3 0 3).1
+    (by simp [RamseyMath.search, RamseyMath.read, RamseyMath.neighbors])
+example : PackedSort.badAll 4 (PackedSort.runPacked [(0,1)] [10,12]) = 0 := by decide
+example : PackedCount.fold 37 1 6 = 3 := by
+  rw [PackedCount.fold_correct 6 37 (by decide)]
+  decide
