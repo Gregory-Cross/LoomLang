@@ -1,0 +1,3 @@
+# Author after blind handoff (not changes to reader packet)
+
+Cycle formula further paper forecast, not a run: n=4 rotation terms 1+3+2=6; d=1 reflection terms 20; d=2 dihedral terms 6; d=4 term 0, total 32, matching Ta table. For n=8 predict rotation terms 1+15+12+4=32, d=1 reflection terms 4(2^5−1)+4(2^4−1)=184, d=2 dihedral terms 2(4^3−3·2^3+2)+2(4²−3·2²+2)=96, d=4 terms 4 (singleton residue stabilizers project to two distinct reflection lines in V4, each centralizer intersects each projection in 2 or 4 elements), d=8 terms 0 (one choice cannot normally generate V4). Total **316**. All calculations by hand; not an independently executed marking count. This supplies a concrete n=8 prediction before any future check. 
