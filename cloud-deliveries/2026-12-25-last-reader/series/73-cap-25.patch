@@ -1,0 +1,991 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index 89e699c9059714c0e16e442ad609da44b6e42bf1..6e296137f5f4440afac663ad7e76d1dda1972ba1 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -6,7 +6,7 @@
+ - 10, the least solution of x² − d·y² = 1 ([its page](../../../examples/10-pell-least-solution/README.md)): `data/10-pell-least-solution.json`
+ - 13, the least distance of a binary code ([its page](../../../examples/13-code-distance/README.md)): `data/13-code-distance.json`. Only one of its 38 definitions is written anew: `xor`, for which edition 3 compared two bits, is now one operation.
+ 
+-For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
++For 08 it also proves [a formula in the size of the input](#what-a-check-may-cost) that is always enough to pay for the check; for 10, 23 and 25 such a *cap* stands on their pages. For 16 it proves the exact price of every input, for 17 the exact price of every right question and [an allowance that is always enough](#what-is-proved). All rests on [the Lean text of edition 4](../E4/README.md), and the mathematics is taken from [the proofs on edition 3](../E3-shelf/README.md).
+ 
+ Ten are written for edition 4 alone:
+ 
+@@ -45,7 +45,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ | 22 | `circuitsRun`, `yes_iff` | [Shelf4/Circuits/Answered.lean](Shelf4/Circuits/Answered.lean) |
+ | 23 | `refutationRun`, `accepted`; `capped`, how much is always enough | [Shelf4/Refute/Proved.lean](Shelf4/Refute/Proved.lean), [Cap/Whole.lean](Shelf4/Refute/Cap/Whole.lean) |
+ | 24 | `inequalitiesRun`, `one_is_accepted` | [Shelf4/Inequalities/Answered.lean](Shelf4/Inequalities/Answered.lean), [Exists.lean](Shelf4/Inequalities/Exists.lean) |
+-| 25 | `squaresRun`, `neverNegative`, `accepted` | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean) |
++| 25 | `squaresRun`, `neverNegative`, `accepted`; `capped`, how much is always enough | [Shelf4/Squares/Proved.lean](Shelf4/Squares/Proved.lean), [Cap/Whole.lean](Shelf4/Squares/Cap/Whole.lean) |
+ | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
+ | fractions | `add_value` and eight more, `mainRun` | [Shelf4/Fractions/Proved.lean](Shelf4/Fractions/Proved.lean) |
+ 
+@@ -162,6 +162,7 @@ What is proved of the shelf's programs of edition 3, and where. *Carried* means:
+ - If a run returns 1, then the input has this form, no weight is negative, and P = Σ w · q² at every point of every commutative ring (`Squares.squaresRun`). So P is never negative at any point of an ordered ring (`neverNegative`), which the whole numbers, the fractions and the real numbers are. Lean's core has no real numbers; that they are an ordered ring isn't proved here. For every input, allowance and schedule; about h and s nothing is assumed.
+ - If P = Σ w · q² at all whole numbers, there are sizes for which the program returns 1 at some price, without a schedule (`accepted`, `sizes`). The edition lets every input of this form in (`enters`).
+ - The program evaluates both sides at one point only, a power of two for each variable. That this is enough is `agree` in `Shelf4/Squares/Meaning.lean`, without Loom.
++- *A cap.* `SquaresCap.cap` is a formula in the two sizes, the coefficients, the weights and the numbers of terms and exponents ([on the program's page](../../../examples/25-never-negative/README.md#how-much-to-allow)). If h > 0, the exponents of P are below 2h − 1 and those in the squares below h, no run without a schedule pays more, whatever its allowance; and with that much or more every run returns, and always the same value (`SquaresCap.capped`). Weights may be negative and the sum wrong; about s nothing is assumed. For exponents above the size and for inputs of another form nothing is proved about the price.
+ 
+ **Negative numbers.** z is written signed.0(z) if z ≥ 0, and signed.1(−z) if not. Let a program have the ten definitions of `data/signed.json`, at any places, each as it stands in the file (`Has`; a call names a definition by its place, and that place is the only thing that may differ).
+ 
+diff --git a/reference/lean/E4-shelf/Shelf4.lean b/reference/lean/E4-shelf/Shelf4.lean
+index f049946bb8a2a749d2103a5705da06e1cb8ffc8b..86075652ab61cb84385be9282f5f7bdf5d971555 100644
+--- a/reference/lean/E4-shelf/Shelf4.lean
++++ b/reference/lean/E4-shelf/Shelf4.lean
+@@ -18,6 +18,7 @@ import Shelf4.Circuits.Answered
+ import Shelf4.Refute.Proved
+ import Shelf4.Refute.Cap.Whole
+ import Shelf4.Squares.Proved
++import Shelf4.Squares.Cap.Whole
+ import Shelf4.Signed.Example
+ import Shelf4.Inequalities.Exists
+ import Shelf4.Fractions.Example
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Data.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Data.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..15041e288c192eb8898a4bd97e8f6eb6b9ac9c04
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Data.lean
+@@ -0,0 +1,70 @@
++import Shelf4.Squares.Program
++import Shelf4.Cap.Body
++import Shelf4.Squares.Cap.Tariff
++namespace LoomE4.SquaresCap
++set_option linter.unusedSimpArgs false
++open ExactBody Caps Squares
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++abbrev Term25 := Nat×Nat×List Nat
++abbrev Poly25 := List Term25
++abbrev Weight25 := Nat×Nat×Poly25
++def expV (e:List Nat):Value:=.tuple (e.map Value.nat)
++def termV (u:Term25):Value:=.tuple [.nat u.1,.nat u.2.1,expV u.2.2]
++def polyV (P:Poly25):Value:=.tuple (P.map termV)
++def weightV (w:Weight25):Value:=.tuple [.nat w.1,.nat w.2.1,polyV w.2.2]
++def weightsV (W:List Weight25):Value:=.tuple (W.map weightV)
++def inputV (h sig:Nat)(P:Poly25)(W:List Weight25):Value:=.tuple [.nat h,.nat sig,polyV P,weightsV W]
++def coeffSum (P:Poly25):Nat:=(P.map fun u=>u.1+u.2.1).sum
++def expSum (P:Poly25):Nat:=(P.map fun u=>u.2.2.length).sum
++def weightMass (W:List Weight25):Nat:=(W.map fun w=>(w.1+w.2.1)*(coeffSum w.2.2)^2).sum
++def termCount (W:List Weight25):Nat:=(W.map fun w=>w.2.2.length).sum
++def weightExpSum (W:List Weight25):Nat:=(W.map fun w=>expSum w.2.2).sum
++def envPlace (e:List Nat)(j b t n:Nat):List Value:=[expV e,.nat j,.nat b,.nat t,.nat n]
++def envPoly (P:Poly25)(i b t sig A B C:Nat):List Value:=[polyV P,.nat i,.nat b,.nat t,.nat sig,.nat A,.nat B,.nat C]
++def envSquares (W:List Weight25)(i h t sig A B C:Nat):List Value:=[weightsV W,.nat i,.nat h,.nat t,.nat sig,.nat A,.nat B,.nat C]
++def tripleV (A B C:Nat):Value:=.tuple [.nat A,.nat B,.nat C]
++def pickQ (i:Nat):Quote:=.known .getInside (2+bits i) 0
++theorem exp_get (e:List Nat)(i x:Nat)(he:e[i]?=some x):
++ getEvent (expV e) (.nat i)=(pickQ i,.nat x):=by simp [expV,getEvent,pickQ,List.getElem?_map,he]
++theorem poly_get (P:Poly25)(i:Nat)(u:Term25)(hu:P[i]?=some u):
++ getEvent (polyV P) (.nat i)=(pickQ i,termV u):=by simp [polyV,getEvent,pickQ,List.getElem?_map,hu]
++theorem weight_get (W:List Weight25)(i:Nat)(w:Weight25)(hw:W[i]?=some w):
++ getEvent (weightsV W) (.nat i)=(pickQ i,weightV w):=by simp [weightsV,getEvent,pickQ,List.getElem?_map,hw]
++theorem triple_get0 (a b c:Nat):getEvent (tripleV a b c) (.nat 0)=(pickQ 0,.nat a):=rfl
++theorem triple_get1 (a b c:Nat):getEvent (tripleV a b c) (.nat 1)=(pickQ 1,.nat b):=rfl
++theorem triple_get2 (a b c:Nat):getEvent (tripleV a b c) (.nat 2)=(pickQ 2,.nat c):=rfl
++
++theorem coeff_take_step (P:Poly25)(i:Nat)(hi:i<P.length):
++ coeffSum (P.take (i+1))=coeffSum (P.take i)+P[i].1+P[i].2.1:=by
++ have ht:P.take (i+1)=P.take i++[P[i]]:=by
++   rw [List.take_add_one,List.getElem?_eq_getElem hi];rfl
++ unfold coeffSum
++ rw [ht]
++ simp only [List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
++theorem exp_take_step (P:Poly25)(i:Nat)(hi:i<P.length):
++ expSum (P.take (i+1))=expSum (P.take i)+P[i].2.2.length:=by
++ have ht:P.take (i+1)=P.take i++[P[i]]:=by
++   rw [List.take_add_one,List.getElem?_eq_getElem hi];rfl
++ unfold expSum
++ rw [ht]
++ simp only [List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
++theorem weight_take_step (W:List Weight25)(i:Nat)(hi:i<W.length):
++ weightMass (W.take (i+1))=weightMass (W.take i)+(W[i].1+W[i].2.1)*(coeffSum W[i].2.2)^2:=by
++ have ht:W.take (i+1)=W.take i++[W[i]]:=by rw [List.take_add_one,List.getElem?_eq_getElem hi];rfl
++ unfold weightMass
++ rw [ht]
++ simp only [List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
++theorem term_take_step (W:List Weight25)(i:Nat)(hi:i<W.length):
++ termCount (W.take (i+1))=termCount (W.take i)+W[i].2.2.length:=by
++ have ht:W.take (i+1)=W.take i++[W[i]]:=by rw [List.take_add_one,List.getElem?_eq_getElem hi];rfl
++ unfold termCount
++ rw [ht]
++ simp only [List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
++theorem weightExp_take_step (W:List Weight25)(i:Nat)(hi:i<W.length):
++ weightExpSum (W.take (i+1))=weightExpSum (W.take i)+expSum W[i].2.2:=by
++ have ht:W.take (i+1)=W.take i++[W[i]]:=by rw [List.take_add_one,List.getElem?_eq_getElem hi];rfl
++ unfold weightExpSum
++ rw [ht]
++ simp only [List.map_append,List.map_cons,List.map_nil,List.sum_append,List.sum_cons,List.sum_nil,Nat.add_zero,Nat.add_assoc]
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Main.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Main.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..872204779a9fa57cd24e48412ef68170aab4b816
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Main.lean
+@@ -0,0 +1,45 @@
++import Shelf4.Squares.Cap.Data
++namespace LoomE4.SquaresCap
++open ExactBody Caps Squares
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++def mainPrice (h m k:Nat)(p r:Pair):Pair:=
++ ⟨36,0⟩+lenPrice 4+(compareQuote 4 4).price+pickPrice 0+pickPrice 1+
++ (compareQuote 0 h).price+(addQuote h h).price+(subQuote (h+h) 1).price+
++ scale 2 (pickPrice 2)+lenPrice m+p+scale 2 (pickPrice 3)+lenPrice k+
++ pickPrice 0+pickPrice 1+pickPrice 2+r
++theorem main_actual (h sig:Nat)(P:Poly25)(W:List Weight25)(A D C:Nat)(v:Value)(p r:Pair)
++ (hh:0<h)
++ (hp:Call program 1 (envPoly P P.length (h+h-1) (h+h-1) sig 0 0 0) (tripleV A D C) p)
++ (hw:Call program 2 (envSquares W W.length h (h+h-1) sig A D C) v r):
++ Returns program (inputV h sig P W) v (entryQuote.price+mainPrice h P.length W.length p r):=by
++ let op:=extendO NoCalls 1 (envPoly P P.length (h+h-1) (h+h-1) sig 0 0 0) (tripleV A D C) p
++ let o:=extendO op 2 (envSquares W W.length h (h+h-1) sig A D C) v r
++ have ho:=extendO_ok (extendO_ok noCalls_ok hp) hw
++ apply program_returns_whole (d:=def_main) (e:=body_main) rfl rfl
++ apply eval_sound ho _ 140 _ _ _
++ simp [eval,args,body_main,inputV,envPoly,envSquares,polyV,weightsV,tripleV,getEvent,lengthEvent,Value.h,primEvent,analyse,findArm,orderOf,order,option,hh,o,op,extendO_hit,extendO_miss,mainPrice,pickPrice,lenPrice,scale,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem main_price_cap (B h m k:Nat)(p r:Pair)(hB:3≤B)
++ (hh:bits h≤B)(h2h:bits (h+h)≤B)(hm:bits m≤B)(hk:bits k≤B):
++ entryQuote.price+mainPrice h m k p r≤mainBill B+p+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤3) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤3) hB
++ have h2:bits 2≤B:=Nat.le_trans (by decide:bits 2≤3) hB
++ have h3:bits 3≤B:=Nat.le_trans (by decide:bits 3≤3) hB
++ have h4:bits 4≤B:=Nat.le_trans (by decide:bits 4≤3) hB
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ have g2:=pick_cap h2
++ have g3:=pick_cap h3
++ have l4:=len_cap h4
++ have lm:=len_cap hm
++ have lk:=len_cap hk
++ have c4:=cmp_cap h4 h4
++ have c0:=cmp_cap h0 hh
++ have ad:=add_cap hh hh h2h
++ have su:=sub_cap h2h h1
++ simp [mainPrice,mainBill,qCmp,qGet,qLen,qAdd,qSub,scale,entryQuote,Quote.known,Quote.price,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Place.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Place.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..91941009ca876004853852593fdb0410869ad5af
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Place.lean
+@@ -0,0 +1,85 @@
++import Shelf4.Squares.Cap.Data
++import Shelf4.Squares.Cap.WidthMath
++namespace LoomE4.SquaresCap
++open Caps Squares ExactBody
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++def placeZeroPrice :Pair:=⟨3,0⟩+(compareQuote 0 0).price
++def placeStepPrice (j n t b d:Nat)(r:Pair):Pair:=
++ ⟨16,0⟩+(compareQuote (j+1) 0).price+(subQuote (j+1) 1).price+
++ pickPrice j+(compareQuote d b).price+(mulQuote n t).price+
++ (addQuote (n*t) d).price+r
++theorem place_zero (e:List Nat)(b t n:Nat):
++ Call program 0 (envPlace e 0 b t n) (.nat n) placeZeroPrice:=by
++ exact Or.inl ⟨def_place,body_place,rfl,rfl,eval_sound noCalls_ok _ 100 _ _ _ (by rfl)⟩
++theorem place_step (e:List Nat)(j b t n d z:Nat)(r:Pair)
++ (hd:e[j]?=some d)(hlt:d<b)
++ (hc:Call program 0 (envPlace e j b t (n*t+d)) (.nat z) r):
++ Call program 0 (envPlace e (j+1) b t n) (.nat z) (placeStepPrice j n t b d r):=by
++ let o:=extendO NoCalls 0 (envPlace e j b t (n*t+d)) (.nat z) r
++ have ho:=extendO_ok noCalls_ok hc
++ have hs:j+1-1=j:=by omega
++ have hg:=exp_get e j d hd
++ refine Or.inl ⟨def_place,body_place,rfl,rfl,eval_sound ho _ 100 _ _ _ ?_⟩
++ simp [eval,args,body_place,envPlace,hs,hg,primEvent,analyse,findArm,orderOf,order,option,hlt,o,extendO_hit,placeStepPrice,pickQ,pickPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem place_zero_cap (b:Nat)(hb:3≤b):placeZeroPrice≤placeEnd b:=by
++ have h0:bits 0≤b:=Nat.le_trans (by decide:bits 0≤3) hb
++ have hc:=cmp_cap h0 h0
++ simp [placeZeroPrice,placeEnd,qCmp,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++theorem place_step_cap (B j n t b d:Nat)(r:Pair)(hB:3≤B)
++ (hj:bits (j+1)≤B)(hn:bits n≤B)(ht:bits t≤B)(hb:bits b≤B)(hd:bits d≤B)
++ (hm:bits (n*t)≤B)(ha:bits (n*t+d)≤B):
++ placeStepPrice j n t b d r≤placeBill B+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤3) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤3) hB
++ have hi:bits j≤B:=Nat.le_trans (bits_mono (Nat.le_succ j)) hj
++ have c1:=cmp_cap hj h0
++ have c2:=cmp_cap hd hb
++ have su:=sub_cap hj h1
++ have ad:=add_cap hm hd ha
++ have mu:=mul_cap hn ht hm
++ have ge:=pick_cap hi
++ simp [placeStepPrice,placeBill,qCmp,qSub,qAdd,qMul,qGet,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++
++theorem place_budget (e:List Nat)(j b t n r N B c:Nat)
++ (hB:3≤B)(hc:1≤c)(ht:1≤t)(hje:j≤e.length)(hrj:r+j≤N)
++ (hStart:c*n+1≤t^r)(hI:bits (t^N-1)≤B)(hj:bits j≤B)(hb:bits b≤B)(htb:bits t≤B)
++ (hdigits:∀ d∈e,d<b ∧ c*d+1≤t):
++ ∃ z p,Call program 0 (envPlace e j b t n) (.nat z) p ∧ c*z+1≤t^(r+j) ∧ p≤scale j (placeBill B)+placeEnd B:=by
++ induction j generalizing n r with
++ | zero=>
++   exact ⟨n,placeZeroPrice,place_zero e b t n,by simpa using hStart,by simpa [scale,Pair.le_def,Pair.add_W,Pair.add_C] using place_zero_cap B hB⟩
++ | succ j ih=>
++   have hje':j<e.length:=by omega
++   let d:=e[j]'hje'
++   have he:e[j]?=some d:=by rw [List.getElem?_eq_getElem hje']
++   have hdb:d<b ∧ c*d+1≤t:=hdigits d (List.getElem_mem hje')
++   have hnext:=SOSWidth.place_step hStart hdb.2
++   have hj0:bits j≤B:=Nat.le_trans (bits_mono (Nat.le_succ j)) hj
++   have hsum:r+1+j≤N:=by omega
++   obtain ⟨z,p,hcall,hz,hpc⟩:=ih (n*t+d) (r+1) (by omega) hsum hnext hj0
++   have htp1:t^(r+1)≤t^N:=Nat.pow_le_pow_right (by omega) (by omega)
++   have hc1:n*t+d≤c*(n*t+d):=Nat.le_mul_of_pos_left _ hc
++   have hc2:d≤c*d:=Nat.le_mul_of_pos_left _ hc
++   have hnt:n≤n*t:=Nat.le_mul_of_pos_right _ ht
++   have hcap:=place_step_cap B j n t b d p hB hj (Nat.le_trans (bits_mono (show n≤t^N-1 by omega)) hI) htb hb
++     (Nat.le_trans (bits_mono (by omega:d≤t)) htb) (Nat.le_trans (bits_mono (show n*t≤t^N-1 by omega)) hI) (Nat.le_trans (bits_mono (show n*t+d≤t^N-1 by omega)) hI)
++   refine ⟨z,placeStepPrice j n t b d p,place_step e j b t n d z p he hdb.1 hcall,?_,?_⟩
++   · rw [show r+(j+1)=r+1+j by omega];exact hz
++   · rw [scale_succ]
++     simp [Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++theorem place_from_zero (e:List Nat)(b t N B c:Nat)(hB:3≤B)(hc:1≤c)(ht:1≤t)
++ (hN:e.length≤N)(hI:bits (t^N-1)≤B)(he:bits e.length≤B)
++ (hb:bits b≤B)(htb:bits t≤B)(hd:∀ d∈e,d<b ∧ c*d+1≤t):
++ ∃ z p,Call program 0 (envPlace e e.length b t 0) (.nat z) p ∧ c*z+1≤t^N ∧ p≤scale e.length (placeBill B)+placeEnd B:=by
++ obtain ⟨z,p,hcall,hz,hp⟩:=place_budget e e.length b t 0 0 N B c hB hc ht (by omega) (by omega) (by simp) hI he hb htb hd
++ have hpow:t^e.length≤t^N:=Nat.pow_le_pow_right (by omega) hN
++ simp only [Nat.zero_add] at hz
++ exact ⟨z,p,hcall,by omega,hp⟩
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Poly.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Poly.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..896c72008e83260cedc137a646ab7b9023cf7384
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Poly.lean
+@@ -0,0 +1,152 @@
++import Shelf4.Squares.Cap.Place
++namespace LoomE4.SquaresCap
++open Caps Squares ExactBody
++set_option maxRecDepth 30000
++set_option maxHeartbeats 30000000
++set_option linter.unusedSimpArgs false
++def polyZeroPrice (A B C:Nat):Pair:=⟨5,0⟩+(compareQuote 0 0).price+(tupleQuote [.nat A,.nat B,.nat C]).price
++def polyStepPrice (i a b l sig z A B C:Nat)(p r:Pair):Pair:=
++ let u:=sig*z
++ ⟨36,0⟩+(compareQuote (i+1) 0).price+(subQuote (i+1) 1).price+
++ pickPrice i+lenPrice 3+(compareQuote 3 3).price+pickPrice 0+pickPrice 1+
++ pickPrice 2+pickPrice 2+lenPrice l+p+(mulQuote sig z).price+
++ (shlQuote a u).price+(addQuote A (a*2^u)).price+
++ (shlQuote b u).price+(addQuote B (b*2^u)).price+
++ (addQuote a b).price+(addQuote C (a+b)).price+r
++theorem poly_zero (P:Poly25)(b t sig A B C:Nat):
++ Call program 1 (envPoly P 0 b t sig A B C) (tripleV A B C) (polyZeroPrice A B C):=by
++ refine Or.inl ⟨def_poly,body_poly,rfl,rfl,eval_sound noCalls_ok _ 140 _ _ _ ?_⟩
++ simp [eval,args,body_poly,envPoly,primEvent,analyse,findArm,orderOf,order,tripleV,polyZeroPrice,Quote.price,Quote.known,localQuote,literalQuote,tupleQuote,Value.h] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem poly_step (P:Poly25)(i bound t sig A B C a b z A' B' C':Nat)(e:List Nat)(p r:Pair)
++ (h:P[i]?=some (a,b,e))
++ (hp:Call program 0 (envPlace e e.length bound t 0) (.nat z) p)
++ (hr:Call program 1 (envPoly P i bound t sig (A+a*2^(sig*z)) (B+b*2^(sig*z)) (C+(a+b))) (tripleV A' B' C') r):
++ Call program 1 (envPoly P (i+1) bound t sig A B C) (tripleV A' B' C') (polyStepPrice i a b e.length sig z A B C p r):=by
++ let op:=extendO NoCalls 0 (envPlace e e.length bound t 0) (.nat z) p
++ let o:=extendO op 1 (envPoly P i bound t sig (A+a*2^(sig*z)) (B+b*2^(sig*z)) (C+(a+b))) (tripleV A' B' C') r
++ have ho:=extendO_ok (extendO_ok noCalls_ok hp) hr
++ have hs:i+1-1=i:=by omega
++ have hg:=poly_get P i (a,b,e) h
++ have hl:lengthEvent (termV (a,b,e))=(.known .lengthTuple (1+bits 3) (bits 3),.nat 3):=rfl
++ have h0:getEvent (termV (a,b,e)) (.nat 0)=(pickQ 0,.nat a):=rfl
++ have h1:getEvent (termV (a,b,e)) (.nat 1)=(pickQ 1,.nat b):=rfl
++ have h2:getEvent (termV (a,b,e)) (.nat 2)=(pickQ 2,expV e):=rfl
++ have he:lengthEvent (expV e)=(.known .lengthTuple (1+bits e.length) (bits e.length),.nat e.length):=by simp [expV,lengthEvent]
++ refine Or.inl ⟨def_poly,body_poly,rfl,rfl,eval_sound ho _ 140 _ _ _ ?_⟩
++ simp [eval,args,body_poly,envPoly,envPlace,hs,hg,hl,h0,h1,h2,he,primEvent,analyse,findArm,orderOf,order,option,op,o,extendO_hit,extendO_miss,Nat.shiftLeft_eq,polyStepPrice,pickQ,pickPrice,lenPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem poly_zero_cap (b S A C D:Nat)(hb:3≤b)
++ (ha:bits A≤b+S)(hc:bits C≤b+S)(hd:bits D≤b+S):
++ polyZeroPrice A C D≤polyEnd b S:=by
++ have h0:bits 0≤b:=Nat.le_trans (by decide:bits 0≤3) hb
++ have cq:=cmp_cap h0 h0
++ have tq:=form3_cap ha hc hd
++ simp [polyZeroPrice,polyEnd,qCmp,qTuple3,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++theorem poly_step_cap (B S i a b l sig z A C D:Nat)(p q r:Pair)
++ (hB:3≤B)
++ (hi:bits (i+1)≤B)(ha:bits a≤B)(hb:bits b≤B)
++ (hl:bits l≤B)(hs:bits sig≤B)(hz:bits z≤B)(hu:sig*z≤S)(hub:bits (sig*z)≤B)
++ (hA:bits A≤B+S)(hC:bits C≤B+S)(hD:bits D≤B)
++ (hsa:bits (a*2^(sig*z))≤B+S)(hsb:bits (b*2^(sig*z))≤B+S)
++ (hA':bits (A+a*2^(sig*z))≤B+S)(hC':bits (C+b*2^(sig*z))≤B+S)
++ (hab:bits (a+b)≤B)(hD':bits (D+(a+b))≤B)(hp:p≤q+placeEnd B):
++ polyStepPrice i a b l sig z A C D p r≤polyBill B S+q+r:=by
++ have h0:bits 0≤B:=Nat.le_trans (by decide:bits 0≤3) hB
++ have h1:bits 1≤B:=Nat.le_trans (by decide:bits 1≤3) hB
++ have h2:bits 2≤B:=Nat.le_trans (by decide:bits 2≤3) hB
++ have h3:bits 3≤B:=Nat.le_trans (by decide:bits 3≤3) hB
++ have gi:=pick_cap (Nat.le_trans (bits_mono (Nat.le_succ i)) hi)
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ have g2:=pick_cap h2
++ have c0:=cmp_cap hi h0
++ have c3:=cmp_cap h3 h3
++ have su:=sub_cap hi h1
++ have ln3:=len_cap h3
++ have lne:=len_cap hl
++ have mu:=mul_cap hs hz hub
++ have sha:=shl_cap hB (Nat.le_refl (B+S)) ha hu
++ have shb:=shl_cap hB (Nat.le_refl (B+S)) hb hu
++ have ad1:=add_cap hA hsa hA'
++ have ad2:=add_cap hC hsb hC'
++ have ad3:=add_cap ha hb hab
++ have ad4:=add_cap hD hab hD'
++ simp [polyStepPrice,polyBill,placeEnd,qCmp,qSub,qGet,qLen,qMul,qShl,qAdd,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++
++def polyCap (b S:Nat)(P:Poly25)(i:Nat):Pair:=
++ scale i (polyBill b S)+polyEnd b S+scale (expSum (P.take i)) (placeBill b)
++
++/-- c = 1: the exponents are below t. c = 2: they are below half of it, and S may be half as large. -/
++theorem poly_budget (P:Poly25)(i bound t sig A D C K S b N c:Nat)
++ (hb:3≤b)(hc:1≤c)(ht:1≤t)(hi:i≤P.length)
++ (hK:bits K≤b)(hI:bits (t^N-1)≤b)(hS:∀ z,c*z+1≤t^N→sig*z≤S)(hSb:bits S≤b)
++ (hplen:bits P.length≤b)(hN:bits N≤b)(hbb:bits bound≤b)(htb:bits t≤b)(hsb:bits sig≤b)
++ (hterms:∀ u∈P,u.2.2.length≤N ∧ ∀ d∈u.2.2,d<bound ∧ c*d+1≤t)
++ (hroom:A+D+coeffSum (P.take i)*2^S≤K*2^S)(hCroom:C+coeffSum (P.take i)≤K):
++ ∃ A' D' C' p,Call program 1 (envPoly P i bound t sig A D C) (tripleV A' D' C') p ∧
++ A'+D'≤A+D+coeffSum (P.take i)*2^S ∧ C'≤C+coeffSum (P.take i) ∧ p≤polyCap b S P i:=by
++ have wide:∀ x,x≤K*2^S→bits x≤b+S:=fun x hx=>room hx hK
++ have near:∀ x,x≤K→bits x≤b:=fun x hx=>Nat.le_trans (bits_mono hx) hK
++ induction i generalizing A D C with
++ | zero=>
++   have hA:=wide A (by omega)
++   have hD:=wide D (by omega)
++   have hC:=near C (by omega)
++   refine ⟨A,D,C,polyZeroPrice A D C,poly_zero P bound t sig A D C,by omega,by omega,?_⟩
++   have h:=poly_zero_cap b S A D C hb hA hD (by omega)
++   simp [polyCap,expSum,scale,Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++ | succ i ih=>
++   have hi':i<P.length:=by omega
++   rcases heq:P[i]'hi' with ⟨x,y,e⟩
++   have hdata:=hterms (x,y,e) (by rw [←heq];exact List.getElem_mem hi')
++   have hl:bits e.length≤b:=Nat.le_trans (bits_mono hdata.1) hN
++   obtain ⟨z,pp,hplace,hz,hpp⟩:=place_from_zero e bound t N b c hb hc ht hdata.1 hI hl hbb htb hdata.2
++   let u:=sig*z
++   have hu:u≤S:=hS z hz
++   have hzc:z≤c*z:=Nat.le_mul_of_pos_left _ hc
++   let H:=coeffSum (P.take (i+1))
++   let G:=coeffSum (P.take i)
++   have hG:H=G+x+y:=by
++     have hh:=coeff_take_step P i hi'
++     rw [heq] at hh
++     exact hh
++   have hCs:C+H≤K:=hCroom
++   let A1:=A+x*2^u
++   let D1:=D+y*2^u
++   let C1:=C+(x+y)
++   have hnew:=SOSWidth.poly_budget_step (show A+D+H*2^S≤K*2^S from hroom) hCs (show x+y≤H by omega) hu
++   rw [show H-(x+y)=G by omega] at hnew
++   have hnew1:A1+D1+G*2^S≤K*2^S:=hnew.1
++   have hnew2:C1+G≤K:=by have hh:=hnew.2;change C+(x+y)+G≤K;omega
++   obtain ⟨A',D',C',r,hrec,hsum,hcs,hpr⟩:=ih A1 D1 C1 (by omega) hnew1 hnew2
++   have hget:P[i]?=some (x,y,e):=by rw [List.getElem?_eq_getElem hi',heq]
++   have hcall:=poly_step P i bound t sig A D C x y z A' D' C' e pp r hget hplace hrec
++   have hsx:x*2^u≤K*2^S:=by change A+x*2^u+D1+G*2^S≤K*2^S at hnew1;omega
++   have hsy:y*2^u≤K*2^S:=by change A1+(D+y*2^u)+G*2^S≤K*2^S at hnew1;omega
++   have hcap:=poly_step_cap b S i x y e.length sig z A D C pp _ r hb
++     (Nat.le_trans (bits_mono (by omega:i+1≤P.length)) hplen) (near x (by omega)) (near y (by omega)) hl hsb
++     (Nat.le_trans (bits_mono (by omega:z≤t^N-1)) hI) hu (Nat.le_trans (bits_mono hu) hSb)
++     (wide A (by omega)) (wide D (by omega)) (near C (by omega)) (wide _ hsx) (wide _ hsy) (wide A1 (by omega)) (wide D1 (by omega))
++     (near _ (by omega)) (near C1 (by omega)) hpp
++   refine ⟨A',D',C',polyStepPrice i x y e.length sig z A D C pp r,hcall,?_,?_,?_⟩
++   · have hpow:=Nat.pow_le_pow_right (by decide:0<2) hu
++     have hpa:=Nat.mul_le_mul_left x hpow
++     have hpb:=Nat.mul_le_mul_left y hpow
++     change A'+D'≤A+D+H*2^S
++     rw [hG,Nat.add_mul,Nat.add_mul]
++     change A'+D'≤(A+x*2^u)+(D+y*2^u)+G*2^S at hsum
++     omega
++   · change C'≤C+H
++     change C'≤C+(x+y)+G at hcs
++     omega
++   · have hexp:expSum (P.take (i+1))=expSum (P.take i)+e.length:=by
++       have hh:=exp_take_step P i hi'
++       rwa [heq] at hh
++     unfold polyCap at *
++     rw [scale_succ i,hexp,scale_add (expSum (P.take i)) e.length]
++     simp [Pair.le_def,Pair.add_W,Pair.add_C] at *;omega
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Square.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Square.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..788fefdd19bb9ceb9968301ed394863af62862fc
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Square.lean
+@@ -0,0 +1,172 @@
++import Shelf4.Squares.Cap.Data
++import Shelf4.Squares.Cap.WidthMath
++namespace LoomE4.SquaresCap
++set_option linter.unusedVariables false
++open Caps Squares ExactBody SOSWidth
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++set_option linter.unusedSimpArgs false
++
++def squareStepPrice (i L w a b c A B C:Nat)(p r:Pair):Pair:=
++ ⟨52,0⟩+(compareQuote (i+1) 0).price+(subQuote (i+1) 1).price+
++ pickPrice i+lenPrice 3+(compareQuote 3 3).price+pickPrice 1+(compareQuote 0 0).price+
++ pickPrice 0+pickPrice 2+pickPrice 2+lenPrice L+pickPrice 0+pickPrice 1+pickPrice 2+
++ (mulQuote a b).price+(addQuote (a*b) (a*b)).price+(mulQuote w (a*b+a*b)).price+
++ (addQuote A (w*(a*b+a*b))).price+
++ (mulQuote a a).price+(mulQuote b b).price+(addQuote (a*a) (b*b)).price+
++ (mulQuote w (a*a+b*b)).price+(addQuote B (w*(a*a+b*b))).price+
++ (mulQuote c c).price+(mulQuote w (c*c)).price+(addQuote C (w*(c*c))).price+p+r
++
++def squareNegPrice (i v:Nat):Pair:=
++ ⟨12,0⟩+(compareQuote (i+1) 0).price+(subQuote (i+1) 1).price+pickPrice i+lenPrice 3+
++ (compareQuote 3 3).price+pickPrice 1+(compareQuote v 0).price
++
++def squareEndPrice (sig A B C:Nat):Pair:=
++ if C >>> sig = 0 then
++ ⟨8,0⟩+(compareQuote 0 0).price+(shrQuote C sig).price+
++ (compareQuote (C >>> sig) 0).price+(compareQuote A B).price
++ else ⟨6,0⟩+(compareQuote 0 0).price+(shrQuote C sig).price+(compareQuote (C >>> sig) 0).price
++
++theorem square_step (W:List Weight25)(i h t sig A B C w a b c z:Nat)(P:Poly25)(p r:Pair)
++ (hw:W[i]?=some (w,0,P))
++ (hp:Call program 1 (envPoly P P.length h t sig 0 0 0) (tripleV a b c) p)
++ (hr:Call program 2 (envSquares W i h t sig (A+w*(a*b+a*b)) (B+w*(a*a+b*b)) (C+w*(c*c))) (.nat z) r):
++ Call program 2 (envSquares W (i+1) h t sig A B C) (.nat z)
++  (squareStepPrice i P.length w a b c A B C p r):=by
++ let o1:=extendO NoCalls 1 (envPoly P P.length h t sig 0 0 0) (tripleV a b c) p
++ let o:=extendO o1 2 (envSquares W i h t sig (A+w*(a*b+a*b)) (B+w*(a*a+b*b)) (C+w*(c*c))) (.nat z) r
++ have ho:=extendO_ok (extendO_ok noCalls_ok hp) hr
++ have hs:i+1-1=i:=by omega
++ have hg:=weight_get W i (w,0,P) hw
++ have hl:lengthEvent (weightV (w,0,P))=(.known .lengthTuple (1+bits 3) (bits 3),.nat 3):=rfl
++ have h0:getEvent (weightV (w,0,P)) (.nat 0)=(pickQ 0,.nat w):=rfl
++ have h1:getEvent (weightV (w,0,P)) (.nat 1)=(pickQ 1,.nat 0):=rfl
++ have h2:getEvent (weightV (w,0,P)) (.nat 2)=(pickQ 2,polyV P):=rfl
++ have hL:lengthEvent (polyV P)=(.known .lengthTuple (1+bits P.length) (bits P.length),.nat P.length):=by simp [polyV,lengthEvent]
++ have t0:=triple_get0 a b c
++ have t1:=triple_get1 a b c
++ have t2:=triple_get2 a b c
++ refine Or.inl ⟨def_squares,body_squares,rfl,rfl,eval_sound ho _ 200 _ _ _ ?_⟩
++ simp [eval,args,body_squares,envSquares,envPoly,hs,hg,hl,h0,h1,h2,hL,t0,t1,t2,primEvent,
++   analyse,findArm,orderOf,order,option,o,o1,extendO_hit,extendO_miss,
++   squareStepPrice,pickQ,pickPrice,lenPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++   apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++theorem square_neg (W:List Weight25)(i h t sig A B C w v:Nat)(P:Poly25)
++ (hw:W[i]?=some (w,v,P))(hv:v≠0):
++ Call program 2 (envSquares W (i+1) h t sig A B C) (.nat 2) (squareNegPrice i v):=by
++ have hs:i+1-1=i:=by omega
++ have hg:=weight_get W i (w,v,P) hw
++ have hl:lengthEvent (weightV (w,v,P))=(.known .lengthTuple (1+bits 3) (bits 3),.nat 3):=rfl
++ have h1:getEvent (weightV (w,v,P)) (.nat 1)=(pickQ 1,.nat v):=rfl
++ refine Or.inl ⟨def_squares,body_squares,rfl,rfl,eval_sound noCalls_ok _ 200 _ _ _ ?_⟩
++ simp [eval,args,body_squares,envSquares,hs,hg,hl,h1,primEvent,
++   analyse,findArm,orderOf,order,option,hv,squareNegPrice,pickQ,pickPrice,lenPrice,Quote.price,Quote.known,localQuote,literalQuote,callQuote] <;>
++   apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem square_end (W:List Weight25)(h t sig A B C:Nat):
++ Call program 2 (envSquares W 0 h t sig A B C)
++ (.nat (if C >>> sig = 0 then if A=B then 1 else 0 else 3)) (squareEndPrice sig A B C):=by
++ by_cases hs:C >>> sig = 0
++ · by_cases he:A=B
++   · subst B
++     refine Or.inl ⟨def_squares,body_squares,rfl,rfl,eval_sound noCalls_ok _ 200 _ _ _ ?_⟩
++     simp [eval,args,body_squares,envSquares,hs,primEvent,analyse,findArm,orderOf,order,option,squareEndPrice,
++       Quote.price,Quote.known,localQuote,literalQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++   · by_cases hlt:A<B <;> refine Or.inl ⟨def_squares,body_squares,rfl,rfl,eval_sound noCalls_ok _ 200 _ _ _ ?_⟩ <;>
++     simp [eval,args,body_squares,envSquares,hs,he,hlt,primEvent,analyse,findArm,orderOf,order,option,squareEndPrice,
++       Quote.price,Quote.known,localQuote,literalQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++ · refine Or.inl ⟨def_squares,body_squares,rfl,rfl,eval_sound noCalls_ok _ 200 _ _ _ ?_⟩
++   simp [eval,args,body_squares,envSquares,hs,primEvent,analyse,findArm,orderOf,order,option,squareEndPrice,
++     Quote.price,Quote.known,localQuote,literalQuote] <;> apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C] <;> omega
++
++theorem square_step_cap (N S E i L w a b c A B C:Nat)(p r:Pair)
++ (hN:3≤N)
++ (hn:∀ x∈[i+1,L,w,c,C,c*c,w*(c*c),C+w*(c*c)],bits x≤N)
++ (hm:∀ x∈[a,b],bits x≤N+S)
++ (h:∀ x∈[A,B,a*b,a*b+a*b,w*(a*b+a*b),A+w*(a*b+a*b),a*a,b*b,a*a+b*b,w*(a*a+b*b),B+w*(a*a+b*b)],bits x≤N+E):
++ squareStepPrice i L w a b c A B C p r ≤ squareBill N S E+p+r := by
++ have h0:bits 0≤N:=Nat.le_trans (by decide:bits 0≤3) hN
++ have h1:bits 1≤N:=Nat.le_trans (by decide:bits 1≤3) hN
++ have h2:bits 2≤N:=Nat.le_trans (by decide:bits 2≤3) hN
++ have h3:bits 3≤N:=Nat.le_trans (by decide:bits 3≤3) hN
++ have hi:bits i≤N:=Nat.le_trans (bits_mono (Nat.le_succ i)) (hn _ (by simp))
++ have hw:N≤N+E:=Nat.le_add_right _ _
++ have c1:=cmp_cap (hn (i+1) (by simp)) h0
++ have c2:=cmp_cap h3 h3
++ have c3:=cmp_cap h0 h0
++ have su:=sub_cap (hn (i+1) (by simp)) h1
++ have g0:=pick_cap h0
++ have g1:=pick_cap h1
++ have g2:=pick_cap h2
++ have gi:=pick_cap hi
++ have l3:=len_cap h3
++ have lL:=len_cap (hn L (by simp))
++ have m1:=mul2_cap (Nat.le_refl _) (hm a (by simp)) (hm b (by simp)) (h (a*b) (by simp))
++ have m2:=mul2_cap hw (hn w (by simp)) (h (a*b+a*b) (by simp)) (h (w*(a*b+a*b)) (by simp))
++ have m3:=mul2_cap (Nat.le_refl _) (hm a (by simp)) (hm a (by simp)) (h (a*a) (by simp))
++ have m4:=mul2_cap (Nat.le_refl _) (hm b (by simp)) (hm b (by simp)) (h (b*b) (by simp))
++ have m5:=mul2_cap hw (hn w (by simp)) (h (a*a+b*b) (by simp)) (h (w*(a*a+b*b)) (by simp))
++ have m6:=mul_cap (hn c (by simp)) (hn c (by simp)) (hn (c*c) (by simp))
++ have m7:=mul_cap (hn w (by simp)) (hn (c*c) (by simp)) (hn (w*(c*c)) (by simp))
++ have a1:=add_cap (h (a*b) (by simp)) (h (a*b) (by simp)) (h (a*b+a*b) (by simp))
++ have a2:=add_cap (h A (by simp)) (h (w*(a*b+a*b)) (by simp)) (h (A+w*(a*b+a*b)) (by simp))
++ have a3:=add_cap (h (a*a) (by simp)) (h (b*b) (by simp)) (h (a*a+b*b) (by simp))
++ have a4:=add_cap (h B (by simp)) (h (w*(a*a+b*b)) (by simp)) (h (B+w*(a*a+b*b)) (by simp))
++ have a5:=add_cap (hn C (by simp)) (hn (w*(c*c)) (by simp)) (hn (C+w*(c*c)) (by simp))
++ clear h hn hm
++ simp only [squareStepPrice,squareBill,qCmp,qSub,qAdd,qMul,qMul2,qGet,qLen,Pair.le_def,Pair.add_W,Pair.add_C] at *
++ omega
++
++theorem square_neg_cap (N S E i v:Nat)(hN:3≤N)(hi:bits (i+1)≤N)(hv:bits v≤N):
++ squareNegPrice i v≤squareBill N S E:=by
++ have h0:bits 0≤N:=Nat.le_trans (by decide:bits 0≤3) hN
++ have h1:bits 1≤N:=Nat.le_trans (by decide:bits 1≤3) hN
++ have h3:bits 3≤N:=Nat.le_trans (by decide:bits 3≤3) hN
++ have hj:=Nat.le_trans (bits_mono (Nat.le_succ i)) hi
++ have c1:=cmp_cap hi h0
++ have c2:=cmp_cap h3 h3
++ have c3:=cmp_cap hv h0
++ have su:=sub_cap hi h1
++ have g0:=pick_cap hj
++ have g1:=pick_cap h1
++ have l3:=len_cap h3
++ simp only [squareNegPrice,squareBill,qCmp,qSub,qGet,qLen,Pair.le_def,Pair.add_W,Pair.add_C] at *
++ omega
++
++theorem square_end_cap (N E sig A B C:Nat)(hN:3≤N)(hs:bits sig≤N)(ha:bits A≤N+E)(hb:bits B≤N+E)(hc:bits C≤N):
++ squareEndPrice sig A B C≤squareEnd N E:=by
++ have h0:bits 0≤N:=Nat.le_trans (by decide:bits 0≤3) hN
++ have hz:bits (C >>> sig)≤N:=Nat.le_trans (bits_mono (Nat.shiftRight_le C sig)) hc
++ have ce:=cmp_cap h0 h0
++ have ca:=cmp_cap ha hb
++ have cz:=cmp_cap hz h0
++ have sh:=shr_cap (by omega:1≤N) hc hs
++ unfold squareEndPrice
++ split <;> simp only [squareEnd,qCmp,qShr,Pair.le_def,Pair.add_W,Pair.add_C] at * <;> omega
++
++theorem square_widths (N S E K H G i L w a b c A B C:Nat)
++ (hN:3≤N)(hSE:2*S≤E)(hK:bits K≤N)
++ (hi:bits (i+1)≤N)(hL:bits L≤N)
++ (hG:G*G≤K)(hw:w≤K)(hc:c≤G)(hab:a+b≤G*2^S)
++ (hM:w*(G*G)≤H)
++ (hr:A+B+H*2^E≤K*2^E)(hCr:C+H≤K):
++ (∀ x∈[i+1,L,w,c,C,c*c,w*(c*c),C+w*(c*c)],bits x≤N) ∧ (∀ x∈[a,b],bits x≤N+S) ∧
++ (∀ x∈[A,B,a*b,a*b+a*b,w*(a*b+a*b),A+w*(a*b+a*b),a*a,b*b,a*a+b*b,w*(a*a+b*b),B+w*(a*a+b*b)],bits x≤N+E) ∧
++ (A+w*(a*b+a*b))+(B+w*(a*a+b*b))+(H-w*(G*G))*2^E≤K*2^E ∧
++ C+w*(c*c)+(H-w*(G*G))≤K:=by
++ have wide:∀ x,x≤K*2^E→bits x≤N+E:=fun x hx=>room hx hK
++ have mid:∀ x,x≤K*2^S→bits x≤N+S:=fun x hx=>room hx hK
++ have near:∀ x,x≤K→bits x≤N:=fun x hx=>Nat.le_trans (bits_mono hx) hK
++ have hG0:G≤G*G:=Nat.le_mul_self G
++ have hGm:=Nat.mul_le_mul_right (2^S) (show G≤K by omega)
++ have hp:=weighted_products hab
++ have hf:G*G*2^(2*S)≤K*2^E:=Nat.mul_le_mul hG (Nat.pow_le_pow_right (by decide) hSE)
++ have hnext:=square_budget_step hSE hr hM hab
++ have hcc:=Nat.mul_le_mul hc hc
++ have hwcc:=Nat.mul_le_mul_left w hcc
++ have hCn:C+w*(c*c)+(H-w*(G*G))≤K:=by omega
++ refine ⟨?_,?_,?_,hnext,hCn⟩ <;> simp only [List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
++ · exact ⟨hi,hL,near _ hw,near _ (by omega),near _ (by omega),near _ (by omega),near _ (by omega),near _ (by omega)⟩
++ · exact ⟨mid _ (by omega),mid _ (by omega)⟩
++ · refine ⟨?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩ <;> apply wide <;> omega
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/SquareBudget.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/SquareBudget.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6fb33e2ce0c2ba9eb64536f473f78b60c05205d1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/SquareBudget.lean
+@@ -0,0 +1,68 @@
++import Shelf4.Squares.Cap.Square
++import Shelf4.Squares.Cap.Poly
++namespace LoomE4.SquaresCap
++open Caps Squares ExactBody SOSWidth
++set_option maxRecDepth 30000
++set_option maxHeartbeats 30000000
++def squareCap (b S E:Nat)(W:List Weight25)(i:Nat):Pair:=
++ scale i (squareBill b S E+polyEnd b S)+scale (termCount (W.take i)) (polyBill b S)+scale (weightExpSum (W.take i)) (placeBill b)+squareEnd b E
++
++theorem squares_budget (W:List Weight25)(i h t sig A D C K S E b N:Nat)
++ (hb:3≤b)(hSE:2*S≤E)(ht:1≤t)(hi:i≤W.length)
++ (hK:bits K≤b)(hI:bits (t^N-1)≤b)(hS:∀ z,2*z+1≤t^N→sig*z≤S)(hSb:bits S≤b)(hN:bits N≤b)
++ (hwl:bits W.length≤b)(hh:bits h≤b)(htb:bits t≤b)(hsb:bits sig≤b)
++ (hW:∀ w∈W,bits w.2.2.length≤b ∧ (coeffSum w.2.2)^2≤K ∧ w.1+w.2.1≤K ∧
++   (∀ u∈w.2.2,u.2.2.length≤N ∧ ∀ d∈u.2.2,d<h ∧ 2*d+1≤t))
++ (hroom:A+D+weightMass (W.take i)*2^E≤K*2^E)(hCr:C+weightMass (W.take i)≤K):
++ ∃ z p,Call program 2 (envSquares W i h t sig A D C) (.nat z) p ∧ p≤squareCap b S E W i:=by
++ have wide:∀ x,x≤K*2^E→bits x≤b+E:=fun x hx=>room hx hK
++ have near:∀ x,x≤K→bits x≤b:=fun x hx=>Nat.le_trans (bits_mono hx) hK
++ induction i generalizing A D C with
++ | zero =>
++   refine ⟨_,squareEndPrice sig A D C,square_end W h t sig A D C,?_⟩
++   have hc:=square_end_cap b E sig A D C hb hsb (wide A (by omega)) (wide D (by omega)) (near C (by omega))
++   simpa [squareCap,termCount,weightExpSum,scale,Pair.le_def,Pair.add_W,Pair.add_C] using hc
++ | succ i ih =>
++   have hil:i<W.length:=by omega
++   let item:=W[i]'hil
++   let w:=item.1
++   let v:=item.2.1
++   let P:=item.2.2
++   have he:W[i]?=some (w,v,P):=by rw [List.getElem?_eq_getElem hil]
++   have hmemb:(w,v,P)∈W:=List.getElem_mem hil
++   obtain ⟨hpL,hG,hWV,hdigits⟩:=hW _ hmemb
++   simp only at hpL hG hWV hdigits
++   rw [Nat.pow_two] at hG
++   have hwi:bits (i+1)≤b:=Nat.le_trans (bits_mono hi) hwl
++   by_cases hn:v=0
++   · have he0:W[i]?=some (w,0,P):=by simpa [hn] using he
++     let G:=coeffSum P
++     have hg:G≤K:=Nat.le_trans (Nat.le_mul_self G) hG
++     have hzero1:0+0+coeffSum (P.take P.length)*2^S≤K*2^S:=by simpa [G] using Nat.mul_le_mul_right (2^S) hg
++     have hzero2:0+coeffSum (P.take P.length)≤K:=by simpa [G] using hg
++     obtain ⟨x,y,c,p,hp,hab,hc,hpc⟩:=poly_budget P P.length h t sig 0 0 0 K S b N 2 hb (by omega) ht (by omega) hK hI hS hSb hpL hN hh htb hsb hdigits hzero1 hzero2
++     simp only [Nat.zero_add,List.take_length] at hab hc
++     have hwg:weightMass (W.take (i+1))=weightMass (W.take i)+w*(G*G):=by
++       have hx:=weight_take_step W i hil
++       change weightMass (W.take (i+1))=weightMass (W.take i)+(w+v)*(G^2) at hx
++       simpa [hn,Nat.pow_two] using hx
++     obtain ⟨hn1,hm1,hw1,hnroom,hnC⟩:=square_widths b S E K (weightMass (W.take (i+1))) G i P.length w x y c A D C hb hSE hK hwi hpL hG (by omega) hc hab (by omega) hroom hCr
++     have hsub:weightMass (W.take (i+1))-w*(G*G)=weightMass (W.take i):=by omega
++     rw [hsub] at hnroom hnC
++     obtain ⟨z,r,hr,hrc⟩:=ih (A+w*(x*y+x*y)) (D+w*(x*x+y*y)) (C+w*(c*c)) (by omega) hnroom hnC
++     have hcap:=square_step_cap b S E i P.length w x y c A D C p r hb hn1 hm1 hw1
++     refine ⟨z,_,square_step W i h t sig A D C w x y c z P p r he0 hp hr,?_⟩
++     have hterms:termCount (W.take (i+1))=termCount (W.take i)+P.length:=term_take_step W i hil
++     have hexps:weightExpSum (W.take (i+1))=weightExpSum (W.take i)+expSum P:=weightExp_take_step W i hil
++     unfold squareCap at hrc ⊢
++     unfold polyCap at hpc
++     rw [hterms,hexps]
++     simp only [List.take_length] at hpc
++     simp only [scale,Pair.le_def,Pair.add_W,Pair.add_C,Nat.add_mul] at *
++     omega
++   · refine ⟨2,squareNegPrice i v,square_neg W i h t sig A D C w v P he hn,?_⟩
++     have hc:=square_neg_cap b S E i v hb hwi (near v (by omega))
++     unfold squareCap
++     simp only [scale_succ,Pair.le_def,Pair.add_W,Pair.add_C] at *
++     omega
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Tariff.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Tariff.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..dd238f5aeefa47fd1046c53d9b24e76b40f4abf1
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Tariff.lean
+@@ -0,0 +1,90 @@
++import Shelf4.Cap.Tariff
++import LoomE4.Width
++namespace LoomE4.SquaresCap
++open Caps
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++
++def qMul (B:Nat):Pair:=⟨B*B+10*B+8*bits (4*B+4),B⟩
++def qShiftW (b0 E:Nat):Nat:=
++ 3*b0+2*bits E+2*(2^(bits E)-1)+4*bits (2*(b0+(2^(bits E)-1)+2))
++def qShl (B b0 E:Nat):Pair:=⟨qShiftW b0 E,B⟩
++def qShr (B:Nat):Pair:=⟨5*B+4*bits (4*B+4),B⟩
++def qTuple3 (B:Nat):Pair:=⟨3*B+4,4⟩
++/-- A product of a number with at most A digits and one with at most B; m bounds the digits of the product. -/
++def qMul2 (A B m:Nat):Pair:=⟨A*B+5*(A+B)+8*bits (4*B+4),m⟩
++
++/-- One exponent. -/
++def placeBill (b:Nat):Pair:=⟨b*b+29*b+24*bits (4*b+4)+31,3*b+4⟩
++def placeEnd (b:Nat):Pair:=⟨4*b+4*bits (4*b+4)+7,2⟩
++/-- One term, with the end of its exponents. A term is moved by at most S digits; b is the digits of the small numbers. -/
++def polyBill (b S:Nat):Pair:=⟨b*b+44*b+32*bits (4*b+4)+77+2*qShiftW b S+10*(b+S)+8*bits (4*(b+S)+4),6*b+4*(b+S)+6⟩
++def polyEnd (b S:Nat):Pair:=⟨3*(b+S)+4*b+4*bits (4*b+4)+13,6⟩
++/-- One square: its polynomial has at most b + S digits, the two sums at most b + E. -/
++def squareBill (b S E:Nat):Pair:=⟨2*(b*b)+62*b+36*bits (4*b+4)+99+3*((b+S)*(b+S))+30*(b+S)+24*bits (4*(b+S)+4)
++ +2*(b*(b+E))+30*(b+E)+32*bits (4*(b+E)+4),6*b+9*(b+E)+6⟩
++def squareEnd (b E:Nat):Pair:=⟨4*(b+E)+4*bits (4*(b+E)+4)+13*b+12*bits (4*b+4)+20,b+6⟩
++def mainBill (B:Nat):Pair:=⟨30*B+16*bits (4*B+4)+71,5*B+4⟩
++/-- u and v are the numbers of terms of P and of all squares, k that of the squares, V that of all exponents. -/
++def wholeCap (b S E u v k V:Nat):Pair:=
++ scale V (placeBill b)+scale u (polyBill b E)+scale v (polyBill b S)+polyEnd b E+scale k (polyEnd b S)+scale k (squareBill b S E)+squareEnd b E+mainBill b
++
++theorem room {x K N S:Nat}(hx:x≤K*2^S)(hK:bits K≤N):bits x≤N+S:=by
++ have hN:=bits_pos K
++ have hk:K<2^N:=(lt_two_pow_iff_bits_le (by omega)).2 hK
++ refine (lt_two_pow_iff_bits_le (by omega)).1 (Nat.lt_of_le_of_lt hx ?_)
++ rw [Nat.pow_add]
++ exact Nat.mul_lt_mul_of_pos_right hk (Nat.two_pow_pos S)
++theorem mul2_cap {A B m x y:Nat}(hAB:A≤B)(hx:bits x≤A)(hy:bits y≤B)(hz:bits (x*y)≤m):
++ (mulQuote x y).price≤qMul2 A B m:=by
++ have hp:=pbound (Nat.le_trans hx hAB) hy
++ have hxy:=Nat.mul_le_mul hx hy
++ simp [mulQuote,Quote.price,qMul2,Pair.le_def];omega
++theorem mul_cap {B x y:Nat}(hx:bits x≤B)(hy:bits y≤B)(hz:bits (x*y)≤B):
++ (mulQuote x y).price≤qMul B:=by
++ have hp:=pbound hx hy
++ have hxy:=Nat.mul_le_mul hx hy
++ simp [mulQuote,Quote.price,qMul,Pair.le_def];omega
++
++theorem shl_cap {B b0 E x y:Nat}(h0:3≤b0)(hB:b0+E≤B)(hx:bits x≤b0)(hy:y≤E):
++ (shlQuote x y).price≤qShl B b0 E:=by
++ have hyb:=bits_mono hy
++ have hpow:2^(bits y)≤2^(bits E):=Nat.pow_le_pow_right (by decide:0<2) hyb
++ have hU:mostOf (bits y)≤2^(bits E)-1:=by unfold mostOf;omega
++ have hR:bits x+mostOf (bits y)≤b0+(2^(bits E)-1):=by omega
++ have hpb:bits (2*(bits x+mostOf (bits y)+2))≤bits (2*(b0+(2^(bits E)-1)+2)):=bits_mono (by omega)
++ by_cases hz:x=0
++ · subst x
++   have hU0:1≤2^(bits E)-1:=by
++     have hp:=bits_pos E
++     have hh:=Nat.pow_le_pow_right (by decide:0<2) (show 1≤bits E by omega)
++     omega
++   have ht:bits (2*(b0+(2^(bits E)-1)+2))≥3:=bits_mono (by omega:4≤2*(b0+(2^(bits E)-1)+2))
++   have hzero:bits 0=1:=by decide
++   have hsix:bits (2*(1+2))=3:=by decide
++   simp [shlQuote,Quote.price,Quote.known,qShl,qShiftW,Pair.le_def,hzero,hsix] <;> omega
++ · simp [shlQuote,hz,Quote.price,qShl,qShiftW,Pair.le_def]
++   omega
++
++theorem shr_cap {B x y:Nat}(hB:1≤B)(hx:bits x≤B)(hy:bits y≤B):
++ (shrQuote x y).price≤qShr B:=by
++ have hp:bits (2*(bits x+2))≤bits (4*B+4):=bits_mono (by omega)
++ have hr:max 1 (bits x-leastOf (bits y))≤B:=by omega
++ have hc:max 1 (bits x-y)≤B:=by omega
++ by_cases h:bits y≤bits (bits x)
++ · simp [shrQuote,h,Quote.price,qShr,Pair.le_def];omega
++ · simp [shrQuote,h,Quote.price,qShr,Pair.le_def];omega
++
++theorem form3_cap {B a b c:Nat}(ha:bits a≤B)(hb:bits b≤B)(hc:bits c≤B):
++ (tupleQuote [.nat a,.nat b,.nat c]).price≤qTuple3 B:=by
++ simp [tupleQuote,Quote.price,Quote.known,Value.h,qTuple3,Pair.le_def];omega
++
++theorem small_room {K b0 E x:Nat}(hb:1≤b0)(hK:bits K≤b0)
++ (hx:x≤K*2^(2*E)):bits x≤b0+2*E:=by
++ have h1:K<2^b0:=(lt_two_pow_iff_bits_le hb).2 hK
++ have h2:=Nat.mul_lt_mul_of_pos_right h1 (Nat.two_pow_pos (2*E))
++ rw [←Nat.pow_add] at h2
++ exact (lt_two_pow_iff_bits_le (by omega)).1 (Nat.lt_of_le_of_lt hx h2)
++theorem one_room {K E:Nat}:K*2^E≤K*2^(2*E):=
++ Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide:0<2) (by omega))
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/Whole.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Whole.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..000e2b9eb753af3e3a440d0a2dd9e3a5f10f5d31
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/Whole.lean
+@@ -0,0 +1,86 @@
++import Shelf4.Squares.Cap.Main
++import Shelf4.Squares.Cap.SquareBudget
++import Shelf4.Cap.Runs
++/-
++Program 25: a cap for the price of every question of the form that run.py hands over, whether the squares are right or not.
++-/
++namespace LoomE4.SquaresCap
++open Caps Squares ExactBody
++set_option maxRecDepth 30000
++set_option maxHeartbeats 20000000
++
++def terms (p : Poly25) : Value := .tuple (p.map fun u => .tuple [.nat u.1, .nat u.2.1, .tuple (u.2.2.map .nat)])
++/-- The input that run.py hands over: h and s, the polynomial, and each square with its weight, a number and what is below 0 of it. -/
++def input (h s : Nat) (P : Poly25) (W : List Weight25) : Value := .tuple [.nat h, .nat s, terms P, .tuple (W.map fun w => .tuple [.nat w.1, .nat w.2.1, terms w.2.2])]
++
++/-- The most variables that a term has. -/
++def longest (P : Poly25) (W : List Weight25) : Nat := maxOf ((P ++ W.flatMap fun w => w.2.2).map fun u => u.2.2.length)
++/-- The farthest that a coefficient of P is moved: s times the greatest number that the exponents can make. With t = 2h - 1 it is s(tⁿ - 1). -/
++def reach (h s : Nat) (P : Poly25) (W : List Weight25) : Nat := s * ((h + h - 1) ^ longest P W - 1)
++/-- What the coefficients can add up to; for a weight 0 also what stands under it. -/
++def mass (P : Poly25) (W : List Weight25) : Nat := maxOf ((coeffSum P + weightMass W) :: W.flatMap fun w => [(coeffSum w.2.2) ^ 2, w.1 + w.2.1])
++/-- The digits of the largest of the small numbers. -/
++def small (h s : Nat) (P : Poly25) (W : List Weight25) : Nat :=
++  bits (maxOf ([4, h + h, s, reach h s P W, (h + h - 1) ^ longest P W - 1, longest P W, mass P W, P.length, W.length] ++ W.map fun w => w.2.2.length))
++
++/-- The cap. In a square the exponents are below h, so a coefficient is moved half as far. -/
++def cap (h s : Nat) (P : Poly25) (W : List Weight25) : Pair :=
++  wholeCap (small h s P W) (reach h s P W / 2) (reach h s P W) P.length (termCount W) W.length (expSum P + weightExpSum W)
++
++/-- Every question with its exponents within the size h: work and construction never go above the cap, and with as much as the cap there is an answer.
++Nothing is assumed of the coefficients, the weights, their signs and s, and not that the sum is right. -/
++theorem capped (h s : Nat) (P : Poly25) (W : List Weight25) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < h + h - 1)
++    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) : Capped program (input h s P W) (cap h s P W) := by
++  let t := h + h - 1
++  let N := longest P W
++  let E := reach h s P W
++  let K := mass P W
++  let b := small h s P W
++  have ht : 1 ≤ t := by omega
++  have near : ∀ x, x ∈ [4, h + h, s, E, t ^ N - 1, N, K, P.length, W.length] ++ W.map (fun w => w.2.2.length) → bits x ≤ b := fun x hx => bits_mono (le_maxOf hx)
++  have h4 : bits 4 ≤ b := near 4 (by simp)
++  have hb : 3 ≤ b := h4
++  have h2h : bits (h + h) ≤ b := near _ (by simp)
++  have hs : bits s ≤ b := near _ (by simp)
++  have hE : bits E ≤ b := near _ (by simp)
++  have hI : bits (t ^ N - 1) ≤ b := near _ (by simp)
++  have hN : bits N ≤ b := near _ (by simp)
++  have hK : bits K ≤ b := near _ (by simp)
++  have hPl : bits P.length ≤ b := near _ (by simp)
++  have hWl : bits W.length ≤ b := near _ (by simp)
++  have hhb : bits h ≤ b := Nat.le_trans (bits_mono (by omega)) h2h
++  have htb : bits t ≤ b := Nat.le_trans (bits_mono (by omega)) h2h
++  have hSE : 2 * (E / 2) ≤ E := by omega
++  have hSb : bits (E / 2) ≤ b := Nat.le_trans (bits_mono (Nat.div_le_self _ _)) hE
++  have hS1 : ∀ z, 1 * z + 1 ≤ t ^ N → s * z ≤ E := fun z hz => Nat.mul_le_mul_left s (by have hz : 1 * z + 1 ≤ (h + h - 1) ^ longest P W := hz; omega)
++  have hS2 : ∀ z, 2 * z + 1 ≤ t ^ N → s * z ≤ E / 2 := by
++    intro z hz
++    have hz : 2 * z + 1 ≤ (h + h - 1) ^ longest P W := hz
++    have hm : s * (2 * z) ≤ E := Nat.mul_le_mul_left s (by omega)
++    rw [Nat.mul_left_comm] at hm
++    omega
++  have hterm : ∀ u, u ∈ P ++ W.flatMap (fun w => w.2.2) → u.2.2.length ≤ N := fun u hu => le_maxOf (List.mem_map_of_mem hu)
++  have hmass : coeffSum P + weightMass W ≤ K := le_maxOf (by simp)
++  have hPt : ∀ u ∈ P, u.2.2.length ≤ N ∧ ∀ d ∈ u.2.2, d < t ∧ 1 * d + 1 ≤ t := fun u hu =>
++    ⟨hterm u (by simp [hu]), fun d hd => ⟨hP u hu d hd, by have := hP u hu d hd; omega⟩⟩
++  have hWt : ∀ w ∈ W, bits w.2.2.length ≤ b ∧ (coeffSum w.2.2) ^ 2 ≤ K ∧ w.1 + w.2.1 ≤ K ∧
++      (∀ u ∈ w.2.2, u.2.2.length ≤ N ∧ ∀ d ∈ u.2.2, d < h ∧ 2 * d + 1 ≤ t) := by
++    intro w hw
++    refine ⟨near _ (List.mem_append_right _ (List.mem_map_of_mem hw)), ?_, ?_, fun u hu => ⟨hterm u ?_, fun d hd => ⟨hW w hw u hu d hd, ?_⟩⟩⟩
++    · exact le_maxOf (List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨w, hw, by simp⟩))
++    · exact le_maxOf (List.mem_cons_of_mem _ (List.mem_flatMap.2 ⟨w, hw, by simp⟩))
++    · exact List.mem_append_right _ (List.mem_flatMap.2 ⟨w, hw, hu⟩)
++    · have := hW w hw u hu d hd; omega
++  obtain ⟨A, D, C, p, hp, hAD, hC, hpc⟩ := poly_budget P P.length t t s 0 0 0 K E b N 1 hb (Nat.le_refl _) ht (Nat.le_refl _) hK hI hS1 hE hPl hN htb htb hs hPt
++    (by simpa using Nat.mul_le_mul_right (2 ^ E) (show coeffSum P ≤ K by omega)) (by simpa using (show coeffSum P ≤ K by omega))
++  simp only [Nat.zero_add, List.take_length] at hAD hC
++  have hm := Nat.mul_le_mul_right (2 ^ E) hmass
++  rw [Nat.add_mul] at hm
++  obtain ⟨v, r, hr, hrc⟩ := squares_budget W W.length h t s A D C K (E / 2) E b N hb hSE ht (Nat.le_refl _) hK hI hS2 hSb hN hWl hhb htb hs hWt
++    (by rw [List.take_length]; omega) (by rw [List.take_length]; omega)
++  refine capped_of_returns (x := inputV h s P W) (main_actual h s P W A D C (.nat v) p r hh hp hr) ?_
++  have hcap := main_price_cap b h P.length W.length p r hb hhb h2h hPl hWl
++  show _ ≤ wholeCap b (E / 2) E P.length (termCount W) W.length (expSum P + weightExpSum W)
++  simp only [wholeCap, polyCap, squareCap, List.take_length, scale, Pair.le_def, Pair.add_W, Pair.add_C, Nat.add_mul, Nat.mul_add] at *
++  omega
++end LoomE4.SquaresCap
+diff --git a/reference/lean/E4-shelf/Shelf4/Squares/Cap/WidthMath.lean b/reference/lean/E4-shelf/Shelf4/Squares/Cap/WidthMath.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..f529d154266e95c30826dd0df73cc29544d71766
+--- /dev/null
++++ b/reference/lean/E4-shelf/Shelf4/Squares/Cap/WidthMath.lean
+@@ -0,0 +1,53 @@
++import LoomE4.Width
++/-
++How large the numbers of program 25 can get, whether the squares are right or not.
++-/
++namespace SOSWidth
++
++/-- The exponents of a term as one number in base t. c = 1 for any digits below t, c = 2 for digits below half of it: then the number too stays below half. -/
++theorem place_step {t n d r c : Nat} (hn : c * n + 1 ≤ t ^ r) (hd : c * d + 1 ≤ t) : c * (n * t + d) + 1 ≤ t ^ (r + 1) := by
++  have hmul := Nat.mul_le_mul_right t hn
++  rw [Nat.add_mul, Nat.one_mul, Nat.mul_assoc] at hmul
++  rw [Nat.pow_succ, Nat.mul_add]
++  omega
++
++theorem poly_square {A B G M : Nat} (h : A+B ≤ G*M) : (A+B)*(A+B) ≤ (G*G)*(M*M) := by
++  calc
++    (A+B)*(A+B) ≤ (G*M)*(G*M) := Nat.mul_le_mul h h
++    _ = (G*G)*(M*M) := by ac_rfl
++
++/-- H is what the terms not yet read can add; one term is taken off it. -/
++theorem poly_budget_step {A B C H a b S K u : Nat} (hm : A+B+H*2^S ≤ K*2^S) (hc : C+H ≤ K) (hcoeff : a+b ≤ H) (hu : u ≤ S) :
++    (A+a*2^u)+(B+b*2^u)+(H-(a+b))*2^S ≤ K*2^S ∧ C+a+b+(H-(a+b)) ≤ K := by
++  have hf : 2^u ≤ 2^S := Nat.pow_le_pow_right (by decide) hu
++  have hA := Nat.mul_le_mul_left a hf
++  have hB := Nat.mul_le_mul_left b hf
++  have heq : H = (a+b)+(H-(a+b)) := by omega
++  have hmeq := congrArg (fun n : Nat => n*2^S) heq
++  rw [Nat.add_mul, Nat.add_mul] at hmeq
++  constructor <;> omega
++
++theorem weighted_pair_identity (a b : Nat) :
++    (a*b+a*b)+(a*a+b*b)=(a+b)*(a+b) := by
++  rw [Nat.add_mul, Nat.mul_add, Nat.mul_add, Nat.mul_comm b a]
++  omega
++
++theorem weighted_products {a b G E : Nat}
++    (h : a+b ≤ G*2^E) :
++    (a*b+a*b)+(a*a+b*b) ≤ G*G*2^(2*E) := by
++  rw [weighted_pair_identity]
++  have hh := poly_square h
++  rw [← Nat.pow_add, ← Nat.two_mul] at hh
++  exact hh
++
++/-- The same for one square with its weight. -/
++theorem square_budget_step {A B H G w a b S E K : Nat} (hSE : 2*S ≤ E) (hm : A+B+H*2^E ≤ K*2^E) (hcoeff : w*(G*G) ≤ H) (h : a+b ≤ G*2^S) :
++    (A+w*(a*b+a*b))+(B+w*(a*a+b*b))+(H-w*(G*G))*2^E ≤ K*2^E := by
++  have hp := Nat.mul_le_mul_left w (weighted_products h)
++  have hf := Nat.mul_le_mul_left (w*(G*G)) (show 2^(2*S) ≤ 2^E from Nat.pow_le_pow_right (by decide) hSE)
++  rw [Nat.mul_add, ← Nat.mul_assoc] at hp
++  have heq : H = w*(G*G)+(H-w*(G*G)) := by omega
++  have hmeq := congrArg (fun n : Nat => n*2^E) heq
++  rw [Nat.add_mul] at hmeq
++  omega
++end SOSWidth
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index 291706abdf19fd90867f3755cb762b9ee9837f98..ccd232378ad752ef64b01e1203cc0f205f6b91a4 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -43,7 +43,7 @@ def named : List Name := [
+   /- 21 -/ `LoomE4.Colours.coloursRun, `LoomE4.Colours.yes_iff_good, `LoomE4.Colours.returns, `LoomE4.Colours.enters, `LoomE4.Colours.evidence_iff,
+     `LoomE4.Colours.nevada_least, `LoomE4.Colours.enough, `LoomE4.Colours.otherwise_wrong, `LoomE4.Colours.allowance_page,
+   /- 23 -/ `LoomE4.Refute.refutationRun, `LoomE4.Refute.accepted, `LoomE4.Refute.enters, `LoomE4.RefuteCap.capped, `LoomE4.RefuteCap.cap_page,
+-  /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters,
++  /- 25 -/ `LoomE4.Squares.squaresRun, `LoomE4.Squares.neverNegative, `LoomE4.Squares.accepted, `LoomE4.Squares.sizes, `LoomE4.Squares.enters, `LoomE4.SquaresCap.capped,
+   /- 22 -/ `LoomE4.Circuits.circuitsRun, `LoomE4.Circuits.answered, `LoomE4.Circuits.yes_iff, `LoomE4.Circuits.raw_returns, `LoomE4.Circuits.invalid_iff, `LoomE4.Circuits.enters,
+   /- negative numbers -/ `LoomE4.Signed.fromNat_value, `LoomE4.Signed.negative_value, `LoomE4.Signed.negate_value, `LoomE4.Signed.abs_value, `LoomE4.Signed.difference_value,
+     `LoomE4.Signed.add_value, `LoomE4.Signed.subtract_value, `LoomE4.Signed.multiply_value, `LoomE4.Signed.compare_value, `LoomE4.Signed.divide_value,
+@@ -981,6 +981,31 @@ example (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat 
+     ∃ m s p, Returns LoomE4.Squares.program (squaresInput m s P W) (.nat 1) p :=
+   let ⟨m, s, h0, h1, h2, h3⟩ := sizes P W; let ⟨p, hp⟩ := accepted h0 h1 h2 h3 h; ⟨m, s, p, hp⟩
+ example (m s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × List (Nat × Nat × List Nat))) : LoomE4.Squares.program.enters none (squaresInput m s P W) = true := enters m s P W
++/-! What it costs at most, right or wrong. A weight stands here with what is below 0 of it, as run.py hands it over. -/
++def weighted (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) : Value :=
++  .tuple [.nat h, .nat s, terms P, .tuple (W.map fun r => .tuple [.nat r.1, .nat r.2.1, terms r.2.2])]
++/-- No run without a schedule pays more, whatever its allowance, if the exponents are within the size h; run.py chooses h so. -/
++example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < 2 * h - 1)
++    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) (k : Pair) (o : Outcome) (hr : Runs LoomE4.Squares.program none (weighted h s P W) k o) : total o.trace ≤ LoomE4.SquaresCap.cap h s P W :=
++  (LoomE4.SquaresCap.capped h s P W hh (fun u hu d hd => by have := hP u hu d hd; omega) hW).1 k o hr
++/-- With that much or more there is a run, and every run returns, always the same value. -/
++example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < 2 * h - 1)
++    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) : ∃ v, ∀ k, LoomE4.SquaresCap.cap h s P W ≤ k →
++      (∃ o, Runs LoomE4.Squares.program none (weighted h s P W) k o) ∧ ∀ o, Runs LoomE4.Squares.program none (weighted h s P W) k o → o.result = .returned v :=
++  (LoomE4.SquaresCap.capped h s P W hh (fun u hu d hd => by have := hP u hu d hd; omega) hW).2
++/-- The parts of the cap, as on the page: E and S are the farthest moves, N the digits of the small numbers, then the prices. -/
++example (h s : Nat) (P : List (Nat × Nat × List Nat)) (W : List (Nat × Nat × List (Nat × Nat × List Nat))) (n E N K : Nat)
++    (hn : n = ((P ++ W.flatMap fun w => w.2.2).map fun u => u.2.2.length).foldr max 0) (hE : E = s * ((h + h - 1) ^ n - 1))
++    (hK : K = (((P.map fun u => u.1 + u.2.1).sum + (W.map fun w => (w.1 + w.2.1) * ((w.2.2.map fun u => u.1 + u.2.1).sum) ^ 2).sum) ::
++      W.flatMap fun w => [((w.2.2.map fun u => u.1 + u.2.1).sum) ^ 2, w.1 + w.2.1]).foldr max 0)
++    (hN : N = bits (([4, h + h, s, E, (h + h - 1) ^ n - 1, n, K, P.length, W.length] ++ W.map fun w => w.2.2.length).foldr max 0)) :
++    LoomE4.SquaresCap.cap h s P W = LoomE4.SquaresCap.wholeCap N (E / 2) E P.length (W.map fun w => w.2.2.length).sum W.length
++      ((P.map fun u => u.2.2.length).sum + (W.map fun w => (w.2.2.map fun u => u.2.2.length).sum).sum) := by subst hN hK hE hn; rfl
++example (N S E u v k V : Nat) : LoomE4.SquaresCap.wholeCap N S E u v k V = LoomE4.Caps.scale V (LoomE4.SquaresCap.placeBill N) + LoomE4.Caps.scale u (LoomE4.SquaresCap.polyBill N E) +
++    LoomE4.Caps.scale v (LoomE4.SquaresCap.polyBill N S) + LoomE4.SquaresCap.polyEnd N E + LoomE4.Caps.scale k (LoomE4.SquaresCap.polyEnd N S) +
++    LoomE4.Caps.scale k (LoomE4.SquaresCap.squareBill N S E) + LoomE4.SquaresCap.squareEnd N E + LoomE4.SquaresCap.mainBill N := rfl
++/-- The example on the page: 4x² + 4x + 4 = (2x + 1)² + 3 · 1². -/
++example : LoomE4.SquaresCap.cap 2 5 [(4, 0, [2]), (4, 0, [1]), (4, 0, [0])] [(1, 0, [(2, 0, [1]), (1, 0, [0])]), (3, 0, [(1, 0, [0])])] = ⟨11884, 1030⟩ := by decide
+ end
+ 
+ /-! Fractions, `data/fractions.json`. A fraction x of Lean's is written ⟨numerator with its sign, denominator⟩; `writes` lets in other ways to write it. -/
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index 920e88dc9e4f16b455cc30c3c76de3d4a8e52116..5f4141e150fcdec8d5039712d08327b1720f15a7 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -269,6 +269,12 @@ theorem LoomE4.Refute.refutationRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {g
+     ("in 23 only a formula with one clause or none has no solution, all proofs mended", "Shelf4/Refute/Meaning.lean", [
+         ("Shelf4/Refute/Meaning.lean", "def NoSolution (F : List Clause) : Prop := ¬", "def NoSolution (F : List Clause) : Prop := F.length ≤ 1 → ¬"),
+         ("Shelf4/Refute/Proved.lean", "by rw [input, hF], fun ⟨a, ha⟩", "by rw [input, hF], fun _ ⟨a, ha⟩")], None),
++    ("the cap of 25 forgets one product of a square", "Shelf4/Squares/Cap/Tariff.lean", "+3*((b+S)*(b+S))", "+2*((b+S)*(b+S))"),
++    ("the cap of 25 holds only for weights that aren't below 0, all proofs mended", "Shelf4/Squares/Cap/Whole.lean", "theorem capped", "theorem capped0", """
++theorem LoomE4.SquaresCap.capped (h s : Nat) (P : LoomE4.SquaresCap.Poly25) (W : List LoomE4.SquaresCap.Weight25) (hh : 0 < h) (hP : ∀ u ∈ P, ∀ d ∈ u.2.2, d < h + h - 1)
++    (hW : ∀ w ∈ W, ∀ u ∈ w.2.2, ∀ d ∈ u.2.2, d < h) (_ : ∀ w ∈ W, w.2.1 = 0) :
++    LoomE4.Caps.Capped LoomE4.Squares.program (LoomE4.SquaresCap.input h s P W) (LoomE4.SquaresCap.cap h s P W) := LoomE4.SquaresCap.capped0 h s P W hh hP hW
++"""),
+     ("the cap of 10 is too small by one comparison in each row", "Shelf4/Pell/Cap/Counts.lean", "vec [110,7,10,19", "vec [110,7,10,18"),
+     ("the cap of 10 holds only for a question without a row, all proofs mended", "Shelf4/Pell/Cap/Whole.lean", "theorem capped", "theorem capped0", """
+ theorem LoomE4.PellCap.capped (d x y mode a0 : Nat) (rows : List LoomE4.PellBound.Row) (_ : rows = []) :
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 6b67da8c4aa217967701660f06679d29302f22aa..36bb021f4d322970fcace713aad16bce9d95ec42 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -172,6 +172,7 @@ LoomE4.Squares.enters 1c4948bf3ab19506fb4755d4cb0d402b3fdd3b3d8271dae90ee7c1bf21
+ LoomE4.Squares.neverNegative 538183b7ba71c63c9b5f1f925b45aaadf3af7d03a4b8d9b81e03b9fcd5fa606a
+ LoomE4.Squares.sizes e33a77527da4bf90e4908bc9518d49bba6e5ed3a75fc7b6b508015b1e2cf0bf3
+ LoomE4.Squares.squaresRun 1e53e81cfc8aa7b1b4d4ee53083f58d8c059defedc7bf33b7d6aa2344fdc3859
++LoomE4.SquaresCap.capped fcff0f819132b179117db79071c712f91e84e5a38b0a913674b0e9c8febdd986
+ LoomE4.TableShelf.outside dbda9eadb7c990717e1cafa293d2b85a9d0b18cafe5a60c8f71f16002ef60b6b
+ LoomE4.TableShelf.prices 9f71f623800cabf4d1376350fce19a786de3658cc5a22c39ee8f09f98f56fa01
+ LoomE4.TableShelf.sameTwo 9fa6f92e122be44dffd5ae0dff0a0513a65ed42fa3358d00066c481d280a2969

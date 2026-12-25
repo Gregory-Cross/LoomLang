@@ -1,0 +1,78 @@
+diff --git a/reference/lean/E4-text/README.md b/reference/lean/E4-text/README.md
+index 2bb84c0c6da5eeb2e7586f0a8f679e8a714b5332..36edc3b16abd8428ce47bcd051b1edd2bda55f99 100644
+--- a/reference/lean/E4-text/README.md
++++ b/reference/lean/E4-text/README.md
+@@ -1,16 +1,18 @@
+ # From a program to its C text, in edition 4
+ 
+-> Loom compiles a program to a C text. If the check of this folder says yes to that text, and a run of it with edition 4's runtime ends with exit code 0 and a last line of the kind `public-projection`, then the run made the payments that the language prescribes, one after another, and ended as it prescribes. This is proved in Lean, for programs that the language admits, from 29 stated suppositions about the C compiler and the runtime. The suppositions are tested, not proved. One of them is that each single payment is computed correctly.
++> Loom compiles a program to a C file, *the text*. A separate checker can say yes to one such file. If it says yes, and a run of this file ends with exit code 0 and a last line of the kind `public-projection`, then the run made the steps that the language prescribes for this program, in that order and at those prices, and ended with the value, or the stop, that it prescribes. This is proved in Lean, for programs that the language admits, from [29 stated assumptions](THEOREMS.md#6-the-suppositions-in-groups) about the C compiler and about Loom's C library, *the runtime*. The assumptions are tested by the authors, not proved. One of them is that each single step, for example a multiplication, gives the right value.
++>
++> **Not covered:** the compiler as a whole (each file is checked by itself), the executable (that it does what the C file says is one of the assumptions), whether your program file was read rightly, whether a run ends at all, any run that ends otherwise, and whether your program does what you want.
+ 
+ **What you must believe.**
+ 
+ | | |
+ |---|---|
+ | the 29 suppositions | 4 about C, 22 about single functions of the runtime, 3 about the beginning and the end of a run |
+-| each payment is right in itself: price, sum, product, quotient | one of the 29. What is proved is that the right steps are asked for, in the right order, on the right values |
+-| the check has read your document rightly | its reader isn't proved |
++| each payment, that is each paid step of a run, is right in itself: price, sum, product, quotient | one of the 29. What is proved is that the right steps are asked for, in the right order, on the right values |
++| the checker has read your document rightly | its reader isn't proved. `textcheck4` compares its program with the one that edition 4's reader (`../E4`) finds, and says no if they differ |
+ | the run got the start that your document describes | a Python program prepares it. The compiled program compares a digest that it is given, and computes none |
+-| the program is one that the language admits | the check doesn't ask for this |
++| the program is one that the language admits | the theorem has it as a premise. `accepts` doesn't ask for it, `textcheck4` does |
+ | the Lean text of edition 4 says what the page says | a person must compare |
+ | Lean | its kernel and three axioms; for your own texts its compiler too |
+ 
+@@ -33,8 +35,9 @@ The compiler of this repository turns a program of Loom into a file of C, *the t
+ ## What is not proved
+ 
+ - **The suppositions.** 26 stand in `Assumed` (`Text/Assumed.lean`): 4 about C (`c_`) and 22 about single functions of the runtime (`r_`). 3 stand in `Starts` (`Text/Begins.lean`), about the beginning and the last line of a whole run. They were tried on the real runtime, by many runs and with planted faults; a trial is no proof. An example machine in Lean satisfies all of them, so they don't contradict each other. That doesn't show that they are true.
++- **How C goes from one function to the next.** `Machine.line` and `Machine.At` say in which order lines, calls, returns and the loop of a driver follow one another. They are definitions; that C does it so is part of `c_run`.
+ - **The arithmetic of the runtime.** One of the suppositions, `r_step`, says of each single payment that its price, its value and its line are right. So nothing is proved here about the long division or the product in `a4_nat.c`.
+-- **That a document says this program.** The theorems speak of a program as Lean holds it. The program that reads it from a JSON document is written in Lean, and nothing is proved about it. For the eighteen texts here it is compared.
++- **That a document says this program.** The theorems speak of a program as Lean holds it. The program that reads it from a JSON document is written in Lean, and nothing is proved about it. For the eighteen texts here, and for each text that `textcheck4` takes, it is compared with what edition 4's own reader finds.
+ - **That the compiler always writes a text that the check accepts.** Each text is checked by itself. For a definition by rules that may match nothing the compiler has no text, and the check says no.
+ - **That a run ends with exit 0.** A limit of the computer or of the build may stop it: memory, the depth of calls. Then the exit isn't 0, and nothing is said about the record.
+ - The other forms of the compiler: only what it writes for `production` is read here.
+@@ -60,7 +63,7 @@ Needed: a clone of this repository, Python 3.9 or later, and `elan`, Lean's inst
+ ~~~
+ python3 -B checks/texts.py             the texts are what the compiler writes; needs no Lean
+ python3 -B checks/check.py             the theorem and the four short texts
+-python3 -B checks/check.py --texts     also the other fourteen texts
++python3 -B checks/check.py --texts     also the other fourteen texts, the audit and `textcheck4`
+ python3 -B checks/faults.py            plants faults in copies; each must be noticed. For those who change the folder
+ ~~~
+ 
+@@ -71,18 +74,18 @@ Measured on Linux with Lean 4.34.0, one step after another:
+ | `check.py`: build from nothing, with what is needed of `../E4` | 2 min | 2.9 GB |
+ | `check.py`: the kernel again | 1 min | 2.7 GB |
+ | `--texts`: build of the other fourteen | 2 min | 5.2 GB, for `Three`; else 4 GB |
+-| `--texts`: the audit | 16 s | 1.9 GB |
++| `--texts`: the audit, and `textcheck4` | 35 s | 1.9 GB |
+ | `--texts`: the kernel again | 6 min | 5.5 GB, for `Three`; else 4.1 GB |
+ 
+-So 4 GB of free memory are enough for the theorem, and 6 GB for all. `--fresh` does the same from nothing in a temporary folder.
++So 4 GB of free memory are enough for the theorem, and 6 GB for all. **That holds as long as every text is accepted.** If one isn't, `decide` in `Twice` computes on and takes more than 11 GB before it says so. `check.py` asks `textcheck4` first, which says it in seconds; after a change of a text or of `accepts` don't build `Texts` by hand, and run `faults.py --texts` only with 16 GB. `--fresh` does the same from nothing in a temporary folder.
+ 
+ `check.py` does one step after another on one processor, so that the memory stays small. **`lake build` alone works on several files at once: with 8 GB set the variable `LEAN_NUM_THREADS` to 1 first.** `lake build` builds the theorem and the four short texts, `lake build Texts` the others.
+ 
+-**What the check does.** (1) It asks the compiler for the eighteen texts again and compares them. (2) It builds, and a warning is a failure. (3) It writes every declaration of the folder, and of the files of `../E4` under it, out as plain text, builds each anew from that text and gives it to Lean's kernel, which begins with nothing. An axiom beyond Lean's three ends the check. (4) It compares the main statements, each with all the definitions under it, with the fingerprints in `checks/fingerprints.txt`. So a supposition that is changed there is noticed, even if every proof still holds. A fingerprint says that a statement is as it was, not that it is right.
++**What the check does.** (1) It asks the compiler for the eighteen texts again and compares them. (2) It builds, and a warning is a failure. (3) It writes every declaration of the folder, and of the files of `../E4` under it, out as plain text, builds each anew from that text and gives it to Lean's kernel, which begins with nothing. An axiom beyond Lean's three ends the check. (4) It compares the main statements, each with all the definitions under it, with the fingerprints in `checks/fingerprints.txt`. So a supposition that is changed there is noticed, even if every proof still holds. A theorem that is not in that list isn't compared; the list must name one for each file of texts. A fingerprint says that a statement is as it was, not that it is right.
+ 
+ To see what a statement rests on: `python3 -B checks/fingerprints.py --under LoomText4.start_right`.
+ 
+-Your own program: `lake build textcheck4`, then `.lake/build/bin/textcheck4 LIST`, where each line of the file LIST names a start document and a C text. It runs the same check by compiled Lean, so for its yes you trust Lean's compiler too, and the reader of the document.
++Your own program: `lake build textcheck4`, then `.lake/build/bin/textcheck4 LIST`, where each line of the file LIST names a start document and a C text, the text without the `#define` lines that the bundle puts before `#include "a1.h"`. It says `accepted` only if edition 4's reader takes the document, gives it a run and finds the same program, and ends with exit 0 only if all are accepted. It runs the same check by compiled Lean, so for its yes you trust Lean's compiler too, and the reader of the document.
+ 
+ ## What to read
+ 
+@@ -106,6 +109,7 @@ To know what the theorem says you need not read a proof. Read `Right` at the end
+ | `checks/check.py`, `texts.py`, `fingerprints.py` | the check and its parts |
+ | `checks/Judge.lean`, `Export.lean`, `judge.py` | step 3 |
+ | `checks/Audit.lean` | with `--texts`: the programs are those of the documents; the statement written out once more; machines with limits; texts and drivers with a fault are refused |
++| `checks/tool.py` | with `--texts`: `textcheck4` says yes to the eighteen and no where it must; `--faults` plants four faults in it |
+ | `checks/faults.py` | the planted faults |
+ 
+ The numbers L1, L2, … in the comments of the Lean files count the rules of the layout in a note of the authors that isn't in this repository. The layout itself is `Source.tree` in `Text/Source.lean`; the compiler's side is `compiler/m2/machine/a1_emit.py` and `calls.py`.

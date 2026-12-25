@@ -1,0 +1,112 @@
+diff --git a/README.md b/README.md
+index 6bd8e5defec12f85a1655c3f7995ddf8a3e45188..3e657b5850daa09be818b3908d9564eec837098b 100644
+--- a/README.md
++++ b/README.md
+@@ -1,10 +1,12 @@
+ # Loom
+ 
+-Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
++Loom is a small research language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. Others can check part of a run from its record.
++
++**Loom is finished in this form:** two frozen editions, their evaluator, a trial compiler, the proofs, the examples and the design are kept here to be read, run and continued by whoever likes. In all our trials we found no mathematical task that needs Loom; [questions are welcome](https://github.com/Gregory-Cross/LoomLang/issues).
+ 
+ Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. It says nothing about seconds, memory or the size of what a run writes: a run for 132 work can write 128 MB. And whoever gets a result also gets a list of what was done for it.
+ 
+-It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. An *edition* is one fixed set of rules and prices. [Edition 3](compiler/m2/editions/E3/FREEZE.md) and [edition 4](compiler/m2/editions/E4/FREEZE.md) are frozen: any change to their rules or prices makes a new edition. Edition 4 is edition 3 with seven more operations, among them a product and a division; what was there before keeps its price. Everything outside a frozen edition may still change.
++It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, and the project hasn't passed its own final checks. An *edition* is one fixed set of rules and prices. [Edition 3](compiler/m2/editions/E3/FREEZE.md) and [edition 4](compiler/m2/editions/E4/FREEZE.md) are frozen: any change to their rules or prices makes a new edition. Edition 4 is edition 3 with seven more operations, among them a product and a division; what was there before keeps its price. The rest of the specification is a draft.
+ 
+ ## Run something now
+ 
+@@ -20,7 +22,7 @@ You see this program compute x + 2, one priced step at a time. The example sets
+ 
+ The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
+ 
+-The browser shows the steps, and under **Alive** how much the run holds at each of them: a count that costs nothing and that no edition limits yet. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
++The browser shows the steps, and under **Alive** how much the run holds at each of them: a count that costs nothing and that no edition limits. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
+ 
+ A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
+ 
+@@ -53,22 +55,22 @@ Apart from the two folders named below, the folders [playground](playground/READ
+ | Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 4 adds products, divisions, shifts and operations on binary digits. There are no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
+ | Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. The Windows build can't be made from a clone of this repository. **On Linux, as a trial with ordinary GCC,** [you can compile a program yourself](docs/start/COMPILE.md) and compare its record with the evaluator's. Of the 895 test starts of edition 4, 699 gave the same record byte for byte, 66 were refused before the run by both, 3 broke off at a limit of the build, and 127 the compiler doesn't take. In a trial of ours a certificate for a 200-digit prime was checked in under a second; the evaluator takes about a minute. With small numbers the compiled programs were only three to four times as fast, and compiling takes a second first. This is a test and no proof. A program with a definition by rules that may fit no rule can't be compiled yet, such as [07](examples/07-exact-difference/README.md) and [14](examples/14-changing-table/README.md) of the shelf, and the trial build has room for a limited number of calls open at once, between 64 and some thousands in our trials, and breaks off beyond it. [a4_real.py](compiler/m2/development/a4_real.py) compiles three larger programs and compares their records. |
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of editions 3 and 4 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+-| Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
++| Written syntax | None. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+ | Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
+ | Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). For edition 4, a checker of single C files that the compiler writes comes with a proof: what a run of a file it takes must do, if 29 stated assumptions about C and the runtime hold ([what it covers and what not](reference/lean/E4-text/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+ 
+-## Where it wants to go
++## What was designed and not built
+ 
+-The design is much larger than what runs. Programs, theorems and compiled output are to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views take their place: meaning, effects, usage, representation and evidence. A faster way to run a program is to be allowed only with evidence that it gives the same answers. A compiled program must agree with the evaluator; it may stop earlier only for a resource that it declares, such as memory.
++The design is much larger than what runs, and this section is about the design alone. Programs, theorems and compiled output were to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views were to take their place: meaning, effects, usage, representation and evidence. A faster way to run a program was to be allowed only with evidence that it gives the same answers. A compiled program must agree with the evaluator; it may stop earlier only for a resource that it declares, such as memory. That is a demand of the design and not proved of the compiler.
+ 
+-The longer-term aim is called **SkeinLab**: to use the same machinery to describe hard problems in other mathematical structures, such as a geometry, and to look for the connections that such a description reveals.
++The longer-term aim was called **SkeinLab**: to use the same machinery to describe hard problems in other mathematical structures, such as a geometry, and to look for the connections that such a description reveals.
+ 
+ - [Ideas worth taking](docs/about/IDEAS.md): ten ideas of the design in plain language, with a glossary.
+ - [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour.
+ - [DESIGN.md](docs/design/DESIGN.md): the full design. Every item is tagged `[decided]`, `[proposed]` or `[open]`.
+-- [Where to pick up](docs/about/WHERE-TO-PICK-UP.md): open items and next steps.
++- [Where to pick up](docs/about/WHERE-TO-PICK-UP.md): open items, for whoever wants to continue.
+ - `AGENTS.md`, `.agents/`, `.claude/` and `.codex/`: the instructions the agents worked under.
+ 
+ ## A note on paths
+diff --git a/docs/about/WHERE-TO-PICK-UP.md b/docs/about/WHERE-TO-PICK-UP.md
+index 520074077fe10df885c916ee5e43560eaebaaffe..a1764c0616a0b2df783edeaccf3be1676d7abb19 100644
+--- a/docs/about/WHERE-TO-PICK-UP.md
++++ b/docs/about/WHERE-TO-PICK-UP.md
+@@ -1,6 +1,6 @@
+ # Where to pick up
+ 
+-Loom is partway through its first slice. This page is for anyone who wants to continue it, fork it, or take one part of it.
++Loom rests in this form, partway through the first slice of its design. This page is for anyone who wants to continue it, fork it, or take one part of it.
+ 
+ ## Make it runnable for others (small, and most useful first)
+ 
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index 561fba6111d901454f277a051178fe30b2014a40..ad6c36c4ad827d57d76d4589552d3f58e82a7eda 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -50,7 +50,7 @@ python3 docs/start/alive.py docs/start/first.json ../loom-linux/record.jsonl --p
+ Peak: 4, at step 4 of 4 (add at main.sum). The run ended: result.
+ ```
+ 
+-Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it yet, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
++Below that it names the four parts: digits and list places still held, unfinished calls, names that waiting calls keep, and what the step asks for. It is a count, not bytes, and the input is free. No edition limits it, and the rules of counting are a draft; `--help` shows the open choices. `--svg FILE` draws it. The [playground](../../playground/README.md) shows the same numbers step by step.
+ 
+ Keep the start for this too. Two programs can write the same record, byte for byte, and hold different amounts, because no line says where a `let` ends: [round.json](alive/round.json) and [waits.json](alive/waits.json) reach 3 and 99. (Both would never end; their allowance of 100 work stops them. With more, the second reaches more.)
+ 
+@@ -77,6 +77,6 @@ What agreement of the sums doesn't show:
+ - which program ran: the record has the labels from the start, not the program, so keep the start with it, best with a [run sheet](RUN-SHEET.md) to record the observed file fingerprints;
+ - that the run took place at all: somebody could write a record by hand.
+ 
+-If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. That shows that nobody changed the record, but you still have to trust the evaluator. A program that checks a whole record against its start, without running it again, is not in this repository yet.
++If you have the start, you can run it again and compare: the same start gives the same record, byte for byte. Then the record is the right one for this start, if the evaluator is right. Where it came from the bytes don't show. A program that checks a whole record against its start, without running it again, is not in this repository.
+ 
+ If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
+diff --git a/docs/start/RUN-SHEET.md b/docs/start/RUN-SHEET.md
+index 67ce21f8166d932897b5cb6b7547c8595be7e18c..bae4700839c266e88b347f510fe2be609a7dd25b 100644
+--- a/docs/start/RUN-SHEET.md
++++ b/docs/start/RUN-SHEET.md
+@@ -44,4 +44,4 @@ Words and exits are the same when you make a sheet and when you check one:
+ 
+ **What a check without a `No:` doesn't mean.** That the result or any line is right. Without a second run, a line that pays nothing can be missing or stand twice, any number of the last paid steps can be missing, the lines can come from another start with the same names, or the run may never have taken place: anybody can write a sheet. It doesn't cover libraries, or other programs that the program starts. A program can jump to the end of the input file without reading it; this tool cannot tell. A program that lies, or a file exchanged during the run and put back before its end, isn't noticed either: the tool finds mishaps, not deceit.
+ 
+-It works for the start documents of every edition, and for any program that is called like the reference evaluator (`program-stdin`). The evaluator's older test inputs that are called in another way (graphs, admissions, certificates), scripts and compiled Loom programs can't have a sheet yet.
++It works for the start documents of every edition, and for any program that is called like the reference evaluator (`program-stdin`). The evaluator's older test inputs that are called in another way (graphs, admissions, certificates), scripts and compiled Loom programs can't have a sheet.
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index e7e8b64d3be27086a416edbe7c78fdcb28d43645..20d4b1a362e78da6fa7e088d1a5e066a95f0153c 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -2,7 +2,7 @@
+ 
+ *How do I write a program of my own?*
+ 
+-Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
++Loom has no written syntax of its own. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
+ 
+ If JSON is new to you: `{ }` holds pairs of a name and a value, in any order, with a colon between the two; `[ ]` holds a list, where the order counts. Commas stand between entries, never after the last. Names and texts are in double quotes, numbers are not. It is easiest to change a file that works.
+ 

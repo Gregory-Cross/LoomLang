@@ -1,0 +1,220 @@
+diff --git a/reference/lean/E4-text/Check.lean b/reference/lean/E4-text/Check.lean
+index f62918f7de2cea4ee861a3f6cd387c80aab9aa36..79d57970a029a50f3dc1955370a8be6bd9f0dfae 100644
+--- a/reference/lean/E4-text/Check.lean
++++ b/reference/lean/E4-text/Check.lean
+@@ -3,7 +3,7 @@ import Text.Digest
+ import LoomE4.Decode
+ /-
+ `textcheck4 LIST`: each line of LIST names a start document and a C text. Says for each whether `belongs` takes the text for the
+-document: its program, and the digest of its record. `textcheck4 --begins LIST`: for offers and texts, whether a run or a report is due (Begins.lean). `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
++document: its program, and the digest of its record; and whether edition 4's own reader admits the document and finds the same program (`objection`). Exit 1 unless all are taken. `textcheck4 --begins LIST`: for offers and texts, whether a run or a report is due (Begins.lean). `textcheck4 --machine LIST`: the example machine without a limit runs the texts, beside `LoomE4`. `textcheck4 --changes DOC TEXT`: how many of all small changes of this text it still takes: each line left
+ out, doubled, or exchanged with the next, and each character replaced by another.
+ Compiled Lean, not the kernel: a tool for trials, no part of a proof. The way from the document to the `Source` isn't proved.
+ -/
+@@ -147,15 +147,6 @@ def writtenOf (doc : String) : Except String Written := do
+   let descriptors ← pairs "descriptors" (← (← get "context" context "descriptors").members "descriptors")
+   return ⟨entry, defs, declared, pool, admissions, ← word "program", ← word "build", ← word "admission", ← word "admission_map", descriptors⟩
+ 
+-/-- `belongs` in its parts, so that one sees which of them says no. (`accepts` on the program of `sourceOf`, which is compared with `Written.source`.) -/
+-def verdict (doc text : String) : String :=
+-  match sourceOf doc, writtenOf doc with
+-  | .error e, _ | _, .error e => "not of this kind: " ++ e
+-  | .ok p, .ok w =>
+-    if ¬ (w.source.any fun q => accepts text q == accepts text p) then "THE TWO READERS DIFFER"
+-    else if belongs text w then "accepted" else if accepts text p then "another start's digest"
+-    else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
+-
+ /-- The values of the document's pool. -/
+ def poolOf (doc : String) : Option (String → Option Value) := (do
+   let top ← (← Decode.read doc).members "the document"
+@@ -163,6 +154,48 @@ def poolOf (doc : String) : Option (String → Option Value) := (do
+   let (_, l) ← (entries.forM fun (r, _) => discard (build entries [] r)).run []
+   return fun s => l.lookup s : Except String _).toOption
+ 
++/-- The definitions' numbers in the calls, by `π`. -/
++partial def renumbered (π : Nat → Nat) : Expr → Expr
++  | .call s f es => .call s (π f) (es.map (renumbered π))
++  | .letIn s a b => .letIn s (renumbered π a) (renumbered π b)
++  | .tup s es => .tup s (es.map (renumbered π))
++  | .cas s c j e => .cas s c j (renumbered π e)
++  | .caseOf s e c arms els => .caseOf s (renumbered π e) c (arms.map fun (j, e) => (j, renumbered π e)) (els.map (renumbered π))
++  | .prim s o a b => .prim s o (renumbered π a) (renumbered π b)
++  | .len s t => .len s (renumbered π t)
++  | .get s t i => .get s (renumbered π t) (renumbered π i)
++  | e => e
++
++/-- The same program with its definitions in the order of these names. -/
++def inOrder (names : List String) (P : Program) : Program :=
++  let own := P.defs.map (·.name)
++  let e := renumbered fun f => names.idxOf (own.getD f "")
++  let body : Body → Body := fun | .plain b => .plain (e b) | .ruled rs => .ruled (rs.map fun r => { r with body := e r.body })
++  ⟨P.declared, (names.filterMap fun n => P.defs.find? (·.name == n)).map fun d => { d with body := body d.body }, names.idxOf (own.getD P.entry "")⟩
++
++/-- What the readers of this file don't ask, or nothing: that the language admits the start (its own reader says so, that of `LoomE4/Decode.lean`) and the program p with
++the start's literals (the premise of `start_right`), and that p is the program which that reader finds. -/
++def objection (doc : String) (p : Source) : Option String :=
++  match documentOfBytes doc.toUTF8 with
++  | .error e => some s!"the language refuses the document: {e}"
++  | .ok d => if !d.grounds.isEmpty then some s!"the language gives no run, but a report: {d.grounds}" else match d.start, poolOf doc with
++    | .error e, _ => some s!"the language refuses the start: {e}"
++    | _, none => some "no pool"
++    | .ok s, some pool =>
++      let P := p.program pool
++      if !(P.admitted && P.screened) then some "the language doesn't admit the program"
++      else if s.program.defs.length ≠ P.defs.length || (repr (inOrder (P.defs.map (·.name)) s.program)).pretty ≠ (repr P).pretty then some "ANOTHER PROGRAM THAN EDITION 4'S READER FINDS"
++      else none
++
++/-- `belongs` in its parts, so that one sees which of them says no, and then `objection`. (`accepts` on the program of `sourceOf`, which is compared with `Written.source`.) -/
++def verdict (doc text : String) : String :=
++  match sourceOf doc, writtenOf doc with
++  | .error e, _ | _, .error e => "not of this kind: " ++ e
++  | .ok p, .ok w =>
++    if ¬ (w.source.any fun q => accepts text q == accepts text p) then "THE TWO READERS DIFFER"
++    else if belongs text w then ((w.source.bind (objection doc)).map ("refused: " ++ ·)).getD "accepted" else if accepts text p then "another start's digest"
++    else if (LoomText4.read text).isNone then "not read" else "read, but another program's"
++
+ /-- The start in an offer, that is in the document that an image reads: `Start` of Begins.lean, for trials beside the runtime. -/
+ def startOf (offer : String) : Except String LoomText4.Start := do
+   let top ← (← Decode.read offer).members "the offer"
+@@ -269,11 +302,12 @@ def main : List String → IO UInt32
+     for (text, r) in tasks do IO.println s!"{r.get} {text}"
+     return 0
+   | [list] => do
+-    let mut all := 0
++    let mut (all, lines) := (0, 0)
+     for line in ← IO.FS.lines list do
+       let [doc, text] := (line.splitOn " ") | IO.eprintln "two files in each line"; return 1
++      lines := lines + 1
+       let v := verdict (← IO.FS.readFile doc) (← IO.FS.readFile text)
+       IO.println s!"{v} {text}"; if v = "accepted" then all := all + 1
+-    IO.println s!"accepted: {all}"
+-    return 0
++    IO.println s!"accepted: {all} of {lines}"
++    return if all == lines && 0 < lines then 0 else 1
+   | _ => do IO.eprintln "textcheck4 LIST | textcheck4 --machine LIST | textcheck4 --changes DOC TEXT"; return 2
+diff --git a/reference/lean/E4-text/checks/check.py b/reference/lean/E4-text/checks/check.py
+index 9219fb96ff8cbd83d9cf5e7e68e190878dfd6bf6..9b48e8905988c586df1c0ff34897b548dc8fb117 100644
+--- a/reference/lean/E4-text/checks/check.py
++++ b/reference/lean/E4-text/checks/check.py
+@@ -2,19 +2,19 @@
+ """Do the proofs of this folder hold, and do the theorems say what they said?
+ 
+     python3 -B checks/check.py             the theorem and four short texts
+-    python3 -B checks/check.py --texts     also the fourteen other texts, and the audit
++    python3 -B checks/check.py --texts     also the fourteen other texts, the audit, and textcheck4
+     python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder; with --texts too
+ 
+ One step after another, on one processor, so that the memory stays small (README.md has time and memory). Needs Lean 4.34.0, and ../E4 and ../E3.
+ The steps: the texts are the compiler's (texts.py); no file has the words `sorry`, `axiom` or `native_decide`, and none is left out; the build, without a warning;
+-the audit (Audit.lean); Lean's kernel again, from nothing, and the fingerprints (fingerprints.py). Exit 1 if one of them fails."""
++the audit (Audit.lean); the program textcheck4 (tool.py); Lean's kernel again, from nothing, and the fingerprints (fingerprints.py). Exit 1 if one of them fails."""
+ import re, shutil, sys, tempfile, time
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ sys.dont_write_bytecode = True
+ sys.path[:0] = [str(HERE / "checks"), str(HERE.parent / "E3/checks")]
+-import fingerprints, texts
++import fingerprints, texts, tool
+ from build import memory, run               # that of E3: one thread, one processor, and the largest memory
+ 
+ 
+@@ -53,6 +53,8 @@ def check(place=HERE, more=False, look=True):
+     if not step("build", ["lake", "build", "Text"], place)[0]:
+         return False
+     if more:
++        if not tool.check(place):       # first, since a text that isn't accepted costs Lean's `decide` more than 11 GB below, and seconds here
++            return False
+         if not step("build of the other texts", ["lake", "build", "Texts", "LoomE4.Decode"], place)[0]:
+             return False
+         good, out = step("audit", ["lake", "env", "lean", "checks/Audit.lean"], place)
+diff --git a/reference/lean/E4-text/checks/tool.py b/reference/lean/E4-text/checks/tool.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..96ffda79975b1a31138283bab45ea65a63798c36
+--- /dev/null
++++ b/reference/lean/E4-text/checks/tool.py
+@@ -0,0 +1,84 @@
++#!/usr/bin/env python3
++"""Does `textcheck4` say yes to the eighteen texts, and no where the language or edition 4's reader does?
++
++    python3 -B checks/tool.py             builds ../Check.lean and tries it
++    python3 -B checks/tool.py --faults    plants faults in copies of Check.lean; each must be noticed"""
++import contextlib, io, json, shutil, sys, tempfile
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent.parent
++sys.dont_write_bytecode = True
++sys.path[:0] = [str(HERE.parent / "E3/checks"), str(HERE.parents[2] / "compiler/m2/machine")]
++import a1_emit
++from build import run
++
++WRONG = [('| "add" => pure PrimOp.add |', '| "add" => pure PrimOp.sub |'), ("pure (.prim o a b)", 'pure (.prim (if o = "add" then "sub" else o) a b)')]      # both readers of Check.lean read a sum as a difference
++FAULTS = [("the language isn't asked", "accepted, not refused: the language", [('| .error e => some s!"the language refuses the document: {e}"', "| .error _ => none")]),
++          ("the calls keep their old numbers", "ANOTHER PROGRAM", [("| .call s f es => .call s (π f)", "| .call s f es => .call s f")]),
++          ("a wrong reader: the comparison sees it", "refused: ANOTHER PROGRAM", WRONG),
++          ("a wrong reader, and nothing compares", "accepted, not read, but", [*WRONG, ('then some "ANOTHER PROGRAM THAN EDITION 4\'S READER FINDS"', "then none")])]
++
++
++def other(name, old, new, text_too):
++    """A document of texts/ with other words, and the text that belongs to it: the compiler's own, or the kept one with the same change and the digest of the document."""
++    doc, text = ((HERE / "texts" / (name + e)).read_bytes() for e in (".json", ".c.txt"))
++    was, doc = a1_emit.prepare(doc, "ordinary")[2]["subject"], doc.replace(b'"%s"' % old, b'"%s"' % new)
++    if text_too:
++        text = text.replace(b'"%s"' % old, b'"%s"' % new).replace(b'.%s"' % old, b'.%s"' % new).replace(was.encode(), a1_emit.prepare(doc, "ordinary")[2]["subject"].encode())
++    return doc, text if text_too else a1_emit.emit(doc, "production")[0]
++
++
++def cases():
++    """A document, a text, and the beginning of what must be said."""
++    texts = [((HERE / "texts" / f"{d.stem}.json").read_bytes(), (HERE / "texts" / f"{d.stem}.c.txt").read_bytes(), "accepted") for d in sorted((HERE / "texts").glob("*.json"))]
++    sub = other("shelf", b"add", b"sub", False)
++    turned = json.loads((HERE / "texts/turns.json").read_bytes())       # its definitions in another order than the text's
++    turned["program"]["definitions"] = dict(reversed(turned["program"]["definitions"].items()))
++    turned = json.dumps(turned).encode()
++    return [*texts, (*sub, "accepted"), (turned, a1_emit.emit(turned, "production")[0], "accepted"), (*other("sum", b"done", b"entry", True), "refused: the language refuses the document"),
++            ((HERE / "texts/shelf.json").read_bytes(), sub[1], "read, but another")]
++
++
++def check(place=HERE):
++    code, out, _ = run(["lake", "build", "textcheck4"], place)
++    if code or "warning:" in out:
++        print(out[-1500:] + "tool: it doesn't build")
++        return False
++    with tempfile.TemporaryDirectory() as tmp:
++        rows = cases()
++        for i, (doc, text, _) in enumerate(rows):
++            (Path(tmp) / f"{i}.json").write_bytes(doc), (Path(tmp) / f"{i}.c").write_bytes(text)
++        (Path(tmp) / "list").write_text("".join(f"{i}.json {i}.c\n" for i in range(len(rows))))
++        code, out, _ = run([str(place / ".lake/build/bin" / ("textcheck4.exe" if sys.platform == "win32" else "textcheck4")), "list"], tmp)
++    said = out.splitlines()
++    wrong = [f"{i}: {s.rsplit(' ', 1)[0]}, not {want}" for i, (s, (*_, want)) in enumerate(zip(said, rows)) if not s.startswith(want)]
++    good = not wrong and len(said) == len(rows) + 1 and code == 1 and sum(w == "accepted" for *_, w in rows) == 20
++    print(f"tool: {len(rows)} pairs, " + ("each as it must be" if good else "WRONG " + "; ".join(wrong) + out[-300:] * (not wrong)))
++    return good
++
++
++def faults():
++    missed = 0
++    for name, word, edits in FAULTS:
++        with tempfile.TemporaryDirectory() as tmp:
++            for e in ("E3", "E4"):
++                (Path(tmp) / e).symlink_to(HERE.parent / e)
++            copy = Path(tmp) / HERE.name
++            shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
++            text = (copy / "Check.lean").read_text(encoding="utf-8")
++            assert all(text.count(old) == 1 for old, _ in edits), f"NOT PLANTED: {name}"
++            for old, new in edits:
++                text = text.replace(old, new)
++            (copy / "Check.lean").write_bytes(text.encode("utf-8"))
++            said = io.StringIO()
++            with contextlib.redirect_stdout(said):
++                good = check(copy)
++            seen = not good and word in said.getvalue()
++            missed += not seen
++            print(f"{'noticed' if seen else 'NOT NOTICED'}: {name}\n    {said.getvalue().strip()[:0 if seen else 700]}".rstrip(), flush=True)
++    return not missed
++
++
++if __name__ == "__main__":
++    sys.stdout.reconfigure(encoding="utf-8")
++    sys.exit(0 if (faults() if "--faults" in sys.argv[1:] else check()) else 1)

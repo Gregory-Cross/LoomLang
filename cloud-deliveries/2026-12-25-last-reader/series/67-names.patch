@@ -1,0 +1,25 @@
+diff --git a/reference/lean/E4-text/README.md b/reference/lean/E4-text/README.md
+index 95cb1e7c8ab784b10b0a41b4c8b04949ba4eaf0c..7d169456c24732a6e009e58963f798b3c6db9441 100644
+--- a/reference/lean/E4-text/README.md
++++ b/reference/lean/E4-text/README.md
+@@ -12,7 +12,7 @@
+ | each payment, that is each paid step of a run, is right in itself: price, sum, product, quotient | one of the 29. What is proved is that the right steps are asked for, in the right order, on the right values |
+ | the checker has read your document rightly | its reader isn't proved. `textcheck4` compares its program with the one that edition 4's reader (`../E4`) finds, and says no if they differ |
+ | the run got the start that your document describes | a Python program prepares it. The compiled program compares a digest that it is given, and computes none |
+-| the program is one that the language admits | the theorem has it as a premise. `accepts` doesn't ask for it, `textcheck4` does |
++| the program is one that the language admits | the theorem has it as a premise, but **only for the program as Lean holds it, without the names of its variables**. If a name is wrong, for example twice in the head of one rule, the language gives a report or refuses, and an accepted text may run all the same, with exit code 0. `accepts` asks for neither. `textcheck4` asks edition 4's reader for both, and says no |
+ | the Lean text of edition 4 says what the page says | a person must compare |
+ | Lean | its kernel and three axioms; for your own texts its compiler too |
+ 
+diff --git a/reference/lean/E4-text/THEOREMS.md b/reference/lean/E4-text/THEOREMS.md
+index ef39d34c245ef8d31492c1e4b2a9f258ccbd0f52..4948b96bd2a424e262a787140281a94835b2cc95 100644
+--- a/reference/lean/E4-text/THEOREMS.md
++++ b/reference/lean/E4-text/THEOREMS.md
+@@ -23,6 +23,7 @@
+ Theorem 3 has the words "admit" and "take". For a whole start they can be left out, since the last line tells whether a run took place.
+ 
+ 5. **How one knows a run, and what it says** (`start_right`, `Begins`). Let a text be accepted for p, let the edition admit the program p itself, with the literals of the start, and let a suitable computer run the text on any start at all. If the exit is 0, then the last line is a report, or it closes a run. In the second case the record is the one that the language prescribes for the start's own input, allowance and plan.
++   *Admit* speaks here, and in 3 and 7, of the program as Lean holds it, where variables have numbers in place of names. That the names are in order isn't asked: no rule with one variable twice in its head, no parameter twice, no name where the language forbids it. For such a document the language gives a report or refuses it, while an accepted text may run and end with exit 0. "The record that the language prescribes" is then that of the program without its names. The compiler writes no such text, and `textcheck4` refuses the document.
+ 6. **Beforehand** (`start_runs`, `Begins`). If the exit is 0 and nothing in the start is a ground for a report (`grounds`), it is a run, and 5 holds.
+ 
+ ## 4. The digest

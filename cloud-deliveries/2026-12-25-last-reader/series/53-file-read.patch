@@ -1,0 +1,554 @@
+diff --git a/reference/lean/E4-shelf/README.md b/reference/lean/E4-shelf/README.md
+index b51b7d6b332a2c65a22935ab345616feb245d233..c1107d15e1ff0592f511c04ca8ae551fe9e8407c 100644
+--- a/reference/lean/E4-shelf/README.md
++++ b/reference/lean/E4-shelf/README.md
+@@ -53,7 +53,7 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
+ 
+ The theorems below speak of a program as Lean holds it. `Shelf4/FromFile` goes back to the file that you keep. A *start document* is what `examples/run.py` makes of a program and an input (`--prepare --records FOLDER` writes it). "A run of these bytes" is a run of what the reader of [edition 4's Lean text](../E4/README.md) hands over for them; that this is what the file says, and all that it says, is [proved there](../E4/THEOREMS.md) (item 54).
+ 
+-- Programs 08, 10 and 13: if a run of a start document that carries the program returns the yes, then what the page claims is true of the numbers in this document, whatever they are (`FromFile.prime_any`, `pell_any`, `code_any`). For the first input of each page the numbers are filled in: 7 is prime (`prime_file`), 3, 2 is the least solution for 2 (`pell_file`), 3 is the least distance of the code with the row 111 (`code_file`).
++- Programs 08, 10 and 13: if a run of a start document that carries the program returns the yes, then what the page claims is true of the numbers in this document, whatever they are (`FromFile.prime_any`, `pell_any`, `code_any`). *Carries* means: the members `program` and `declarations` are those of `program.json`, with their parts in the same order, and `pool` has all its labels. All else may differ: other labels in the pool, blanks, the order of the document's own members, a planned interruption, and the profile, of edition 3 or 4. The documents of `run.py` for these three ask for the profile of edition 3, and the reader is that of edition 4's Lean text, which takes both. For program 10 it is the file `program.json` of its folder and no other version of the program. For the first input of each page the numbers are filled in: 7 is prime (`prime_file`), 3, 2 is the least solution for 2 (`pell_file`), 3 is the least distance of the code with the row 111 (`code_file`). As statements these three say no more than their claims, which are true without any file; that the numbers are those *of the file* is said by `says08`, `says10` and `says13`, and by the theorems for any file.
+ - Program 01: the document of its first input has a run, and every run of it returns 5 and pays 32 work and 3 construction (`sum_file`).
+ 
+ **Still to be believed:** that the evaluator reads the document and runs it as this text says (compared, not proved), and that `run.py` made the document of your question.
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile.lean b/reference/lean/E4-shelf/Shelf4/FromFile.lean
+index ac300bd0963c8e2d886e586169018e164b1804f7..6995b77770b939d5f69be599fcf9f9a9f2786747 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile.lean
+@@ -10,8 +10,10 @@ The files are `starts/….json`: the start documents that `examples/run.py NAME
+ again and compares the bytes. `FileRuns bytes o` says: the reader of ../E4/LoomE4/Decode.lean hands over a start for these bytes, and o is the outcome of its run.
+ 
+     01            `sum_file`     the file has a run, and every run of it returns 5 and pays (32, 3)
+-    08, 10, 13    `…_file`       if a run of this file returns the yes, then the claim about the numbers in this file is true
+-                  `…_any`        the same for every file that carries the program, whatever its input and its allowance are
++    08, 10, 13    `…_file`       if a run of this file returns the yes, then the claim about the numbers in this file is true. As a statement that is no more than the claim,
++                                 which is true anyway: what binds the numbers to the file is `says…` and `…_any`
++                  `…_any`        the same for every file that carries the program, whatever its input, its allowance, its blanks, the order of its members and a planned
++                                 interruption are, and with the profile of edition 4 as well as with one of edition 3
+                   `says…`        what the file says by the rules of ../E4/LoomE4/Written.lean: this program, this input, this allowance
+     08            `admits08`     the reader takes the file; for 10 and 13 that isn't proved, only tried
+ -/
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/Code.lean b/reference/lean/E4-shelf/Shelf4/FromFile/Code.lean
+index ba87fa92da318338c4a04fe71603a86c718fe5bf..8480a1ae6795215172236a432c1b9be6fc8adc61 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile/Code.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/Code.lean
+@@ -13,19 +13,22 @@ open Written Written.Coded BothEditions
+ coded_program p13 "../../../examples/13-code-distance/program.json"
+ coded_file f13 "starts/13-code-distance.json"
+ 
+-theorem program13 : program p13.program p13.declarations p13.pool false = some LoomE3.ShelfCode.program.on4 := by kernel
++/-- What the kernel reads out of the shelf's file. It is the same program whether the document asks for the profile of edition 4 (`later`) or for one of edition 3. -/
++theorem program13 : ∀ later, program p13.program p13.declarations p13.pool later = some LoomE3.ShelfCode.program.on4
++  | false => by kernel
++  | true => by kernel
+ 
+ /-- For every file that carries program 13: if a run of it returns `code.0(⟨⟩)`, the file's input has n, G and d, and d is the least distance of the code with the rows G. -/
+-theorem code_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) (c : Carries t p13.program p13.declarations p13.pool false) {o : Outcome} (h : FileRuns bytes o)
++theorem code_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p13.program p13.declarations p13.pool later) {o : Outcome} (h : FileRuns bytes o)
+     (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) :
+     ∃ s n G d w l, FileSays bytes s ∧ lower s.input = LoomE3.ShelfCode.question n G d w l ∧ (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := by
+-  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c program13 h
++  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program13 later) h
+   obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
+   obtain ⟨n, G, d, w, l, e, claim⟩ := LoomE3.ShelfCode.distanceRun _ _ _ _ hr hy
+   exact ⟨s, n, G, d, w, l, hs, e, claim⟩
+ 
+ theorem says13 : FileSays f13.bytes ⟨LoomE3.ShelfCode.program.on4, f13.input, f13.allowance, none⟩ :=
+-  file_said (k := f13.tree) (docPool := f13.docPool) program13 (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
++  file_said (k := f13.tree) (docPool := f13.docPool) (program13 false) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
+ 
+ def digit : LoomE3.Value → Nat
+   | .nat b => b
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/Pell.lean b/reference/lean/E4-shelf/Shelf4/FromFile/Pell.lean
+index 3e4883813e7d09f8a2bff3c139f5b2b4b0ebbeb3..dbbb2d3fa07e5cbe318e1e5c80baf86db8589657 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile/Pell.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/Pell.lean
+@@ -13,20 +13,23 @@ open Written Written.Coded BothEditions
+ coded_program p10 "../../../examples/10-pell-least-solution/program.json"
+ coded_file f10 "starts/10-pell-least-solution.json"
+ 
+-theorem program10 : program p10.program p10.declarations p10.pool false = some LoomE3.Shelf10.shelf.on4 := by kernel
++/-- What the kernel reads out of the shelf's file. It is the same program whether the document asks for the profile of edition 4 (`later`) or for one of edition 3. -/
++theorem program10 : ∀ later, program p10.program p10.declarations p10.pool later = some LoomE3.Shelf10.shelf.on4
++  | false => by kernel
++  | true => by kernel
+ 
+ /-- For every file that carries program 10: if a run of it returns `pell.0(⟨⟩)`, the file's input has d, x and y, and x, y is the least solution for d. -/
+-theorem pell_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) (c : Carries t p10.program p10.declarations p10.pool false) {o : Outcome} (h : FileRuns bytes o)
++theorem pell_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p10.program p10.declarations p10.pool later) {o : Outcome} (h : FileRuns bytes o)
+     (yes : o.result = .returned (.case ⟨"pell", 3⟩ 0 (.tuple []))) :
+     ∃ s d a0 x y rs, FileSays bytes s ∧ lower s.input = LoomE3.Shelf10.inputV d a0 x y rs ∧
+       0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := by
+-  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c program10 h
++  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program10 later) h
+   obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
+   obtain ⟨d, a0, x, y, rs, e, _, _, claim⟩ := LoomE3.ShelfPell.everyRun _ hr hy
+   exact ⟨s, d, a0, x, y, rs, hs, e, claim⟩
+ 
+ theorem says10 : FileSays f10.bytes ⟨LoomE3.Shelf10.shelf.on4, f10.input, f10.allowance, none⟩ :=
+-  file_said (k := f10.tree) (docPool := f10.docPool) program10 (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
++  file_said (k := f10.tree) (docPool := f10.docPool) (program10 false) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
+ 
+ /-- d, x and y at the front of a question. -/
+ def front : LoomE3.Value → Nat × Nat × Nat
+diff --git a/reference/lean/E4-shelf/Shelf4/FromFile/Prime.lean b/reference/lean/E4-shelf/Shelf4/FromFile/Prime.lean
+index dbd2b1c7913874781e3257a139db6f342bb1dc4d..6b87a09af5bb284ec95f1a6fe996c124762d1daa 100644
+--- a/reference/lean/E4-shelf/Shelf4/FromFile/Prime.lean
++++ b/reference/lean/E4-shelf/Shelf4/FromFile/Prime.lean
+@@ -13,20 +13,23 @@ open Written Written.Coded BothEditions
+ coded_program p08 "../../../examples/08-prime-proof-tree/program.json"
+ coded_file f08 "starts/08-prime-proof-tree.json"
+ 
+-theorem program08 : program p08.program p08.declarations p08.pool false = some LoomE3.ShelfPrime.program.on4 := by kernel
++/-- What the kernel reads out of the shelf's file. It is the same program whether the document asks for the profile of edition 4 (`later`) or for one of edition 3. -/
++theorem program08 : ∀ later, program p08.program p08.declarations p08.pool later = some LoomE3.ShelfPrime.program.on4
++  | false => by kernel
++  | true => by kernel
+ 
+ /-- For every file that carries program 08: if a run of it returns `prime.0(⟨⟩)`, the file's input is a question about a number n, and n is prime. -/
+-theorem prime_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) (c : Carries t p08.program p08.declarations p08.pool false) {o : Outcome} (h : FileRuns bytes o)
++theorem prime_any {bytes : ByteArray} {t : Decode.J} (ht : File bytes t) {later : Bool} (c : Carries t p08.program p08.declarations p08.pool later) {o : Outcome} (h : FileRuns bytes o)
+     (yes : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) :
+     ∃ s n c, FileSays bytes s ∧ lower s.input = LoomE3.ShelfPrime.question n c ∧ LoomE3.ShelfPrime.PrimeNat n := by
+-  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c program08 h
++  obtain ⟨s, hs, _, hr⟩ := run_of_carrier ht c (program08 later) h
+   obtain ⟨_, _, hr, hy⟩ := LoomE3.returned_back hr yes
+   obtain ⟨n, c, e, hn⟩ := LoomE3.ShelfPrime.primeRun _ _ _ _ hr hy
+   exact ⟨s, n, c, hs, e, hn⟩
+ 
+ /-- What the file says. -/
+ theorem says08 : FileSays f08.bytes ⟨LoomE3.ShelfPrime.program.on4, f08.input, f08.allowance, none⟩ :=
+-  file_said (k := f08.tree) (docPool := f08.docPool) program08 (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
++  file_said (k := f08.tree) (docPool := f08.docPool) (program08 false) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel) (by kernel)
+ 
+ /-- The number at the front of a question. -/
+ def first : LoomE3.Value → Nat
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index e6dbfc715a9e07fb4689c6ac7317228cccb57e73..5c964b7aae9726127375ed1e36f9390aa5621dfc 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -1055,3 +1055,16 @@ run_cmd do
+   sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
+   sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
+   sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
++
++-- The theorems for any file, in full: with every profile that the reader takes, and without a condition on the schedule.
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p08.program p08.declarations p08.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) : ∃ s n c, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfPrime.question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n := prime_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p10.program p10.declarations p10.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"pell", 3⟩ 0 (.tuple []))) : ∃ s d a0 x y rs, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.Shelf10.inputV d a0 x y rs ∧
++      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := pell_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
++      (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
+diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
+index d60e1e362f0350f5bbb069d2c32b10f45377cbfb..f46db128cbe2dbe5a0449bca21d9bb961fa61deb 100644
+--- a/reference/lean/E4-shelf/checks/check.py
++++ b/reference/lean/E4-shelf/checks/check.py
+@@ -26,6 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
+          "05-first-rule": ("pick", None),        # the same file for both editions; 05 has no such site: its two rules
+          "09-shortest-walk": ("edgesFinite", "s001"), "11-planar-triangle": ("countF", "s001"), "12-irreducible-polynomial": ("mixed", "s1"),
+          "14-changing-table": ("zeros", "test")}
++FILES = (*PROGRAMS,)      # of these Shelf4/FromFile speaks
+ DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
+ SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
+ 
+@@ -62,13 +63,6 @@ def check(place, say=print, write=()):
+         return 1
+     say(f"build: passed in {time.time() - began:.0f} s")
+     starts = sorted((place / "starts").glob("*.json"))
+-    with tempfile.TemporaryDirectory() as made:                         # the documents of Shelf4/FromFile are those that the shelf's runner makes
+-        for f in starts:
+-            code, out = run([sys.executable, "-B", str(place.parents[2] / "examples/run.py"), f.stem, "--prepare", "--records", str(Path(made) / f.stem)], place)
+-            if code or (Path(made) / f.stem / f"{f.stem}-input-1.start.json").read_bytes() != f.read_bytes():
+-                say(f"starts: examples/run.py makes another document than starts/{f.name} {out[-300:] if code else ''}")
+-                return 1
+-    say(f"starts: {len(starts)} documents, as examples/run.py makes them")
+     code, out = run(["lake", "build", "Shelf4.Network.Pins"], place)      # the statements on 18 once more
+     say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
+     if code or "warning:" in out:
+@@ -76,8 +70,15 @@ def check(place, say=print, write=()):
+     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
+     say(f"audit: {'failed' if code else 'passed'}")
+-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out or any(f"file: starts/{f.name} is that of the theorems" not in out for f in starts) or out.count("examples/") < 1 or not starts:
++    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out or any(f"file: starts/{f.name} is that of the theorems" not in out for f in starts) or any(f"program: ../../../examples/{n}/program.json is that of the theorems" not in out for n in FILES) or not starts:
+         return 1
++    with tempfile.TemporaryDirectory() as made:                         # the documents of Shelf4/FromFile are those that the shelf's runner makes
++        for f in starts:
++            code, out = run([sys.executable, "-B", str(place.parents[2] / "examples/run.py"), f.stem, "--prepare", "--records", str(Path(made) / f.stem)], place)
++            if code or (Path(made) / f.stem / f"{f.stem}-input-1.start.json").read_bytes() != f.read_bytes():
++                say(f"starts: examples/run.py makes another document than starts/{f.name} {out[-300:] if code else ''}")
++                return 1
++    say(f"starts: {len(starts)} documents, as examples/run.py makes them")
+     if sources() != given:
+         say("sources: a proof file changed a file while it was built or audited")
+         return 1
+@@ -90,7 +91,8 @@ def copy(tmp, built):
+     skip = shutil.ignore_patterns("__pycache__", *([] if built else [".lake"]))
+     for d in (HERE, *(HERE.parent / n for n in ("E3", "E3-shelf", "E4"))):
+         shutil.copytree(d, tmp / d.relative_to(ROOT), ignore=skip)
+-    for f in [*SHELF, *(f for f in SAME.values() if (ROOT / f).exists())]:
++    shutil.copytree(ROOT / "examples", tmp / "examples", ignore=skip)              # with run.py, which makes the documents of starts/
++    for f in [f for f in SAME.values() if (ROOT / f).exists()]:
+         (tmp / f).parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy(ROOT / f, tmp / f)
+     return tmp / HERE.relative_to(ROOT)
+@@ -102,7 +104,9 @@ theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k
+     (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
+   let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
+ """
+-FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
++FAULTS = [
++    ("a file: the start document of 08 asks about 11", "starts/08-prime-proof-tree.json", ":7,", ":11,"),
++                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+                                                  # a list as old text: other files too, each (file, text, instead)
+                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
+                                                  # and the pins must object too, when somebody writes the fingerprints anew without reading
+@@ -117,7 +121,8 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
+ """),
+     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
+         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
+-        ("Shelf4/Older.lean", "returned_back", "returned_back0")], """
++        ("Shelf4/Older.lean", "returned_back", "returned_back0"),
++        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
+ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
+     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
+     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index d3183b7f55e70f9e9866d21215c962931ce68098..c181f30a923785a70291ecd2afd49fd338905671 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -57,16 +57,16 @@ LoomE4.Fractions.normalize_value ad8b14cba230ffc5a60086e5aeffdca9f0c2ee45cb5799d
+ LoomE4.Fractions.subtract_value b29f244d10963dbc375d14ac4429e7adc0b4bc6220c3568c949e717ecba60f0b
+ LoomE4.Fractions.wholeRest_value 2a0994e37006f78f3afc1cb23d5cf6640aa77a057db02f91f5e61a050c3a625f
+ LoomE4.FromFile.admits08 164daec6e676279af0bb88e2364070f8a552d898a3c25a34a6ec082378bd96e2
+-LoomE4.FromFile.code_any 3cb0e2615a29389e39fb40d5ebfbc143ed2f6c1982fe2650b4ea8d0ef6bc27ec
++LoomE4.FromFile.code_any 414fc6bf9039c0a3b4f3319e365be4438235727405bcadcc1782b9fdee5b417b
+ LoomE4.FromFile.code_file 77ace644638ba03ef2196d382ce72fc319a4636f47d26944788d86d1513d0cc6
+-LoomE4.FromFile.pell_any 71f0f8ad60dff97e79c21f3f787b554873306ea3fb590e5cfb072eab662bbee1
++LoomE4.FromFile.pell_any 2674af90e4cf7696ec6bf0ccd06e3b1225397ea14a34418801c4d45d6e3dc631
+ LoomE4.FromFile.pell_file 04cb49ced0c6eac963d1142fcbae2265d9d6c29c135aa48bcfdb222d1063de14
+-LoomE4.FromFile.prime_any ff162decfdfa3ad88fc1c5e1e641745cf255c9b910c0dfc698d1a37d9b17c4ce
++LoomE4.FromFile.prime_any 813808850566788f3028ad95f12bf58fde1a944adab7df79ff73c194d37889ee
+ LoomE4.FromFile.prime_file fa4cdbd67d1b11c3ae46de9eb3d8a0080cdd35ae2888f9a5ce730b43a134bb77
+ LoomE4.FromFile.run08 c771d3a1c0f07731fd7efdb6071ce31382d274c6b254cd459ccd38482679f759
+-LoomE4.FromFile.says08 d8c4a9bd30ae4370bcaf57b70053ff1f9ac400860e7332ff9fd72eaf0709da55
+-LoomE4.FromFile.says10 bf2ecbea8202de00b2b05b53a7a71d960653d13e996ca46eb3aafdcabceae814
+-LoomE4.FromFile.says13 da04e6a67cce85dbb164bd1963480d8beb1a43afc613c10cf059305425dbcb95
++LoomE4.FromFile.says08 2d14d5b75efb1aa385162082bb8f6abe0c8f720d99aa4f19bfeaad649285f670
++LoomE4.FromFile.says10 6da085b2ba60c693dbeea704a063d4bd88c5351ecc38102f95a410d168a2f38b
++LoomE4.FromFile.says13 985f0122e7a14d9b1f546ddcd80a9fe868f7829e5409d6037c3597c4ead3ed61
+ LoomE4.FromFile.sum_file 9c069c95e9ea9ac3505453bc2c15b2a912d86ed9b63c952f051601d6012eca8b
+ LoomE4.Inequalities.accepts_largest 186b0ff5cb4f5c575d7f7912a335ab3369f86f6519c4f21953a75a983ad322c1
+ LoomE4.Inequalities.accepts_noSolution 312b756b1f8d01821817f4f219fc4ff7c1fd7c211a8d9943de40a5b4bf6a1d4a
+diff --git a/reference/lean/E4/LoomE4/Decode.lean b/reference/lean/E4/LoomE4/Decode.lean
+index ec9213e976ca2978bc196bcfbe005f123cb9603e..90e82090afffa079cd9663cffa2be4644f2f7f94 100644
+--- a/reference/lean/E4/LoomE4/Decode.lean
++++ b/reference/lean/E4/LoomE4/Decode.lean
+@@ -11,7 +11,7 @@ borrow "E3/LoomE3/Decode.lean" until skip
+   reading "deriving Inhabited, BEq" as "deriving Inhabited"
+ 
+ /-! The comparison of two trees that Lean derives for edition 3 is hidden from its kernel (J contains lists of J): nothing can be proved of it, not even
+-that `null` is `null`. So it stands here in full. -/
++that `null` is `null`. So it stands here in full. That the two agree can't be proved for the same reason: checks/Trees.lean tries them on nine million pairs. -/
+ 
+ mutual
+ def J.same : J → J → Bool
+@@ -212,8 +212,11 @@ def exprIn : Nat → Ctx → DefDoc → List String → J → M Expr
+ /-- Each round enters one more site of the definition. -/
+ def expr (cx : Ctx) (d : DefDoc) : List String → J → M Expr := exprIn (d.sites.length + 2) cx d
+ 
++/-- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can. So "has a dot" is asked of that list below, and it
++is the same question. -/
++theorem dot_same (s : String) : s.toList.contains '.' = s.contains '.' := by rw [String.contains_char_eq, List.contains_eq_mem]
++
+ namespace Round
+--- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can.
+ borrow "E3/LoomE3/Decode.lean" from pattern until rule
+   reading "x.contains '.'" as "x.toList.contains '.'"
+   reading "partial def pattern (" as "@[inline] def pattern (pattern : Ctx → J → M (Pattern × List String)) ("
+diff --git a/reference/lean/E4/LoomE4/Written.lean b/reference/lean/E4/LoomE4/Written.lean
+index 9defa18e5f72d8fbc83d510880165b01899b63e0..5885c1df92cf3926cd0634c25f3846519cd390f7 100644
+--- a/reference/lean/E4/LoomE4/Written.lean
++++ b/reference/lean/E4/LoomE4/Written.lean
+@@ -4,8 +4,19 @@ What a start document says, in rules that don't mention the reader. Four steps:
+ goes through the document in an order: each rule says "if this stands there, it means that". WrittenRight.lean proves that a start which the reader
+ (Decode.lean) hands over is one that the file says by these rules, and that no file says two.
+ 
+-Left out, since no run depends on it: the labels (batch, start, build, …), the selection, `builtin_pool`, and the names that a record gives to values. The
+-conditions under which the reader refuses a document aren't here either.
++Left out, since no run depends on it: the labels (batch, start, build, …), the selection, `builtin_pool`, and the names that a record gives to values.
++
++**These rules say what a document means, not whether it is allowed.** They give a start to documents that the page of edition 4 forbids (E4-a, "What the reader takes") or
++that have grounds against them (E3-d). Such a document has no run: the reader refuses it. The rules don't ask
++- of the file: at most 8,000,000 bytes. **Here the reader doesn't ask either**, the evaluator does;
++- of the members: that all are there, and no others, such as `guard_mode` or, beside a root, `rules`; the fixed words of `export`, `scope`, `canonical` and `hash`; that the
++  profile is a known one, and that it has a row for an analysis and for rules;
++- of names: that they aren't empty, have no dot and aren't `entry` where that is forbidden, and that a declared choice has none of the marks;
++- of the pool: that no two labels hold one content, and that what nobody uses is right too;
++- of sites: that each stands at one place, and that each is on a path from a root;
++- of calls: as many arguments as parameters, and at least one. Of the entry: a root and one parameter. Of a rule: one pattern for each parameter;
++- of numbers of cases: that they are below the count, that none is written twice, and that all are covered. Of a planned interruption: that its place is there and has an event;
++- that no choice is declared twice, unless a site or a pattern uses it.
+ -/
+ namespace LoomE4.Written
+ open Decode (J)
+@@ -54,7 +65,8 @@ def Has (t : J) (k : String) (v : J) : Prop := ∃ l, t = .obj l ∧ l.lookup k
+ inductive Stands (pool : J) : String → Value → Prop
+   | number {r n} (h : Has pool r (.num n)) : Stands pool r (.nat n)
+   /-- the binary digits, the lowest first, and how many there are -/
+-  | digits {r w s n} (h : Has pool r (.arr [.str "natural", .num w, .str s])) (hs : s.toList = (Nat.toDigits 2 n).reverse) : Stands pool r (.nat n)
++  | digits {r w s n} (h : Has pool r (.arr [.str "natural", .num w, .str s])) (hw : s.toList.length = w)
++      (hs : s.toList = (Nat.toDigits 2 n).reverse) : Stands pool r (.nat n)
+   | tuple {r} {part : List (String × Value)} (h : Has pool r (.arr [.str "tuple", .arr (part.map fun p => .str p.1)])) (each : ∀ p ∈ part, Stands pool p.1 p.2) :
+       Stands pool r (.tuple (part.map (·.2)))
+   | case {r name count j r' x} (h : Has pool r (.arr [.str "case", .str name, .num count, .num j, .str r'])) (hx : Stands pool r' x) :
+diff --git a/reference/lean/E4/LoomE4/WrittenOne.lean b/reference/lean/E4/LoomE4/WrittenOne.lean
+index 4a893a399fa821400a123f9434cab5d0ec2e2bbd..98eb45e4764a7cb2d3d1f8cb03e012d72d9a1ffd 100644
+--- a/reference/lean/E4/LoomE4/WrittenOne.lean
++++ b/reference/lean/E4/LoomE4/WrittenOne.lean
+@@ -27,9 +27,9 @@ theorem Stands.one {pool r x} (h : Stands pool r x) : ∀ y, Stands pool r y →
+     intro y h'; cases h' with
+     | number h2 => cases h.one h2; rfl
+     | digits h2 | tuple h2 | case h2 => cases h.one h2
+-  | digits h hs =>
++  | digits h _ hs =>
+     intro y h'; cases h' with
+-    | digits h2 hs2 =>
++    | digits h2 _ hs2 =>
+       cases h.one h2
+       rw [toDigits_inj (by decide) (by decide) (List.reverse_inj.1 (hs.symm.trans hs2))]
+     | number h2 => cases h.one h2
+diff --git a/reference/lean/E4/LoomE4/WrittenStart.lean b/reference/lean/E4/LoomE4/WrittenStart.lean
+index 6820731352b54c968385fce644275fb1d3f70403..d1fe8defe5ba9dc287ea5742da61c3698c6c3995 100644
+--- a/reference/lean/E4/LoomE4/WrittenStart.lean
++++ b/reference/lean/E4/LoomE4/WrittenStart.lean
+@@ -208,7 +208,7 @@ theorem findIdx_names {α β : Type} {l : List α} {m : List β} {f : α → Str
+ /-! ## The pool -/
+ 
+ theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
+-    | .nat n => t = .num n ∨ ∃ w s, t = .arr [.str "natural", .num w, .str s] ∧ s.toList = (Nat.toDigits 2 n).reverse
++    | .nat n => t = .num n ∨ ∃ w s, t = .arr [.str "natural", .num w, .str s] ∧ s.toList.length = w ∧ s.toList = (Nat.toDigits 2 n).reverse
+     | .tuple rs => t = .arr [.str "tuple", .arr (rs.map .str)]
+     | .case c j r => t = .arr [.str "case", .str c.name, .num c.count, .num j, .str r] := by
+   unfold entry at h
+@@ -220,7 +220,6 @@ theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
+     · cases h
+     · rename_i hd
+       cases h
+-      refine .inr ⟨w, s, rfl, ?_⟩
+       have h01 : ∀ c ∈ s.toList, c = '0' ∨ c = '1' := by
+         intro c hc
+         rcases Classical.em (c = '0' ∨ c = '1') with h | h
+@@ -228,6 +227,7 @@ theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
+         · refine absurd (.inr (.inr (.inl ?_))) hd
+           exact List.any_eq_true.2 ⟨c, hc, by simpa [not_or] using h⟩
+       have hw : s.toList.length = w := Classical.byContradiction fun h => hd (.inl h)
++      refine .inr ⟨w, s, rfl, hw, ?_⟩
+       have hw0 : w ≠ 0 := fun h => hd (.inr (.inl h))
+       have hlast : s.toList.length > 1 → s.toList.getLast? = some '1' := fun h1 =>
+         Classical.byContradiction fun h => hd (.inr (.inr (.inr ⟨by omega, h⟩)))
+@@ -325,9 +325,9 @@ theorem build_right {pool : Pool} {ts : List (String × J)} (hp : ∀ r e, pool.
+         dsimp only at ent
+         cases h
+         have : Stands (.obj ts) r (.nat k) := by
+-          rcases ent with rfl | ⟨w, s, rfl, hd⟩
++          rcases ent with rfl | ⟨w, s, rfl, hw, hd⟩
+           · exact .number ht
+-          · exact .digits ht hd
++          · exact .digits ht hw hd
+         exact ⟨put _ _ hs this, this⟩
+       · dsimp only at ent
+         replace h := state_ok h; obtain ⟨ys, s1, h1, h⟩ := h
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index 6510a6f41c38575bf5c43fd3f0c6138e777f8a1d..1a4d25c62a87407c09b7111547a0f9896f9ac485 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -120,6 +120,7 @@ python3 -B checks/edition3.py       6  the files of ../E3 that are borrowed have
+ lake env lean checks/Statements.lean   7  every theorem says what it said when checks/statements.txt was written
+ lake build @loomE3/LoomE3
+ lake env lean checks/Beside.lean    8  the theorems of edition 3 that are here word for word, in other words, or not at all
++lake env lean --run checks/Trees.lean   10  two trees are compared as in edition 3, on nine million pairs
+ python3 -B checks/testset.py        9  the 895 documents of edition 4's own test set, beside its frozen records
+ python3 -B checks/faults.py         plants faults in copies; each must be noticed by its check
+ ~~~
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index dcdbe84e7b3a92d918bc19fd0f501acae3a63fdd..02e8c52e2e68cb250d45a0e1e765906a9b7201f7 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -153,7 +153,8 @@ Eight programs are written for edition 4 alone:
+     - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
+     - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
+ 
+-    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so.
++    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so. It has to refuse many: the rules say what a document
++    means and not whether it is allowed, so they give a start also to documents that the page forbids. The head of `LoomE4/Written.lean` lists what they don't ask.
+ 
+ ## What isn't proved
+ 
+diff --git a/reference/lean/E4/checks/Trees.lean b/reference/lean/E4/checks/Trees.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..a593f5cce1ac9e6e4d8b10935a6a46e64390dc48
+--- /dev/null
++++ b/reference/lean/E4/checks/Trees.lean
+@@ -0,0 +1,39 @@
++import LoomE3.Decode
++import LoomE4.Decode
++/-
++Check 10: the comparison of two trees that `LoomE4/Decode.lean` writes out answers as the one that Lean derives for edition 3. First `lake build @loomE3/LoomE3`, then
++`lake env lean --run checks/Trees.lean`; with the word `fault` behind it one side is changed on purpose, and the check must fail.
++
++The derived one is hidden from Lean's kernel, so nothing can be proved of it. The reader uses it at seven places, and at each one side is a name or `null` (at the
++operands of an operation the left one has been read as a site by then). So the kinds of trees matter, and small ones show them: all pairs of 3,014 trees are tried.
++-/
++open LoomE3.Decode
++
++partial def moved : J → LoomE4.Decode.J
++  | .null => .null
++  | .num n => .num n
++  | .str s => .str s
++  | .arr l => .arr (l.map moved)
++  | .obj l => .obj (l.map fun p => (p.1, moved p.2))
++
++def leaves : List J := [.null, .num 0, .num 1, .str "", .str "0", .str "null", .arr [], .obj []]
++/-- Lists and objects with one and with two of these. -/
++def around (l : List J) : List J :=
++  l.map (.arr [·]) ++ l.map (fun a => .obj [("", a)]) ++ l.map (fun a => .obj [("k", a)]) ++
++    l.flatMap fun a => l.flatMap fun b => [.arr [a, b], .obj [("k", a), ("m", b)], .obj [("m", a), ("k", b)]]
++def small : List J := leaves ++ around leaves
++def trees : List J := small ++ around (small.take 30)
++
++def main (args : List String) : IO UInt32 := do
++  let change : LoomE4.Decode.J → LoomE4.Decode.J := if args == ["fault"] then fun | .obj [(_, a)] => .obj [("k", a)] | t => t else id
++  let l := trees.toArray.map fun t => (t, change (moved t))
++  let mut same := 0
++  let mut other := 0
++  let mut differ := 0
++  for (a, a') in l do
++    for (b, b') in l do
++      let x := a == b
++      if x != (a' == b') then differ := differ + 1
++      if x then same := same + 1 else other := other + 1
++  IO.println s!"trees: {l.size}, {same} pairs equal, {other} not, {differ} on which the two comparisons differ"
++  return if differ = 0 ∧ same > l.size ∧ other > 0 then 0 else 1
+diff --git a/reference/lean/E4/checks/fingerprints.txt b/reference/lean/E4/checks/fingerprints.txt
+index 15a8102e914418a6d4b604f4633651c4a88948ce..ae4947f0d7cb497159cf41b318b50ce8c364b413 100644
+--- a/reference/lean/E4/checks/fingerprints.txt
++++ b/reference/lean/E4/checks/fingerprints.txt
+@@ -3,17 +3,17 @@ LoomE4.Decode.build_text 44b8525c39d63571ac759e6a44e1690fa142859cf2497ba63418f30
+ LoomE4.Decode.build_unique ec55bcc18efddbdda3395812a054f0491e200e9853a3cd18ff74fa1bc4150ee9
+ LoomE4.Decode.closure_text a372bea80533754cedafed16890539a57ef6d56e13f286987f15945b4a1ceca1
+ LoomE4.Decode.closure_unique eb0bf00271feda2a932a5acc7c633c90c1f7c4b37cd9c50acc3336f9ddad38f6
+-LoomE4.Decode.documentOfBytes_ok 54c99ef6fe05a4b9264c1d347118762485b6317a2f5bf0cfa708cbfe1d6e20af
+-LoomE4.Decode.expr_text 2577fcfb9d5ffaa2abd337349847ed12c73b226612158861b5b359ccdbfe5783
+-LoomE4.Decode.expr_unique 30612a582016fa564050e51467f5d1c5590035ca3f2c8876f1e3673a14ed774d
+-LoomE4.Decode.pattern_text 356d76ca901f7622df04974e61f3f10f5c64566113d3f4d2f07430c7258a9ce9
+-LoomE4.Decode.pattern_unique c4540ddb3e235767bfd273324e27750dc71829dadb0ba5d92aa5e8015521db95
+-LoomE4.Decode.read_text 27dac85cec9c61284a22430a4f8899cb68e2b3912fa9dca1da62cb87da804395
+-LoomE4.Decode.read_unique e871a51a238ce13ea765911892f9b30fc64e51ecb5e3b588fc44a688bd9eb706
+-LoomE4.Decode.reservedGrounds_text 2749fda54d4dfd5dd1853203920f075bafe1e4f5e7756468f1691ad02fb31d53
+-LoomE4.Decode.reservedGrounds_unique 8685dfad6fdbc5c24b1f60b5a2cd92071ee8d751a9d427314c873fd6c1655333
+-LoomE4.Decode.rootGrounds_text 67766bb2f596b3a8e215ed2eb33d49bdbfd478d87b4f0bc455487beb94f55463
+-LoomE4.Decode.rootGrounds_unique 3190e48d466924856c392a6ee1d95c92fd4a748fd48943774863b9ede003876b
++LoomE4.Decode.documentOfBytes_ok eddea5fc700c67cb5f0ce85b9abeb0a5712d26473540638a4c4774594683380b
++LoomE4.Decode.expr_text 66b66cad343f93f034034fcb245766508be91ab920aeb4ba8600955db6a0f0aa
++LoomE4.Decode.expr_unique c839f82e579c57f0d2485f9c8fca7bdfc5ce07c15ced62446424f45007c07e31
++LoomE4.Decode.pattern_text 6efba50570a27a7ff411c52c23963828998e5dbfbd0b7fa692cfb3485bd14532
++LoomE4.Decode.pattern_unique 495daa3aec2af00957b3ac906f421560c9ec39fb99000aa683d2927c41a754d8
++LoomE4.Decode.read_text b16f2390fd8057d65e0e3eddec7896b0f224cdfbcf39debde7cbeb4753b8b472
++LoomE4.Decode.read_unique f614c3d17ebdd0a8e27ee360c8a5a332a371b12ab0dd73c03cbac31c8995bf1c
++LoomE4.Decode.reservedGrounds_text a6eddeaac02bdc490f72606cc21e74166ce079a2875f036e02b2aa7c384a143c
++LoomE4.Decode.reservedGrounds_unique 54194e61cf160d9b6961d1e7fbb2bbdec09ab06fb336e4fc7c1ab9e2a5f7d924
++LoomE4.Decode.rootGrounds_text 77057b93ea6e11135168fe227f9bf367edbec263a75e818fd6de955bcd855bb1
++LoomE4.Decode.rootGrounds_unique 6291c07b6b4ad229f91ac49405e8d34a83f1973cf85ba455826e3fc662e8cf98
+ LoomE4.Edges.edgesValid_computes 35c45c80555a5b0f1a6948d2a0996d808c35fe8d5f897add98cbf8d0f3ff6472
+ LoomE4.Edges.refused_at_edge 2dcb7f410973a6c14fb9404070603ca37645448f262ea3c1b9143d495c989663
+ LoomE4.Edges.refused_at_last a07d1600a55bf5a7821bca8365878ad6eaa51afa1e38a5fd18b1cb0d89751648
+@@ -63,6 +63,8 @@ LoomE4.Parity.solves 3f8849517506aab9660d2372bc90103001d001dc46c68195296e71ba9ab
+ LoomE4.ParityWrong.dear_fails 258f2e39e213d0cdb7a53de49299974f962b81a481cb63f800c641c592936240
+ LoomE4.Passes.one_price 6282de026171ab92faf5e22f11777e2c31d1f2c75b1364a291fbddc659fb9021
+ LoomE4.Renaming.runs_named 254b0212a9dcd5897fda924db17afd877ad7917bedca1fedfd69c49b2e9d42b1
++LoomE4.Reorder.runs_back 4ae7d65b83fa3e8273c6d7c8d28b86f1c3e863c73bccf339c392cc8e5f5850c5
++LoomE4.Reorder.same_runs a73c7b4e7716e243145ed2dd97238baa51e5bca13f6885598f9a4a99c5cb9658
+ LoomE4.Search.correct c138f6d825dea5afc871e2809c29ef356901ae55ee67f82fd385e3384040e479
+ LoomE4.Search.fails_whole c337542eca951bd491850f7b76dd5c4784a8b9f16ca7c4b9f978bd429b062be5
+ LoomE4.Search.solves abc1606a4b140f9dfd7494ca18c9b797317f127a5ea611595c5bfa1fe026e945
+@@ -74,6 +76,17 @@ LoomE4.TupleSumLoop.noStep_endless 71b8ee7cdfa6d8d7a101b6e1d639003a34628f0d46f28
+ LoomE4.TupleSumLoop.price_is_sum c466c1e1f9ce9a6e8b918e6c260ba98aded51b50bae0e37f1dfbf4230a8face4
+ LoomE4.TupleSumLoop.refused_in_round 450192b6f11cd25d265b279d2ea3be1b674e2786f5d7a8a8c9590b6953001947
+ LoomE4.TupleSumWrong.noStep_fails 7821c87d09cb60aa9eb56b0927cb786a3d1e186f3b05911c8f8efd7ccfa38c09
++LoomE4.Written.Coded.admits d0d2e336b474cc381511ad928acfeb644874918bf46aba32567dbdaf7973040e
++LoomE4.Written.Coded.file_said 3816827086955741fdfa165a4ed7cba7601719f2e17ff3700af52e128d8406c3
++LoomE4.Written.Coded.run_of_carrier 1dec965ba69cfbc640ead5b4ec281ba2377e375265016db595c685a62a1eb214
++LoomE4.Written.Coded.runs_as 9565b1bcb4fdd5fd156874f58c6052b0acbd36f878e8d0fac5cf9c6aeddf20c2
++LoomE4.Written.File.one 2114be70b802a6fc3fbce14a05af6da4ba6d4266c859df79b6ab00ae2700f6e8
++LoomE4.Written.exactly 180cd215cbb81110e6953ac45c5deb73ec27d248e37f695e31be425b52be0eb3
++LoomE4.Written.file_iff 2c394aa3edaf305d0d86f3321ef0ff00ae6a0fa18949b675ab7c4f7a3208f5ac
++LoomE4.Written.one 2848e62eeea77321bb3646726c81657d22868c11378b0dae77a831256f874988
++LoomE4.Written.read_iff 61b66d4cf97ef4ebfa86429867bc483739c5f7fad653e4691d2a0d4da89e6ab7
++LoomE4.Written.right 977d000065813035bbbc47a4073121a977deb3968fe28fc420fa4b8fd8162e45
++LoomE4.Written.run_of_file 79402a5c7b36d6a405c355955ccc6afde0192ab8c9b9abdfca8c31d66f8ec1df
+ LoomE4.account cdec33167a1977c156418c497fc8e5cee20827dc3112400751727e902d6a09c5
+ LoomE4.add_range d2ed6c293017c7099a8fcd8d810cfeb6cb08225310d0c075a07e12bba9a3caa6
+ LoomE4.admitted_never_malformed 418a34a6bb989beeed5eb1b967a9c7c72b27cff9e6bbe4959fc42fb2b4934fb0
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index d7a2944fc7f6aa3f55de38f8b6d6998c6d236067..7153d54b0eba96d97e16494a8acf18347823446c 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -35,6 +35,7 @@ LoomE4.Decode.closure_agree 2861036425
+ LoomE4.Decode.closure_text 1779947441
+ LoomE4.Decode.closure_unique 630545633
+ LoomE4.Decode.documentOfBytes_ok 3334548550
++LoomE4.Decode.dot_same 2541130368
+ LoomE4.Decode.expr_agree 1912235724
+ LoomE4.Decode.expr_text 3397370568
+ LoomE4.Decode.expr_unique 60282419
+@@ -524,17 +525,6 @@ LoomE4.Passes.price_le 173079947
+ LoomE4.Passes.trans 3487865562
+ LoomE4.Pattern.fit_ok 777612830
+ LoomE4.Reach.trans 1631061621
+-LoomE4.Reorder.Reordered.defs 1608337848
+-LoomE4.Reorder.Reordered.entry 3800629041
+-LoomE4.Reorder.analyse_eq 3689945777
+-LoomE4.Reorder.event_eq 4077531307
+-LoomE4.Reorder.findArm_eq 1883919062
+-LoomE4.Reorder.firstMatch_eq 1465909640
+-LoomE4.Reorder.pay_eq 1271503990
+-LoomE4.Reorder.plan_eq 3547515736
+-LoomE4.Reorder.runs_back 1460627217
+-LoomE4.Reorder.same_runs 3484800660
+-LoomE4.Reorder.step_eq 4005703770
+ LoomE4.Renaming.Makes.defs 4262859109
+ LoomE4.Renaming.Makes.entry 1536196730
+ LoomE4.Renaming.Makes.site 4218044677
+@@ -572,6 +562,17 @@ LoomE4.Renaming.vals_eq 2315608931
+ LoomE4.Renaming.vals_inj 1774625700
+ LoomE4.Renaming.vals_same 3968021983
+ LoomE4.Renaming.visit_eq 312922720
++LoomE4.Reorder.Reordered.defs 1608337848
++LoomE4.Reorder.Reordered.entry 3800629041
++LoomE4.Reorder.analyse_eq 3689945777
++LoomE4.Reorder.event_eq 4077531307
++LoomE4.Reorder.findArm_eq 1883919062
++LoomE4.Reorder.firstMatch_eq 1465909640
++LoomE4.Reorder.pay_eq 1271503990
++LoomE4.Reorder.plan_eq 3547515736
++LoomE4.Reorder.runs_back 1460627217
++LoomE4.Reorder.same_runs 3484800660
++LoomE4.Reorder.step_eq 4005703770
+ LoomE4.Returns.unique 3827062472
+ LoomE4.Row.mem_ifRefused 2544473810
+ LoomE4.Search.admitted 2228713334
+@@ -801,7 +802,7 @@ LoomE4.Written.definitions_right 1042502290
+ LoomE4.Written.digitChar_of_isDigit 1905530217
+ LoomE4.Written.document_right 1082067596
+ LoomE4.Written.entries_right 488372877
+-LoomE4.Written.entry_right 316914601
++LoomE4.Written.entry_right 2186290212
+ LoomE4.Written.eraseDups_length 1095862838
+ LoomE4.Written.exactly 1431790159
+ LoomE4.Written.expr_grows 969480871

@@ -1,0 +1,163 @@
+diff --git a/compiler/linux-compile.py b/compiler/linux-compile.py
+index b3991bc35c36f7e37768f3728463b437858e9253..14d495fa7482066f9526fc1d507b0c587233e08a 100644
+--- a/compiler/linux-compile.py
++++ b/compiler/linux-compile.py
+@@ -137,8 +137,15 @@ def evaluator(program, raw, observer):
+     d = json.loads(raw); key = d.get("fixture_key") or d["batch"] + "/" + d["start"]; key += "/" + d["reading"] if "reading" in d else ""
+     return Side([str(program), key, observer, "program-stdin", str(len(raw))], raw)
+ 
++def streams():
++    """A closed 0, 1 or 2 is /dev/null from here on. Otherwise a pipe or a file for a child could get that number, and the child would write its own words into it."""
++    for k in range(3):
++        try: os.fstat(k)
++        except OSError: os.set_inheritable(os.open(os.devnull, os.O_RDWR), True)      # it gets the lowest free number, which is k
++    for f in filter(None, (sys.stdout, sys.stderr)): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer; a closed one is None
++
+ def main():
+-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    streams(); p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     p.add_argument("start", type=pathlib.Path); p.add_argument("folder", type=pathlib.Path, help="is made; holds the C text and the program")
+     p.add_argument("--evaluator", type=pathlib.Path, required=True, help="made by reference/ocaml/linux-quickstart.py")
+     p.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
+diff --git a/compiler/linux_compile_test.py b/compiler/linux_compile_test.py
+index 74e28244b3b5038a9e49764121b19c740cee8210..22c5b9ce56b190a7f927de24eb77a663403f68a3 100644
+--- a/compiler/linux_compile_test.py
++++ b/compiler/linux_compile_test.py
+@@ -1,6 +1,6 @@
+ """Tests of linux-compile.py: python3 compiler/linux_compile_test.py [EVALUATOR]
+ The first are made-up children, so they need no Loom program. With an evaluator, three starts are compiled as well, and the command itself is run."""
+-import importlib.util, json, pathlib, resource, shutil, subprocess, sys, tempfile, time
++import importlib.util, json, os, pathlib, resource, shutil, subprocess, sys, tempfile, time
+ HERE = pathlib.Path(__file__).resolve().parent; sys.dont_write_bytecode = True
+ spec = importlib.util.spec_from_file_location("lc", HERE / "linux-compile.py"); lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
+ end = lambda **x: (json.dumps({"kind": "public-projection", "projection": x}) + "\n").encode()
+@@ -75,6 +75,10 @@ if len(sys.argv) > 1:
+             p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(start / "first.json"), str(pathlib.Path(t, "with " + name)), "--cc", cc, "--evaluator", str(ev)], cwd=t, capture_output=True, text=True)
+             report("a compiler that " + name, want, "%d %s %s" % (p.returncode, "SAME" in p.stdout, "no program" in p.stderr)); report("  in plain words", "True", str("Traceback" not in p.stderr))
+         report("a compiler for another machine", "gcc 13: never tried on this kind of machine", lc.known(tool("arm", "printf '#define __GNUC__ 13\\n#define __aarch64__ 1\\n#define __LP64__ 1\\n'\n")))
++        pair = json.loads((start / "first.json").read_bytes()); pair.update(pool={"n": 5, "one": 1}, admissions={pair["offered"][0]: "n"}, grant={"W": 1000, "C": 900}, selection=["d", "s", 1],
++            program={"entry": "d", "definitions": {"d": {"parameters": ["x"], "root": "s", "sites": {"s": ["tuple", ["k", "o"]], "k": ["local", "d.x"], "o": literal}}}}); pathlib.Path(t, "pair.json").write_text(json.dumps(pair))
++        p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(pathlib.Path(t, "pair.json")), str(pathlib.Path(t, "pair")), "--evaluator", str(ev)], capture_output=True, text=True, env={**os.environ, "PYTHONIOENCODING": "ascii"})
++        report("a screen that can't show the answer's signs", "0 True", "%d %s" % (p.returncode, "SAME" in p.stdout))
+         for name, program, file, want in (("true", ev, start / "first.json", "0 True"), ("false", fake, start / "first.json", "1 False"), ("true, refusing", ev, pathlib.Path(t, "no.json"), "1 False")):
+             p = subprocess.run([sys.executable, str(HERE / "linux-compile.py"), str(file), str(pathlib.Path(t, "by " + name)), "--evaluator", str(program)], capture_output=True, text=True)
+             report("the command, with a %s evaluator" % name, want, "%d %s" % (p.returncode, "SAME" in p.stdout))
+diff --git a/compiler/run-note.py b/compiler/run-note.py
+index b1a26018074df3a4e0536748032c46652b384ff0..979b0edd55d382d72c959e24df32bccec50b192b 100644
+--- a/compiler/run-note.py
++++ b/compiler/run-note.py
+@@ -26,7 +26,15 @@ LIMITS = [("stack guard", "too many calls were open at once"), ("memory guard|st
+ sha = lambda b: hashlib.sha256(b).hexdigest()
+ 
+ def digest(path):
+-    with open(path, "rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
++    h = hashlib.sha256()                                                  # hashlib.file_digest needs Python 3.11
++    with open(path, "rb") as f:
++        while b := f.read(lc.BLOCK): h.update(b)
++    return h.hexdigest()
++
++def tell(words):
++    """To standard error. If nobody can read it there, the exit still has to be the right one."""
++    try: sys.stderr and print(words, file=sys.stderr, flush=True)         # for print, None is the standard output
++    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 2)
+ 
+ # --- the text of a note -------------------------------------------------------------------------------------------------------
+ 
+@@ -92,7 +100,8 @@ def whole(path):
+     with tempfile.NamedTemporaryFile("wb", buffering=0, dir=path.parent, prefix=path.name[:50] + ".", suffix=".part", delete=False) as f:
+         try:
+             yield f
+-            with contextlib.suppress(OSError): os.fchmod(f.fileno(), 0o644)          # some disks know no such rights
++            mask = os.umask(0o77); os.umask(mask)
++            with contextlib.suppress(OSError): os.fchmod(f.fileno(), 0o666 & ~mask)  # as for any new file; some disks know no such rights
+             os.fsync(f.fileno())
+             try: os.link(f.name, path)
+             except FileExistsError: raise
+@@ -139,10 +148,10 @@ def run(o):
+     if not o.note.absolute().parent.is_dir(): sys.exit("There is no folder for the note: %s" % o.note.absolute().parent)
+     folder, cc = lc.ready(o.start, o.folder, o.cc); raw = o.start.read_bytes()
+     if o.note.resolve().is_relative_to(folder): sys.exit("The note can't stand in the new folder.")
+-    print("Compiler:", lc.known(cc), file=sys.stderr)
++    tell("Compiler: " + lc.known(cc))
+     try: room = lc.build(raw, folder, cc, note=True); (folder / "open-calls").write_text("%d\n" % room)
+     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as e:
+-        print("NOT COMPILED, so there is no note: " + str(e), file=sys.stderr); return 3
++        tell("NOT COMPILED, so there is no note: " + str(e)); return 3
+     return note_of(folder, raw, o.note, o.observer, o.seconds)
+ 
+ def note_of(folder, raw, path, observer="ordinary", seconds=600):
+@@ -150,7 +159,7 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
+     offer = a1_emit.prepare(raw, observer)[1]; d, rows = about(raw, observer)
+     ready, w = os.pipe()
+     try: made = build_lines(folder); p = child([str(folder / "program")], offer, {"LOOM_M1_READY": str(w)}, (w,))
+-    except (OSError, ValueError, subprocess.SubprocessError) as e: print("NOT RUN, so there is no note: " + str(e), file=sys.stderr); os.close(ready); return 3
++    except (OSError, ValueError, subprocess.SubprocessError) as e: tell("NOT RUN, so there is no note: " + str(e)); os.close(ready); return 3
+     finally: os.close(w)
+     try: _, said = p.communicate(timeout=seconds)
+     except subprocess.TimeoutExpired: p.kill(); p.communicate(); end = {"kind": "none", "cause": "it took more than %g s and was ended" % seconds}
+@@ -164,7 +173,10 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
+     shown = " What stands above is only on the screen." if sys.stdout else ""
+     try: print(note, end="", flush=True)
+     except OSError: shown = ""; os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it, if it could be written
+-    if lost: print("NO NOTE: it could not be written: %s.%s" % (lost, shown), file=sys.stderr); return 3
++    if shown:
++        try: note.encode(sys.stdout.encoding)
++        except UnicodeEncodeError: tell("This screen can't show every sign: a \\u or \\x above can stand for one. So the last line doesn't fit a copy of the screen.")
++    if lost: tell("NO NOTE: it could not be written: %s.%s" % (lost, shown)); return 3
+     return {"refused": 2, "none": 3}.get(end["kind"], 5)
+ 
+ # --- check -------------------------------------------------------------------------------------------------------------------
+@@ -237,22 +249,21 @@ def check(o):
+     return 0
+ 
+ class Words(argparse.ArgumentParser):
+-    def error(self, message): self.print_usage(sys.stderr); print(message, file=sys.stderr); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
++    def error(self, message): tell(self.format_usage() + message); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
+ 
+ def main():
+     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):             # an ordinary end, so that no .part stays; a compiler may still write into the new folder for a moment. nohup keeps its word
+         if signal.getsignal(s) != signal.SIG_IGN: signal.signal(s, lambda n, _: sys.exit(128 + n))
+-    for f in filter(None, (sys.stdout, sys.stderr)): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer; a closed one is None
+-    p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
++    lc.streams(); p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
+     a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
+     a.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
+     a.add_argument("--observer", choices=("ordinary", "linked-exact"), default="ordinary"); a.add_argument("--seconds", type=float, default=600)
+     b = s.add_parser("check"); b.add_argument("note", type=P); b.add_argument("start", type=P); b.add_argument("--evaluator", type=P, required=True, help="made by reference/ocaml/linux-quickstart.py")
+     b.add_argument("--folder", type=P, help="also check that the program in this folder made the note"); b.add_argument("--record", type=P, metavar="NEW_FILE", help="keep the record here, the list of steps"); b.add_argument("--seconds", type=float, default=3600)
+-    o = p.parse_args(); 0 < o.seconds < 1e9 or (a if o.what == "run" else b).error("--seconds: a number above 0 and below 10^9")
++    o = p.parse_args(); 0 < o.seconds <= 2e6 or (a if o.what == "run" else b).error("--seconds: a number above 0, and 2,000,000 at most, which is 23 days")      # Python waits no longer than 2^31 ms
+     if o.what == "run": sys.exit(run(o))
+     try: sys.exit(check(o))
+-    except (OSError, ValueError, KeyError, TypeError) as e:
+-        print("NOT COMPARED, or nobody can read the verdict. A file is missing, full or not what it should be: %s" % (e or type(e).__name__), file=sys.stderr)
++    except Exception as e:                                                # any: Python's own exit is 1, which means here that the note is wrong
++        tell("NOT COMPARED, or nobody can read the verdict. A file is missing, full or not what it should be: %s" % (str(e) or type(e).__name__))
+         os.dup2(os.open(os.devnull, os.O_WRONLY), 1); sys.exit(3)
+ if __name__ == "__main__": main()
+diff --git a/compiler/run_note_test.py b/compiler/run_note_test.py
+index 17c4e5d744f83dc44636a0fce2cfd63903ac07f4..6fb299477e7911bfc431125c4c607291773f754c 100644
+--- a/compiler/run_note_test.py
++++ b/compiler/run_note_test.py
+@@ -94,8 +94,20 @@ def full(*a):                                                               # th
+     try: put(*a)
+     finally: resource.setrlimit(resource.RLIMIT_FSIZE, room)
+ rn.put = full; within("no room for the note", 3, raw, screen="claimed answer  6"); rn.put = put; signal.signal(signal.SIGXFSZ, quiet)
+-x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said, (x, said))
++x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said and "can't show every sign" in said, (x, said))
+ closed = lambda k: (lambda: os.close(k))
++for k in ((0, 2), (1, 2), (0, 1, 2)):
++    n = W / ("closed%d%d.note" % (k[0], len(k))); x, _ = tool("run", s, n.with_suffix(""), n, preexec_fn=lambda: [os.close(i) for i in k]); expect("closed together, %s: the note has the answer" % (k,), x == 5 and "claimed answer  6" in n.read_text(), (x, n.read_text()[600:900]))
++x, said = tool("run", s, W / "quiet", W / "quiet.note", preexec_fn=closed(2)); expect("the error output is closed: its words don't go to the output", x == 5 and said.startswith("NOT A RECORD"), (x, said))
++gone = lambda: (os.dup2(os.open("/dev/full", os.O_WRONLY), 1), os.dup2(1, 2))
++x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, preexec_fn=gone); expect("check: nobody can read the verdict, nor why", x == 3, x)
++x, _ = tool("run", s, W / "gone", W / "gone.note", preexec_fn=gone); expect("run: nobody can read anything, and the note stands", x == 5 and (W / "gone.note").exists(), x)
++(W / "deep.json").write_text("[" * 200000 + "]" * 200000); x, said = tool("check", W / "0.note", W / "deep.json", "--evaluator", o.evaluator); expect("check: a start that Python can't read is no wrong note", x == 3 and "Traceback" not in said, (x, said[-300:]))
++for what in (("run", s, W / "years", W / "years.note"), ("check", W / "0.note", s, "--evaluator", o.evaluator)):
++    x, said = tool(*what, "--seconds", 3e6); expect("%s: longer than Python can wait is refused at once" % what[0], x == (1 if what[0] == "run" else 3) and "--seconds" in said and "Traceback" not in said, (x, said[-300:]))
++(W / "3.10").mkdir(); (W / "3.10/sitecustomize.py").write_text("import hashlib\nif hasattr(hashlib, 'file_digest'): del hashlib.file_digest\n")
++x, said = tool("run", s, W / "older", W / "older.note", env={**os.environ, "PYTHONPATH": str(W / "3.10")}); expect("Python 3.10 has no hashlib.file_digest", x == 5, (x, said[-300:]))
++tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", W / "private.list", preexec_fn=lambda: os.umask(0o77)); expect("a list that only its owner may read, if the user wants that", (W / "private.list").stat().st_mode & 0o777 == 0o600, oct((W / "private.list").stat().st_mode))
+ for k, stream in ((1, "output"), (2, "error output")):
+     x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, preexec_fn=closed(k)); y, _ = tool("run", s, W / ("closed%d" % k), W / ("closed%d.note" % k), preexec_fn=closed(k))
+     expect("the %s is closed: check gives its verdict, run its note" % stream, (x, y) == (0, 5) and (W / ("closed%d.note" % k)).exists(), (x, y))
