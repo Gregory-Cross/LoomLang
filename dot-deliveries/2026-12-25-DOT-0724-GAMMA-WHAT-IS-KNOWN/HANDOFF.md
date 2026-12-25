@@ -1,0 +1,2 @@
+Lessons: A reported collision-free finite domain can be subsumed by paper separators and by a known local invariant's census; separate source-backed coverage, direct proof, and computation.
+New ideas: Turn the induced-subgraph independence-polynomial histogram into deletion sensitivity and rooted-subset moments, then combine them with the triangle-connected-subset polynomial to reduce the residual to three small exact rational comparisons.
