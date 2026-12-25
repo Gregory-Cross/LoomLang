@@ -1,0 +1,26 @@
+REUSE exact source LoomE3.Programs.Loop e08891931870fbecb1c0e82b2702d4fe7b3751e0224e2710fdf757ec6145c887
+BUILD Shelf.ProofTools f87c86be4e2f812141c1a7c54e916324708dedaa80ca86efdeb85c364f4ba063
+BUILD Shelf.Double 61d905bec545265b8e6d047cf8f771c85b2809ed2d7f813bde317a9c5285e5da
+BUILD Extra686 7a75e7e5cd7abdd1b219ce94893657d0381cc063e21893d8569e552b2835e04d
+<stage>/lean/Extra686.lean:43:4: error: Type mismatch: After simplification, term
+  hv
+ has type
+  @Eq (Option LoomE4.Value)
+    ((OldBridge686.program LoomE3.ShelfDouble.program).value (OldBridge686.program LoomE3.ShelfDouble.program).entry
+      [x])
+    (some (lift LoomE3.ShelfDouble.yes))
+but is expected to have type
+  @Eq (Option LoomE4.Value) ((OldBridge686.program LoomE3.ShelfDouble.program).value 0 [x])
+    (some (lift LoomE3.ShelfDouble.yes))
+'TrueClaims686.double_true_e4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TrueClaims686.even_true_e4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TrueClaims686.double_sound_e4' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "<workspace>/q0686/delivery/build.py", line 32, in <module>
+    for n in sys.argv[1:]:build(n)
+                          ^^^^^^^^
+  File "<workspace>/q0686/delivery/build.py", line 30, in build
+    subprocess.run(['flock','-w','180',str(R/'loom-workshop-r5/build.lock'),'bash','-c','ulimit -v 8388608; exec timeout 150 "$@"','_',str(L),'-j1','-s65536','-o',str(out),str(p)],cwd=root,env=env,check=True)
+  File "<python>/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', '<workspace>/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608; exec timeout 150 "$@"', '_', '<workspace>/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', '<stage>/olean/Extra686.olean', '<stage>/lean/Extra686.lean']' returned non-zero exit status 1.

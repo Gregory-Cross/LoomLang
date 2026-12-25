@@ -1,0 +1,54 @@
+REUSE exact source LoomE3.Programs.Edges 21cdab67b847bdc29a02704ad84443bb266e18b2a4736415188938a7c6179ff5
+REUSE exact source Shelf.Walk.ShortestShelf a6b4246a55a681b783551f57486412447572ef17bb21ff7dc1ef1e0456549faf
+REUSE exact source Shelf.Walk.WalkMath 235e54239071a84a0cec2fc2ce2e45c0f94c848b133e9655f9dfe1a00956aacc
+REUSE exact source Shelf.Walk.Join a2b39c04aadee51aebdc5a31c87cd82d5802c9d9d5bcf5281b72f66ed32f2234
+REUSE exact source Shelf.Walk.Helpers 3f64146a952a805cdfd4bd16bcd080e1571af9f1e9e8b1c3256f221e80b19a15
+REUSE exact source Shelf.Walk.Arrays 98f173d3a06976d2f7386059e9dc400f46502ad3c5167e2c65090a04dd961de5
+REUSE exact source Shelf.Walk.Outer 7e89e627850a9d06801801374b5669700149c0d913cfc21d8548316c9557f5aa
+REUSE exact source Shelf.Walk.Guard 6f4fff58dcd95f09c043c01a78bb88470281336b8df5f83e09501a03c457e37f
+REUSE exact source Shelf.Walk.Follow 4ae4ec2259fb36c86477fe2685c6720c15754d512219ad5108b5e54543eff881
+REUSE exact source Shelf.Walk.LocalEdge ae12107d5c124e947d6896c8ae39b398c5a9e26deb82ae213a0ec6917dd0e27b
+REUSE exact source Shelf.Walk.Negative 06ddd6e4f3d81243978c9b4ebb0172cc16035c9f5ee6c0407e884b8c2ec6354a
+REUSE exact source Shelf.Walk.Finite 7016dadb464fa69f90a34d6857d8c63e8503562367a893efea049fa6fbe6079f
+REUSE exact source Shelf.Walk.FiniteSound 04d180398ab50166c78a38714501112896c6184ae73a3e15c3d33e96e53fb1a8
+REUSE exact source Shelf.Walk.GraphMath ab3b0e14c75c8e6946944f0248405a354b4ec017e1c5834b35be6665f6aaee78
+REUSE exact source Shelf.Walk.NegativeSound 55c22f4357d5de1154d20219182c49ea98d57f8cadb133dff519a19c94bc1552
+REUSE exact source Shelf.Walk.NoPath fbb2abc954b5e7be3b80bceaa5c03ed023b3da9f184c2ed003819a69464f249e
+REUSE exact source Shelf.Walk.NoPathSound bb32fc0057feb5898757a17267ebc4fb8d7c87c37fc23fe5c3d71618d1653f27
+REUSE exact source Shelf.Walk.Certificate 5859d93a0de507ac8a4d1a393a5359ffd563508ac8cc85bc5d788db4ae2c740a
+REUSE exact source Shelf.Walk.Encoding acfbff6284457d27d169fedb00eedb0d5c5cba30c5c58213bc418b6becac360d
+REUSE exact source Shelf.Walk.GraphOther 2f25ead3a47d755fe2b576cf9652ee1b15f7eabed1d7118776636920d05afe81
+REUSE exact source Shelf.Walk.Trichotomy 93a3eb95ef03223b1ac1350da99e4fc4a79db66e759fcaaf7e7bfc1e736e0954
+REUSE exact source Complete09Math674 a31a34186b0b4897b43b318fd403d82910c05036a2f242cb8048129db88e628e
+BUILD WalkTrue686 c4a32d5bc9b0d59eed91a186dffb7c438bfde721260097d7a15031f1148d71c7
+'TrueClaims686.walk_true_e4' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD WalkSound686 7dca76f2602d914a74546e4e3377eec96cb8756e6548665d540bf50cda600c20
+<STAGE>/lean/WalkSound686.lean:13:53: error: Application type mismatch: The argument
+  hv
+has type
+  walkProgram.value walkProgram.entry [lift q.encode] = some (lift (LoomE3.ShortestShelf.finiteResult a b))
+but is expected to have type
+  (OldBridge686.program LoomE3.ShortestShelf.program).value ?m.26 (List.map lift ?m.27) = some ?m.28
+in the application
+  OldBridge686.old_value_back walk_plain686 hv
+<STAGE>/lean/WalkSound686.lean:11:71: error: unsolved goals
+q : LoomE3.ShortestShelf.Input
+a b : Nat
+σ : LoomE4.Schedule
+k : LoomE4.Pair
+o : LoomE4.Outcome
+h : LoomE4.Runs walkProgram σ (lift q.encode) k o
+hy : o.result = LoomE4.End.returned (lift (LoomE3.ShortestShelf.finiteResult a b))
+hv : walkProgram.value walkProgram.entry [lift q.encode] = some (lift (LoomE3.ShortestShelf.finiteResult a b))
+⊢ Walk q.edges q.s q.t q.path ∧
+    cost q.path = ↑a - ↑b ∧ ∀ (other : List Edge), Walk q.edges q.s q.t other → cost q.path ≤ cost other
+'TrueClaims686.walk_sound_e4' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "<WORKSPACE>/q0686/delivery/build.py", line 32, in <module>
+    for n in sys.argv[1:]:build(n)
+                          ^^^^^^^^
+  File "<WORKSPACE>/q0686/delivery/build.py", line 30, in build
+    subprocess.run(['flock','-w','180',str(R/'loom-workshop-r5/build.lock'),'bash','-c','ulimit -v 8388608; exec timeout 150 "$@"','_',str(L),'-j1','-s65536','-o',str(out),str(p)],cwd=root,env=env,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', '<WORKSPACE>/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608; exec timeout 150 "$@"', '_', '<WORKSPACE>/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', '<STAGE>/olean/WalkSound686.olean', '<STAGE>/lean/WalkSound686.lean']' returned non-zero exit status 1.

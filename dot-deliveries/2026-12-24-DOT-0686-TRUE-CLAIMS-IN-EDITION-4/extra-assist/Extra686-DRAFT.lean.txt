@@ -1,0 +1,27 @@
+import OldBridge686
+import Shelf.Double
+namespace TrueClaims686
+open BothEditions
+
+def doubleProgram : LoomE4.Program := OldBridge686.program LoomE3.ShelfDouble.program
+
+theorem double_plain686 : OldBridge686.Plain LoomE3.ShelfDouble.program := by
+  intro d hd
+  simp [LoomE3.ShelfDouble.program] at hd
+  subst d
+  exact ⟨_,rfl⟩
+
+/-- For every true claim n=q+q, the old-operations graph in E4 gives yes
+at some exact logical allowance. The evidence is the proposed half q. -/
+theorem double_true_e4 (n q:Nat)(h:n=q+q) :
+    ∃ p,LoomE4.Returns doubleProgram
+      (lift (LoomE3.ShelfDouble.input n q [])) (lift LoomE3.ShelfDouble.yes) p := by
+  have he:LoomE3.ShelfDouble.program.value 0 [LoomE3.ShelfDouble.input n q []]=
+      some LoomE3.ShelfDouble.yes := by
+    rw [LoomE3.ShelfDouble.value]
+    simp [LoomE3.ShelfDouble.answer,LoomE3.ShelfDouble.input,h]
+  have hv:=OldBridge686.old_value_lift double_plain686 he
+  exact LoomE4.returns_of_value hv
+
+#print axioms double_true_e4
+end TrueClaims686

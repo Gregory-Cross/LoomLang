@@ -1,0 +1,89 @@
+OldBridge686.lean:82:2: error: No goals to be solved
+OldBridge686.lean:86:69: error: unsolved goals
+case nat
+n✝ : Nat
+⊢ LoomE4.Value.none = lift LoomE3.Value.none
+
+case tuple
+fields✝ : List LoomE3.Value
+⊢ (liftList fields✝).length = fields✝.length
+
+case case
+choice✝ : LoomE3.Choice
+number✝ : Nat
+payload✝ : LoomE3.Value
+⊢ LoomE4.Value.none = lift LoomE3.Value.none
+OldBridge686.lean:94:19: error: Tactic `rfl` failed: The left-hand side
+  (match (liftList vs)[i]? with
+    | some v => (LoomE4.Quote.known LoomE4.Row.getInside (2 + LoomE4.bits i) 0, v)
+    | none =>
+      (LoomE4.Quote.known LoomE4.Row.getOutside ((LoomE4.Value.tuple (liftList vs)).h + (LoomE4.Value.nat i).h + 1) 0,
+        LoomE4.Value.none)).snd
+is not definitionally equal to the right-hand side
+  lift
+    (match none with
+      | some v => (LoomE3.Quote.known LoomE3.Row.getInside (2 + LoomE3.bits i) 0, v)
+      | none =>
+        (LoomE3.Quote.known LoomE3.Row.getOutside ((LoomE3.Value.tuple vs).h + (LoomE3.Value.nat i).h + 1) 0,
+          LoomE3.Value.none)).snd
+
+case tuple.nat.none
+vs : List LoomE3.Value
+i : Nat
+⊢ (match (liftList vs)[i]? with
+      | some v => (LoomE4.Quote.known LoomE4.Row.getInside (2 + LoomE4.bits i) 0, v)
+      | none =>
+        (LoomE4.Quote.known LoomE4.Row.getOutside ((LoomE4.Value.tuple (liftList vs)).h + (LoomE4.Value.nat i).h + 1) 0,
+          LoomE4.Value.none)).snd =
+    lift
+      (match none with
+        | some v => (LoomE3.Quote.known LoomE3.Row.getInside (2 + LoomE3.bits i) 0, v)
+        | none =>
+          (LoomE3.Quote.known LoomE3.Row.getOutside ((LoomE3.Value.tuple vs).h + (LoomE3.Value.nat i).h + 1) 0,
+            LoomE3.Value.none)).snd
+OldBridge686.lean:94:19: error: Tactic `rfl` failed: The left-hand side
+  (match (liftList vs)[i]? with
+    | some v => (LoomE4.Quote.known LoomE4.Row.getInside (2 + LoomE4.bits i) 0, v)
+    | none =>
+      (LoomE4.Quote.known LoomE4.Row.getOutside ((LoomE4.Value.tuple (liftList vs)).h + (LoomE4.Value.nat i).h + 1) 0,
+        LoomE4.Value.none)).snd
+is not definitionally equal to the right-hand side
+  lift
+    (match some val✝ with
+      | some v => (LoomE3.Quote.known LoomE3.Row.getInside (2 + LoomE3.bits i) 0, v)
+      | none =>
+        (LoomE3.Quote.known LoomE3.Row.getOutside ((LoomE3.Value.tuple vs).h + (LoomE3.Value.nat i).h + 1) 0,
+          LoomE3.Value.none)).snd
+
+case tuple.nat.some
+vs : List LoomE3.Value
+i : Nat
+val✝ : LoomE3.Value
+⊢ (match (liftList vs)[i]? with
+      | some v => (LoomE4.Quote.known LoomE4.Row.getInside (2 + LoomE4.bits i) 0, v)
+      | none =>
+        (LoomE4.Quote.known LoomE4.Row.getOutside ((LoomE4.Value.tuple (liftList vs)).h + (LoomE4.Value.nat i).h + 1) 0,
+          LoomE4.Value.none)).snd =
+    lift
+      (match some val✝ with
+        | some v => (LoomE3.Quote.known LoomE3.Row.getInside (2 + LoomE3.bits i) 0, v)
+        | none =>
+          (LoomE3.Quote.known LoomE3.Row.getOutside ((LoomE3.Value.tuple vs).h + (LoomE3.Value.nat i).h + 1) 0,
+            LoomE3.Value.none)).snd
+OldBridge686.lean:139:36: error: unsolved goals
+P : LoomE3.Program
+c : LoomE3.Control
+v : LoomE3.Value
+hp : Plain P
+f✝ : Nat
+vs✝ : List LoomE3.Value
+d✝ : LoomE3.Def
+e✝ : LoomE3.Expr
+v✝ : LoomE3.Value
+he : P.defs[f✝]? = some d✝
+hb : d✝.body = LoomE3.Body.plain e✝
+a✝ : LoomE3.Gives P (LoomE3.Control.eval vs✝ e✝) v✝
+ih : LoomE4.Gives (program P) (ctrl (LoomE3.Control.eval vs✝ e✝)) (lift v✝)
+⊢ defn d✝ = ?m.205
+OldBridge686.lean:139:80: error: `simp` made no progress
+'OldBridge686.old_value_lift' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

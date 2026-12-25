@@ -1,0 +1,49 @@
+import Primitive680
+import Shelf4.Prime.Bridge
+import Complete674
+import Shelf4.Code.Same
+import AcceptedE4683
+
+namespace TrueClaims686
+open BothEditions
+
+theorem prime_true_e4 (n:Nat) (hn:LoomE3.ShelfPrime.PrimeNat n) :
+    ∃ c p, LoomE4.ShelfPrime.Good n c ∧
+      LoomE4.Returns LoomE4.ShelfPrime.program (LoomE4.ShelfPrime.question n c) LoomE4.ShelfPrime.yes p := by
+  obtain ⟨c,p,hc,hp⟩ := LoomE3.ShelfPrime.unconditional_complete680 n hn
+  have hg := BothEditions.lift_good hc
+  obtain ⟨p4,h4⟩:=LoomE4.ShelfPrime.accepts hg
+  exact ⟨lift c,p4,hg,h4⟩
+
+theorem prime_sound_e4 := LoomE4.ShelfPrime.primeRun
+
+theorem code_true_e4 {n G d} (hG:∀ r∈G,LoomE3.ShelfCode.Binary n r)
+    (h:LoomE3.ShelfCode.Least n G d) :
+    ∃ c w p, LoomE3.ShelfCode.Binary G.length c ∧ LoomE3.ShelfCode.Binary n w ∧
+      LoomE4.Returns LoomE4.ShelfCode.program
+        (LoomE4.ShelfCode.question n G d (LoomE4.rows [c,w])
+          (LoomE4.rows (LoomE3.ShelfCode.lower674 n G G.length)))
+        LoomE4.ShelfCode.yes p := by
+  obtain ⟨c,w,hc,hw,hv⟩:=LoomE3.ShelfCode.check_complete674 hG h
+  have h4 := (CodeBoth.same_yes_value _).mp hv
+  rw [CodeBoth.lift_question, CodeBoth.lift_rows, CodeBoth.lift_rows] at h4
+  have he : LoomE4.ShelfCode.program.value LoomE4.ShelfCode.program.entry
+      [LoomE4.ShelfCode.question n G d (LoomE4.rows [c,w])
+        (LoomE4.rows (LoomE3.ShelfCode.lower674 n G G.length))] =
+        some LoomE4.ShelfCode.yes := h4
+  obtain ⟨p,hp⟩:=LoomE4.returns_of_value he
+  exact ⟨c,w,p,hc,hw,hp⟩
+
+theorem code_sound_e4 := LoomE4.ShelfCode.distanceRun
+
+theorem pell_true_e4 := LoomE4.Pell683.all_pell_e4_683
+
+theorem pell_sound_e4 := LoomE4.ShelfPell.smallestRun
+
+#print axioms prime_true_e4
+#print axioms prime_sound_e4
+#print axioms code_true_e4
+#print axioms code_sound_e4
+#print axioms pell_true_e4
+#print axioms pell_sound_e4
+end TrueClaims686

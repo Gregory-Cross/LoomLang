@@ -1,0 +1,2 @@
+Lessons: the old-operation snapshot equivalence is powerful but not literally typed over the separately named E3 shelf proofs; proving a narrow value bridge makes the mathematical existence transfer explicit.
+New ideas: separate the public mathematical witness theorem from edition-specific metering and document-loader identity; reuse same-value lemmas when a later edition genuinely changes the graph.
