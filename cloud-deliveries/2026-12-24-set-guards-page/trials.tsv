@@ -1,0 +1,725 @@
+no	planted	notice	first	crashes
+1	the balances of an event are the grant	10	all-mul-hold all-funded all-short-before-quote	0
+2	bits(0) = 0	10	all-mul-hold all-funded all-short-before-quote	0
+3a	a floating logarithm	10	all-mul-hold all-funded all-short-before-quote	0
+3b	the width stops at 64	10	all-mul-hold all-funded all-short-before-quote	0
+3c	the width stops at 256	10	all-mul-hold all-shl-hold mul-18	0
+4	a case counts its payload	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+5	a tuple counts its arity	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+6	width 1 is zero	10	all-funded all-shl-hold funded-1-1-c0	1
+7	no meaning_manifest	10	all-mul-hold all-funded all-short-before-quote	0
+8	a member divmod passes	1	shows-profile-top-divmod	0
+9a	division swapped	10	all-funded all-short-before-quote kinds-divmod-commit	0
+9b	shifts swapped	10	all-shl-hold all-near-commit all-far-hold	0
+10	one number for a division	10	all-funded all-short-before-quote in-rule-2-w	0
+12	a self tail call keeps the activation	8	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+13	a call of another definition in last place drops the frames	10	in-rule-2-w in-rule-2-commit second-shl-C2	0
+14	true and false pass	0		0
+15a	65 open	1	refuses-65-open	0
+15b	63 open	1	reads-64-open	0
+16	an empty one isn't counted	1	refuses-65-open	0
+17	a backslash passes	1	refuses-a-backslash	0
+18a	0x7F refused	1	utf8-edges	0
+18b	above U+FFFF refused	2	utf8-edges stops-with-a-cause-outside-ASCII	0
+18c	0x1F passes	0		0
+19	2^23 bytes	0		0
+20	the last member wins	1	refuses-a-member-twice	0
+21a	leading zeros pass	0		0
+21b	1.0 passes	1	refuses-a-fraction	0
+22a	CR refused	1	reads-white-space	0
+22b	tab refused	1	reads-white-space	0
+22c	form feed passes	0		0
+22d	a no-break space passes	0		0
+23	a further member at the top	6	shows-profile-top-divmod refuses-admission-mode refuses-rule-mode	0
+23b	a member of an older profile passes at the top (admission_mode, rule_mode, reading, fixture_key)	5	refuses-admission-mode refuses-rule-mode refuses-guard-mode	0
+24	builtin_pool may be missing	1	refuses-no-builtin-pool	0
+25	a further member of the context	2	refuses-more-in-context refuses-no-build	1
+26	a further member of the descriptors	2	refuses-more-in-descriptors refuses-no-hash	1
+27a	root and rules	1	refuses-root-and-rules	0
+27b	a further member of a definition	2	refuses-more-in-definition refuses-no-parameters	1
+28	a further member of a rule	2	refuses-more-in-rule refuses-no-patterns	1
+29	a further member of the grant	1	refuses-more-in-grant	0
+30	no grant is a ground	1	refuses-no-grant	0
+31	a missing W is a document error	5	report-no-C report-no-W report-empty-grant	0
+32	two grounds if both are missing	2	report-empty-grant two-grounds-for-one-observer	0
+33	a further member of the schedule	2	refuses-more-in-schedule refuses-no-cause	1
+34	any text as schedule	1	refuses-another-schedule-text	0
+35a	any export	2	refuses-another-export error-before-ground	0
+35b	any scope	1	refuses-another-scope	0
+35c	any canonical	1	refuses-another-canonical	0
+35d	any hash	1	refuses-another-hash	0
+36	the context's strings may be numbers	1	refuses-a-number-as-text	0
+36a	admission may be a number	0		0
+36b	admission_map may be a number	0		0
+36c	build may be a number	1	refuses-a-number-as-text	0
+36d	program may be a number	0		0
+36e	batch and start may be numbers	0		0
+37	digits highest first	10	all-mul-hold all-funded all-short-before-quote	0
+38	a zero on top passes	2	refuses-zero-in-two-digits refuses-a-zero-above	0
+39	w isn't compared	1	refuses-another-width	0
+40	two spellings are two values	1	refuses-equal-contents	0
+40b	equal contents pass	2	refuses-equal-contents refuses-equal-tuples	0
+41a	only numbers are compared	1	refuses-equal-tuples	0
+41b	cases with another count are equal	0		0
+41c	tuples aren't compared	1	refuses-equal-tuples	0
+41d	cases aren't compared	0		0
+43	a label that isn't there is a missing handle	1	refuses-an-unknown-admission	0
+44	offered may have two	1	refuses-two-offered	0
+45	a repeated label in builtin_pool	1	reads-a-label-twice	0
+46a	builtin_pool: no number	1	reads-a-label-twice	0
+46b	builtin_pool: only the empty tuple and the none	2	report-listed-undeclared reads-a-label-twice	0
+46c	builtin_pool: a label that isn't there passes	1	refuses-an-unknown-listed-label	0
+47	the object of declarations is refused	2	report-place-as-written reads-declarations-as-object	0
+47b	the list of declarations is refused if it isn't empty	6	report-redeclared report-declared-twice case-of-a-choice-declared-twice	0
+48a	a visit wider than 64	0		0
+48b	a visit wider than a signed 64	0		0
+48c	a visit 0 is refused under ordinary too	2	report-visit-zero two-grounds-for-one-observer	0
+49a	empty names pass	3	refuses-an-empty-definition-name refuses-an-empty-site-name refuses-an-empty-parameter	0
+49b	a dot passes	3	refuses-a-dot-in-definition refuses-a-dot-in-site refuses-a-dot-in-parameter	0
+49c	an empty variable passes	1	refuses-an-empty-variable	0
+49d	a dot in a variable passes	1	refuses-a-dot-in-variable	0
+49e	the dot in the name of a site passes	1	refuses-a-dot-in-site	0
+49f	the dot in the name of a definition passes	1	refuses-a-dot-in-definition	0
+49g	the dot in a parameter passes	1	refuses-a-dot-in-parameter	0
+49h	the empty name of a site passes	1	refuses-an-empty-site-name	0
+49i	the empty name of a definition passes	1	refuses-an-empty-definition-name	0
+49j	the empty name of a parameter passes	1	refuses-an-empty-parameter	0
+50a	a parameter entry	1	refuses-entry-as-parameter	0
+50b	a site entry	1	refuses-entry-as-site	0
+50c	a parameter entry in a definition by rules, or only where it isn't read	0		0
+51	a definition can't be called entry	1	reads-entry-as-definition	0
+52	a variable can't be called entry	1	reads-entry-as-variable	0
+53	two equal parameters	1	refuses-a-parameter-twice	0
+53b	two equal parameters in a definition by rules	0		0
+54	a parameter with the name of a site	1	refuses-a-site-as-parameter	0
+54b	the same in a definition by rules	0		0
+55a	an empty batch is refused	1	reads-an-empty-batch	0
+55b	an empty start is refused	0		0
+55c	an empty label is refused	1	reads-an-empty-label	0
+55d	an empty handle is refused	1	reads-an-empty-handle	0
+55e	an empty choice name is refused	1	reads-an-empty-choice-name	0
+55f	an empty string in the context is refused	0		0
+55g	an empty cause is refused	1	stops-with-an-empty-cause	0
+55h	a dot in a label is refused	0		0
+56	marks in a declared choice pass	6	refuses-a-mark-in-a-listed-choice refuses-a-mark-in-a-mapped-choice refuses-close-bracket-in-choice	0
+56b	the mark . passes	1	refuses-a-mark-in-a-listed-choice	0
+56c	the mark ( passes	1	refuses-a-mark-in-a-mapped-choice	0
+56d	the mark ) passes	1	refuses-close-bracket-in-choice	0
+56e	the mark , passes	1	refuses-comma-in-choice	0
+56f	the mark ⟨ passes	1	refuses-open-angle-in-choice	0
+56g	the mark ⟩ passes	1	refuses-close-angle-in-choice	0
+57a	marks are refused in any choice name of the pool	0		0
+57b	marks are refused in any choice name of a site	0		0
+57c	marks are refused in the choice name of an analysis	0		0
+57d	marks are refused in the choice name of a pattern	0		0
+58	the entry may have two parameters	1	refuses-an-entry-with-two-parameters	0
+59a	a site on no path passes	2	refuses-a-loose-site refuses-a-loose-site-under-rules	0
+59b	a site written twice passes	1000	(ended)	1000
+60	the operands of a prim differ	10	same-and same-formed-xor euclid-nil	0
+60b	only for add, sub and compare	10	same-and same-formed-xor zero-0	0
+61a	a get may name one site twice	1	refuses-one-site-twice-in-get	0
+61b	a tuple may name one site twice	1	refuses-one-site-twice-in-tuple	0
+61c	a call may name one site twice	0		0
+62a	the else sees an arm's binder	1	refuses-an-arm-in-the-else	0
+62b	an arm sees the others' binders	1	refuses-an-arm-in-another	0
+62c	the initializer sees the binder	1	refuses-a-let-in-its-initializer	0
+62d	the subject sees an arm's binder	0		0
+63	the inner of two binders is taken	1	refuses-a-local-of-two-binders	0
+64	parameters are in scope in rules	1	refuses-a-parameter-in-a-rule	0
+65a	a call without arguments	1	refuses-a-call-without-arguments	0
+65b	the arity of a call isn't checked	1	refuses-too-few-arguments	0
+66	a literal without a label	1	refuses-an-unknown-literal	1
+67	an unknown operation	2	control-or-malformed shows-profile-divmod-old-name	0
+68	the seven run under a3b-pair	10	old-a3a-mul old-a3a-divmod old-a3a-shl	0
+70a	mul in 64 bits	7	all-mul-hold mul-18 mul-4	0
+70b	mul in 128 bits	5	all-mul-hold mul-18 mul-6	0
+70c	mul in 256 bits	3	all-mul-hold mul-18 mul-17	0
+70d	mul in 512 bits	1	mul-18	0
+70e	mul in 1024 bits	0		0
+71	remainder and quotient swapped in the pair	10	all-funded euclid-nil divmod-34	0
+72a	(0,0)	6	03-div-computed-zero zero-0 computed-zero-none	0
+72b	(x,0)	6	03-div-computed-zero zero-0 computed-zero-none	0
+74	rounded	10	all-near-commit all-far-hold second-shr-C5	2
+75a	amount modulo 64, shr	8	all-near-commit all-far-hold far-A-B-F	0
+75b	amount modulo 256, shr	4	all-far-hold far-A-B-F shr-97	0
+75c	amount modulo 2^32, shr	3	all-far-hold far-A-B-F amount-of-65-digits	0
+75d	amount modulo 2^64, shr	3	all-far-hold far-A-B-F amount-of-65-digits	0
+75e	amount modulo 64, shl	5	all-shl-hold shl-64-F shl-88	0
+75f	amount modulo 256, shl	1	shl-90	0
+75g	amount modulo 1024, shl	0		0
+76a	and on 64 digits	3	all-and-before-quote and-75 and-77	0
+76b	or on 64 digits	6	all-or-hold or-65-64-F or-65-1-F	0
+76c	xor on 64 digits	6	all-xor-before-quote xor-65-64-F xor-65-1-F	0
+76d	and on 256 digits	1	and-75	0
+76e	or on 256 digits	2	or-79 or-81	0
+76f	xor on 256 digits	2	xor-83 xor-85	0
+77	a wrong kind gives the left operand	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+78	a tuple divided by 0 is a division by zero	2	kinds-divmod-commit shows-wrong-after-zero	0
+79a	a result equal to the left operand keeps its name	10	all-mul-hold all-shl-hold all-near-commit	0
+79b	the same for the seven alone	10	all-mul-hold all-shl-hold all-near-commit	0
+79c	the same for the right operand	10	all-mul-hold all-shl-hold all-near-commit	0
+79d	the remainder of a short division is the dividend	10	all-funded all-short-before-quote in-rule-2-commit	0
+80a	a computed 0 is the standing one	10	all-mul-hold all-shl-hold all-near-commit	0
+80b	a quotient 0 is the standing one	10	all-funded all-short-before-quote in-rule-2-commit	0
+80c	a remainder 0 is the standing one	10	all-funded all-short-before-quote euclid-nil	0
+81	a division by zero takes three numbers	10	stop-div0-unreached divmod-0-0-F 03-div-computed-zero	0
+83a	short: no b	10	all-funded all-short-before-quote stop-short-hold	0
+83b	shl.zero: no b	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	0
+83c	far: no a	10	all-far-hold stop-far-commit shr-equal-W	0
+83d	divmod.zero: no a	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+83e	w is cut to 64 bits	3	far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0 far-shl-A-65b-64.5-0	0
+83f	w is cut to 63 bits	3	far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0 far-shl-A-65b-64.5-0	0
+83g	w is cut to 32 bits	3	far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0 far-shl-A-65b-64.5-0	0
+83h	w is cut to 128 bits	0		0
+83i	w goes through a float	3	far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0 far-shl-A-65b-64.5-0	0
+84	mul: R = m	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+85a	mul: p of 2(a+b)+2	10	all-mul-hold in-deep-w shows-text-symbolic-visit	0
+85b	mul: p of 2(m+2)	10	all-mul-hold in-deep-w pending-two-mul-F	0
+85c	mul: p of 2(R+2)+1	0		0
+85d	mul: p of 2(a+b+2)-1 (least p with 2^p >= P)	10	all-mul-hold in-deep-w shows-text-symbolic-visit	0
+85e	mul: p of 2(a+b+3)	7	all-mul-hold old-three screen-initializer-mul	0
+86a	mul: T = 8p	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+86b	mul: T = R+4p	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+86c	mul: T = m+8p	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+87a	mul: 2(ab+R)	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+87b	mul: ab+R	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+87c	mul: m*m	10	all-mul-hold old-three in-deep-w	0
+87d	mul: a factor 0 has no products	7	all-mul-hold mul-0-y-W mul-0-y-C	0
+87e	mul: ab by words of 32 above 64	5	all-mul-hold mul-18 mul-6	0
+88	mul: c = a+b	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+88b	mul: c = a+b-1	10	all-mul-hold in-deep-w pending-two-mul-F	0
+88c	mul: c counts in 1024	0		0
+89a	zero: c = 2	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+89b	zero: γ = 3	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+89c	zero: R = 4	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+90a	zero: p isn't shown	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+90b	zero: p of 2(a+2)	8	divmod-0-0-F divmod-1-0-C zero-0	0
+90c	zero: T = 4p	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+90d	zero: p of 2(a+b)+2	8	divmod-0-0-F divmod-1-0-C zero-0	0
+91a	0 by 0 isn't a division by zero	5	divmod-0-0-F zero-0 div0-0-0-wc	1
+92	short goes by the values	8	all-funded funded-0-1-F grid-divmod-2-3	0
+92b	short: a <= b	8	all-funded funded-0-1-F grid-divmod-2-3	0
+93a	short: R = 5+a	10	all-funded all-short-before-quote stop-short-hold	0
+93b	short: R = b+4	10	all-funded all-short-before-quote stop-short-hold	0
+94a	short: T = B+K+8p	10	all-funded all-short-before-quote stop-short-hold	0
+94b	short: T = 4p	10	all-funded all-short-before-quote stop-short-hold	0
+94c	short: p of 2(a+b)+2	3	all-short-before-quote grid-divmod-2-8 grid-divmod-2-10	0
+94d	short: p of 2(a+2)	10	all-funded all-short-before-quote stop-short-hold	0
+94e	short: p of 2(m+2)	9	all-short-before-quote stop-short-hold in-rule-2-w	0
+94f	short: p of 2(a+b+2)-1	3	all-short-before-quote grid-divmod-2-8 grid-divmod-2-10	0
+94g	short: p of 2(a+b+3)	3	all-short-before-quote grid-divmod-0-8 grid-divmod-0-10	0
+95	short: γ = 2R	10	all-funded all-short-before-quote stop-short-hold	0
+95b	short: γ = 1	10	all-funded all-short-before-quote stop-short-hold	0
+96	short: c = 3+a	10	all-funded all-short-before-quote stop-short-hold	0
+97	funded needs x >= y	8	all-funded funded-0-1-F grid-divmod-2-3	0
+98	funded: R = K+b+4	10	all-funded funded-1-1-c0 in-rule-2-w	0
+98b	funded: R = m+4 with b	10	all-funded in-rule-2-w in-rule-2-commit	0
+99a	K = bits(q)	10	all-funded divmod-ordinary-Z euclid-nil	0
+99b	K = a-b	10	all-funded in-rule-2-w in-rule-2-commit	0
+99c	K of a short division is 0	10	all-funded all-short-before-quote stop-short-hold	0
+99d	K isn't shown for a short division	10	all-funded all-short-before-quote stop-short-hold	0
+100	B = b	10	all-funded funded-1-1-c0 in-rule-2-w	0
+101a	T = 8p	10	all-funded funded-1-1-c0 in-rule-2-w	0
+101b	T = B+8p	10	all-funded funded-1-1-c0 in-rule-2-w	0
+101c	T = K+8p	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102a	γ = 8a(b+1)+2R of DIVMOD	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102b	γ: the quotient's action forgotten	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102c	γ: no load	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102d	γ: the remainder over B places	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102e	γ: no emission	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102f	funded: p of 2(a+b)+2	10	all-funded funded-1-1-c0 divmod-1-1-C	0
+102g	funded: p of 2(a+2)	10	all-funded funded-1-1-c0 in-rule-2-w	0
+102h	funded: p of 2(a+b+2)-1	10	all-funded funded-1-1-c0 divmod-1-1-C	0
+102i	funded: p of 2(a+b+3)	4	all-funded control-divmod-hold special-11	0
+102j	funded: p of 2(R+B)	10	all-funded funded-6-1-w9 funded-6-1-c0	0
+103	funded: c = R	10	all-funded in-rule-2-w in-rule-2-commit	0
+103b	funded: c without the slots	10	all-funded funded-1-1-c0 in-rule-2-w	0
+104a	shl.zero: γ = b+R	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	0
+104b	shl.zero: γ = R+1	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	0
+105a	shl.zero: p of 2(a+b+2)	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	0
+105b	shl.zero: p of 2(b+2)	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	0
+106	shl: R = a+y	10	all-shl-hold shl-1-2-w-C2 far-shl-1-65b-64.5-1	0
+107	shl: u = 2^b	10	all-shl-hold shl-1-2-w-C2 far-shl-1-65b-64.5-1	0
+107b	shl: u = 2^b-1, but 0 for the amount 0	3	all-shl-hold border-shl-2 sequence-shl-2	0
+108a	shl: p of 2(a+b+2)	10	all-shl-hold far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0	0
+108b	shl: p of 2(R+b+2)	10	all-shl-hold shl-1-2-w-C2 in-deep-w	0
+108c	shl: p of 2R+2	4	all-shl-hold shl-1-1-C shl-1-1-c0	0
+108d	shl: p of 2(R+2)-1	4	all-shl-hold shl-1-1-C shl-1-1-c0	0
+108e	shl: p of 2(R+3)	6	all-shl-hold in-deep-w second-shl-C2	0
+108f	shl: p goes no higher than 64	3	far-shl-1-65b-64.5-1 far-shl-5-65b-64.5-0 far-shl-A-65b-64.5-0	0
+109a	shl: γ = R+1	10	all-shl-hold shl-1-2-w-C2 far-shl-1-65b-64.5-1	0
+109b	shl: γ = R	10	all-shl-hold shl-1-2-w-C2 far-shl-1-65b-64.5-1	0
+109c	shl: γ = b+2R	10	all-shl-hold shl-1-2-w-C2 far-shl-1-65b-64.5-1	0
+110	shl: c = a+u	10	all-shl-hold screen-dead-shl in-deep-w	0
+111a	shr: near if y < a	9	all-near-commit second-shr-C5 shr-32-W	0
+111b	shr: near if b < bits(a)	10	all-near-commit second-shr-C5 shr-0-0-W	0
+111c	shr: near if b <= a	9	all-far-hold shr-equal-W shr-equal-C	0
+111d	shr: near if l < a	7	all-near-commit second-shr-C5 shr-32-W	0
+111e	shr: near if b <= bits(a-1)	7	all-near-commit second-shr-C5 shr-32-W	0
+112	shr near: R = a	10	all-near-commit in-deep-w second-shr-C5	0
+113	shr near: l = 1 at b = 1	7	all-near-commit near-5-1-c near-5-1-c0	0
+114	shr near: R may be 0	7	all-near-commit second-shr-C5 shr-32-W	0
+114b	shr near: R = a-y	10	all-near-commit shr-ordinary-Z near-5-1-c	0
+115a	shr near: p of 2(R+2)	10	all-near-commit in-deep-w second-shr-C5	0
+115b	shr near: p of 2(a+b+2)	8	all-near-commit shr-0-0-W shr-0-0-C	0
+115c	shr near: p of 2a+2	8	all-near-commit in-deep-w second-shr-C5	0
+115d	shr near: p of 2(a+2)-1	8	all-near-commit in-deep-w second-shr-C5	0
+115e	shr near: p of 2(a+3)	6	all-near-commit shr-0-0-W shr-0-0-C	0
+115f	shr far: p of 2(R+2)	10	all-far-hold stop-far-commit shr-equal-W	0
+115g	shr far: p of 2(a+b+2)	10	all-far-hold stop-far-commit shr-equal-W	0
+115h	shr far: p of 2a+2	4	all-far-hold shr-far-H shr-far-M	0
+115i	shr far: p of 2(a+3)	6	all-far-hold grid-shr-0-6 grid-shr-0-11	0
+115j	shr far: p of 2(a+2)-1	4	all-far-hold shr-far-H shr-far-M	0
+116	shr near: γ = R+1	10	all-near-commit in-deep-w second-shr-C5	0
+116b	shr near: γ = b+c	10	all-near-commit shr-ordinary-Z near-5-1-c	0
+117	shr far: γ = b+1	10	all-far-hold stop-far-commit shr-equal-W	0
+117b	shr far: γ = 2	10	all-far-hold stop-far-commit shr-equal-W	0
+118	shr: c = a-y	7	all-near-commit second-shr-C5 second-shr-C60	0
+119	and: R = m	10	all-and-before-quote second-and-C2 control-and-hold	0
+120	or, xor: R = a	10	all-or-hold all-xor-before-quote in-deep-w	0
+121a	and: γ = 2(m+1)	10	all-and-before-quote and-12-10-w9 same-and	0
+121b	and: γ = m+1	10	all-and-before-quote second-and-C2 control-and-hold	0
+121c	or, xor: γ = 2(m+1)	10	all-or-hold all-xor-before-quote same-formed-xor	0
+121d	or, xor: γ = R	10	all-or-hold all-xor-before-quote same-formed-xor	0
+122a	and: p of 2(R+2)	10	all-and-before-quote and-12-10-w9 same-and	0
+122b	and: p of 2(a+b)+2	8	all-and-before-quote same-and and-0-0-C	0
+122c	and: p of 2(m+2)	10	all-and-before-quote and-12-10-w9 same-and	0
+122d	and: p of 2(a+b+2)-1	8	all-and-before-quote same-and and-0-0-C	0
+122e	and: p of 2(a+b+3)	3	all-and-before-quote control-and-hold control-and-both	0
+122f	or: p of 2(m+2)	10	all-or-hold second-or-C2 pending-two-or-F	0
+122g	or: p of 2(a+b)+2	9	all-or-hold or-0-0-C grid-or-0-0	0
+122h	or: p of 2(a+b+2)-1	9	all-or-hold or-0-0-C grid-or-0-0	0
+122i	or: p of 2(a+b+3)	4	all-or-hold screen-initializer-or control-or-both	0
+122k	xor: p of 2(m+2)	10	all-xor-before-quote same-formed-xor in-deep-w	0
+122l	xor: p of 2(a+b)+2	10	all-xor-before-quote same-formed-xor xor-0-0-W	0
+122m	xor: p of 2(a+b+2)-1	10	all-xor-before-quote same-formed-xor xor-0-0-W	0
+122n	xor: p of 2(a+b+3)	3	all-xor-before-quote control-xor-both control-xor-hold	0
+123a	and: c = R	5	all-and-before-quote and-31-32-F and-65-64-F	0
+123b	xor: c = R	10	all-xor-before-quote same-formed-xor in-deep-w	0
+124a	wrong kind: w = 1	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+124b	wrong kind: w = 3	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+124c	wrong kind: w = h+h	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+125	wrong kind: R = 1	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+126a	add: T = 8p	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126b	sub: γ = m+1	10	old-three sub-6-1-w-C2 sub-9-6-w-C4	0
+126c	add: γ = m+1	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126d	compare: γ = 2m	10	old-three pending-two-compare euclid-nil	0
+126e	sub: R = m	3	old-three shows-S-sub-narrower sharp-sub-2-300-C0	0
+126f	add, sub, compare: p of 2(a+b)+2	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126g	p of 2(a+b+2)-1	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126h	p of 2(a+b+3)	10	euclid-nil shows-S-sub-narrower computed-zero-none	0
+126i	add: p of 2(a+b)+2	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126j	add: p of 2(a+b+2)-1	10	old-three add-6-5-w-C1 add-1-1-w-C1	0
+126k	add: p of 2(a+b+3)	2	computed-zero-none row-add-natural-commit	0
+126l	sub: p of 2(a+b)+2	10	old-three sub-hold spent-shl-0-0	0
+126m	sub: p of 2(a+b+2)-1	10	old-three sub-hold spent-shl-0-0	0
+126n	sub: p of 2(a+b+3)	5	shows-S-sub-narrower shows-S-sub-one-wider row-sub-natural-commit	0
+126o	compare: p of 2(a+b)+2	10	old-three pending-two-compare euclid-nil	0
+126p	compare: p of 2(a+b+2)-1	10	old-three pending-two-compare euclid-nil	0
+126q	compare: p of 2(a+b+3)	8	euclid-nil euclid-bare row-compare-different-width-work	0
+127	c stands in the quote of a sized row	10	all-mul-hold all-funded all-shl-hold	0
+128	a computed zero isn't a zero divisor	5	03-div-computed-zero zero-0 computed-zero-none	5
+129	0 shifted far is certified first	8	far-shl-0-4-1.1-8 amount-against-2-32 gap06	0
+131	the right operand first	10	all-mul-hold all-funded all-short-before-quote	0
+132	a site written twice is read once	10	same-and same-formed-xor euclid-nil	0
+134	mul is paired	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+134b	and, or, xor are paired	10	all-or-hold all-xor-before-quote same-formed-xor	0
+134c	or alone is paired (c = m from the headers)	10	all-or-hold in-deep-w second-or-C2	0
+135	short is sized	10	all-funded all-short-before-quote stop-short-hold	2
+136	zero is work only	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+137	shl.zero is sized	10	all-shl-hold far-shl-0-4-1.1-8 spent-shl-0-0	8
+138a	far has a size pass	10	all-far-hold stop-far-commit shr-equal-C	0
+138b	far is paired	10	all-far-hold stop-far-commit shr-equal-W	0
+139	a wrong kind has a PairCheck	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+140	get.wrong-kind has a position check	4	row-get-wrong-kind-paid row-get-wrong-kind-commit get-from-a-case	0
+141a	work only: refused at w = W	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+141b	sized: refused at w = W	10	all-mul-hold all-funded all-shl-hold	0
+141c	sized: refused at c = C	10	all-mul-hold all-funded all-shl-hold	0
+141d	paired: refused at w = W	10	stop-short-hold in-rule-2-commit pending-two-compare	0
+141e	paired: refused at c = C	10	stop-short-hold in-rule-2-commit divmod-0-0-F	0
+142	both fail: construction	10	div0-9-0-wc spent-shl-0-0 amount-against-2-32	0
+143	ConstructionCheck always	10	all-mul-hold all-funded all-shl-hold	0
+144	C = 0 is refused before the size pass	10	funded-1-1-c0 mul-0-y-C shr-0-0-C	0
+145	paired, work fails: second deficit 0	10	div0-9-0-wc spent-shl-0-0 amount-against-2-32	0
+146	paired: first deficit null if work suffices	10	spent-shl-0-5-c special-10 divmod-1-0-C	0
+147	work only: second null	10	pending-two-compare pending-two-wrong wrong-mul-work	0
+148	ConstructionCheck: first null	10	funded-1-1-c0 mul-0-y-C divmod-1-1-C	0
+149	d null whenever S has more	10	sub-9-6-w-C4 operand-xor-l-w second-shr-C5	0
+149b	d null in the line only	10	sub-9-6-w-C4 operand-xor-l-w second-shr-C5	0
+150	requested null when d is	0		0
+151	certified: [null,null]	3	border-1-5-32-14 shl-after-much-work-certified shl-after-much-work-priced	0
+152	requested always [w,null]	10	and-12-10-w9 add-6-5-w-C1 in-deep-w	0
+152b	requested in a certified stop has s	0		0
+153	the quote has s if S has one	10	and-12-10-w9 add-6-5-w-C1 in-deep-w	0
+154	certified: w is shown	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+155	a refusal for construction keeps the hold	10	funded-1-1-c0 mul-0-y-C divmod-1-1-C	0
+158	ConstructionCheck has evidence too	10	funded-1-1-c0 mul-0-y-C divmod-1-1-C	0
+159	S add at a = b = 1	3	add-1-1-w-C1 add-1-1-w-C0 shows-S-add-one-digit	0
+160	S sub a<b is a set	2	shows-S-sub-narrower sharp-sub-2-300-C0	0
+161	S sub a=b: 1..a	2	difference-unpaid sub-6-5-w-C0	0
+161b	S sub a=b=1: 1..0	0		0
+162	S sub a=b+1 as a set	3	sub-9-6-w-C4 sub-9-6-w-C0 shows-S-sub-one-wider	0
+163	S sub else as an interval	3	sub-6-1-w-C2 sub-6-1-w-C0 meets-sub-hold-work	0
+164a	S mul without the case 1	5	mul-0-y-W shows-text-symbolic-visit mul-1-1-w9	0
+164b	S mul: {m} at 1	3	mul-0-y-W mul-1-6-w9 mul-6-1-w-C1	0
+165	S mul as an interval	10	operand-xor-l-w mul-0-y-W shows-text-symbolic-visit	0
+164c	S mul: 1..m as numbers {1..m}	3	mul-0-y-W mul-1-6-w9 mul-6-1-w-C1	0
+166	equal members twice	9	operand-xor-l-w shows-text-symbolic-visit mul-1-1-w9	0
+167	S funded b=1	2	divmod-65-1-W funded-6-1-w9	0
+168a	S funded from 5	9	divmod-ordinary-Z second-divmod-C60 divmod-64-by-2-C60	0
+168b	S funded from max(4,..)	2	funded-7-7-w9 gap01	0
+169	S funded as a set	10	divmod-ordinary-Z divmod-65-1-W shows-text-symbolic-visit-divmod	0
+170a	S shl from a	10	shl-1-2-w-C2 far-shl-1-65b-64.5-1 second-shl-C2	0
+170b	S shl: l = 1 at b = 1	2	shl-5-1-w-C5 shl-zero-beside-one	0
+171a	S shr near swapped	6	second-shr-C5 shr-ordinary-Z second-shr-C60	0
+171b	S shr near lower without max	4	shr-0-0-W shr-32-W near-1-1-w9	0
+171c	S shr near: l = 1 at b = 1	1	meets-shr-commit-work	0
+172	S far as a set	4	shr-equal-W far-5-9-w-C0 meets-far-hold-work	0
+173	S and a=b: 1..a	3	and-12-10-w9 and-1-1-w9 and-64-64-W	0
+174	S and: 1..m	7	second-and-C2 and-0-y-W and-12-3-w9	0
+175	S or as an interval	8	in-deep-w second-or-C2 second-or-C5	0
+176a	S xor a=b: 1..a-1 without max	2	xor-0-0-W xor-1-1-w9	0
+176b	S xor a=b: 1..a	3	xor-equal-W xor-12-12-w-C1 xor-12-12-w9	0
+178	D with one member is a set	10	sub-9-6-w-C4 second-shr-C5 divmod-65-1-W	0
+179a	exact_width null for an interval	10	divmod-65-1-W shr-0-0-W shr-equal-W	0
+179b	exact_deficit null for an interval	10	sub-9-6-w-C4 second-shr-C5 divmod-65-1-W	0
+181	minimum of S	10	shl-1-2-w-C2 and-12-10-w9 add-6-5-w-C1	0
+182	sufficient if the least is 0	10	add-1-1-w-C1 sub-6-1-w-C2 far-shl-5-5-1.1-9	0
+183	short if the greatest is above 0	10	add-1-1-w-C1 sub-6-1-w-C2 far-shl-5-5-1.1-9	0
+184	D with the grant's C	8	second-shl-C2 second-and-C2 second-or-C2	0
+184b	symbolic_deficit's C is the grant's	10	in-deep-w second-shl-C2 second-shr-C5	0
+185	7 is taken out at a=3, b=2	1	divmod-refused-1-wider	0
+186a	certified: b > bits(W)+2	5	far-shl-5-5-1.1-9 shl-after-much-work-certified shl-after-much-work-priced	0
+186b	certified: b >= bits(W)+1	6	far-shl-1-65b-64.5-1 cert-1-2-0-5 far-shl-5-65b-64.5-0	0
+186c	certified: 2^(b-1) > W	6	far-shl-1-65b-64.5-1 cert-1-2-0-5 far-shl-5-65b-64.5-0	0
+187	certified by the grant	7	far-shl-5-5-1.1-9 border-1-5-32-14 shl-after-much-work-certified	0
+188	certified only if a >= 2	10	far-shl-1-8-1.0-8 far-shl-1-65b-4.8-0 far-shl-1-65b-4.8-1	0
+190	certified: p shown	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+191	certificate without width_evidence	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+192	certificate: power b	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+192b	certificate: available the grant	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+192c	certificate: W the grant's	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+193	lower: plus a-1	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+194	upper: {0,a-1,b}	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+195	an end of D is 0 only if strictly less	2	border-1-5-32-14 nine-units	0
+196	upper minus is C	9	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+197a	an end that is small is written out	10	far-shl-5-5-1.1-9 far-shl-1-8-1.0-8 special-6	0
+197b	an end of S that is small is written out	10	far-shl-5-5-1.1-9 far-shl-1-8-1.0-8 special-6	0
+197c	D has the ends of S if C = 0 as numbers	6	far-shl-1-65b-4.8-0 special-6 cert-2-16-2-0	0
+198a	minimum as a number	10	far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8 far-shl-1-65b-4.8-0	0
+198b	minimum is the object also when 0	5	far-shl-5-5-1.1-9 border-1-5-32-14 nine-units	0
+199	certified: always short	5	far-shl-5-5-1.1-9 border-1-5-32-14 nine-units	0
+200	certified, only the lower end 0: short	2	far-shl-5-5-1.1-9 nine-units	0
+201	certified, D = 0..0: exact_deficit null	3	border-1-5-32-14 shl-after-much-work-certified shl-after-much-work-priced	0
+202	bits(0) = 0 in the test	1	cert-1-2-0-5	0
+203	power objects in every refusal of shl	10	shl-1-2-w-C2 far-shl-1-65b-64.5-1 second-shl-C2	0
+204	the last W with a price is certified too	10	shl-1-2-w-C2 far-shl-1-65b-64.5-1 second-shl-C2	0
+205	right operand first in the ranges	10	old-three add-hold sub-hold	0
+205b	divisor first	10	all-funded funded-1-1-c0 in-rule-2-w	0
+207a	a factor 0 gives no range	6	all-mul-hold mul-0-y-C grid-mul-2-0	0
+207b	an amount 0 gives no range	7	all-shl-hold all-near-commit shr-0-0-C	0
+207c	a dividend 0 gives no range	3	all-funded funded-0-1-F divmod-0-1-F	0
+207d	the divisor 1 isn't read	9	all-funded funded-1-1-c0 divmod-1-1-C	0
+208	add, sub: no ranges in the Stage	10	old-three same-formed-xor in-deep-w	0
+209	mul: ranges in the Stage	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+210	both operands of a division down	10	all-funded in-rule-2-w in-rule-2-commit	0
+212	short: up	8	all-funded all-short-before-quote in-rule-2-commit	0
+213	zero: digit_ranges []	10	stop-div0-unreached divmod-0-0-F 03-div-computed-zero	0
+215	the amount from below	10	all-shl-hold all-near-commit screen-dead-shl	0
+216	shl: copy from above	10	all-shl-hold screen-dead-shl in-deep-w	0
+217	shr: 0 to a-1-y	10	all-near-commit in-deep-w screen-dead-shr	0
+218	shr: a range at y = a	5	all-near-commit second-shr-C5 second-shr-C60	0
+218b	shr: a range for every y	7	all-near-commit second-shr-C5 second-shr-C60	0
+220	bitwise size pass down to 0	10	all-and-before-quote all-or-hold all-xor-before-quote	0
+221	and: t = m	10	all-and-before-quote control-and-hold pending-two-and-F	0
+222	bitwise size pass: last c	10	all-and-before-quote all-or-hold all-xor-before-quote	0
+223a	no range if min(t,v) <= c	10	all-and-before-quote all-or-hold all-xor-before-quote	0
+223b	a range always	10	all-or-hold all-xor-before-quote pending-two-mul-F	0
+224	bitwise emission 0 to c-1	10	all-or-hold all-xor-before-quote pending-two-mul-F	0
+224b	bitwise emission 0 to v-1	10	all-and-before-quote all-xor-before-quote same-formed-xor	0
+225a	compare reads to 0	6	old-three pending-two-compare compare-ranges-F	0
+225b	compare reads one place less	7	old-three pending-two-compare compare-ranges-F	0
+227	first_difference from the top	3	old-three compare-ranges-F difference-in-digit-0	0
+227b	first_difference 0 taken as none	5	old-three difference-in-digit-0 64-open-and-a-call-in-last-place	0
+226	equal: no ranges	10	old-three euclid-nil euclid-bare	0
+227c	the lowest difference	6	old-three pending-two-compare compare-ranges-F	0
+228	wrong kind: digit_ranges []	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+229	zero has its label	10	all-mul-hold all-funded all-short-before-quote	0
+229b	only 0 written in decimal is the standing zero	1	reads-zero-in-digits	0
+250c	canonical_zero only for a decimal 0	1	reads-zero-in-digits	0
+230	a slot of a pool tuple keeps the label of zero	2	zero-0 sole-slot	0
+230b	a pool case keeps the label of zero	0		0
+232	the empty tuple of the pool, used or not	10	mul-kind-both-F divmod-kind-left-F divmod-kind-right-F	0
+233	the none of the pool, used or not	10	mul-kind-left-M mul-kind-both-F divmod-kind-left-F	0
+234	the offered value is no use	1	sum-of-a-pair	0
+235	builtin_pool is no use	1	empty-tuple-listed-only	0
+236	literals only of reached definitions	1	rules-that-nobody-calls	0
+236b	literals only of the entry	1	rules-that-nobody-calls	0
+236c	all admitted handles are uses	0		0
+237	uses only one deep	0		0
+237b	uses not inside	0		0
+238	the empty tuple inside a used none doesn't count	0		0
+239	a written empty tuple is a use	1	pattern-and-case-are-no-use	0
+239b	a written option.0 is a use	0		0
+239c	a pattern option.0 is a use	0		0
+240	the builtin none has the builtin empty tuple	3	sum-of-a-pair shr-5-none empty-tuple-used-as-constant	0
+241	compare's payload is the builtin one	2	empty-tuple-used-as-constant empty-tuple-listed-only	0
+242	names from 0	10	all-mul-hold all-funded all-short-before-quote	0
+243	shl.zero gives the standing zero	10	all-shl-hold shl-0-0-F shl-0-3	0
+245	the tuple takes the first number	10	all-funded all-short-before-quote in-rule-2-w	0
+246	a wrong kind takes a number	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+247	a stop under the hold takes a number	0		0
+249	the zero of a division by zero is formed	7	divmod-0-0-F 03-div-computed-zero zero-0	0
+250	canonical_zero only if used	10	all-mul-hold all-funded all-short-before-quote	0
+250b	canonical_zero only if used, by labels	1	euclid-nil	0
+252a	the screen leaves out the seven	10	screen-mul-r screen-let-mul screen-divmod-r	0
+252b	the left operand alone	10	screen-mul-r screen-divmod-r screen-shl-r	0
+252c	the right operand alone	10	screen-let-mul screen-let-divmod screen-let-shl	0
+252d	the screen forgets add	1	refuses-an-analysis-in-add	0
+252e	the screen forgets sub	0		0
+252f	the screen forgets compare	0		0
+252g	the screen forgets mul	10	screen-mul-r screen-let-mul screen-mul-l	0
+252h	the screen forgets divmod	5	screen-divmod-r screen-let-divmod screen-divmod-l	0
+252i	the screen forgets shl	5	screen-shl-r screen-let-shl screen-shl-l	0
+252j	the screen forgets shr	5	screen-shr-r screen-let-shr screen-shr-l	0
+252k	the screen forgets and	5	screen-and-r screen-let-and shows-screen-and-left	0
+252l	the screen forgets or	5	screen-or-r screen-let-or screen-or-l	0
+252m	the screen forgets xor	5	screen-xor-r screen-let-xor screen-xor-l	0
+252n	the screen forgets length	2	screen-in-initializer-of-let-of-rule screen-in-body-of-let-of-rule	0
+252o	the screen forgets get	0		0
+252p	get: the left alone	0		0
+253	no look through lets	9	screen-let-mul screen-let-divmod screen-let-shl	0
+253b	one let alone	8	screen-let-mul screen-let-divmod screen-let-shl	0
+253c	a let's initializer counts	3	screen-initializer-or screen-initializer-mul shows-screen-initializer	0
+254	the screen before the grounds	1	ground-before-screen	0
+256	all definitions are screened	3	screen-dead-shl screen-dead-shr shows-screen-dead	0
+256b	a definition called only from a dead rule or by an argument isn't followed	1	screen-under-a-tuple-of-a-rule	0
+255a	the else isn't screened	2	refuses-an-analysis-in-an-else-of-a-rule refuses-an-analysis-in-a-branch-not-taken	0
+255b	a subject isn't screened	0		0
+255c	arms aren't screened	0		0
+255d	the arguments of a call aren't screened	0		0
+255e	an initializer isn't screened	1	screen-in-initializer-of-let-of-rule	0
+255f	the payload of a case isn't screened	1	screen-under-a-case-of-a-rule	0
+256c	operands themselves aren't walked	0		0
+257a	all rules are screened	1	reads-an-analysis-in-a-dead-rule	0
+257b	without the first rule that always fits	5	refuses-an-analysis-in-an-else-of-a-rule screen-under-a-tuple-of-a-rule screen-under-a-case-of-a-rule	0
+257c	only the first rule	0		0
+257d	a rule with a variable first ends the search	0		0
+260	one ground: exit 2	10	report-unknown report-visit-zero report-no-C	0
+261	the first of several grounds is reported	3	report-two-grounds branch-twice-of-choice-declared-twice two-grounds-for-one-observer	0
+262	ordinary judges the selection too	5	report-unknown report-visit-zero two-arms	0
+263	twice option: two grounds	0		0
+265	a fault of a pool value counts once for each label	0		0
+266	a repeated branch number isn't checked again	0		0
+264a	undeclared-analysis-choice with a position	1	report-analysis-undeclared	0
+264b	incomplete coverage names the choice	1	report-not-covered	0
+264c	positions of rules from 1	1	report-head-arity	0
+264d	a duplicate choice has a count of its own	2	case-of-a-choice-declared-twice analysis-of-choice-declared-twice	0
+264e	coverage counts numbers out of range	0		0
+264f	an analysis of a choice with count 0 is never covered	0		0
+264g	variables may repeat across parameters	1	report-variable-twice	0
+264h	a branch's locus has the site	5	report-analysis-undeclared report-arm-twice report-arm-number	0
+264i	the count isn't given at a branch	3	report-arm-twice report-arm-number branch-number-equals-its-count	0
+264j	a visit 0 hides an unknown occurrence	0		0
+264k	a let can be selected	2	two-arms report-structural	0
+264l	another definition's entry is unknown, not structural	0		0
+264m	grounds in the pool only at the root	1	stored-case-number-equals-its-count	0
+264n	a pool value that isn't used gives grounds too	1	stored-case-number-equals-its-count	0
+264o	the builtin_pool gives no grounds	1	report-listed-undeclared	0
+264p	a label twice in builtin_pool gives its ground once	0		0
+264q	the bound of visits is 10,000	0		0
+264r	no bound of visits	0		0
+268	before-quote: requested is a pair of nulls	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+268b	before-quote: deficits [0,0]	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+269a	before-quote: no pending_loops	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+269b	before-quote: pending_primitives only if there	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+269c	before-quote: pending_construction there if empty	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+269d	before-quote: primitive there	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+270	before-quote: a scheduled_stage	10	all-short-before-quote all-and-before-quote all-xor-before-quote	0
+271	hold: Release of the WorkHold for a sized row	10	all-mul-hold all-shl-hold all-far-hold	0
+272	hold: paid	10	all-mul-hold all-shl-hold all-far-hold	0
+273a	hold: the route of add is unreached	4	add-hold sub-hold add-ranges-H	0
+273b	hold: the seven keep their route	10	all-mul-hold all-shl-hold all-far-hold	0
+273c	hold: compare keeps its route	2	row-compare-different-width-hold row-compare-same-width-hold	0
+273d	hold: a wrong kind keeps its route	3	row-add-wrong-kind-hold row-compare-wrong-kind-hold row-sub-wrong-kind-hold	0
+273e	a refusal for construction keeps the route of add	3	sub-ranges-HC add-ranges-HC meets-sub-commit-construction	0
+274	commit: phase HostStop	10	all-near-commit kinds-mul-commit kinds-divmod-commit	0
+277a	a stop at hold comes before the refusal	10	stop-div0-late-w sub-ranges-HC add-ranges-HC	0
+278a	a refusal for work comes before a stop before the quote	10	no-work-but-a-stop-before meets-tuple-before-both meets-length-before-both	0
+278b	a certified stop comes before a stop before the quote	1	meets-certified-before-work	0
+278c	PairCheck of c comes before a stop before the quote	4	meets-tuple-before-both meets-length-before-both meets-compare-same-before-both	0
+280a	a schedule at a let has no effect	2	refuses-a-stop-at-a-let refuses-a-stop-at-another-entry	0
+280b	a schedule at an unknown site has no effect	2	refuses-a-stop-in-no-definition refuses-a-stop-at-no-site	0
+280c	a visit 0 has no effect	1	refuses-a-stop-at-visit-0	0
+281	the entry can't be stopped	4	row-top-entry-before row-top-entry-hold row-top-entry-commit	0
+280d	the entry event of another definition can be named	1	refuses-a-stop-at-another-entry	0
+285	no rule-selection for a refused call	3	ruled-call-lacks-work meets-ruled-call-hold-work meets-ruled-call-commit-work	0
+286	a call interrupted has a rule-selection line	7	ruled-call-stopped-before-quote ruled-call-stopped-hold ruled-call-stopped-commit	0
+286b	a call interrupted at its Commit has one	2	ruled-call-stopped-commit meets-ruled-call-commit-no-rule	0
+287	the projection has the axis and the phase	10	funded-1-1-c0 div0-9-0-wc shl-1-2-w-C2	0
+288	a fixed cause	10	all-mul-hold all-short-before-quote all-shl-hold	0
+289	exit 1 for a refusal	10	funded-1-1-c0 div0-9-0-wc shl-1-2-w-C2	0
+290	sorted without case	10	all-mul-hold all-funded all-short-before-quote	0
+291a	sorted by UTF-16	0		0
+292a	\u for what isn't ASCII	10	all-funded kind-or-n stop-div0-unreached	0
+292b	0x7F is written \u007f	1	utf8-edges	0
+292c	a slash gets a backslash	1	stops-with-a-cause-outside-ASCII	0
+292d	U+2028 is escaped	0		0
+292e	\ue for what lies above U+FFFF	0		0
+293	digits lowest first	10	all-mul-hold all-funded all-short-before-quote	0
+294	the entry's activation is 1	10	all-mul-hold all-funded all-short-before-quote	0
+295	paid_event of the entry: null	10	all-mul-hold all-funded all-short-before-quote	0
+296	the call's activation is the callee's	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+298	committed_pair without this one	10	all-mul-hold all-funded all-short-before-quote	0
+299	latest_debit [0,0] at a refusal	10	all-mul-hold all-short-before-quote all-shl-hold	0
+300	latest_debit null if there is none	4	row-top-entry-work row-top-entry-before row-top-entry-hold	0
+301	holds_reached only the last	10	all-mul-hold all-funded all-shl-hold	0
+302	holds_released empty at a refusal for construction	10	funded-1-1-c0 mul-0-y-C divmod-1-1-C	0
+303	holds_consumed at a stop	10	all-mul-hold all-shl-hold all-far-hold	0
+304	pending_arguments innermost first	3	sample-of-visit-1 call-inside-a-second-argument many-turns-in-one-frame	0
+304b	pending_primitives innermost first	10	stop-div0-unreached same-formed-xor operand-xor-l-w	0
+304c	pending_construction innermost first	6	pair-in-a-tuple empty-tuple-used-as-constant empty-tuple-in-pool-not-used	0
+304d	pending_primitives innermost first at a stop before the quote	0		0
+305	a call stays pending while its event is written	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+308	pending_primitives without length and get	10	euclid-nil zero-0 length-of-empty	0
+309	position of the first place with this child	10	same-and same-formed-xor euclid-nil	0
+311	contribution_reads empty	10	stop-div0-unreached in-rule-2-w in-rule-2-commit	0
+313	visits per activation	10	in-rule-2-w in-rule-2-commit second-shl-C2	0
+315	selection only for linked-exact	10	all-mul-hold all-funded all-short-before-quote	0
+316	choices: only the declared	10	all-mul-hold all-funded all-short-before-quote	0
+318a	all heads need variables	10	in-rule-2-w in-rule-2-commit in-rule-2-before-quote	0
+318b	distinct variables are asked for	0		0
+318c	the last head decides	0		0
+318d	exhaustive heads count as covering	1	12-none-unmatched	0
+319	a head without patterns covers nothing	1	rules-without-patterns	0
+320	head_coverage only of called definitions	3	rules-without-patterns rules-that-nobody-calls pattern-and-case-are-no-use	0
+321	possible_effects for every rule	10	in-rule-2-w in-rule-2-commit in-rule-2-before-quote	0
+322	literal: the name	10	all-mul-hold all-funded all-short-before-quote	0
+323	let: prefix of the read	3	zero-0 computed-zero-none zero-9	0
+324	branch: prefix of the analysis	10	euclid-nil in-analysis-of-none euclid-bare	0
+325	branch: named by the number	6	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+325b	branch_position is the number	6	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+325c	selection.position is the number	6	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+326	argument_origin only at depth 0	0		0
+327	argument_paid_event missing for a bare none	1	bare-none-meets-a-rule	0
+328	rule: prefix before the call	10	in-rule-2-w in-rule-2-commit in-rule-2-before-quote	0
+329	formals [] for rules	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+329b	bindings [] for rules	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+330	child_sites with the definition	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+331	a let with a bare body is paid by its initializer	1	argument-through-a-let-and-an-analysis	0
+332	an analysis with a bare body gives its own origin	0		0
+333	a call hands the origin on	2	two-calls-that-give-a-bare-none cut-at-a-second-visit	0
+335	a call is paid by its body	10	in-rule-2-w in-rule-2-commit second-shl-C2	0
+335b	a call in last place replaces the payment	1	64-open-and-a-call-in-last-place	0
+336	ready: a bare none has origin alone	2	argument-through-a-let-and-an-analysis bare-none-meets-a-rule	0
+337	completed: a bare none has both	0		0
+337b	operands: a bare none has both	1	analysis-inside-a-shared-operand	0
+340	divmod.zero has K	10	div0-9-0-wc stop-div0-late-w stop-div0-unreached	0
+342	divisor_classification only for funded	10	all-funded all-short-before-quote div0-9-0-wc	0
+343	method by zero, not by width	10	all-funded funded-1-1-c0 divmod-1-1-C	0
+344	far has a route of its own	10	all-far-hold stop-far-commit shr-equal-W	0
+345	wrong kinds of the seven: route wrong-kind	10	kinds-mul-commit kinds-divmod-commit kinds-shl-commit	0
+347	short has header_size	10	all-funded all-short-before-quote stop-short-hold	0
+350	construction_affordable false when the work fails	10	far-shl-0-4-1.1-8 stop-div0-late-w in-rule-2-w	0
+351	far: no size_pass in the refused WorkCheck	4	shr-equal-W far-5-9-w-C0 meets-far-hold-work	0
+354	replaces for every row	10	all-mul-hold all-funded all-short-before-quote	0
+355a	an access only if in range	0		0
+355b	an access whenever j >= 1	2	row-get-outside-paid row-get-outside-commit	0
+355c	an access also at j = 0	0		0
+356	in range at i = j	0		0
+357	Release of [w,c] after ConstructionCheck	10	funded-1-1-c0 mul-0-y-C divmod-1-1-C	0
+359	price_row add.natural	10	add-6-5-w-C1 add-1-1-w-C1 add-6-1-w-C0	0
+360	operands once if equal	10	add-1-1-w-C1 far-shl-5-5-1.1-9 operand-xor-l-w	0
+360b	certificate: operands once if equal	2	far-shl-5-5-1.1-9 certified-at-a-second-visit	0
+361	symbolic visit 1	10	second-shl-C2 second-shr-C5 second-and-C2	0
+361b	certificate visit 1	1	certified-at-a-second-visit	0
+358a	the expression of add is another	9	add-6-5-w-C1 add-1-1-w-C1 add-6-1-w-C0	0
+358b	the expression of sub is another	10	sub-6-1-w-C2 sub-9-6-w-C4 shows-S-sub-narrower	0
+358c	the expression of mul is another	10	operand-xor-l-w mul-0-y-W shows-text-symbolic-visit	0
+358d	the expression of divmod is another	10	divmod-ordinary-Z divmod-65-1-W shows-text-symbolic-visit-divmod	0
+358e	the expression of shl is another	10	shl-1-2-w-C2 far-shl-1-65b-64.5-1 far-shl-5-5-1.1-9	0
+358f	the expression of shr is another	10	second-shr-C5 shr-ordinary-Z shr-0-0-W	0
+358g	the expression of and is another	10	and-12-10-w9 second-and-C2 and-0-y-W	0
+358h	the expression of or is another	8	in-deep-w second-or-C2 second-or-C5	0
+358i	the expression of xor is another	10	second-xor-C2 xor-0-0-W xor-0-y-W	0
+358j	certified: the expression is another	10	far-shl-5-5-1.1-9 far-shl-5-65b-1.0-1 far-shl-1-8-1.0-8	0
+362	SizePass.widths: K and b	10	all-funded in-rule-2-w in-rule-2-commit	0
+363	short: no widths	10	all-funded all-short-before-quote in-rule-2-commit	0
+363b	short: no digit_ranges... construction 3	10	all-funded all-short-before-quote in-rule-2-commit	0
+211	funded: no digit_ranges in the Stage	10	all-funded in-rule-2-w in-rule-2-commit	0
+214	shl.zero: no digit_ranges	10	all-shl-hold shl-0-0-F shl-0-3	0
+209b	mul: no member digit_ranges in the Stage	10	all-mul-hold kinds-mul-commit kinds-divmod-commit	0
+219	far: no member digit_ranges in the Stage	10	all-far-hold stop-far-commit far-A-B-F	0
+365	length: width 1	1	row-length-tuple-commit	0
+365b	length priced by j	0		0
+368	0 for equal	10	old-three euclid-nil euclid-bare	2
+371	zero: slot_origins say zero twice	10	stop-div0-unreached divmod-0-0-F 03-div-computed-zero	0
+372	remainder first in natural_stages	10	all-funded all-short-before-quote in-rule-2-w	0
+373	no phase inside the publication's accesses	10	euclid-nil zero-0 sole-slot	0
+374	bound_by_commit of the commit before	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+375	primitive for length and get	10	euclid-nil zero-0 length-of-empty	10
+377	compare has position_check	10	old-three pending-two-compare euclid-nil	0
+378	compare has no position_check when refused	10	row-compare-different-width-work row-compare-different-width-construction row-compare-different-width-hold	0
+377b	compare of a wrong kind has no position_check	2	row-compare-wrong-kind-paid row-compare-wrong-kind-commit	0
+379	shifts are constructed-bits	10	all-shl-hold all-near-commit all-far-hold	0
+381	after commit: the prefix without this one	10	all-near-commit kinds-mul-commit kinds-divmod-commit	0
+381b	after commit: the pair without this one	10	all-near-commit kinds-mul-commit kinds-divmod-commit	0
+382	after commit: outstanding [w,c]	10	all-near-commit kinds-mul-commit kinds-divmod-commit	0
+382b	hold: outstanding [0,0]	10	all-mul-hold all-shl-hold all-far-hold	0
+383	rule-selection: the callee's activation	10	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+384	enter after the subject	10	stop-mul-before-quote-open stop-far-before-quote-open2 screen-initializer-or	0
+385	the analysis' visit counted at the end	9	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+386	subject_prefix_before when the subject is there	10	screen-initializer-or euclid-nil in-analysis-of-none	0
+386b	the cut has the prefix of the stop	10	stop-mul-before-quote-open stop-far-before-quote-open2 stop-near-before-quote-open2	0
+387	the else has the second access	5	euclid-nil euclid-bare 64-open-and-a-call-in-last-place	0
+388	another choice goes to the else	9	shows-screen-initializer argument-through-a-let-and-an-analysis bare-none-bound-by-a-let	0
+388b	a number goes to the else	9	shows-screen-initializer argument-through-a-let-and-an-analysis bare-none-bound-by-a-let	0
+389	the choice's name isn't compared	0		0
+391	let-extension: a bare none has the paid_event	5	screen-initializer-or screen-initializer-mul shows-screen-initializer	0
+391b	the common activation is missing in the source of a let	9	zero-0 computed-zero-none zero-9	0
+393	refused: an empty rejected	3	ruled-call-lacks-work meets-ruled-call-hold-work meets-ruled-call-commit-work	0
+394	no discarded bindings	1	12-none-unmatched	0
+395	failing_position from 0	9	unmatched-or-l in-rule-2-w in-rule-2-commit	0
+396	non-empty-payload at the pattern's depth	1	pattern-without-child-meets-a-payload	0
+398	a tuple is a different tag	0		0
+399	the payload of a constructor without child isn't read	2	pattern-without-child-meets-a-payload pattern-without-child-meets-the-empty-tuple	0
+399b	any tuple is an empty payload	0		0
+399c	a number as payload is let pass	1	pattern-without-child-meets-a-payload	0
+400	nested variables at depth 0	2	rule-that-is-never-tried rules-that-call-themselves-in-last-place	0
+403	a number is always a text	10	old-three same-and same-formed-xor	0
+404	a space after the comma	10	all-funded divmod-0-0-F divmod-34	0
+404b	a case without a payload in brackets if it is empty	10	kind-or-n stop-div0-unreached zero-0	0
+405	available for both	10	all-mul-hold all-funded all-short-before-quote	0
+406	available at the end	10	stop-div0-unreached pending-two-mul-F pending-two-or-F	0
+406b	the last visit is sampled, not the chosen	10	in-rule-2-w second-shl-C2 second-shr-C5	0
+406c	a stop at the Commit has no sample	10	all-near-commit kinds-mul-commit kinds-divmod-commit	0
+407	selected_debit null	10	all-mul-hold all-short-before-quote all-shl-hold	0
+409	shared values once	7	divmod-0-0-F pair-in-a-tuple computed-zero-none	0
+410	all slots first	10	all-funded divmod-0-0-F divmod-34	0
+411	no failure_argument	3	unmatched-or-l unmatched-mul-l 12-none-unmatched	0
+413	failure: all texts	3	unmatched-or-l unmatched-mul-l 12-none-unmatched	0
+414	an unmatched call cuts the subjects	0		0
+416	no detail	10	report-unknown report-visit-zero report-no-C	0
+417	the add-back is counted only if the last sign is 1	10	all-funded funded-1-1-c0 divmod-ordinary-Z	0
+419	γ with K = bits(q)	10	all-funded divmod-ordinary-Z euclid-nil	0
+422	SizePass without widths	10	all-funded funded-1-1-c0 in-rule-2-w	0
+424	mul: the price of whole words of 64	5	all-mul-hold mul-18 mul-6	0
+142b	sized: both fail, construction is told	10	add-6-5-w-C1 second-or-C2 second-xor-C2	0
+142c	divmod.zero alone: construction first	2	div0-9-0-wc div0-0-0-wc	0
+142d	divmod.short alone: construction first	2	short-5-9-wc gap03	0
+142e	shl.zero alone: construction first	4	spent-shl-0-0 amount-against-2-32 gap06	0
+142f	compare alone: construction first	1	comparison-short-of-both	0
+142g	tuple, case, length alone: construction first	2	empty-tuple-unpaid length-short-of-both	0
+277b	add.natural: a stop at hold comes before the refusal for construction	1	add-ranges-HC	0
+277c	sub.natural: a stop at hold comes before the refusal for construction	1	sub-ranges-HC	0
+277d	mul.natural: a stop at hold comes before the refusal for construction	0		0
+277e	divmod.funded: a stop at hold comes before the refusal for construction	1	meets-funded-hold-construction	0
+277f	shl.natural: a stop at hold comes before the refusal for construction	1	meets-shl-hold-construction	0
+277g	shr.natural: a stop at hold comes before the refusal for construction	1	meets-far-hold-construction	0
+277h	and.natural: a stop at hold comes before the refusal for construction	0		0
+277i	or.natural: a stop at hold comes before the refusal for construction	0		0
+277j	xor.natural: a stop at hold comes before the refusal for construction	0		0
+277k	divmod.zero: a stop at hold comes before the PairCheck	1	stop-div0-late-w	0
+277l	divmod.short: a stop at hold comes before the PairCheck	1	meets-short-hold-construction	0
+277m	shl.zero: a stop at hold comes before the PairCheck	0		0
+277n	compare: a stop at hold comes before the PairCheck	2	meets-compare-same-hold-construction meets-compare-different-hold-work	0
