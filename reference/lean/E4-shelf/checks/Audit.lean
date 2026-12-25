@@ -15,6 +15,7 @@ namespace ShelfAudit       -- so that a proof file may call something of its own
 def named : List Name := [
   /- from the bytes of a file -/ `LoomE4.FromFile.sum_file, `LoomE4.FromFile.prime_file, `LoomE4.FromFile.prime_any, `LoomE4.FromFile.says08, `LoomE4.FromFile.admits08,
     `LoomE4.FromFile.run08, `LoomE4.FromFile.pell_file, `LoomE4.FromFile.pell_any, `LoomE4.FromFile.says10, `LoomE4.FromFile.code_file, `LoomE4.FromFile.code_any, `LoomE4.FromFile.says13,
+    `LoomE4.FromFile.sum_any, `LoomE4.FromFile.double_any,
   /- 01 to 05 -/ `LoomE4.First01.whole, `LoomE4.First01.enters, `LoomE4.First02.whole, `LoomE4.First02.enters, `LoomE4.First03.whole, `LoomE4.First03.enters,
     `LoomE4.First04.whole, `LoomE4.First04.answer_numbers, `LoomE4.First04.otherwise, `LoomE4.First04.enters, `LoomE4.First05.whole, `LoomE4.First05.enters,
   /- 09 -/ `LoomE4.Older09.shortestRun, `LoomE4.Older09.noPathRun, `LoomE4.Older09.unboundedRun, `LoomE4.Older09.oneOfThree, `LoomE4.Older09.enters,
@@ -1052,6 +1053,8 @@ run_cmd do
   sameFile f08.bytes "starts/08-prime-proof-tree.json"
   sameFile f10.bytes "starts/10-pell-least-solution.json"
   sameFile f13.bytes "starts/13-code-distance.json"
+  sameProgram p03.program p03.declarations p03.pool "../../../examples/03-recursive-sum/program.json"
+  sameProgram p06.program p06.declarations p06.pool "../../../examples/06-check-a-double/program.json"
   sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
   sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
   sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
@@ -1068,3 +1071,10 @@ open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
 example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
     (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
       (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
+open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p03.program p03.declarations p03.pool later) (o : Outcome) (h : FileRuns bytes o) (m : Nat)
+    (yes : o.result = .returned (.nat m)) : ∃ s n, FileSays bytes s ∧ s.input = .nat n ∧ m = n * (n + 1) / 2 := sum_any ht c h yes
+open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p06.program p06.declarations p06.pool later) (o : Outcome) (h : FileRuns bytes o)
+    (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) : ∃ s n q more, FileSays bytes s ∧
+      BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := double_any ht c h yes

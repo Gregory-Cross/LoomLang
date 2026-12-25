@@ -26,7 +26,7 @@ FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "tes
          "05-first-rule": ("pick", None),        # the same file for both editions; 05 has no such site: its two rules
          "09-shortest-walk": ("edgesFinite", "s001"), "11-planar-triangle": ("countF", "s001"), "12-irreducible-polynomial": ("mixed", "s1"),
          "14-changing-table": ("zeros", "test")}
-FILES = (*PROGRAMS,)      # of these Shelf4/FromFile speaks
+FILES = ("03-recursive-sum", "06-check-a-double", *PROGRAMS)      # of these Shelf4/FromFile speaks
 DATA = {f"reference/lean/E4-shelf/data/{n}.json": here for n, here in [*((n, here) for n, (here, _) in PROGRAMS.items()), *NEW.items()]}
 SHELF = {f"examples/{n}/program.json": there for n, there in [*((n, there) for n, (_, there) in PROGRAMS.items()), *FIRST.items()]}
 
@@ -106,6 +106,14 @@ theorem LoomE4.ShelfPrime.primeRun (σ : LoomE4.Schedule) (v : LoomE4.Value) (k 
 """
 FAULTS = [
     ("a file: the start document of 08 asks about 11", "starts/08-prime-proof-tree.json", ":7,", ":11,"),
+    ("a file: program 06 on the shelf reads the first field twice", "../../../examples/06-check-a-double/program.json", '"p1",\n            "idx1"', '"p1",\n            "idx0"'),
+    ("a file: the theorem for any file of 03 leaves out the half", "Shelf4/FromFile/Small.lean", "m = n * (n + 1) / 2 := by", "m = n * (n + 1) := by"),
+    ("a file: that for any file of 06 speaks of edition 3's profiles only, all proofs mended", "Shelf4/FromFile/Small.lean", "theorem double_any", "theorem double_any0", """
+theorem LoomE4.FromFile.double_any {bytes : ByteArray} {t : LoomE4.Decode.J} (ht : LoomE4.Written.File bytes t)
+    (c : LoomE4.Written.Coded.Carries t LoomE4.FromFile.p06.program LoomE4.FromFile.p06.declarations LoomE4.FromFile.p06.pool false) {o : LoomE4.Outcome}
+    (h : LoomE4.Written.FileRuns bytes o) (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) :
+    ∃ s n q more, LoomE4.Written.FileSays bytes s ∧ BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := LoomE4.FromFile.double_any0 ht c h yes
+"""),
                                        # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
                                                  # a list as old text: other files too, each (file, text, instead)
                                                  # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
@@ -122,13 +130,14 @@ theorem LoomE3.Behaves.carry {P : LoomE3.Program} {x : LoomE3.Value} {e : LoomE3
     ("what comes back to edition 3 is only that something returned, all proofs mended", "Shelf4/Carry.lean", [
         ("Shelf4/Carry.lean", "theorem returned_back ", "theorem returned_back0 "), ("Shelf4/First.lean", "returned_back", "returned_back0"),
         ("Shelf4/Older.lean", "returned_back", "returned_back0"),
-        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code"))], """
+        *((f"Shelf4/FromFile/{n}.lean", "returned_back", "returned_back0") for n in ("Prime", "Pell", "Code", "Small"))], """
 theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
     (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
     ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
 """),
     ("the theorem on 03 for edition 4 speaks of numbers only, all proofs mended", "Shelf4/First.lean", [
-        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03")], """
+        ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03"),
+        ("Shelf4/FromFile/Small.lean", "First03.whole", "First03.whole0")], """
 theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
     LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
 """),

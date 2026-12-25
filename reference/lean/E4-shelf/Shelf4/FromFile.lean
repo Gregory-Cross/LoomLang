@@ -1,4 +1,5 @@
 import Shelf4.FromFile.Sum
+import Shelf4.FromFile.Small
 import Shelf4.FromFile.Prime
 import Shelf4.FromFile.PrimeRead
 import Shelf4.FromFile.Pell
@@ -15,5 +16,6 @@ again and compares the bytes. `FileRuns bytes o` says: the reader of ../E4/LoomE
                   `…_any`        the same for every file that carries the program, whatever its input, its allowance, its blanks, the order of its members and a planned
                                  interruption are, and with the profile of edition 4 as well as with one of edition 3
                   `says…`        what the file says by the rules of ../E4/LoomE4/Written.lean: this program, this input, this allowance
+    03, 06        `sum_any`, `double_any`, of the same kind: a number that a run returns is the sum up to the number in the file; a yes means n = 2q
     08            `admits08`     the reader takes the file; for 10 and 13 that isn't proved, only tried
 -/
