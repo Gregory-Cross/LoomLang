@@ -1,0 +1,25 @@
+name = "loomE4text"
+defaultTargets = ["Text"]
+
+[[require]]
+name = "loomE4"
+path = "../E4"
+
+# Without this a changed text would leave the old build standing.
+[[input_dir]]
+name = "texts"
+path = "texts"
+
+# The theorem and four short texts.
+[[lean_lib]]
+name = "Text"
+needs = ["texts"]
+
+# Fourteen texts more. They need more memory: README.md, "Build and check".
+[[lean_lib]]
+name = "Texts"
+needs = ["texts"]
+
+[[lean_exe]]
+name = "textcheck4"
+root = "Check"
