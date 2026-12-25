@@ -1,0 +1,183 @@
+lean/MainBestPass24.lean:22:24: error: unsolved goals
+case false
+A : List (List (Bool × Nat))
+R : List Nat
+n : Nat
+G y x : List (Bool × Nat)
+K D : Nat
+h : R.length = A.length
+hy : y.length = A.length
+hg : G.length = n + 1
+p q r s : Pair
+hw : Call program 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+a : Oracle := extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+hp : Call program 11 (pointEnv A R x n D A.length) (truthV true) q
+b : Oracle := extendO a 11 (pointEnv A R x n D A.length) (truthV true) q
+hr : Call program 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r
+c : Oracle := extendO b 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r
+hs : Call program 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV false) s
+o : Oracle := extendO c 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV false) s
+ho :
+  OracleOK program
+    (extendO
+      (extendO
+        (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+          (pointEnv A R x n D A.length) (truthV true) q)
+        4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r)
+      9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV false) s)
+⊢ eval
+      (extendO
+        (extendO
+          (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+            (pointEnv A R x n D A.length) (truthV true) q)
+          4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r)
+        9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV false) s)
+      [mainEnv A R n (bestOffer G K y x D)] 170 mainBody =
+    some (shownV 2 (true && true && false), bestMainPrice A.length n K (signedList G) true true p q r s)
+
+case true
+A : List (List (Bool × Nat))
+R : List Nat
+n : Nat
+G y x : List (Bool × Nat)
+K D : Nat
+h : R.length = A.length
+hy : y.length = A.length
+hg : G.length = n + 1
+p q r s : Pair
+hw : Call program 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+a : Oracle := extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+hp : Call program 11 (pointEnv A R x n D A.length) (truthV true) q
+b : Oracle := extendO a 11 (pointEnv A R x n D A.length) (truthV true) q
+hr : Call program 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r
+c : Oracle := extendO b 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r
+hs : Call program 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV true) s
+o : Oracle := extendO c 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV true) s
+ho :
+  OracleOK program
+    (extendO
+      (extendO
+        (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+          (pointEnv A R x n D A.length) (truthV true) q)
+        4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r)
+      9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV true) s)
+⊢ eval
+      (extendO
+        (extendO
+          (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+            (pointEnv A R x n D A.length) (truthV true) q)
+          4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV true) r)
+        9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV true) s)
+      [mainEnv A R n (bestOffer G K y x D)] 170 mainBody =
+    some (shownV 2 (true && true && true), bestMainPrice A.length n K (signedList G) true true p q r s)
+lean/MainBestPass24.lean:21:11: error: unsolved goals
+case false
+A : List (List (Bool × Nat))
+R : List Nat
+n : Nat
+G y x : List (Bool × Nat)
+K D : Nat
+h : R.length = A.length
+hy : y.length = A.length
+hg : G.length = n + 1
+p q r s : Pair
+bf : Bool
+hw : Call program 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+hs : Call program 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV bf) s
+a : Oracle := extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p
+hp : Call program 11 (pointEnv A R x n D A.length) (truthV true) q
+b : Oracle := extendO a 11 (pointEnv A R x n D A.length) (truthV true) q
+hr : Call program 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV false) r
+c : Oracle := extendO b 4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV false) r
+o : Oracle := extendO c 9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV bf) s
+ho :
+  OracleOK program
+    (extendO
+      (extendO
+        (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+          (pointEnv A R x n D A.length) (truthV true) q)
+        4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV false) r)
+      9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV bf) s)
+⊢ eval
+      (extendO
+        (extendO
+          (extendO (extendO NoCalls 10 [signedRows A, Value.nat (n + 1), Value.nat A.length] (truthV true) p) 11
+            (pointEnv A R x n D A.length) (truthV true) q)
+          4 [signedList G, rV 2, signedList x, Value.nat n, Value.nat D] (truthV false) r)
+        9 (refEnv A R y n A.length (goalV G K) (K + 1)) (truthV bf) s)
+      [mainEnv A R n (bestOffer G K y x D)] 170 mainBody =
+    some (shownV 2 (true && false && bf), bestMainPrice A.length n K (signedList G) true false p q r s)
+lean/MainBestPass24.lean:24:183: warning: This simp argument is unused:
+  a
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, b, c, o,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option, qCase,
+    Nat.add_comm 1 K]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:24:185: warning: This simp argument is unused:
+  b
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, a, c, o,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option, qCase,
+    Nat.add_comm 1 K]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:24:187: warning: This simp argument is unused:
+  c
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, a, b, o,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option, qCase,
+    Nat.add_comm 1 K]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:24:189: warning: This simp argument is unused:
+  o
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, a, b, c,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option, qCase,
+    Nat.add_comm 1 K]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:24:286: warning: This simp argument is unused:
+  qCase
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, a, b, c, o,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option,
+    Nat.add_comm 1 K]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:24:292: warning: This simp argument is unused:
+  Nat.add_comm 1 K
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [eval, args, mainBody, mainEnv, bestOffer, shownV, pointEnv, refEnv, goalV, signedRows, signedList,
+    relList, lengthEvent, getEvent, primEvent, analyse, findArm, orderOf, order, rV, truthV, h, hy, hg, a, b, c, o,
+    extendO_miss, extendO_hit, bestMainPrice, bestBefore, bestBaseOps, frontOps, pickCost, lenCost, option, qCase]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:25:50: warning: This simp argument is unused:
+  Value.h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pair.add_W, Pair.add_C, localQuote, literalQuote, callQuote, caseQuote, Quote.price, Quote.known]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+lean/MainBestPass24.lean:25:92: warning: This simp argument is unused:
+  caseQuote
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Pair.add_W, Pair.add_C, Value.h, localQuote, literalQuote, callQuote, Quote.price, Quote.known]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Inequalities.main_best' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

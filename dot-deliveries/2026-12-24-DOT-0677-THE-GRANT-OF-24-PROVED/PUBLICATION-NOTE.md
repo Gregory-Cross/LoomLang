@@ -1,0 +1,1 @@
+Root verified the original PART_BINDINGS.json, then clarified the proposed page sentence in REPORT.md and PAGE-NOTES.md to distinguish the two completed logical modes from the still-open optimum join. The original report and page-notes hashes appears in PART_BINDINGS; the final hashes and byte counts appear in OUTPUT_BINDINGS. No source, results or tests changed.

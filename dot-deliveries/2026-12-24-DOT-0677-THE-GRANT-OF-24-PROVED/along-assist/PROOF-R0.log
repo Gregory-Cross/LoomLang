@@ -1,0 +1,20 @@
+BUILD AccStep24 4c8df749693b52a5b8c22d2e9633036d5c027eb34647eda659f299a5e391e0da
+'LoomE4.Inequalities.along_base' depends on axioms: [propext, Quot.sound]
+'LoomE4.Inequalities.down_base' depends on axioms: [propext, Quot.sound]
+'LoomE4.Inequalities.along_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Inequalities.down_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS AccStep24 d63079dc84012d0ac26529f0d2513b10fc121e9efb047d7e6c2cafbe9019062a
+BUILD AccBudget24 b63caa5a64eb30247b0b35a0645762c446a88272103df0f7629951920021d268
+SCRATCH/lean/AccBudget24.lean:17:11: error: `simp` made no progress
+SCRATCH/lean/AccBudget24.lean:17:11: error: `simp` made no progress
+'LoomE4.Inequalities.along_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Inequalities.down_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "SCRATCH/build.py", line 26, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "SCRATCH/build.py", line 23, in build
+    subprocess.run(['flock','-w','600',lock,'bash','-c','ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"','_',lean,'-j1','-s65536','-o',str(f),str(src)],cwd=root,env=env,check=True)
+  File "PYTHON-STDLIB/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', 'WORKSPACE/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"', '_', 'WORKSPACE/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'SCRATCH/olean/AccBudget24.olean', 'SCRATCH/lean/AccBudget24.lean']' returned non-zero exit status 1.

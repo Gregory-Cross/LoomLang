@@ -1,0 +1,3 @@
+PARTIAL · 0677 source allowance theorem for solution and no solution; goal refutation proved and the optimum normal main composition reached a 150s proof cap; its whole join remains open; 40/40 actual healthy Linux exact-grant results matched. The packet is author evidence. See REPORT.md for exact scope and the named unchecked step.
+Lessons: The signed positive+negative sum, not the absolute signed difference, is the invariant keeping every accumulator within its charged width. Separate logical allowance, typed wrong mathematical evidence, and host execution.
+New ideas: Print the actual post-denominator-clearing maximum width b with the sufficient grant in the adapter's user-visible output; avoid an inflated raw decimal bound.

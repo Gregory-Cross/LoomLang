@@ -1,0 +1,16 @@
+import WholeBest24
+import RefutesFull24
+namespace LoomE4.Inequalities
+open ExactBody668
+theorem whole_best24 (A:List (List (Bool×Nat)))(R:List Nat)(G y x:List (Bool×Nat))(K D n H b:Nat)
+ (hrt:∀ r∈R,r<3)(hA:∀ r∈A,∀ v∈r,bits v.2≤b)(hX:∀ v∈x,bits v.2≤b)(hG:∀ v∈G,bits v.2≤b)
+ (hyb:∀ v∈y,bits v.2≤b)(hD:bits D≤b)(hK:bits K≤b)
+ (h3:3≤H)(hb:1≤b)(hH:2*b+bits (max A.length n+1)≤H)
+ (hRlen:bits R.length≤H)(hYlen:bits y.length≤H)(hGlen:bits G.length≤H)(hXlen:bits x.length≤H)
+ (hcols:∀ r∈A,bits r.length≤H):
+ ∃ v p, Returns program (mainEnv A R n (bestOffer G K y x D)) v p ∧ p≤wholeCap H b A.length n 2:=by
+ apply whole_best_join24 A R G y x K D n H b hrt hA hX hG hD hK h3 hb hH hRlen hYlen hGlen hXlen hcols
+ intro hR hy hg hshape
+ exact refutes_goal_full24 A R y G K n H b hR hy hrt hshape hg hA hyb hG hK h3 hb hH
+#print axioms whole_best24
+end LoomE4.Inequalities

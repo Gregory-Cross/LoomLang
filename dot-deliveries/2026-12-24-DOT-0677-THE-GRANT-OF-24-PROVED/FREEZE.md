@@ -1,0 +1,2 @@
+0700-series card 0677: unchanged 0675 allowance formula, program SHA a16061e3a011f91beb25c884921cace228b4f75328bc139ec979baaaae0beb2b.
+Frozen expectation: every typed ordinary well-formed mathematical start should return within stated allowance, including invalid mathematical data that leads to an ordinary negative answer; only proof fragments actually checked will be claimed. Existing 3 healthy shelf cases retain paid totals and answer tags. Independent new normal panel frozen separately. No host/interruption/limit claims.

@@ -1,0 +1,87 @@
+import MainSolution24
+namespace LoomE4.Inequalities
+open ExactBody668
+set_option maxRecDepth 30000
+set_option maxHeartbeats 30000000
+
+def noneOffer (y:List (Bool×Nat)):Value:=.case ⟨"evidence",3⟩ 1 (signedList y)
+def bestOffer (G:List (Bool×Nat))(K:Nat)(y x:List (Bool×Nat))(D:Nat):Value:=
+ .case ⟨"evidence",3⟩ 2 (.tuple [signedList G,.nat K,signedList y,signedList x,.nat D])
+def refEnv (A:List (List (Bool×Nat)))(R:List Nat)(y:List (Bool×Nat))(n m:Nat)(g:Value)(F:Nat):List Value:=
+ [signedRows A,relList R,signedList y,.nat n,.nat m,g,.nat F]
+def noneMainPrice (m n:Nat)(p q:Pair):Pair:=⟨30,0⟩+frontOps m m+(addQuote n 1).price+lenCost m+(compareQuote m m).price+p+q
+def noneBadPrice (m n l:Nat)(p:Pair):Pair:=⟨22,0⟩+frontOps m m+(addQuote n 1).price+lenCost l+(compareQuote l m).price+p
+
+theorem main_none (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(y:List (Bool×Nat))(h:R.length=A.length)(hy:y.length=A.length)
+ (p q:Pair)(flag:Bool)
+ (hc:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p)
+ (hr:Call program 9 (refEnv A R y n A.length Value.none 1) (truthV flag) q):
+ Call program 12 [mainEnv A R n (noneOffer y)] (shownV 1 flag) (noneMainPrice A.length n p q):=by
+ let a:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ let o:=extendO a 9 (refEnv A R y n A.length Value.none 1) (truthV flag) q
+ have ho:=extendO_ok (extendO_ok noCalls_ok hc) hr
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 150 _ _ _ ?_⟩
+ cases flag <;>
+  simp [eval,args,mainBody,mainEnv,noneOffer,shownV,refEnv,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,truthV,h,hy,a,o,extendO_miss,extendO_hit,noneMainPrice,frontOps,pickCost,lenCost,Value.none,Value.empty,option] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known] <;> omega
+
+theorem main_none_bad (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(y:List (Bool×Nat))(h:R.length=A.length)(hy:y.length≠A.length)
+ (p:Pair)(hc:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p):
+ Call program 12 [mainEnv A R n (noneOffer y)] (truthV false) (noneBadPrice A.length n y.length p):=by
+ let o:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ have ho:=extendO_ok noCalls_ok hc
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 150 _ _ _ ?_⟩
+ by_cases hlt:y.length<A.length <;>
+  simp [eval,args,mainBody,mainEnv,noneOffer,shownV,refEnv,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,truthV,h,hy,hlt,o,extendO_hit,noneBadPrice,frontOps,pickCost,lenCost] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known] <;> omega
+
+def bestBaseOps (m n g:Nat):Pair:=frontOps m m+(addQuote n 1).price+
+ lenCost 5+(compareQuote 5 5).price+pickCost 0+pickCost 2+pickCost 3+pickCost 4+
+ lenCost g+(addQuote n 1).price+(compareQuote g (n+1)).price
+def bestBefore (m n:Nat):Pair:=bestBaseOps m n (n+1)+lenCost m+(compareQuote m m).price
+def bestGoalBad (m n g:Nat)(p:Pair):Pair:=⟨33,0⟩+bestBaseOps m n g+p
+def bestYBad (m n y:Nat)(p:Pair):Pair:=⟨35,0⟩+bestBaseOps m n (n+1)+lenCost y+(compareQuote y m).price+p
+def bestMainPrice (m n K:Nat)(G:Value)(pf rf:Bool)(p q r s:Pair):Pair:=
+ (if pf then (if rf then ⟨60,0⟩ else ⟨48,0⟩) else ⟨42,0⟩)+bestBefore m n+p+q+
+ (if pf then r else ⟨0,0⟩)+
+ (if pf && rf then pickCost 1+pickCost 1+(tupleQuote [G,.nat K]).price+qCase+(addQuote 1 K).price+s else ⟨0,0⟩)
+theorem main_best (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(G y x:List (Bool×Nat))(K D:Nat)
+ (h:R.length=A.length)(hy:y.length=A.length)(hg:G.length=n+1)
+ (p q r s:Pair)(pf rf bf:Bool)
+ (hw:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p)
+ (hp:Call program 11 (pointEnv A R x n D A.length) (truthV pf) q)
+ (hr:Call program 4 [signedList G,rV 2,signedList x,.nat n,.nat D] (truthV rf) r)
+ (hs:Call program 9 (refEnv A R y n A.length (goalV G K) (K+1)) (truthV bf) s):
+ Call program 12 [mainEnv A R n (bestOffer G K y x D)] (shownV 2 (pf && rf && bf)) (bestMainPrice A.length n K (signedList G) pf rf p q r s):=by
+ let a:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ let b:=extendO a 11 (pointEnv A R x n D A.length) (truthV pf) q
+ let c:=extendO b 4 [signedList G,rV 2,signedList x,.nat n,.nat D] (truthV rf) r
+ let o:=extendO c 9 (refEnv A R y n A.length (goalV G K) (K+1)) (truthV bf) s
+ have ho:=extendO_ok (extendO_ok (extendO_ok (extendO_ok noCalls_ok hw) hp) hr) hs
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 170 _ _ _ ?_⟩
+ cases pf <;>cases rf <;>cases bf <;>
+  simp [eval,args,mainBody,mainEnv,bestOffer,shownV,pointEnv,refEnv,goalV,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,rV,truthV,h,hy,hg,a,b,c,o,extendO_miss,extendO_hit,bestMainPrice,bestBefore,bestBaseOps,frontOps,pickCost,lenCost,option,qCase,Nat.add_comm 1 K] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Value.h,localQuote,literalQuote,callQuote,caseQuote,Quote.price,Quote.known] <;> omega
+theorem main_best_g_bad (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(G y x:List (Bool×Nat))(K D:Nat)
+ (h:R.length=A.length)(hg:G.length≠n+1)(p:Pair)
+ (hw:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p):
+ Call program 12 [mainEnv A R n (bestOffer G K y x D)] (truthV false) (bestGoalBad A.length n G.length p):=by
+ let o:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ have ho:=extendO_ok noCalls_ok hw
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 170 _ _ _ ?_⟩
+ by_cases hlt:G.length<n+1 <;>
+  simp [eval,args,mainBody,mainEnv,bestOffer,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,truthV,h,hg,hlt,o,extendO_hit,bestGoalBad,bestBaseOps,frontOps,pickCost,lenCost] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known] <;> omega
+theorem main_best_y_bad (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(G y x:List (Bool×Nat))(K D:Nat)
+ (h:R.length=A.length)(hg:G.length=n+1)(hy:y.length≠A.length)(p:Pair)
+ (hw:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p):
+ Call program 12 [mainEnv A R n (bestOffer G K y x D)] (truthV false) (bestYBad A.length n y.length p):=by
+ let o:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ have ho:=extendO_ok noCalls_ok hw
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 170 _ _ _ ?_⟩
+ by_cases hlt:y.length<A.length <;>
+  simp [eval,args,mainBody,mainEnv,bestOffer,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,truthV,h,hg,hy,hlt,o,extendO_hit,bestYBad,bestBaseOps,frontOps,pickCost,lenCost] <;>
+  apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,localQuote,literalQuote,callQuote,Quote.price,Quote.known] <;> omega
+#print axioms main_none
+#print axioms main_best
+end LoomE4.Inequalities

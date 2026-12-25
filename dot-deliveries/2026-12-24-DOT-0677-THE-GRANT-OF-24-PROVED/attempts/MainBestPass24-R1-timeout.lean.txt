@@ -1,0 +1,34 @@
+import BestPrices24
+namespace LoomE4.Inequalities
+open ExactBody668
+set_option maxRecDepth 30000
+set_option maxHeartbeats 30000000
+theorem main_best (A:List (List (Bool×Nat)))(R:List Nat)(n:Nat)(G y x:List (Bool×Nat))(K D:Nat)
+ (h:R.length=A.length)(hy:y.length=A.length)(hg:G.length=n+1)
+ (p q r s:Pair)(pf rf bf:Bool)
+ (hw:Call program 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p)
+ (hp:Call program 11 (pointEnv A R x n D A.length) (truthV pf) q)
+ (hr:Call program 4 [signedList G,rV 2,signedList x,.nat n,.nat D] (truthV rf) r)
+ (hs:Call program 9 (refEnv A R y n A.length (goalV G K) (K+1)) (truthV bf) s):
+ Call program 12 [mainEnv A R n (bestOffer G K y x D)] (shownV 2 (pf && rf && bf)) (bestMainPrice A.length n K (signedList G) pf rf p q r s):=by
+ let a:=extendO NoCalls 10 [signedRows A,.nat (n+1),.nat A.length] (truthV true) p
+ let b:=extendO a 11 (pointEnv A R x n D A.length) (truthV pf) q
+ let c:=extendO b 4 [signedList G,rV 2,signedList x,.nat n,.nat D] (truthV rf) r
+ let o:=extendO c 9 (refEnv A R y n A.length (goalV G K) (K+1)) (truthV bf) s
+ have ho:=extendO_ok (extendO_ok (extendO_ok (extendO_ok noCalls_ok hw) hp) hr) hs
+ refine ⟨mainDef,mainBody,rfl,rfl,eval_sound ho _ 170 _ _ _ ?_⟩
+ cases pf with
+ | false =>
+   simp [eval,args,mainBody,mainEnv,bestOffer,shownV,pointEnv,refEnv,goalV,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,rV,truthV,h,hy,hg,a,b,c,o,extendO_miss,extendO_hit,bestMainPrice,bestBefore,bestBaseOps,frontOps,pickCost,lenCost,option,qCase,Nat.add_comm 1 K] <;>
+   apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Value.h,localQuote,literalQuote,callQuote,caseQuote,Quote.price,Quote.known] <;> omega
+ | true =>
+   cases rf with
+   | false =>
+     simp [eval,args,mainBody,mainEnv,bestOffer,shownV,pointEnv,refEnv,goalV,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,rV,truthV,h,hy,hg,a,b,c,o,extendO_miss,extendO_hit,bestMainPrice,bestBefore,bestBaseOps,frontOps,pickCost,lenCost,option,qCase,Nat.add_comm 1 K] <;>
+     apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Value.h,localQuote,literalQuote,callQuote,caseQuote,Quote.price,Quote.known] <;> omega
+   | true =>
+     cases bf <;>
+       simp [eval,args,mainBody,mainEnv,bestOffer,shownV,pointEnv,refEnv,goalV,signedRows,signedList,relList,lengthEvent,getEvent,primEvent,analyse,findArm,orderOf,order,rV,truthV,h,hy,hg,a,b,c,o,extendO_miss,extendO_hit,bestMainPrice,bestBefore,bestBaseOps,frontOps,pickCost,lenCost,option,qCase,Nat.add_comm 1 K] <;>
+       apply Pair.ext' <;> simp [Pair.add_W,Pair.add_C,Value.h,localQuote,literalQuote,callQuote,caseQuote,Quote.price,Quote.known] <;> omega
+#print axioms main_best
+end LoomE4.Inequalities

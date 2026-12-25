@@ -1,0 +1,80 @@
+import WholeNone24
+import MainBestPass24
+import MainBestBad24
+import MainBestPointFail24
+import MainBestCaps24
+namespace LoomE4.Inequalities
+open ExactBody668
+set_option maxRecDepth 30000
+set_option maxHeartbeats 30000000
+/-- Exact bounded callback for refutes with a goal and correctly shaped rows. -/
+def RefBestCallback (A:List (List (Bool×Nat)))(R:List Nat)(G y:List (Bool×Nat))(K n H b:Nat):Prop:=
+ R.length=A.length → y.length=A.length → G.length=n+1 → (∀ r∈A,r.length=n+1) →
+ ∃ flag p,Call program 9 (refEnv A R y n A.length (goalV G K) (K+1)) (truthV flag) p ∧ p≤refutesCap H b A.length n true
+
+theorem point_shape_cap24 (l n H b m:Nat)(hl:bits l≤H)(hn:bits n≤H):
+ pointShapePrice l n≤pointCap H b m n:=by
+ have hh:=cmp_cap hl hn
+ simp [pointShapePrice,lenCost,pointCap,pointBill,bill,Pair.le_def,qGet,qLen,qTuple,qCase,qCmp,qAdd,qSub,qMul,Pair.add_W,Pair.add_C] at *;omega
+
+theorem whole_best_join24 (A:List (List (Bool×Nat)))(R:List Nat)(G y x:List (Bool×Nat))(K D n H b:Nat)
+ (hrt:∀ r∈R,r<3)(hA:∀ r∈A,∀ v∈r,bits v.2≤b)(hX:∀ v∈x,bits v.2≤b)(hG:∀ v∈G,bits v.2≤b)
+ (hD:bits D≤b)(hK:bits K≤b)
+ (h3:3≤H)(hb:1≤b)(hH:2*b+bits (max A.length n+1)≤H)
+ (hRlen:bits R.length≤H)(hYlen:bits y.length≤H)(hGlen:bits G.length≤H)(hXlen:bits x.length≤H)
+ (hcols:∀ r∈A,bits r.length≤H)(href:RefBestCallback A R G y K n H b):
+ ∃ v p, Returns program (mainEnv A R n (bestOffer G K y x D)) v p ∧ p≤wholeCap H b A.length n 2:=by
+ let m:=A.length
+ have hm:bits m≤H:=Nat.le_trans (bits_mono (by omega : m≤max A.length n+1)) (by omega)
+ have hn:bits (n+1)≤H:=Nat.le_trans (bits_mono (by omega : n+1≤max A.length n+1)) (by omega)
+ have hn0:=Nat.le_trans (bits_mono (Nat.le_succ n)) hn
+ have hbH:2*b≤H:=by omega
+ have hroom:=enough_room24 b (max A.length n+1) H (n+1) (by omega) hH
+ have hK0:bits K≤H:=by omega
+ have hK1:bits (1+K)≤H:=by
+   have h:bits (1+K)≤addHi (bits 1) (bits K):=(add_range 1 K).2
+   have h1:bits 1=1:=by decide
+   unfold addHi at h;omega
+ have hG0:(signedList G).h≤H:=by simp [signedList,Value.h];omega
+ by_cases hR:R.length=m
+ · obtain ⟨wf,p,hw,hwf,hwp⟩:=typed_wide24 A n H b h3 hm hn hcols
+   cases wf with
+   | false=>
+     have hc:=main_wide_fail A R n (bestOffer G K y x D) hR p hw
+     have hcap:=main_row_cap m n H b 2 p h3 hm hn
+     refine ⟨truthV false,entryQuote.price+rowFailPrice m n p,call_returns _ _ _ hc,?_⟩
+     simp [wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+   | true=>
+     by_cases hGsize:G.length=n+1
+     · by_cases hY:y.length=m
+       · have hshape:=hwf rfl
+         have hnrow:∀ r∈A,n<r.length:=by intro r hr;have:=hshape r hr;omega
+         by_cases hXsize:x.length=n
+         · obtain ⟨pf,q,hq,hqb⟩:=point_budget A R x n D m H b (by omega) (by omega) hnrow hrt hA hX hD h3 hb hbH hm hn0 hXlen hroom
+           obtain ⟨rf,r,hr,hrb⟩:=row_budget G x 2 n D H b (by omega) (by omega) (by decide) hn0 h3 hb hbH hG hX hD hroom
+           obtain ⟨bf,s,hs,hsb⟩:=href hR hY hGsize hshape
+           have hc:=main_best A R n G y x K D hR hY hGsize p q r s pf rf bf hw hq hr hs
+           have hcap:=main_best_cap m n K H b (signedList G) p q r s pf rf h3 hm hn hK0 hK1 hG0
+           refine ⟨shownV 2 (pf && rf && bf),entryQuote.price+bestMainPrice m n K (signedList G) pf rf p q r s,call_returns _ _ _ hc,?_⟩
+           simp [wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+         · have hq:=point_badshape A R x n D m hXsize
+           let q:=pointShapePrice x.length n
+           have hqb:=point_shape_cap24 x.length n H b m hXlen hn0
+           have hc:=main_best_point_fail A R n G y x K D hR hY hGsize p q hw hq
+           have hcap:=main_best_cap m n K H b (signedList G) p q ⟨0,0⟩ ⟨0,0⟩ false false h3 hm hn hK0 hK1 hG0
+           refine ⟨truthV false,entryQuote.price+bestMainPrice m n K (signedList G) false false p q ⟨0,0⟩ ⟨0,0⟩,call_returns _ _ _ hc,?_⟩
+           simp [q,wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+       · have hc:=main_best_y_bad A R n G y x K D hR hGsize hY p hw
+         have hcap:=main_best_y_bad_cap m n y.length H b p h3 hm hn hYlen
+         refine ⟨truthV false,entryQuote.price+bestYBad m n y.length p,call_returns _ _ _ hc,?_⟩
+         simp [wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+     · have hc:=main_best_g_bad A R n G y x K D hR hGsize p hw
+       have hcap:=main_best_g_bad_cap m n G.length H b p h3 hm hn hGlen
+       refine ⟨truthV false,entryQuote.price+bestGoalBad m n G.length p,call_returns _ _ _ hc,?_⟩
+       simp [wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+ · have hc:=main_rel_fail A R n (bestOffer G K y x D) hR
+   have hcap:=main_rel_cap m R.length H b 2 h3 hm hRlen
+   refine ⟨truthV false,entryQuote.price+relFailPrice m R.length,call_returns _ _ _ hc,?_⟩
+   simp [wholeCap,Pair.le_def,Pair.add_W,Pair.add_C,m] at *;omega
+#print axioms whole_best_join24
+end LoomE4.Inequalities

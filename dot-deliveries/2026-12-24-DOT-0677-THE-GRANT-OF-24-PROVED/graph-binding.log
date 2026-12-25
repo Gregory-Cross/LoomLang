@@ -1,0 +1,23 @@
+BUILD LoomE4.Names.Named 8501ff594d274ddfdf1b040a2ecbb366f1d66bd3924002d10ef168daa0680775
+PASS LoomE4.Names.Named 0b627cdfef0dd0b8139d61c2d0bc1bd3c53668912c4e1faff2de78875a144ac4
+BUILD LoomE4.Decode c3a0c6a5e8d1fae1d58f500bb9f3c887db403b40f2439b066dff413ee587d330
+PASS LoomE4.Decode 709be676bff2cb7f5c4d3e6f569f017479398a679ca22931330ebb755103286e
+BUILD GraphReader 3708e1854f1f6515ea344dfc0448d2c48d45fdf4f3ed93856cbcf683d4a75812
+PASS GraphReader 6a0dd43b0268a9a0212716fc862ffb078a655db051aca8034b13b0737804502e
+BUILD GraphBinding24 b4c2ff4cd5dafc8e0c8988d56a84e8bf536259c8e74c3e486757fa6060ba3a8f
+lean/GraphBinding24.lean:7:95: error: Tactic `rfl` failed: The left-hand side
+  Graph668Reader.readGraph graph24Bytes
+is not definitionally equal to the right-hand side
+  Except.ok Inequalities.program
+
+⊢ Graph668Reader.readGraph graph24Bytes = Except.ok Inequalities.program
+'graph24_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "build.py", line 26, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "build.py", line 23, in build
+    subprocess.run(['flock','-w','600',lock,'bash','-c','ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"','_',lean,'-j1','-s65536','-o',str(f),str(src)],cwd=root,env=env,check=True)
+  File "<PYTHON_LIB>/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '600', '<SHARED_LOCK>', 'bash', '-c', 'ulimit -v 8388608; ulimit -t 180; exec timeout 240s "$@"', '_', '<LEAN_4.34>', '-j1', '-s65536', '-o', 'olean/GraphBinding24.olean', 'lean/GraphBinding24.lean']' returned non-zero exit status 1.
