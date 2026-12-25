@@ -2,6 +2,8 @@
 
 SOURCE: [results](results), the evaluator of edition 4 built here with `linux-quickstart.py`.
 
+**The same once more on the main of 2026-12-25, with the evaluator built there: every line of the results is the same.**
+
 **60 inputs each, right, wrong, tiny and large, and the 20 closest out of a search of up to 4000, at exactly the cap: 240 of 240 returned the right answer and paid the forecast price.** With the price less 1, in work or in construction, all 480 runs stopped: so the test can fail.
 
 | Cap divided by the price, work | 10 | 23 | 25 |
@@ -11,6 +13,8 @@ SOURCE: [results](results), the evaluator of edition 4 built here with `linux-qu
 | **as patched**: least, middle, most on the 60 | 2.2, 4.8, 380 | the same as delivered | 1.4, 3.4, 34 |
 | as patched, on the 20 closest | 2.2 to 3.3 | 1.9 to 2.0 | 1.3 to 1.6 |
 | my cap by hand, least on the 60 | 1.4 | 1.2 | 1.35 |
+
+The 20 closest are those of 4000 questions. In a longer search for 25, over 25,000 questions, by the price meter alone, the closest was 1.09 times the price in work, still above it.
 
 The large factors as patched belong to wrong evidence that is refused at once: the cap must pay for all of it.
 
