@@ -1,0 +1,154 @@
+same	run: return	base	
+same	run: return	natural by its digits	
+same	refused	digits, highest one first (110 is 3, then a 0 on top)	document: digits of a natural
+same	refused	digits, wrong count	document: digits of a natural
+same	run: return	digits of zero	
+same	refused	zero without digits	document: digits of a natural
+same	refused	a digit 2	document: digits of a natural
+same	refused	one natural twice, once by digits	document: two pool labels with one content
+same	refused	one tuple twice	document: two pool labels with one content
+same	refused	one case twice	document: two pool labels with one content
+same	run: return	one case with another count	
+same	run: return	a label: empty	
+same	run: return	a label: a dot	
+same	run: return	a label: a space	
+same	run: return	a label: DEL	
+same	run: return	a label: not a character U+FFFE	
+same	run: return	a label: line separator	
+same	run: return	a label: beyond 16 bits	
+same	run: return	a label: quotes of print	
+same	run: return	a label: slash and tilde	
+same	run: return	two labels that look alike (é in one and in two characters)	
+same	run: return	Latin a and Cyrillic a as labels	
+same	refused	a choice: a dot	document: mark in a choice name
+same	refused	a choice: brackets	document: mark in a choice name
+same	refused	a choice: a comma	document: mark in a choice name
+same	refused	a choice: angle brackets	document: mark in a choice name
+same	run: return	a choice: empty	
+same	run: return	a choice: a space	
+same	run: return	a choice: an umlaut	
+same	refused	a site: entry	document: name in definition main
+same	refused	a parameter: entry	document: name in definition rule
+same	refused	a site: with a dot	document: name in definition main
+same	refused	a parameter: with a dot	document: name in definition rule
+same	refused	a site: empty	document: name in definition main
+same	refused	a parameter: empty	document: name in definition rule
+same	run: return	a site: like a rule's place	
+same	run: return	a parameter: like a rule's place	
+same	run: return	a site: like a branch's place	
+same	run: return	a parameter: like a branch's place	
+same	run: return	a site: with a space	
+same	run: return	a parameter: with a space	
+same	run: return	a site: a number	
+same	run: return	a parameter: a number	
+same	run: return	a definition named entry	
+same	refused	a definition with a dot	document: definition name
+same	refused	a parameter named as a site	document: parameter named as a site in main
+same	run: return	a pattern variable named as the parameter	
+same	refused	a pattern variable: empty	document: pattern variable name
+same	run: return	sites the other way round	
+same	run: return	definitions the other way round	
+same	run: return	pool the other way round	
+same	run: return	all members the other way round	
+same	run: return	declarations as an object	
+same	run: return	two choices, not in the order of the alphabet	
+same	report: duplicate-choice-declaration	a choice declared twice alike	
+same	report: duplicate-choice-declaration	a choice declared twice, unlike	
+same	report: built-in-choice-redeclared	a built-in choice declared again	
+same	run: return	a choice without cases, unused	
+same	run: return	a declared count beyond 64 bits	
+same	report: root-case-number-out-of-range	a case number equal to the count, beyond 64 bits	
+same	run: return	a branch number that is 1 modulo 2^64	
+same	refused	one site as both operands of get	document: site main.x0 reached twice
+same	refused	one site twice in a tuple	document: site rule.d1 reached twice
+same	refused	one site under two parents	document: site main.x0 reached twice
+same	refused	a site that nothing reaches	document: site of main not reached
+same	refused	a site that contains itself	document: site main.y reached twice
+same	refused	a call of a definition that isn't there	document: no definition gone
+same	refused	a call without arguments	document: arity at main.c
+same	refused	an unknown binder	document: no binder main.z in scope at main.x0
+same	refused	the binder of a let inside its own first part	document: no binder main.l in scope at main.x0
+same	refused	a binder of another definition	document: no binder pick.p in scope at main.x0
+same	refused	the binder of another branch	document: no binder pick.k.b0 in scope at pick.z1
+same	refused	no else, not all cases	document: site of pick not reached
+same	report: incomplete-case-coverage	no else and its sites left out	
+same	run: return	all cases, no else	
+same	report: duplicate-branch-number	a branch twice	
+same	run: return	no branch at all	
+same	run: return	a case analysis as an operand	
+same	refused	a node with one member too many	document: node at main.x0
+same	refused	an unknown operation	document: operation div
+same	refused	the first letter of an operation large	document: operation Mul
+same	run: return	a definition that nobody calls	
+same	refused	a definition that nobody calls, with a fault in it	document: no binder idle.y in scope at idle.r
+same	refused	a root and rules	document: definition needs either root or rules
+same	refused	neither root nor rules	document: definition needs either root or rules
+same	report: empty-rule-definition	no rule in the list	
+same	refused	rules null, with a root	document: definition needs either root or rules
+same	report: duplicate-pattern-variable	a variable twice in one rule	
+same	refused	too few patterns	document: no binder rule.r1.w in scope at rule.d1
+same	refused	a constructor with two parts	document: constructor pattern with more than one child
+same	refused	an entry with rules	document: the entry is not plain and unary
+same	refused	an entry with two parameters	document: the entry is not plain and unary
+same	refused	a ring in the pool, unused	document: cyclic pool
+same	refused	a label that isn't there, unused	document: no pool entry gone
+same	run: return	a faulty case in the pool, unused	
+same	report: choice-descriptor-outside-program	a faulty case in builtin_pool	
+same	run: return	one label twice in builtin_pool	
+same	refused	an unknown label in builtin_pool	document: unknown label in builtin_pool
+same	run: return	two handles for one label	
+same	refused	two offered handles	document: offered is not one handle
+same	report: unadmitted-handle	an offered handle that isn't admitted	
+same	report: missing-required-grant	no C in the grant	
+same	run: return	a grant beyond 64 bits	
+same	run: cut	an empty grant	
+same	run: return	a visit beyond 64 bits in the selection	
+same	run: return	visit 0 in the selection	
+same	run: return	the selection at a let	
+same	run: return	the selection at the entry of another definition	
+same	run: interruption	stopped at hold	
+same	run: interruption	stopped after commit at the entry	
+same	run: interruption	stopped before a quote	
+same	refused	stopped at a let	document: schedule target without a price
+same	refused	stopped at visit 0	document: schedule visit zero
+same	run: return	stopped at a visit beyond 64 bits	
+same	run: interruption	a stop without a cause	
+same	refused	a stop at an unknown phase	document: schedule phase held
+same	refused	another profile	document: operation mul
+same	refused	the oldest profile	document: operation mul
+same	run: return	tabs, returns and spaces everywhere	
+same	refused	a form feed between two members	document: member name expected
+same	refused	a no-break space between two members	document: member name expected
+same	refused	a byte-order mark in front	document: not a value
+same	refused	a zero byte behind	document: trailing input
+same	refused	a zero byte in a string	document: control byte in a string
+same	refused	not UTF-8 in a string: a surrogate	document: not UTF-8
+same	refused	not UTF-8 in a string: a slash in two bytes	document: not UTF-8
+same	refused	not UTF-8 in a string: above U+10FFFF	document: not UTF-8
+same	refused	not UTF-8 in a string: a byte that only continues	document: not UTF-8
+same	refused	not UTF-8 in a string: a letter cut short	document: not UTF-8
+same	refused	an escape in a string	document: escape in a string
+same	refused	a comma too many	document: member name expected
+same	refused	a comma before a bracket	document: not a value
+same	refused	a number: 05	document: not a value
+same	refused	a number: 00	document: not a value
+same	refused	a number: -5	document: not a value
+same	refused	a number: +5	document: not a value
+same	refused	a number: 5.0	document: bad object
+same	refused	a number: 5e0	document: bad object
+same	refused	a number: ٥	document: not a value
+same	refused	a number: 5 5	document: bad object
+same	refused	a number: 0x5	document: bad object
+same	refused	a number: true	document: not a value
+same	run: cut	a number of 5000 digits	
+same	refused	a member twice	document: member n5 twice
+same	refused	a member twice, unlike	document: member batch twice
+same	refused	nul	document: not a value
+same	refused	nullx	document: bad array
+same	refused	two documents	document: trailing input
+same	refused	only a string	document: document is not an object
+same	refused	nothing	document: ends too soon
+same	refused	a member that nobody knows	document: document has the member note
+same	refused	a member that only older starts have	document: document has the member reading
+same	refused	an unknown member in a definition	document: definition has the member note
+153 documents, 0 different; {'run': 57, 'refused': 85, 'report': 11}

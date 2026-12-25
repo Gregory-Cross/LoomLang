@@ -1,6 +1,19 @@
+diff --git a/reference/lean/E4/LoomE4.lean b/reference/lean/E4/LoomE4.lean
+index d27dbc91c3b67285e85d718a18a28bace96b33d1..d43b250fe345da0460319fc7f2075db31604447b 100644
+--- a/reference/lean/E4/LoomE4.lean
++++ b/reference/lean/E4/LoomE4.lean
+@@ -22,5 +22,8 @@ import LoomE4.Names.Memory
+ import LoomE4.Names.Compare
+ import LoomE4.Decode
+ import LoomE4.DecodeEnds
++import LoomE4.WrittenOne
++import LoomE4.Reorder
++import LoomE4.CodedRead
+ import LoomE4.Edition3.Record
+ import LoomE4.Edition3.Real
 diff --git a/reference/lean/E4/LoomE4/Coded.lean b/reference/lean/E4/LoomE4/Coded.lean
 new file mode 100644
-index 0000000..8019943
+index 0000000000000000000000000000000000000000..8019943768b29c21f38c5a27d275a365e0351486
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/Coded.lean
 @@ -0,0 +1,380 @@
@@ -386,14 +399,23 @@ index 0000000..8019943
 +end LoomE4.Written.Coded
 diff --git a/reference/lean/E4/LoomE4/CodedFile.lean b/reference/lean/E4/LoomE4/CodedFile.lean
 new file mode 100644
-index 0000000..31dd821
+index 0000000000000000000000000000000000000000..dae50803c7439d503dedbad665f68d452799b1d1
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/CodedFile.lean
-@@ -0,0 +1,43 @@
-+import LoomE4.CodedRules
+@@ -0,0 +1,100 @@
++import LoomE4.CodedRight
 +/-
-+The small tool: `coded_file name "path"` reads a document while Lean reads this text, and defines `name` as its tree with numbers for names. It is a convenience: whoever uses
-+the tree proves from it what the bytes are (`file_right`). It stops if the file isn't written without spaces, or has a letter that isn't ASCII.
++The small tool. While Lean reads this text, `coded_file name "path"` reads a document (the path starts in the folder of the library) and defines
++
++    name.tree        its tree, with numbers for names
++    name.piece       its bytes, as one number and their count
++    name.bytes       the bytes: what `name.piece` is the number of. This is the file of the theorems
++    name.docPool     the pool of the document
++    name.input       the value that the run gets, and name.allowance
++
++Nothing that it does has to be believed but one thing: that `name.bytes` are the bytes of the file on the disk. `run_cmd sameFile name.bytes "path"` compares them once more. The rest is
++proved by `by kernel`: Lean's kernel computes both sides and compares them. The tool stops if the document isn't written without spaces, has a letter that isn't ASCII, plans an
++interruption, or doesn't follow the rules.
 +-/
 +namespace LoomE4.Written.Coded
 +open Lean Elab Command Meta
@@ -407,7 +429,7 @@ index 0000000..31dd821
 +  | .arr l => .arr (l.map code)
 +  | .obj l => .obj (l.map fun p => (number p.1.toList, code p.2))
 +
-+private def natKPair : Lean.Expr := mkApp2 (.const ``Prod [.zero, .zero]) (.const ``Nat []) (.const ``K [])
++def natKPair : Lean.Expr := mkApp2 (.const ``Prod [.zero, .zero]) (.const ``Nat []) (.const ``K [])
 +partial def K.quoted : K → Lean.Expr
 +  | .null => .const ``K.null []
 +  | .num n => .app (.const ``K.num []) (mkRawNatLit n)
@@ -416,29 +438,140 @@ index 0000000..31dd821
 +  | .obj l => .app (.const ``K.obj []) (l.foldr (fun p e => mkApp3 (.const ``List.cons [.zero]) natKPair
 +      (mkApp4 (.const ``Prod.mk [.zero, .zero]) (.const ``Nat []) (.const ``K []) (mkRawNatLit p.1) p.2.quoted) e) (.app (.const ``List.nil [.zero]) natKPair))
 +
-+def readTree (path : String) : CommandElabM (K × ByteArray) := do
-+  let bytes ← IO.FS.readBinFile path
-+  let some text := String.fromUTF8? bytes | throwError "{path} is not UTF-8"
-+  let k ← match Decode.read text with
-+    | .ok t => pure (code t)
-+    | .error e => throwError "{path}: {e}"
-+  return (k, bytes)
++partial def valueQuoted : Value → Lean.Expr
++  | .nat n => .app (.const ``Value.nat []) (mkRawNatLit n)
++  | .tuple xs => .app (.const ``Value.tuple []) (xs.foldr (fun x e => mkApp3 (.const ``List.cons [.zero]) (.const ``Value []) (valueQuoted x) e)
++      (.app (.const ``List.nil [.zero]) (.const ``Value [])))
++  | .case c j x => mkApp3 (.const ``Value.case []) (mkApp2 (.const ``Choice.mk []) (mkStrLit c.name) (mkRawNatLit c.count)) (mkRawNatLit j) (valueQuoted x)
++
++/-- Closes `a = b` if the kernel computes the same on both sides. If it doesn't, the kernel refuses the theorem. -/
++elab "kernel" : tactic => do
++  let g ← Tactic.getMainGoal
++  let some (_, l, _) := (← instantiateMVars (← g.getType)).eq? | throwError "no equation"
++  g.assign (← mkEqRefl l)
++  Tactic.replaceMainGoal []
 +
 +def define (name : Name) (type value : Lean.Expr) : CommandElabM Unit :=
 +  liftCoreM <| addAndCompile <| .defnDecl { name, levelParams := [], type, value, hints := .abbrev, safety := .safe }
 +
 +elab "coded_file " name:ident path:str : command => do
-+  let (k, bytes) ← readTree path.getString
-+  unless k.piece.bytes == bytes do throwError "{path.getString} isn't written as `json.dumps` with the separators , and : writes it, or has a letter that isn't ASCII"
-+  define ((← getCurrNamespace) ++ name.getId) (.const ``K []) k.quoted
++  let path := path.getString
++  let bytes ← IO.FS.readBinFile path
++  let some text := String.fromUTF8? bytes | throwError "{path} is not UTF-8"
++  let k ← match Decode.read text with
++    | .ok t => pure (code t)
++    | .error e => throwError "{path}: {e}"
++  let p := k.piece
++  unless p.bytes == bytes do throwError "{path} has a space outside a string, or a letter that isn't ASCII"
++  let some (_, input, allowance) := rest k | throwError "{path}: no start by the rules, or one with an interruption"
++  let name := (← getCurrNamespace) ++ name.getId
++  define (name ++ `tree) (.const ``K []) k.quoted
++  define (name ++ `piece) (.const ``Piece []) (mkApp2 (.const ``Piece.mk []) (mkRawNatLit p.value) (mkRawNatLit p.size))
++  define (name ++ `bytes) (.const ``ByteArray []) (.app (.const ``Piece.bytes []) (.const (name ++ `piece) []))
++  let some (.obj pool) := part k w_pool | throwError "{path} has no pool"
++  define (name ++ `docPool) (.app (.const ``List [.zero]) natKPair) (K.obj pool).quoted.appArg!
++  define (name ++ `input) (.const ``Value []) (valueQuoted input)
++  define (name ++ `allowance) (.const ``Pair []) (mkApp2 (.const ``Pair.mk []) (mkRawNatLit allowance.W) (mkRawNatLit allowance.C))
++
++/-- `coded_program name "path"`: `name.program`, `name.declarations` and `name.pool` are these three members of a `program.json`. How the file is laid out doesn't matter. -/
++elab "coded_program " name:ident path:str : command => do
++  let path := path.getString
++  let k ← match Decode.read (← IO.FS.readFile path) with
++    | .ok t => pure (code t)
++    | .error e => throwError "{path}: {e}"
++  let .obj l := k | throwError "{path} is no object"
++  let some p := find l w_program | throwError "{path} has no program"
++  let some d := find l w_declarations | throwError "{path} has no declarations"
++  let some (.obj pool) := find l w_pool | throwError "{path} has no pool"
++  let name := (← getCurrNamespace) ++ name.getId
++  define (name ++ `program) (.const ``K []) p.quoted
++  define (name ++ `declarations) (.const ``K []) d.quoted
++  define (name ++ `pool) (.app (.const ``List [.zero]) natKPair) (K.obj pool).quoted.appArg!
++
++/-- Are these the members of that `program.json`? -/
++def sameProgram (program declarations : K) (pool : List (Nat × K)) (path : String) : CommandElabM Unit := do
++  match Decode.read (← IO.FS.readFile path) with
++  | .ok (.obj l) =>
++    unless l.lookup "program" == some program.dec && l.lookup "declarations" == some declarations.dec && l.lookup "pool" == some (K.obj pool).dec do
++      throwError "{path} isn't the program of the theorems"
++    logInfo m!"program: {path} is that of the theorems"
++  | _ => throwError "{path} can't be read"
++
++/-- Are these the bytes of that file? `run_cmd sameFile name.bytes "path"` -/
++def sameFile (bytes : ByteArray) (path : String) : CommandElabM Unit := do
++  unless (← IO.FS.readBinFile path) == bytes do throwError "{path} isn't the file of the theorems"
++  logInfo m!"file: {path} is that of the theorems, {bytes.size} bytes"
++
++end LoomE4.Written.Coded
+diff --git a/reference/lean/E4/LoomE4/CodedRead.lean b/reference/lean/E4/LoomE4/CodedRead.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..fed62e97c2d2d49438e369f6cf39467562a67114
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/CodedRead.lean
+@@ -0,0 +1,57 @@
++import LoomE4.CodedFile
++/-
++The reader itself, run by Lean's kernel on one file. That the file is read at all, with no ground against it, is then a theorem too. It works for small documents: the
++reader looks sites up by their names as strings, and that costs the kernel some thousandths of a second for each comparison.
++-/
++namespace LoomE4.Written.Coded
++open Lean Elab Command Meta
++
++-- `documentOf` is what `document` does after `read`: the same term, taken out of its definition, not a copy of the text.
++run_cmd liftTermElabM do
++  let some v := (← getConstInfo ``Decode.document).value? | throwError "no definition"
++  let f := v.bindingBody!.appArg!
++  if f.hasLooseBVars then throwError "the rest depends on the text"
++  let type ← mkArrow (.const ``Decode.J []) (← mkAppM ``Decode.R #[.const ``Decode.Document []])
++  addDecl <| .defnDecl { name := `LoomE4.Written.Coded.documentOf, levelParams := [], type, value := f, hints := .abbrev, safety := .safe }
++
++theorem document_of (text : String) : Decode.document text = Decode.read text >>= documentOf := rfl
++
++/-- What matters of the reader's answer: the grounds, and the start. -/
++def answer : Decode.R Decode.Document → Option (List String × Option (Program × Value × Pair × Schedule))
++  | .ok d => some (d.grounds, match d.start with | .ok a => some (a.program, a.input, a.allowance, a.schedule) | .error _ => none)
++  | .error _ => none
++
++/-- THEOREM. If the kernel has run the reader on the tree of a file, the reader hands over this start for the file. -/
++theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.good 64 = true)
++    (h : answer (documentOf k.dec) = some ([], some (s.program, s.input, s.allowance, s.schedule))) : ∃ a, Admits p.bytes a ∧ Written.start a = s := by
++  obtain ⟨text, ht, hr⟩ := (file_iff _ _).1 (bytes ▸ file_right good)
++  unfold answer at h
++  split at h
++  · rename_i d hd
++    simp only [Option.some.injEq, Prod.mk.injEq] at h
++    obtain ⟨hg, h⟩ := h
++    split at h
++    · rename_i a ha
++      simp only [Option.some.injEq, Prod.mk.injEq] at h
++      obtain ⟨h0, h1, h2, h3⟩ := h
++      refine ⟨a, ⟨d, ?_, hg, ha⟩, ?_⟩
++      · have hu : String.fromUTF8? text.toUTF8 = some text := by
++          unfold String.fromUTF8?
++          rw [dite_eq_left_of_eq_true]
++          · rfl
++          · exact eq_true text.isValidUTF8
++        unfold Decode.documentOfBytes
++        rw [← ht, hu]
++        show Decode.document text = _
++        rw [document_of, hr]; exact hd
++      · unfold Written.start; rw [h0, h1, h2, h3]
++    · cases h
++  · cases h
++
++/-- THEOREM. Such a file has a run, and it is that of the start: exactly one, since nothing is left open. -/
++theorem runs_as {bytes : ByteArray} {s : Start} (h : ∃ a, Admits bytes a ∧ Written.start a = s) (o : Outcome) :
++    FileRuns bytes o ↔ Runs s.program s.schedule s.input s.allowance o := by
++  obtain ⟨a, ha, rfl⟩ := h
++  exact ⟨fun hr => run_of_file (right ha) hr, fun hr => ⟨a, ha, hr⟩⟩
 +
 +end LoomE4.Written.Coded
 diff --git a/reference/lean/E4/LoomE4/CodedRight.lean b/reference/lean/E4/LoomE4/CodedRight.lean
 new file mode 100644
-index 0000000..861c02b
+index 0000000000000000000000000000000000000000..80e5525ff190cadcf497acc8866ec477823b5ee8
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/CodedRight.lean
-@@ -0,0 +1,566 @@
+@@ -0,0 +1,607 @@
 +import LoomE4.CodedRules
 +/-
 +What the functions of CodedRules.lean hand over, the rules of Written.lean say.
@@ -950,64 +1083,105 @@ index 0000000..861c02b
 +    ⟨⟨N, _, _, main, _, _, _, h1, a1, a2, a3, a4, h2, a5, a6, by rw [e1]; exact h3, h5, h6, h7, e2.trans h8⟩, hs.input, hs.allowance, hs.schedule⟩
 +  exact congrArg Start.program (hs.one this)
 +
-+/-- What a whole coded document says, if nothing interrupts its run. -/
-+def start : K → Option Start
-+  | .obj l => match find l w_program, find l w_declarations, find l w_pool, find l w_context, find l w_offered, find l w_admissions, find l w_grant with
-+    | some kp, some kd, some (.obj pool), some (.obj context), some (.arr [.str handle]), some (.obj admissions), some (.obj grant) =>
-+      match find context w_descriptors, find context w_schedule, find admissions handle, find grant w_W, find grant w_C with
-+      | some (.obj descriptors), some (.str never), some (.str r), some (.num W), some (.num C) =>
-+        bif Nat.beq never w_no_external_interruption then match find descriptors w_profile with
-+          | some (.str profile) => match program kp kd pool (Nat.beq profile w_a4_pair), value pool (pool.length + 1) r with
-+            | some P, some x => some ⟨P, x, ⟨W, C⟩, none⟩
-+            | _, _ => none
-+          | _ => none
-+        else none
-+      | _, _, _, _, _ => none
-+    | _, _, _, _, _, _, _ => none
++/-- The document t carries the program with these three members, as `program.json` of a shelf's folder has them. Its pool may have more labels, and all the rest, the input
++and the allowance too, may be anything. `later`: its profile is that of edition 4. -/
++structure Carries (t : J) (program declarations : K) (pool : List (Nat × K)) (later : Bool) : Prop where
++  program : Has t "program" program.dec
++  declarations : Has t "declarations" declarations.dec
++  pool : ∃ p, Has t "pool" p ∧ ∀ r k, find pool r = some k → Has p (nm r) k.dec
++  profile : ∃ context descriptors name, Has t "context" context ∧ Has context "descriptors" descriptors ∧ Has descriptors "profile" (.str name) ∧ later = (name == "a4-pair")
++
++/-- THEOREM, for every file that carries a program: a run of the file is a run of the program that the kernel has computed, on what the file gives as input. -/
++theorem run_of_carrier {bytes : ByteArray} {t : J} (ht : File bytes t) {kp kd : K} {pool : List (Nat × K)} {later : Bool} (c : Carries t kp kd pool later) {P : Program}
++    (h : program kp kd pool later = some P) {o : Outcome} (hr : FileRuns bytes o) :
++    ∃ s, FileSays bytes s ∧ s.program = P ∧ Runs P s.schedule s.input s.allowance o := by
++  obtain ⟨a, ha, hr⟩ := hr
++  have hs := right ha
++  obtain ⟨t', ht', hs'⟩ := hs
++  cases ht.one ht'
++  obtain ⟨p, h3, h4⟩ := c.pool
++  obtain ⟨_, _, _, h5, h6, h7, h8⟩ := c.profile
++  have e := program_of hs' h c.program c.declarations h3 h4 h5 h6 h7 h8
++  exact ⟨_, right ha, e, e ▸ hr⟩
++
++/-- A member of a coded object. -/
++def part (k : K) (n : Nat) : Option K := match k with
++  | .obj l => find l n
 +  | _ => none
 +
-+theorem start_said {k : K} {s : Start} (h : start k = some s) : SaysStart k.dec s := by
-+  unfold start at h
++theorem part_has {k v : K} {n : Nat} (h : part k n = some v) : Has k.dec (nm n) v.dec := by
++  unfold part at h
 +  split at h
-+  · split at h
-+    · rename_i l _ _ _ _ _ _ _ kp kd pool context handle admissions grant h1 h2 h3 h4 h5 h6 h7
++  · exact find_has h
++  · cases h
++
++/-- What a coded document has beside its program, if nothing is to interrupt the run: whether the profile is that of edition 4, the input, the allowance. -/
++def rest (k : K) : Option (Bool × Value × Pair) :=
++  match part k w_pool, part k w_context, part k w_offered, part k w_admissions, part k w_grant with
++  | some (.obj pool), some context, some (.arr [.str handle]), some admissions, some grant =>
++    match part context w_descriptors, part context w_schedule, part admissions handle, part grant w_W, part grant w_C with
++    | some descriptors, some (.str never), some (.str r), some (.num W), some (.num C) =>
++      bif Nat.beq never w_no_external_interruption then match part descriptors w_profile, value pool (pool.length + 1) r with
++        | some (.str profile), some x => some (Nat.beq profile w_a4_pair, x, ⟨W, C⟩)
++        | _, _ => none
++      else none
++    | _, _, _, _, _ => none
++  | _, _, _, _, _ => none
++
++theorem find_mem {l : List (Nat × K)} {n : Nat} {k : K} (h : find l n = some k) : (n, k) ∈ l := by
++  induction l with
++  | nil => cases h
++  | cons p l ih =>
++    obtain ⟨m, k'⟩ := p
++    unfold find at h
++    cases e : Nat.beq n m with
++    | true => rw [e] at h; cases h; rw [Nat.eq_of_beq_eq_true e]; exact .head _
++    | false => rw [e] at h; exact .tail _ (ih h)
++
++theorem start_said {k kp kd : K} {pool docPool : List (Nat × K)} {later : Bool} {P : Program} {x : Value} {a : Pair} (hP : program kp kd pool later = some P)
++    (h1 : part k w_program = some kp) (h2 : part k w_declarations = some kd) (h3 : part k w_pool = some (.obj docPool))
++    (h4 : pool.map (fun p => find docPool p.1) = pool.map fun p => some p.2) (h : rest k = some (later, x, a)) : SaysStart k.dec ⟨P, x, a, none⟩ := by
++  unfold rest at h
++  split at h
++  · rename_i pool' context handle admissions grant g3 g4 g5 g6 g7
++    cases h3.symm.trans g3
++    split at h
++    · rename_i descriptors never r W C f1 f2 f3 f4 f5
++      obtain ⟨hn, h⟩ := cond_some h
++      cases Nat.eq_of_beq_eq_true hn
 +      split at h
-+      · rename_i descriptors never r W C g1 g2 g3 g4 g5
-+        obtain ⟨hn, h⟩ := cond_some h
-+        cases Nat.eq_of_beq_eq_true hn
-+        split at h
-+        · rename_i profile g6
-+          split at h
-+          · rename_i P x hP hx
-+            cases h
-+            have h1 := find_has h1; have h2 := find_has h2; have h3 := find_has h3; have h4 := find_has h4; have h5 := find_has h5
-+            have h6 := find_has h6; have h7 := find_has h7; have g1 := find_has g1; have g2 := find_has g2; have g3 := find_has g3
-+            have g4 := find_has g4; have g5 := find_has g5; have g6 := find_has g6
-+            rw [n_program] at h1; rw [n_declarations] at h2; rw [n_pool] at h3; rw [n_context] at h4
-+            rw [n_offered, K.dec_arr, List.map_cons, List.map_nil, K.dec_str] at h5
-+            rw [n_admissions] at h6; rw [n_grant] at h7; rw [n_descriptors] at g1
-+            rw [n_schedule, K.dec_str, n_no_external_interruption] at g2
-+            rw [K.dec_str] at g3; rw [n_W, K.dec_num] at g4; rw [n_C, K.dec_num] at g5; rw [n_profile, K.dec_str] at g6
-+            obtain ⟨N, main, e1, e2, a1, a2, a3, a4, a5, a6⟩ := program_said hP (t := (K.obj pool).dec) fun r k => find_has
-+            exact {
-+              names := ⟨N, _, _, main, _, _, _, h1, a1, a2, a3, a4, h2, a5, a6, by rw [e1]; exact h3, h4, g1, g6, e2.trans (by rw [← nm_beq, n_a4_pair])⟩
-+              input := ⟨_, _, _, _, h3, h5, h6, g3, value_right (fun r k => find_has) _ _ _ hx⟩
-+              allowance := ⟨_, h7, g4, g5⟩
-+              schedule := ⟨_, _, h4, g2, .never⟩ }
-+          · cases h
-+        · cases h
++      · rename_i profile x' f6 hx
++        cases h
++        have h1 := part_has h1; have h2 := part_has h2; have h3 := part_has h3; have g4 := part_has g4; have g5 := part_has g5; have g6 := part_has g6
++        have g7 := part_has g7; have f1 := part_has f1; have f2 := part_has f2; have f3 := part_has f3; have f4 := part_has f4; have f5 := part_has f5; have f6 := part_has f6
++        rw [n_program] at h1; rw [n_declarations] at h2; rw [n_pool] at h3; rw [n_context] at g4
++        rw [n_offered, K.dec_arr, List.map_cons, List.map_nil, K.dec_str] at g5
++        rw [n_admissions] at g6; rw [n_grant] at g7; rw [n_descriptors] at f1
++        rw [n_schedule, K.dec_str, n_no_external_interruption] at f2
++        rw [K.dec_str] at f3; rw [n_W, K.dec_num] at f4; rw [n_C, K.dec_num] at f5; rw [n_profile, K.dec_str] at f6
++        obtain ⟨N, main, e1, e2, a1, a2, a3, a4, a5, a6⟩ := program_said hP (t := (K.obj docPool).dec) fun r k hr =>
++          find_has (List.map_inj_left.1 h4 (r, k) (find_mem hr))
++        exact {
++          names := ⟨N, _, _, main, _, _, _, h1, a1, a2, a3, a4, h2, a5, a6, by rw [e1]; exact h3, g4, f1, f6, e2.trans (by rw [← nm_beq, n_a4_pair])⟩
++          input := ⟨_, _, _, _, h3, g5, g6, f3, value_right (fun r k => find_has) _ _ _ hx⟩
++          allowance := ⟨_, g7, f4, f5⟩
++          schedule := ⟨_, _, g4, f2, .never⟩ }
 +      · cases h
 +    · cases h
 +  · cases h
 +
-+/-- **THEOREM.** What a file says, if the kernel has computed three things: the file's bytes from the tree, that the tree is well formed, and the start. -/
-+theorem file_said {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.good 64 = true) (h : start k = some s) : FileSays p.bytes s :=
-+  ⟨k.dec, bytes ▸ file_right good, start_said h⟩
++/-- **THEOREM.** What a file says. The kernel computes `hP` once for each program, and for each file: its bytes from the tree (`bytes`), that the tree is well formed
++(`good`), that it holds this program and these labels (`h1` to `h4`), and the input and the allowance (`h`). -/
++theorem file_said {k kp kd : K} {pool docPool : List (Nat × K)} {later : Bool} {P : Program} {x : Value} {a : Pair} (hP : program kp kd pool later = some P) {p : Piece}
++    (bytes : k.piece = p) (good : k.good 64 = true)
++    (h1 : part k w_program = some kp) (h2 : part k w_declarations = some kd) (h3 : part k w_pool = some (.obj docPool))
++    (h4 : pool.map (fun p => find docPool p.1) = pool.map fun p => some p.2) (h : rest k = some (later, x, a)) : FileSays p.bytes ⟨P, x, a, none⟩ :=
++  ⟨k.dec, bytes ▸ file_right good, start_said hP h1 h2 h3 h4 h⟩
 +
 +end LoomE4.Written.Coded
 diff --git a/reference/lean/E4/LoomE4/CodedRules.lean b/reference/lean/E4/LoomE4/CodedRules.lean
 new file mode 100644
-index 0000000..8f85cce
+index 0000000000000000000000000000000000000000..8f85cce168d76054c46419123b283aec5390ba6b
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/CodedRules.lean
 @@ -0,0 +1,245 @@
@@ -1257,7 +1431,7 @@ index 0000000..8f85cce
 +
 +end LoomE4.Written.Coded
 diff --git a/reference/lean/E4/LoomE4/Decode.lean b/reference/lean/E4/LoomE4/Decode.lean
-index 6b6edd3..19dbfd7 100644
+index 6b6edd3f61b0fba4a4affae7f3f2445176d2b286..ec9213e976ca2978bc196bcfbe005f123cb9603e 100644
 --- a/reference/lean/E4/LoomE4/Decode.lean
 +++ b/reference/lean/E4/LoomE4/Decode.lean
 @@ -7,7 +7,54 @@ text is borrowed as one *round*: the same words, but the name that the text call
@@ -1316,9 +1490,197 @@ index 6b6edd3..19dbfd7 100644
  
  abbrev Reads (α : Type) := Except String (α × List Char)
  
+@@ -166,7 +213,9 @@ def exprIn : Nat → Ctx → DefDoc → List String → J → M Expr
+ def expr (cx : Ctx) (d : DefDoc) : List String → J → M Expr := exprIn (d.sites.length + 2) cx d
+ 
+ namespace Round
++-- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can.
+ borrow "E3/LoomE3/Decode.lean" from pattern until rule
++  reading "x.contains '.'" as "x.toList.contains '.'"
+   reading "partial def pattern (" as "@[inline] def pattern (pattern : Ctx → J → M (Pattern × List String)) ("
+ end Round
+ 
+@@ -182,6 +231,8 @@ def patternDepth : J → Nat
+ def pattern (cx : Ctx) (p : J) : M (Pattern × List String) := patternIn (patternDepth p + 1) cx p
+ 
+ borrow "E3/LoomE3/Decode.lean" from rule until closure
++  reading "name.contains '.'" as "name.toList.contains '.'"
++  reading "x.contains '.'" as "x.toList.contains '.'"
+ 
+ namespace Round
+ borrow "E3/LoomE3/Decode.lean" from closure until catalogue
+diff --git a/reference/lean/E4/LoomE4/Reorder.lean b/reference/lean/E4/LoomE4/Reorder.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c286ea8d8ee5b7999b91ecbdd424e74c97d9190
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Reorder.lean
+@@ -0,0 +1,163 @@
++import LoomE4.Total
++/-
++The order in which a document has its definitions doesn't matter to a run. A program numbers its definitions in the order of the document. Whoever numbers them in
++another order, as the emitter of C texts does (the entry first, then by name), has another `Program`, but the same runs: the same events, prices, balances and end
++(`same_runs`). Only a failure names its definition by its number, and that is renumbered.
++-/
++namespace LoomE4.Reorder
++
++variable (π : Nat → Nat)
++
++mutual
++/-- Every call of definition f becomes one of π f. -/
++def expr : Expr → Expr
++  | .loc s i => .loc s i
++  | .lit s v => .lit s v
++  | .letIn s a b => .letIn s (expr a) (expr b)
++  | .call s f es => .call s (π f) (all es)
++  | .tup s es => .tup s (all es)
++  | .cas s c j e => .cas s c j (expr e)
++  | .caseOf s e c as d => .caseOf s (expr e) c (arms as) (other d)
++  | .prim s op l r => .prim s op (expr l) (expr r)
++  | .len s t => .len s (expr t)
++  | .get s t i => .get s (expr t) (expr i)
++def all : List Expr → List Expr
++  | [] => []
++  | e :: es => expr e :: all es
++def arms : List (Nat × Expr) → List (Nat × Expr)
++  | [] => []
++  | (j, e) :: as => (j, expr e) :: arms as
++def other : Option Expr → Option Expr
++  | none => none
++  | some e => some (expr e)
++end
++def rule (r : Rule) : Rule := ⟨r.patterns, expr π r.body⟩
++def body : Body → Body
++  | .plain e => .plain (expr π e)
++  | .ruled rs => .ruled (rs.map (rule π))
++def definition (d : Def) : Def := ⟨d.name, d.arity, body π d.body⟩
++
++/-- Q is P with definition f at the place π f. -/
++structure Reordered (P Q : Program) : Prop where
++  entry : Q.entry = π P.entry
++  defs : ∀ f, Q.defs[π f]? = (P.defs[f]?).map (definition π)
++
++def op : Op → Op
++  | .call f => .call (π f)
++  | o => o
++def control : Control → Control
++  | .enter v => .enter v
++  | .eval env e => .eval env (expr π e)
++  | .obtain env s o vs es => .obtain env s (op π o) vs (all π es)
++  | .transfer f vs => .transfer (π f) vs
++  | .ret v => .ret v
++def frame : Frame → Frame
++  | .letBody env b => .letBody env (expr π b)
++  | .child env s o vs es => .child env s (op π o) vs (all π es)
++  | .arms env c as d => .arms env c (arms π as) (other π d)
++def ending : End → End
++  | .failed f vs => .failed (π f) vs
++  | e => e
++def outcome (o : Outcome) : Outcome := { o with result := ending π o.result }
++def plan' : Plan → Plan
++  | .move c k => .move (control π c) (k.map (frame π))
++  | .pay s q c k => .pay s q (control π c) (k.map (frame π))
++  | .halt e => .halt (ending π e)
++def config (c : Config) : Config := { c with control := control π c.control, stack := c.stack.map (frame π) }
++def next : Next → Next
++  | .go c => .go (config π c)
++  | .stop o => .stop (outcome π o)
++
++theorem event_eq (o : Op) (vs : List Value) : (op π o).event vs = (o.event vs).map fun r => (r.1, control π r.2) := by
++  cases o with
++  | call f => rfl
++  | tup => rfl
++  | cas c j => match vs with | [] | [_] | _ :: _ :: _ => rfl
++  | prim o => match vs with | [] | [_] | [_, _] | _ :: _ :: _ :: _ => rfl
++  | len => match vs with | [] | [_] | _ :: _ :: _ => rfl
++  | get => match vs with | [] | [_] | [_, _] | _ :: _ :: _ :: _ => rfl
++
++theorem firstMatch_eq (rs : List Rule) (vs : List Value) : firstMatch (rs.map (rule π)) vs = (firstMatch rs vs).map fun r => (r.1, expr π r.2) := by
++  induction rs with
++  | nil => rfl
++  | cons r rs ih =>
++    simp only [List.map_cons, firstMatch, rule]
++    cases fitHead r.patterns vs with
++    | none => exact ih
++    | some _ => rfl
++
++theorem findArm_eq (j : Nat) (as : List (Nat × Expr)) : findArm j (arms π as) = (findArm j as).map (expr π) := by
++  induction as with
++  | nil => rfl
++  | cons a as ih => simp only [arms, findArm]; split; rfl; exact ih
++
++theorem analyse_eq (env : List Value) (c : Choice) (as : List (Nat × Expr)) (d : Option Expr) (v : Value) :
++    analyse env c (arms π as) (other π d) v = (analyse env c as d v).map (control π) := by
++  cases v with
++  | case c' j w =>
++    simp only [analyse, findArm_eq]
++    split
++    · cases findArm j as <;> cases d <;> rfl
++    · rfl
++  | _ => rfl
++
++theorem plan_eq {P Q : Program} (h : Reordered π P Q) (c : Control) (k : List Frame) : plan Q (control π c) (k.map (frame π)) = plan' π (plan P c k) := by
++  cases c with
++  | enter v =>
++    simp only [control, plan, Program.entrySite, h.entry, h.defs]
++    cases P.defs[P.entry]? <;> rfl
++  | eval env e =>
++    cases e with
++    | loc s i => simp only [control, expr, plan]; cases env[i]? <;> rfl
++    | _ => rfl
++  | obtain env s o vs es =>
++    cases es with
++    | nil => simp only [control, all, plan, event_eq]; cases o.event vs <;> rfl
++    | cons e es => rfl
++  | transfer f vs =>
++    simp only [control, plan, h.defs]
++    cases P.defs[f]? with
++    | none => rfl
++    | some d =>
++      simp only [Option.map_some, definition]
++      cases d.body with
++      | plain e => rfl
++      | ruled rs => simp only [body, firstMatch_eq]; cases firstMatch rs vs <;> rfl
++  | ret v =>
++    cases k with
++    | nil => rfl
++    | cons f k =>
++      cases f with
++      | arms env c as d => simp only [control, List.map_cons, frame, plan, analyse_eq]; cases analyse env c as d v <;> rfl
++      | child env s o vs es => rfl
++      | letBody env b => rfl
++
++theorem pay_eq (σ : Schedule) (s : Site) (q : Quote) (c : Control) (k : List Frame) (b : Pair) (t : List Event) :
++    pay σ s q (control π c) (k.map (frame π)) b t = next π (pay σ s q c k b t) := by
++  simp only [pay]
++  cases σ <;> (repeat' split) <;> rfl
++
++theorem step_eq {P Q : Program} (h : Reordered π P Q) (σ : Schedule) (c : Config) : step Q σ (config π c) = next π (step P σ c) := by
++  simp only [step, config, plan_eq π h]
++  cases plan P c.control c.stack with
++  | move c' k => rfl
++  | pay s q c' k => exact pay_eq ..
++  | halt e => rfl
++
++/-- THEOREM. The reordered program has the same run. -/
++theorem same_runs {P Q : Program} (h : Reordered π P Q) {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (hr : Runs P σ x k o) : Runs Q σ x k (outcome π o) := by
++  obtain ⟨c, hr, hs⟩ := hr
++  suffices H : ∀ c₀ c, Reach P σ c₀ c → Reach Q σ (config π c₀) (config π c) from ⟨config π c, H _ _ hr, by rw [step_eq π h, hs]; rfl⟩
++  intro c₀ c h'
++  induction h' with
++  | refl c => exact .refl _
++  | step hs _ ih => exact .step (by rw [step_eq π h, hs]; rfl) ih
++
++/-- THEOREM. And no other: each run of the reordered program is that of the program. -/
++theorem runs_back {P Q : Program} (h : Reordered π P Q) {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (hr : Runs Q σ x k o) :
++    ∃ o₀, Runs P σ x k o₀ ∧ o = outcome π o₀ := by
++  obtain ⟨o₀, h₀, _⟩ := run_exactly_one P σ x k
++  obtain ⟨_, _, one⟩ := run_exactly_one Q σ x k
++  exact ⟨o₀, h₀, (one _ hr).trans (one _ (same_runs π h h₀)).symm⟩
++
++end LoomE4.Reorder
 diff --git a/reference/lean/E4/LoomE4/Written.lean b/reference/lean/E4/LoomE4/Written.lean
 new file mode 100644
-index 0000000..9defa18
+index 0000000000000000000000000000000000000000..9defa18e5f72d8fbc83d510880165b01899b63e0
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/Written.lean
 @@ -0,0 +1,182 @@
@@ -1506,7 +1868,7 @@ index 0000000..9defa18
 +end LoomE4.Written
 diff --git a/reference/lean/E4/LoomE4/WrittenOne.lean b/reference/lean/E4/LoomE4/WrittenOne.lean
 new file mode 100644
-index 0000000..30d79d7
+index 0000000000000000000000000000000000000000..4a893a399fa821400a123f9434cab5d0ec2e2bbd
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/WrittenOne.lean
 @@ -0,0 +1,247 @@
@@ -1700,7 +2062,7 @@ index 0000000..30d79d7
 +
 +theorem SaysChoices.one {t cs ds} (h : SaysChoices t cs) (h' : SaysChoices t ds) : cs = ds := by
 +  cases h with
-+  | object => 
++  | object =>
 +    generalize e : J.obj _ = u at h'
 +    cases h' with
 +    | object => exact List.map_inj_right (fun a b e => by cases a; cases b; cases e; rfl) |>.1 (J.obj.inj e)
@@ -1759,7 +2121,7 @@ index 0000000..30d79d7
 +end LoomE4.Written
 diff --git a/reference/lean/E4/LoomE4/WrittenRight.lean b/reference/lean/E4/LoomE4/WrittenRight.lean
 new file mode 100644
-index 0000000..377950c
+index 0000000000000000000000000000000000000000..377950cd8a7178e3337f31daa6ea9b735a0d5207
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/WrittenRight.lean
 @@ -0,0 +1,284 @@
@@ -2049,7 +2411,7 @@ index 0000000..377950c
 +end LoomE4.Written
 diff --git a/reference/lean/E4/LoomE4/WrittenStart.lean b/reference/lean/E4/LoomE4/WrittenStart.lean
 new file mode 100644
-index 0000000..6820731
+index 0000000000000000000000000000000000000000..6820731352b54c968385fce644275fb1d3f70403
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/WrittenStart.lean
 @@ -0,0 +1,604 @@
@@ -2659,7 +3021,7 @@ index 0000000..6820731
 +end LoomE4.Written
 diff --git a/reference/lean/E4/LoomE4/WrittenText.lean b/reference/lean/E4/LoomE4/WrittenText.lean
 new file mode 100644
-index 0000000..0e98d70
+index 0000000000000000000000000000000000000000..0e98d70a71860ab5146ad3078545c7654c0be8d0
 --- /dev/null
 +++ b/reference/lean/E4/LoomE4/WrittenText.lean
 @@ -0,0 +1,513 @@
@@ -3176,3 +3538,340 @@ index 0000000..0e98d70
 +  exact Except.ok.inj (hr.symm.trans hr')
 +
 +end LoomE4.Written
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index 0f5b457530e63bba87333030331966f6e113d07f..8d6947a488762db4164ea04cf6f53d0a90cfd810 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -100,6 +100,9 @@ To read or search a file whole: `lake exe whole LoomE4/Names/Memory.lean`.
+ | `LoomE4/LongDivision`, `LongProduct` | the steps of a division with a ≥ b and of a product, a machine for each that carries them out digit by digit, and the proof |
+ | `LoomE4/Checks4`, `Programs/Halves`, `Programs/Euclid` | small cases, the main theorems a second time word for word, and two programs with the new operations |
+ | `LoomE4/Edition3/` | `Text` reads the definitions of edition 3 from `../E3`, `Real` compares them with the library `LoomE3` itself, `Same`, `Entry`, `Record` prove that nothing old has changed |
++| `LoomE4/Written…` | what a file says, in rules without the reader, and the proof that the reader hands over just that |
++| `LoomE4/Coded…` | the same for a single file, computed by Lean's kernel |
++| `LoomE4/Reorder` | the order of the definitions doesn't matter |
+ | `E4run` | the program `e4run`, which runs start documents and prints what the theorems speak of |
+ 
+ ## Build and check
+diff --git a/reference/lean/E4/THEOREMS.md b/reference/lean/E4/THEOREMS.md
+index 5029d4abe84264dce3fef8cfd0bc9a7f4be26253..db2c42b25db78f41bba2c5f04dbd263ea3e06e56 100644
+--- a/reference/lean/E4/THEOREMS.md
++++ b/reference/lean/E4/THEOREMS.md
+@@ -130,6 +130,14 @@ Six programs are written for edition 4 alone:
+ 
+     **Not proved:** that the text reads a document as the evaluator does. That is compared (checks 4, 5 and 9).
+ 
++47. **What the reader hands over is what the file says.** `LoomE4/Written.lean` says in rules, without the reader and without any order of work, which *start* a file writes: which program, which input, which allowance, which planned interruption (`Written.FileSays`).
++    - The reader reads a tree from a text exactly if the text writes that tree (`Written.read_iff`, `Written.file_iff`).
++    - If the reader hands over a start for some bytes, and there is no ground against it, these bytes say that start (`Written.right`). No bytes say two (`Written.one`). So they say this one and no other (`Written.exactly`), and every run of the file is a run of what the file says (`Written.run_of_file`).
++    - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
++    - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
++
++    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so.
++
+ ## What isn't proved
+ 
+-That the definitions say what the page of edition 4 says; that the program `e4run` reads its input as the evaluator does (item 46 says only that it ends and does what its text says), and that it prints the answers rightly; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
++That the definitions say what the page of edition 4 says; that the program `e4run` reads its input as the evaluator does (items 46 and 47 speak of the reader in Lean, not of the evaluator's), and that it prints the answers rightly; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
+diff --git a/reference/lean/E4/checks/Audit.lean b/reference/lean/E4/checks/Audit.lean
+index 83478eae3c287a4679e29f4b5c05636a3ff35e9f..245830c950a9adf6b126975f08d350b44f005c87 100644
+--- a/reference/lean/E4/checks/Audit.lean
++++ b/reference/lean/E4/checks/Audit.lean
+@@ -18,6 +18,8 @@ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `L
+   `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
+   `LoomE4.Decode.rootGrounds_text, `LoomE4.Decode.rootGrounds_unique, `LoomE4.Decode.reservedGrounds_text, `LoomE4.Decode.reservedGrounds_unique,
+   `LoomE4.Decode.expr_text, `LoomE4.Decode.expr_unique, `LoomE4.Decode.pattern_text, `LoomE4.Decode.pattern_unique, `LoomE4.Decode.closure_text, `LoomE4.Decode.closure_unique,
++  `LoomE4.Written.read_iff, `LoomE4.Written.file_iff, `LoomE4.Written.File.one, `LoomE4.Written.right, `LoomE4.Written.one, `LoomE4.Written.exactly, `LoomE4.Written.run_of_file,
++  `LoomE4.Written.Coded.file_said, `LoomE4.Written.Coded.run_of_carrier, `LoomE4.Written.Coded.admits, `LoomE4.Written.Coded.runs_as, `LoomE4.Reorder.same_runs, `LoomE4.Reorder.runs_back,
+   `LoomE4.runs_iff_body,
+   `LoomE4.finished_enters_body,
+   `LoomE4.and_range, `LoomE4.or_width, `LoomE4.xor_range, `LoomE4.shl_width, `LoomE4.shr_width, `LoomE4.shl_range, `LoomE4.shr_range,
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index d06cc1e8531b7308137028e0a5f7a8228d3fc654..80e32ddc59beaf96700260a253a7dc2322b33225 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -97,6 +97,16 @@ FAULTS = [                                                     # check, title, f
+     ("build", "the walk through the pool has no round for its last label", "LoomE4/Decode.lean", "buildIn (pool.length + 2)", "buildIn pool.length"),
+     ("build", "the labels that need a name are looked for one level deep", "LoomE4/Decode.lean", "closureIn (pool.length + 2)", "closureIn 1"),
+     ("build", "a site may be reached twice", "LoomE4/Decode.lean", "  if (← MonadState.get).seen.contains o then bad s!\"site {own} reached twice\"\n", ""),
++    # what a file says (Written.lean), the reader against it, and the kernel's way
++    ("build", "a file: the rule for get has its two parts the other way round", "LoomE4/Written.lean", "Says N f sites scope (.str o) (.get ⟨f, o⟩ a' b')", "Says N f sites scope (.str o) (.get ⟨f, o⟩ b' a')"),
++    ("build", "a file: the reader has the two parts of get the other way round", "LoomE4/Decode.lean", "    return .get s t (← expr cx d scope i)", "    return .get s (← expr cx d scope i) t"),
++    ("build", "a file: the reader takes a site twice in any operation on two numbers", "LoomE4/Decode.lean", "← if l == r then pure left else expr cx d scope r", "← if l == r || true then pure left else expr cx d scope r"),
++    ("build", "a file: two trees of different kinds are equal", "LoomE4/Decode.lean", "  | .obj l, .obj m => J.sameMembers l m\n  | _, _ => false", "  | .obj l, .obj m => J.sameMembers l m\n  | .null, .num _ => true\n  | _, _ => false"),
++    ("build", "a file: the rules let a name stand for two binders", "LoomE4/Written.lean", "∀ k, scope[k]? = some b ↔ k = i", "scope[i]? = some b"),
++    ("build", "a file: the rules let a member stand twice", "LoomE4/Written.lean", "(h : Members k l cs) (once : (l.map (·.1)).Nodup) :", "(h : Members k l cs) :"),
++    ("build", "a file: the kernel's rules exchange the operands of an operation", "LoomE4/CodedRules.lean", "some (.prim ⟨nm f, nm o⟩ op l r)", "some (.prim ⟨nm f, nm o⟩ op r l)"),
++    ("build", "a file: the kernel's text has no comma between two members", "LoomE4/Coded.lean", ".add ((⟨44, 1⟩ : Piece).add (pieceMembers l))", ".add (pieceMembers l)"),
++    ("build", "a file: a call of a reordered program keeps its old number", "LoomE4/Reorder.lean", "| .call s f es => .call s (π f) (all es)", "| .call s f es => .call s f (all es)"),
+     ("later", "div is read as a product", "LoomE4/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
+     ("build", "two old rows become one in the map", "LoomE4/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
+     ("Beside", "a borrowed theorem arrives under another name", "LoomE4/Refused.lean", "Refused.lean\"", "Refused.lean\" reading \"theorem refused_below_price\" as \"theorem refused_below_a_price\""),
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index 4eb3bac576bced09a2961c0cb3d30a1876b11531..356df55217aae4f78629b51c5525bd4d5b8bafb3 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -22,6 +22,9 @@ LoomE4.Decode.Ends.bind 2625795003
+ LoomE4.Decode.Ends.error 474150105
+ LoomE4.Decode.Ends.mono 3729818783
+ LoomE4.Decode.Ends.ok 781743524
++LoomE4.Decode.J.sameItems_iff 3849050437
++LoomE4.Decode.J.sameMembers_iff 1318815635
++LoomE4.Decode.J.same_iff 639433171
+ LoomE4.Decode.Rounds3.items 3667057712
+ LoomE4.Decode.Rounds3.members 3591579056
+ LoomE4.Decode.Rounds3.value 2539665009
+@@ -35,6 +38,7 @@ LoomE4.Decode.documentOfBytes_ok 3334548550
+ LoomE4.Decode.expr_agree 1912235724
+ LoomE4.Decode.expr_text 3397370568
+ LoomE4.Decode.expr_unique 60282419
++LoomE4.Decode.instLawfulBEqJ 1756923517
+ LoomE4.Decode.items_round 3235319885
+ LoomE4.Decode.mem_of_lookup 3786662131
+ LoomE4.Decode.members_round 497226671
+@@ -520,6 +524,17 @@ LoomE4.Passes.price_le 173079947
+ LoomE4.Passes.trans 3487865562
+ LoomE4.Pattern.fit_ok 777612830
+ LoomE4.Reach.trans 1631061621
++LoomE4.Reorder.Reordered.defs 1608337848
++LoomE4.Reorder.Reordered.entry 3800629041
++LoomE4.Reorder.analyse_eq 3689945777
++LoomE4.Reorder.event_eq 4077531307
++LoomE4.Reorder.findArm_eq 1883919062
++LoomE4.Reorder.firstMatch_eq 1465909640
++LoomE4.Reorder.pay_eq 1271503990
++LoomE4.Reorder.plan_eq 3547515736
++LoomE4.Reorder.runs_back 1460627217
++LoomE4.Reorder.same_runs 3484800660
++LoomE4.Reorder.step_eq 4005703770
+ LoomE4.Returns.unique 3827062472
+ LoomE4.Row.mem_ifRefused 2544473810
+ LoomE4.Search.admitted 2228713334
+@@ -578,6 +593,228 @@ LoomE4.TupleSumWrong.variant_right 3515812715
+ LoomE4.Value.allOk_append 4131348042
+ LoomE4.Value.allOk_iff 4180433233
+ LoomE4.Value.none_ok 870902126
++LoomE4.Written.Binds.one 2994582975
++LoomE4.Written.Blank.append 45384845
++LoomE4.Written.Blank.nil 2554008684
++LoomE4.Written.Clean.any 4124083229
++LoomE4.Written.Clean.bad 1757226050
++LoomE4.Written.Clean.bind 875473517
++LoomE4.Written.Clean.forIn 2047372513
++LoomE4.Written.Clean.ground 2000278631
++LoomE4.Written.Clean.imp 1277223753
++LoomE4.Written.Clean.lift 1396583749
++LoomE4.Written.Clean.look 159093346
++LoomE4.Written.Clean.map 166090708
++LoomE4.Written.Clean.pure 151259178
++LoomE4.Written.Coded.Carries.declarations 2013078384
++LoomE4.Written.Coded.Carries.pool 2744306287
++LoomE4.Written.Coded.Carries.profile 3388326328
++LoomE4.Written.Coded.Carries.program 4045401955
++LoomE4.Written.Coded.Fit.choices 465105861
++LoomE4.Written.Coded.Fit.definitions 3108213219
++LoomE4.Written.Coded.Fit.later 1505510898
++LoomE4.Written.Coded.Fit.pool 3109754391
++LoomE4.Written.Coded.K.dec_arr 3739795866
++LoomE4.Written.Coded.K.dec_null 1010313836
++LoomE4.Written.Coded.K.dec_num 3720550644
++LoomE4.Written.Coded.K.dec_str 580174044
++LoomE4.Written.Coded.K.piece_eq 2723943575
++LoomE4.Written.Coded.K.text_right 87710572
++LoomE4.Written.Coded.Piece.of_append 13313849
++LoomE4.Written.Coded.Piece.of_cons 1508256349
++LoomE4.Written.Coded.admits 2316953266
++LoomE4.Written.Coded.all_said 2610222615
++LoomE4.Written.Coded.arms_said 2355676981
++LoomE4.Written.Coded.builtIn_right 4174270021
++LoomE4.Written.Coded.bytesIn_eq 2012024647
++LoomE4.Written.Coded.choices_said 3071008720
++LoomE4.Written.Coded.cond_some 3098810517
++LoomE4.Written.Coded.decAll_eq 3387405896
++LoomE4.Written.Coded.decMembers_eq 2242805431
++LoomE4.Written.Coded.definition_said 529439141
++LoomE4.Written.Coded.definitions_said 3596561264
++LoomE4.Written.Coded.document_of 343592125
++LoomE4.Written.Coded.dotted 527012525
++LoomE4.Written.Coded.every_map 2553478113
++LoomE4.Written.Coded.expr_said 3497536217
++LoomE4.Written.Coded.file_right 1146148786
++LoomE4.Written.Coded.file_said 1679792272
++LoomE4.Written.Coded.find_has 669140681
++LoomE4.Written.Coded.find_mem 752057666
++LoomE4.Written.Coded.find_none 3857210254
++LoomE4.Written.Coded.index_right 3285110178
++LoomE4.Written.Coded.label_right 3777141752
++LoomE4.Written.Coded.labels_right 2418409332
++LoomE4.Written.Coded.lettersIn_eq 59232306
++LoomE4.Written.Coded.n_C 4125630846
++LoomE4.Written.Coded.n_W 4267463273
++LoomE4.Written.Coded.n_a4_pair 2185769846
++LoomE4.Written.Coded.n_admissions 1013162592
++LoomE4.Written.Coded.n_body 3162796845
++LoomE4.Written.Coded.n_call 1487171751
++LoomE4.Written.Coded.n_case 2563917005
++LoomE4.Written.Coded.n_case_of 3880556465
++LoomE4.Written.Coded.n_con 148063663
++LoomE4.Written.Coded.n_context 3288432937
++LoomE4.Written.Coded.n_declarations 645152213
++LoomE4.Written.Coded.n_definitions 1279143422
++LoomE4.Written.Coded.n_descriptors 3404804213
++LoomE4.Written.Coded.n_entry 2270117805
++LoomE4.Written.Coded.n_get 4161958222
++LoomE4.Written.Coded.n_grant 2975014056
++LoomE4.Written.Coded.n_length 1274447713
++LoomE4.Written.Coded.n_let 3146270421
++LoomE4.Written.Coded.n_literal 2730937445
++LoomE4.Written.Coded.n_local 4265837522
++LoomE4.Written.Coded.n_natural 606495335
++LoomE4.Written.Coded.n_no_external_interruption 18424842
++LoomE4.Written.Coded.n_offered 3285280847
++LoomE4.Written.Coded.n_parameters 3958415259
++LoomE4.Written.Coded.n_patterns 3099954508
++LoomE4.Written.Coded.n_pool 4099560561
++LoomE4.Written.Coded.n_prim 2816516412
++LoomE4.Written.Coded.n_profile 1644512699
++LoomE4.Written.Coded.n_program 1512570478
++LoomE4.Written.Coded.n_root 3931292246
++LoomE4.Written.Coded.n_rules 2049832138
++LoomE4.Written.Coded.n_schedule 2542209257
++LoomE4.Written.Coded.n_sites 4271949923
++LoomE4.Written.Coded.n_tuple 2899399364
++LoomE4.Written.Coded.n_var 2587911009
++LoomE4.Written.Coded.named_right 1100347921
++LoomE4.Written.Coded.new_right 3756448572
++LoomE4.Written.Coded.nm_beq 141447486
++LoomE4.Written.Coded.nm_inj 2283677999
++LoomE4.Written.Coded.number_append 173090003
++LoomE4.Written.Coded.number_from 3698166255
++LoomE4.Written.Coded.number_letters 4162038702
++LoomE4.Written.Coded.once_right 3568653395
++LoomE4.Written.Coded.operation_right 2000458781
++LoomE4.Written.Coded.part_has 1981354945
++LoomE4.Written.Coded.pattern_said 3006782893
++LoomE4.Written.Coded.patterns_said 2230472733
++LoomE4.Written.Coded.pick_right 3872321359
++LoomE4.Written.Coded.pieceAll_eq 3324570897
++LoomE4.Written.Coded.pieceMembers_eq 1648067283
++LoomE4.Written.Coded.pieceName_eq 1960141088
++LoomE4.Written.Coded.place_right 1103826007
++LoomE4.Written.Coded.plain_right 3030347724
++LoomE4.Written.Coded.program_of 3332430041
++LoomE4.Written.Coded.program_said 2339351219
++LoomE4.Written.Coded.rule_said 3251176301
++LoomE4.Written.Coded.rules_said 2878236872
++LoomE4.Written.Coded.run_of_carrier 2652701267
++LoomE4.Written.Coded.runs_as 2092844433
++LoomE4.Written.Coded.sameLetters_right 354381777
++LoomE4.Written.Coded.start_said 814302928
++LoomE4.Written.Coded.textAll_right 226404763
++LoomE4.Written.Coded.textMembers_right 2763843281
++LoomE4.Written.Coded.toNat_ofNat 2528206519
++LoomE4.Written.Coded.utf8_ascii 1575717451
++LoomE4.Written.Coded.value_right 2372066938
++LoomE4.Written.Coded.values_part 3784681482
++LoomE4.Written.Ended.blank 3905105969
++LoomE4.Written.File.one 3824928051
++LoomE4.Written.Fits.choices 3283226455
++LoomE4.Written.Fits.definitions 2765977479
++LoomE4.Written.Fits.later 2478657880
++LoomE4.Written.Fits.once 2484716375
++LoomE4.Written.Fits.values 4191655594
++LoomE4.Written.Grows.ground 4149372198
++LoomE4.Written.Grows.look 617407278
++LoomE4.Written.Grows.modify 2762257304
++LoomE4.Written.Has.one 297235234
++LoomE4.Written.Items.first 2598866156
++LoomE4.Written.Items.space 4169433358
++LoomE4.Written.Members.first 3804976701
++LoomE4.Written.Members.space 1049335906
++LoomE4.Written.Names.Choice.one 1884396968
++LoomE4.Written.Says.name 1031641791
++LoomE4.Written.Says.one 944992612
++LoomE4.Written.SaysAll.one 792410588
++LoomE4.Written.SaysArms.one 3425313507
++LoomE4.Written.SaysChoices.one 2512727304
++LoomE4.Written.SaysDefinition.one 734361764
++LoomE4.Written.SaysDefinitions.one 3305369657
++LoomE4.Written.SaysPattern.one 1999042088
++LoomE4.Written.SaysPatterns.one 399601751
++LoomE4.Written.SaysRule.one 1991553072
++LoomE4.Written.SaysRules.one 4290298433
++LoomE4.Written.SaysSchedule.one 2354289764
++LoomE4.Written.SaysStart.allowance 752318876
++LoomE4.Written.SaysStart.input 2109310132
++LoomE4.Written.SaysStart.names 2728863516
++LoomE4.Written.SaysStart.one 1257635363
++LoomE4.Written.SaysStart.schedule 1567194561
++LoomE4.Written.Stands.one 2438095730
++LoomE4.Written.Text.first 3367345398
++LoomE4.Written.all_right 3622884976
++LoomE4.Written.arms_right 3795912515
++LoomE4.Written.arr_ne 1470850120
++LoomE4.Written.bind_ok 813166265
++LoomE4.Written.binds 2329407715
++LoomE4.Written.build_right 2677625755
++LoomE4.Written.choices_once 3486397386
++LoomE4.Written.closed_right 2786270886
++LoomE4.Written.declarations_right 1620216404
++LoomE4.Written.defDoc_right 4117101796
++LoomE4.Written.definition_grows 1374216410
++LoomE4.Written.definition_right 4018937936
++LoomE4.Written.definitions_right 1042502290
++LoomE4.Written.digitChar_of_isDigit 1905530217
++LoomE4.Written.document_right 1082067596
++LoomE4.Written.entries_right 488372877
++LoomE4.Written.entry_right 316914601
++LoomE4.Written.eraseDups_length 1095862838
++LoomE4.Written.exactly 1431790159
++LoomE4.Written.expr_grows 969480871
++LoomE4.Written.expr_right 3524272187
++LoomE4.Written.file_iff 223917912
++LoomE4.Written.filter_once 2837589846
++LoomE4.Written.findIdx_names 1344577188
++LoomE4.Written.get_right 454224164
++LoomE4.Written.guard_ok 3637789303
++LoomE4.Written.has_obj 3056020498
++LoomE4.Written.list_right 3405743580
++LoomE4.Written.members_right 1033133096
++LoomE4.Written.names_once 936872185
++LoomE4.Written.nat_right 3384633229
++LoomE4.Written.new_name 1869410890
++LoomE4.Written.one 4162013305
++LoomE4.Written.pattern_grows 3485125988
++LoomE4.Written.pattern_right 4021315771
++LoomE4.Written.patterns_right 2808879579
++LoomE4.Written.places_right 3002861276
++LoomE4.Written.readItems_skip 1358315345
++LoomE4.Written.readMembers_skip 2362252420
++LoomE4.Written.readString_all 4231368270
++LoomE4.Written.readString_right 3803406764
++LoomE4.Written.readValue_blank 3089574427
++LoomE4.Written.read_all_in 709020538
++LoomE4.Written.read_iff 1683762702
++LoomE4.Written.read_right_in 3229605417
++LoomE4.Written.resolve_right 1896647486
++LoomE4.Written.right 4266641796
++LoomE4.Written.rootGrounds_grows 1059363646
++LoomE4.Written.rule_grows 2243138839
++LoomE4.Written.rule_right 1515756644
++LoomE4.Written.rules_right 2759798432
++LoomE4.Written.run_of_file 1173820697
++LoomE4.Written.schedule_right 806897886
++LoomE4.Written.skip_blank 1568713722
++LoomE4.Written.skip_eq 2214538121
++LoomE4.Written.skip_skip 3574484710
++LoomE4.Written.skip_stop 2131217101
++LoomE4.Written.state_ok 2675899385
++LoomE4.Written.string_right 2888699530
++LoomE4.Written.strings_right 3620720892
++LoomE4.Written.strs_inj 422652517
++LoomE4.Written.tag_grows 446828376
++LoomE4.Written.tag_right 2573852710
++LoomE4.Written.toDigits_head 3878581375
++LoomE4.Written.toDigits_inj 1219778267
++LoomE4.Written.toDigits_ofDigitChars 3517517823
++LoomE4.Written.values_right 3663834844
+ LoomE4.account 1076958197
+ LoomE4.addHi_attained 2206313987
+ LoomE4.addLo_attained 2703005318

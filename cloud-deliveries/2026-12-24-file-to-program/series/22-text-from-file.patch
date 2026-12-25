@@ -1,0 +1,62 @@
+diff --git a/reference/lean/E4-text/Text.lean b/reference/lean/E4-text/Text.lean
+index e4608dedbbcda33d24e20d400ead8ec92d89b156..552b7786fe66b902b1c76dd4155a59fa488e8b15 100644
+--- a/reference/lean/E4-text/Text.lean
++++ b/reference/lean/E4-text/Text.lean
+@@ -8,6 +8,7 @@ import Text.Right
+ import Text.Model
+ import Text.Kernel
+ import Text.Real
++import Text.FromFile
+ import Text.Choice
+ import Text.Called
+ import Text.Twice
+diff --git a/reference/lean/E4-text/Text/FromFile.lean b/reference/lean/E4-text/Text/FromFile.lean
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6063c7a93f7688513360488569ebb67eba6b0aa
+--- /dev/null
++++ b/reference/lean/E4-text/Text/FromFile.lean
+@@ -0,0 +1,36 @@
++import Text.Real
++import LoomE4.CodedRead
++import LoomE4.Reorder
++/-
++From the bytes of a document to an accepted C text, for one document: texts/shelf-bare.json (texts/shelf.json without the end of line behind it), and the text that the emitter made of it, texts/shelf.c.txt. The way from the document
++to the `Source` is a theorem here; for the documents that `textcheck4` reads it isn't.
++-/
++set_option maxRecDepth 100000
++namespace LoomText4
++open LoomE4 LoomE4.Written LoomE4.Written.Coded
++
++coded_file Doc "texts/shelf-bare.json"
++
++/-- The offer of this document: its literals, its input, its allowance, no interruption. -/
++def Doc.offer : Offer := ⟨fun l => if l = "two" then some (.nat 2) else none, .nat 3, ⟨32, 3⟩, none⟩
++
++/-- The reader takes the document, and what it says is the program of the text's source. -/
++theorem Doc.admits : ∃ a, Admits Doc.bytes a ∧ Written.start a = ⟨Shelf.source.program Doc.offer.pool, Doc.offer.input, Doc.offer.allowance, Doc.offer.schedule⟩ :=
++  Coded.admits (k := Doc.tree) (by kernel) (by kernel) (by kernel)
++
++/-- THEOREM. A computer that has the suppositions of Assumed.lean and takes this text with this document's offer writes, if it ends with exit 0, the record of a run of
++these bytes; and these bytes have no other run. -/
++theorem Doc.right (M : Machine) (A : Assumed M) (taken : M.taken Shelf.text Doc.offer) (zero : M.exit Shelf.text Doc.offer = 0) :
++    ∃ o, M.record Shelf.text Doc.offer = some o ∧ FileRuns Doc.bytes o ∧ ∀ o', FileRuns Doc.bytes o' → o' = o := by
++  have has : Shelf.source.Has Doc.offer.pool := by
++    intro d hd
++    simp only [Shelf.source, List.mem_singleton] at hd
++    subst hd
++    exact ⟨trivial, ⟨_, rfl⟩, trivial⟩
++  have enters : (Shelf.source.program Doc.offer.pool).enters Doc.offer.schedule Doc.offer.input = true := by decide +kernel
++  have r := (Shelf.right M A Doc.offer has enters taken).1 zero
++  refine ⟨_, r, (runs_as Doc.admits _).2 (runs_iff.2 rfl), fun o' h => ?_⟩
++  have h := (runs_as Doc.admits _).1 h
++  exact (runs_iff.1 h).symm
++
++end LoomText4
+diff --git a/reference/lean/E4-text/texts/shelf-bare.json b/reference/lean/E4-text/texts/shelf-bare.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d95d8ed8b067a9c3ebd828354deef3dbf201a42c
+--- /dev/null
++++ b/reference/lean/E4-text/texts/shelf-bare.json
+@@ -0,0 +1 @@
++{"batch":"T","start":"t","selection":["main","sum",1],"admissions":{"h":"input"},"offered":["h"],"builtin_pool":[],"grant":{"W":32,"C":3},"context":{"admission":"A","admission_map":"M","build":"B","program":"P","export":"b","scope":"serial-root","schedule":"no-external-interruption","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"}},"pool":{"two":2,"input":3},"declarations":[],"program":{"entry":"main","definitions":{"main":{"parameters":["x"],"root":"sum","sites":{"sum":["prim","add",["left","right"]],"left":["local","main.x"],"right":["literal","two"]}}}}}
+\ No newline at end of file
