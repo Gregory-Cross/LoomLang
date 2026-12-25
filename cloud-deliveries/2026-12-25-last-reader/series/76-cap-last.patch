@@ -1,0 +1,62 @@
+diff --git a/examples/10-pell-least-solution/README.md b/examples/10-pell-least-solution/README.md
+index 4814c828c8e5a1951d5eae188804ad9f0885a931..29a917f7629bfecd70c96e5a232bcf904c34d74d 100644
+--- a/examples/10-pell-least-solution/README.md
++++ b/examples/10-pell-least-solution/README.md
+@@ -36,7 +36,7 @@ This is for the program of edition 4 only. The script works it out before the ru
+ python3 examples/run.py 10-pell-least-solution/edition-4 --cap
+ ```
+ 
+-By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
++By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Without any row, take 1 for the last M. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
+ 
+ | | s | w | Work | Construction |
+ |---|---|---|---|---|
+diff --git a/examples/25-never-negative/README.md b/examples/25-never-negative/README.md
+index f2406c8861eca8d20312c2bf3ea837396517d6b2..b03526035ceb8fe82767035cefff0739c7d8edfe 100644
+--- a/examples/25-never-negative/README.md
++++ b/examples/25-never-negative/README.md
+@@ -73,7 +73,7 @@ python3 examples/run.py 25-never-negative --cap
+ By hand it takes a few minutes. *Digits* are binary digits, and 0 has one; signs are left off everywhere.
+ 
+ 1. Let g be the larger of two numbers: the greatest exponent inside a square, as written, and half the greatest exponent in the polynomial, rounded up. Then h = g + 1 and t = 2h − 1. Let n be the number of variables.
+-2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z.
++2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z, and 0 if Z is 0.
+ 3. E = z · (tⁿ − 1), and S is half of E, rounded down.
+ 4. Let N be the digits of the largest of: 4, 2h, z, E, tⁿ − 1, n, Z, size² for each square, each weight, the number of squares, and the number of terms in the polynomial and in each square.
+ 5. For a number R, let U(R) = 2^k − 1, where k is the digits of R, let F(R) = 3N + 2k + 2U(R) + 4 · (the digits of 2(N + U(R) + 2)), and let q(R) be the digits of 4R + 4. Write a = N + S and e = N + E.
+@@ -90,6 +90,6 @@ Add the lines up, each as often as it says. No run pays more, and this much is a
+ 
+ It holds for right sums and for wrong ones, also with a weight below 0, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`SquaresCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, or with smaller bounds for exponents and coefficients than those that `run.py` adds, nothing is proved about the price.
+ 
+-For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes it about t times as large.
++For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes S about t times as large.
+ 
+ Back to [the shelf](../README.md).
+diff --git a/examples/run.py b/examples/run.py
+index 515141b8ed203f99920674e539a1d17565e802c9..28063b4c39384a70b280eceb158a7023fe8a9065 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -345,7 +345,7 @@ def cap_line(name,kind,x,shown):
+     W,C=x['grant']['W'],x['grant']['C'];enough=W>=c[0] and C>=c[1]
+     if max(c)>MAX_GRANT:tail='more than run.py allows'
+     else:tail='the file allows '+('that much' if enough else 'less, {} and {}'.format(W,C))
+-    return said+'at most {} work and {} construction, and that much is always enough for an answer | {} | proved: {} in reference/lean/{}'.format(*c,tail,theorem,folder)
++    return said+'at most {} work and {} construction, and that much is always enough for an answer | {} | proved: {} in reference/lean/{}'.format(*(str(n) if n.bit_length()<=4000 else '2^'+str(n.bit_length()) for n in c),tail,theorem,folder)      # Python writes no number of more than 4300 digits
+ 
+ 
+ def make_start(t, kind, x, profile='a3b-pair'):
+diff --git a/examples/run_test.py b/examples/run_test.py
+index 3bf0c2f87ab2246462a2772e4822ce8be273a6e0..56c68036d6b087887282af85927eee3afc74a2fe 100644
+--- a/examples/run_test.py
++++ b/examples/run_test.py
+@@ -66,6 +66,10 @@ same("23: the cap of the example on the page", cap("23-refutation", "refutation"
+ same("25: the cap of the example on the page", cap("25-never-negative", "squares", whole), kernel("E4", "example : LoomE4.SquaresCap.cap 2 5"))
+ d13["evidence"]["period"][2] = [2, 3]; same("10: a row of two numbers has no cap", cap("10-pell-least-solution/edition-4", "pell", d13), None)
+ short = first("09-shortest-walk"); short["evidence"]["S"].pop(); same("09: a list that is too short has no cap", cap("09-shortest-walk", "shortest", short), None)
++large = {"question": {"polynomial": [[1, [2 ** 4001, 0]]]}, "evidence": {"squares": [[1, [[1, [2 ** 4000, 0]]]]]}}      # two variables, and a power of 1,205 digits, which run.py takes
++try: line = run.cap_line("25-never-negative", "squares", {"data": large, "grant": {"W": 9, "C": 9}}, "large")
++except ValueError as e: line = str(e)
++same("25: a cap with too many digits to write is still a cap", bool(re.search(r"at most 2\^\d+ work and 2\^\d+ construction, .* more than run.py allows", line)), True)
+ rows, n = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8")), 0
+ for row in rows:
+     if row["name"] not in run.CAPS: continue
