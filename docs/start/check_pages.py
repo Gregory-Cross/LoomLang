@@ -5,6 +5,7 @@ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 doc
 import json, pathlib, re, shutil, subprocess, sys, tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
+PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
 PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
 text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
 good, bad = 0, []
@@ -33,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
             shutil.copy(here / "examples/01-add-and-budget/input-1.json", here / "my-input.json")
         out = start("docs/start/first.json") if page.endswith("/RECORD.md") else ""   # "after you have run first.json"
         blocks = re.findall(r"^```(\w*)\n(.*?)^```$", text[page], re.S | re.M)
-        if page.startswith("examples/0") or page.startswith("examples/1"): blocks.sort(key=lambda b: b[0] != "sh")   # there the command stands last
+        if re.match(r"examples/\d", page): blocks.sort(key=lambda b: b[0] != "sh")   # there the command stands last
         for kind, block in blocks:
             if kind == "sh": out = "".join(type_in(x) for x in block.splitlines() if not x.startswith("sudo "))
             elif kind == "json" and '"batch"' in block:
