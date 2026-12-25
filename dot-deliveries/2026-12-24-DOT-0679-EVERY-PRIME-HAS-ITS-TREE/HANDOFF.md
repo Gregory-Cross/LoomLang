@@ -1,0 +1,2 @@
+Lessons: Having the exact Good ↔ actual source acceptance theorem lets a purely mathematical completeness construction transport to real logical Returns, but the finite-field primitive-root proof must be stated as an explicit unproved kernel premise.
+New ideas: Prove polynomial root bound and element-order lemmas separately for the current natural residue representation; then the prime-power extraction and grouped-factor/tree constructions already join the unconditional premise with actual source acceptance.

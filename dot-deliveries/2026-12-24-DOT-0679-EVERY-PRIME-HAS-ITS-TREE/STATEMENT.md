@@ -1,0 +1,4 @@
+# Program08 theorem (kernel-checked conditional)
+For every n satisfying exact core PrimeNat n, **if** every prime p>2 has a representative g with 1<g<p, g^(p−1)%p=1 and no earlier positive exponent t<p−1 with g^t%p=1, there exist certificate c and exact logical price p0 such that Good n c and Returns program (question n c) yes p0.
+
+This is an actual logical source theorem, not only abstract certificate shape; every adequate unmarked grant covering p0 returns the yes. The primitive-root premise is universal over the smaller prime children as well as n (not only the given n), because those subtrees demand their own witnesses. The paper proof in PROOF-PAGE supplies the classical argument, but its representation-specific finite-field/coset/root-count/order lemmas have not been fully proved in Lean core here.
