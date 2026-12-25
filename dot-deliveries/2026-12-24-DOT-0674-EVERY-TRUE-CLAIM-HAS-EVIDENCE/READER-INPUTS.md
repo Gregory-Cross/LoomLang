@@ -1,0 +1,1 @@
+Read only PAGE-09.md, not proofs or results. Say what “not shown” would then mean, what it cannot establish, which kind of existence/completeness is asserted, and why a resource stop or no finite shortest distance is outside that statement. If the wording cannot show whether actual proof passed, say so. No native computation or altered certificate needed.

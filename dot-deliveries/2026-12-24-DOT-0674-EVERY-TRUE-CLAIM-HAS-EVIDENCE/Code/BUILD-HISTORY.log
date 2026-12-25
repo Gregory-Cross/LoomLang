@@ -1,0 +1,64 @@
+reuse exact source LoomE3.Value 
+reuse exact source LoomE3.Program 
+reuse exact source LoomE3.Price 
+reuse exact source LoomE3.Run 
+reuse exact source LoomE3.Total 
+reuse exact source LoomE3.Allowance 
+reuse exact source LoomE3.Width 
+reuse exact source LoomE3.Refused 
+reuse exact source LoomE3.Admission 
+reuse exact source LoomE3.Rules 
+reuse exact source Shelf.Meaning 
+reuse exact source Shelf.Reading 
+Shelf.Loops
+Shelf.Code.Distance
+reuse exact source Shelf.Code.Program 
+Shelf.Code.Reads
+Shelf.Code.Proved
+CompleteMath674
+CompleteMath674.lean:101:76: error: unsolved goals
+m : Nat
+S : Nat → Bool
+i : Nat
+hi : i < m
+⊢ (if S i = true then 1 else 0) < 2
+CompleteMath674.lean:127:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  at_ (coef674 G.length ?m.89) j = 1
+in the target expression
+  (if S j = true then at_ (G[j]?.getD []) i else 0) =
+    if (fun j => decide (at_ (coef674 G.length S) j = 1)) j = true then at_ (G[j]?.getD []) i else 0
+
+case refine_1.e_a
+n : Nat
+G : List (List Nat)
+d : Nat
+h : Least n G d
+S : Nat → Bool
+hS : ones n G S = d
+i : Nat
+hi : i < n
+j : Nat
+hj : j < G.length
+⊢ (if S j = true then at_ (G[j]?.getD []) i else 0) =
+    if (fun j => decide (at_ (coef674 G.length S) j = 1)) j = true then at_ (G[j]?.getD []) i else 0
+CompleteMath674.lean:136:39: error: No goals to be solved
+CompleteMath674.lean:136:9: error: unsolved goals
+case zero
+n : Nat
+G : List (List Nat)
+j k : Nat
+hk : k < 2 ^ j
+hj : j ≤ 0
+he : j = 0
+⊢ (lower674 n G 0)[k]? = (lower674 n G j)[k]?
+'LoomE3.ShelfCode.witness674' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfCode.lower674_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+Traceback (most recent call last):
+  File "q0674/code-assist/build.py", line 51, in <module>
+    for m in sys.argv[1:]:build(m)
+                          ^^^^^^^^
+  File "q0674/code-assist/build.py", line 49, in build
+    subprocess.run(['flock','-w','180',str(R/'loom-workshop-r5/build.lock'),'bash','-c','ulimit -v 8388608; exec timeout 150 "$@"','_',str(L),'-j1','-s65536','-o',str(o),str(p)],env=env,cwd=W,check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', 'loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608; exec timeout 150 "$@"', '_', 'q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', 'olean/CompleteMath674.olean', 'CompleteMath674.lean']' returned non-zero exit status 1.

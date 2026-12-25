@@ -1,0 +1,631 @@
+CompleteSource674.lean:12:13: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.34 = ?m.34
+but is expected to have type
+  ∃ vs, row w = Value.tuple vs ∧ vs.length = ?m.30
+in the application
+  And.intro rfl
+CompleteSource674.lean:12:20: error: Tactic `assumption` failed
+
+n : Nat
+w : List Nat
+h : Binary n w
+⊢ n = ?m.30
+CompleteSource674.lean:24:13: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.41 = ?m.41
+but is expected to have type
+  ∃ vs, rows G = Value.tuple vs ∧ vs.length = ?m.37
+in the application
+  And.intro rfl
+CompleteSource674.lean:24:20: error: `simp` made no progress
+CompleteSource674.lean:40:35: error: unsolved goals
+n : Nat
+G : List (List Nat)
+c w : List Nat
+hG : ∀ (r : List Nat), r ∈ G → Binary n r
+hc : Binary G.length c
+hw : Binary n w
+hs : ∀ (i : Nat), i < n → at_ w i = part G (fun j => decide (at_ c j = 1)) i G.length
+i : Nat
+hi : i < n
+⊢ ((program.value 0
+          [Value.nat (part G (fun r => decide (at_ c r = 1)) i G.length),
+            Value.nat (part G (fun r => decide (at_ c r = 1)) i G.length)]).bind
+      fun w_1 =>
+      onCase { name := "truth", count := 2 } w_1 fun v j =>
+        if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else
+          if 1 = j then
+            program.value 12
+              [rows G, row c, row w, Value.nat G.length, Value.nat n, Value.nat (i + 1),
+                Value.nat (sumTo (at_ w) i + part G (fun r => decide (at_ c r = 1)) i G.length)]
+          else none) =
+    program.value 12
+      [rows G, row c, row w, Value.nat G.length, Value.nat n, Value.nat (i + 1),
+        Value.nat (sumTo (at_ w) i + part G (fun r => decide (at_ c r = 1)) i G.length)]
+CompleteSource674.lean:52:107: error: unsolved goals
+n : Nat
+G : List (List Nat)
+c w : List Nat
+hG : ∀ (r : List Nat), r ∈ G → Binary n r
+hc : Binary G.length c
+hw : Binary n w
+hs : ∀ (i : Nat), i < n → at_ w i = part G (fun j => decide (at_ c j = 1)) i G.length
+hv :
+  program.value 12 [rows G, row c, row w, Value.nat G.length, Value.nat n, Value.nat 0, Value.nat (sumTo (at_ w) 0)] =
+    program.value 12 [rows G, row c, row w, Value.nat G.length, Value.nat n, Value.nat n, Value.nat (sumTo (at_ w) n)]
+hn :
+  program.value 12 [rows G, row c, row w, Value.nat G.length, Value.nat n, Value.nat 0, Value.nat 0] =
+    some (Value.nat (sumTo (at_ w) n))
+hc0 : Is Yes (program.value 6 [row c, Value.nat G.length])
+hw0 : Is Yes (program.value 6 [row w, Value.nat n])
+⊢ Is (fun x => x = Value.nat (sumTo (at_ w) n))
+    (onCase { name := "truth", count := 2 } (tr 1) fun v j =>
+      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else
+        if 1 = j then
+          (program.value 6 [Value.tuple (List.map Value.nat c), Value.nat G.length]).bind fun w_1 =>
+            onCase { name := "truth", count := 2 } w_1 fun v j =>
+              if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+              else
+                if 1 = j then
+                  (program.value 6 [Value.tuple (List.map Value.nat w), Value.nat n]).bind fun w_2 =>
+                    onCase { name := "truth", count := 2 } w_2 fun v j =>
+                      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                      else
+                        if 1 = j then
+                          program.value 12
+                            [Value.tuple (List.map row G), Value.tuple (List.map Value.nat c),
+                              Value.tuple (List.map Value.nat w), Value.nat G.length, Value.nat n, Value.nat 0,
+                              Value.nat 0]
+                        else none
+                else none
+        else none)
+CompleteSource674.lean:43:8: warning: This simp argument is unused:
+  eq_ask
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp_nat, hi, get_row (hw.1 ▸ hi), colParity_value hG hc.1 hi, hs i hi, if_known, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:43:23: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp_nat, hi, get_row (hw.1 ▸ hi), colParity_value hG hc.1 hi, eq_ask, hs i hi, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:54:59: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, not_yes_no, yes_yes, hc0, hw0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:55:6: warning: This simp argument is unused:
+  is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none])
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known, is_some, not_yes_no, yes_yes, hc0, hw0,
+    hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:6: warning: This simp argument is unused:
+  is_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), not_yes_no, yes_yes, hc0, hw0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:14: warning: This simp argument is unused:
+  not_yes_no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, yes_yes, hc0, hw0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:25: warning: This simp argument is unused:
+  yes_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, not_yes_no, hc0, hw0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:34: warning: This simp argument is unused:
+  hc0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, not_yes_no, yes_yes, hw0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:38: warning: This simp argument is unused:
+  hw0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, not_yes_no, yes_yes, hc0, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:56:42: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rows, row, lengthEvent, get_first, get_second, eq_ask, if_known,
+    is_if (S := (· = .nat (sumTo (at_ w) n))) (by simp [Value.none]), is_some, not_yes_no, yes_yes, hc0, hw0]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:66:35: error: unsolved goals
+n d : Nat
+x y z : List Nat
+hx : Binary n x
+hy : Binary n y
+hz : Binary n z
+hs : ∀ (i : Nat), i < n → at_ z i = (at_ x i + at_ y i) % 2
+hd : sumTo (at_ z) n = 0 ∨ d ≤ sumTo (at_ z) n
+i : Nat
+hi : i < n
+⊢ ((program.value 0 [Value.nat ((at_ x i + at_ y i) % 2), Value.nat ((at_ x i + at_ y i) % 2)]).bind fun w =>
+      onCase { name := "truth", count := 2 } w fun v j =>
+        if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+        else
+          if 1 = j then
+            program.value 15
+              [row x, row y, row z, Value.nat n, Value.nat (i + 1),
+                Value.nat (sumTo (at_ z) i + (at_ x i + at_ y i) % 2)]
+          else none) =
+    program.value 15
+      [row x, row y, row z, Value.nat n, Value.nat (i + 1), Value.nat (sumTo (at_ z) i + (at_ x i + at_ y i) % 2)]
+CompleteSource674.lean:78:2: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+CompleteSource674.lean:69:44: warning: This simp argument is unused:
+  eq_ask
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp_nat, hi, get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), get_row (hz.1 ▸ hi),
+    xor_value (hx.at_lt i) (hy.at_lt i), hs i hi, if_known, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:69:59: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cmp_nat, hi, get_row (hx.1 ▸ hi), get_row (hy.1 ▸ hi), get_row (hz.1 ▸ hi),
+    xor_value (hx.at_lt i) (hy.at_lt i), eq_ask, hs i hi, add_nat, sumTo_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:76:36: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, hn, is_if not_yes_none, eq_yes, eq_no, le_yes, is_some, not_yes_no,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:76:45: warning: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, is_if not_yes_none, eq_yes, eq_no, le_yes, is_some,
+    not_yes_no, yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:76:48: warning: This simp argument is unused:
+  is_if not_yes_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, eq_yes, eq_no, le_yes, is_some, not_yes_no, yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:4: warning: This simp argument is unused:
+  eq_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_no, le_yes, is_some, not_yes_no,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:11: warning: This simp argument is unused:
+  eq_no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_yes, le_yes, is_some, not_yes_no,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:17: warning: This simp argument is unused:
+  le_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_yes, eq_no, is_some, not_yes_no,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:24: warning: This simp argument is unused:
+  is_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_yes, eq_no, le_yes, not_yes_no,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:32: warning: This simp argument is unused:
+  not_yes_no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_yes, eq_no, le_yes, is_some,
+    yes_yes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:77:43: warning: This simp argument is unused:
+  yes_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [row, lengthEvent, hz.1, eq_ask, if_known, hn, is_if not_yes_none, eq_yes, eq_no, le_yes, is_some,
+    not_yes_no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:109:44: error: unsolved goals
+n : Nat
+G : List (List Nat)
+d : Nat
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h : Least n G d
+j : Nat
+hj : j < G.length
+W : List (List Nat) := lower674 n G G.length
+k : Nat
+hk : k < 2 ^ j
+hlen : W.length = 2 ^ G.length
+hp : 2 ^ j ≤ 2 ^ G.length
+hki : k < W.length
+x : List Nat := W[k]?.getD []
+y : List Nat := G[j]?.getD []
+z : List Nat := plus674 n x y
+hget : W[k]? = some x
+hzget : W[2 ^ j + k]? = some z
+hzi : 2 ^ j + k < W.length
+hx : x ∈ W
+hz : z ∈ W
+h1 : (rows W)⟦k⟧ = row x
+h2 : (rows W)⟦2 ^ j + k⟧ = row z
+i : Nat
+hi : i < n
+⊢ (x[i]?.getD 0 + y[i]?.getD 0) % 2 = (x[i]?.getD 0 + (G[j]?.getD [])[i]?.getD 0) % 2
+CompleteSource674.lean:141:87: error: unsolved goals
+n : Nat
+G : List (List Nat)
+d : Nat
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h : Least n G d
+W : List (List Nat) := lower674 n G G.length
+h0 : 0 < W.length
+hget : (rows W)⟦0⟧ = row (List.map (fun x => 0) (List.range n))
+hb : Binary n (List.map (fun x => 0) (List.range n))
+hv : Is Yes (program.value 6 [row (List.map (fun x => 0) (List.range n)), Value.nat n])
+hw : sumTo (at_ (List.map (fun x => 0) (List.range n))) n = 0
+hblocks :
+  Is Yes
+    (program.value 18
+      [rows (lower674 n G G.length), rows G, Value.nat n, Value.nat G.length, Value.nat d, Value.nat 0,
+        Value.nat (2 ^ 0)])
+⊢ Is Shown
+    (onCase { name := "truth", count := 2 } (tr 1) fun v j =>
+      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else
+        if 1 = j then
+          (program.value 6 [(Value.tuple (List.map row (lower674 n G G.length)))⟦0⟧, Value.nat n]).bind fun w =>
+            onCase { name := "truth", count := 2 } w fun v j =>
+              if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+              else
+                if 1 = j then
+                  (((program.value 9
+                                [(Value.tuple (List.map row (lower674 n G G.length)))⟦0⟧, Value.nat n, Value.nat 0,
+                                  Value.nat 0]).bind
+                            fun v => some [v, Value.nat 0]).bind
+                        (program.value 0)).bind
+                    fun w =>
+                    onCase { name := "truth", count := 2 } w fun v j =>
+                      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                      else
+                        if 1 = j then
+                          (program.value 18
+                                [Value.tuple (List.map row (lower674 n G G.length)), Value.tuple (List.map row G),
+                                  Value.nat n, Value.nat G.length, Value.nat d, Value.nat 0, Value.nat 1]).bind
+                            fun w =>
+                            onCase { name := "truth", count := 2 } w fun v j =>
+                              if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                              else
+                                if 1 = j then some (Value.case { name := "code", count := 4 } 0 (Value.tuple []))
+                                else none
+                        else none
+                else none
+        else none)
+CompleteSource674.lean:143:54: warning: This simp argument is unused:
+  hget
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:143:59: warning: This simp argument is unused:
+  weight_value hb.1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, hw, eq_ask, if_known, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:143:77: warning: This simp argument is unused:
+  hw
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:13: warning: This simp argument is unused:
+  if_known
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask,
+    is_if not_shown_none, not_shown_no, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:22: warning: This simp argument is unused:
+  is_if not_shown_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    not_shown_no, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:43: warning: This simp argument is unused:
+  not_shown_no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, shown, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:56: warning: This simp argument is unused:
+  shown
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, is_some, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:62: warning: This simp argument is unused:
+  is_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, shown, hv, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:71: warning: This simp argument is unused:
+  hv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, shown, is_some, hblocks, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:144:74: warning: This simp argument is unused:
+  hblocks
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [pow2_value, rows, lengthEvent, lower674_length, hget, weight_value hb.1, hw, eq_ask, if_known,
+    is_if not_shown_none, not_shown_no, shown, is_some, hv, W]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:158:105: error: unsolved goals
+n : Nat
+G : List (List Nat)
+d : Nat
+hG : ∀ (w : List Nat), w ∈ G → Binary n w
+h : Least n G d
+c w : List Nat
+hc : Binary G.length c
+hw : Binary n w
+hs : ∀ (i : Nat), i < n → at_ w i = part G (fun j => decide (at_ c j = 1)) i G.length
+hd : sumTo (at_ w) n = d
+hv : program.value 13 [rows G, Value.nat G.length, Value.nat n, rows [c, w]] = some (Value.nat d)
+hm : Is Yes (program.value 8 [rows G, Value.nat G.length, Value.nat n])
+hp : program.value 19 [rows G, Value.nat n, Value.nat G.length, Value.nat d, rows (lower674 n G G.length)] = some yes
+hpos : 0 < d ∧ 0 < n ∧ G ≠ []
+⊢ Is Shown
+    (onCase { name := "truth", count := 2 } (tr 1) fun v j =>
+      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+      else
+        if 1 = j then
+          (ask 1 1 0 (Value.nat 0) (Value.nat n)).bind fun w_1 =>
+            onCase { name := "truth", count := 2 } w_1 fun v j =>
+              if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+              else
+                if 1 = j then
+                  (ask 1 1 0 (Value.nat 0) (Value.nat G.length)).bind fun w_2 =>
+                    onCase { name := "truth", count := 2 } w_2 fun v j =>
+                      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                      else
+                        if 1 = j then
+                          (ask 1 1 0 (Value.nat 0) (Value.nat d)).bind fun w_3 =>
+                            onCase { name := "truth", count := 2 } w_3 fun v j =>
+                              if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                              else
+                                if 1 = j then
+                                  (ask 1 1 0 (Value.nat 0) (Value.nat 3)).bind fun w_4 =>
+                                    onCase { name := "truth", count := 2 } w_4 fun v j =>
+                                      if 0 = j then some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                      else
+                                        if 1 = j then
+                                          (program.value 8
+                                                [Value.tuple (List.map row G), Value.nat G.length, Value.nat n]).bind
+                                            fun w_5 =>
+                                            onCase { name := "truth", count := 2 } w_5 fun v j =>
+                                              if 0 = j then
+                                                some (Value.case { name := "truth", count := 2 } 0 (Value.tuple []))
+                                              else
+                                                if 1 = j then
+                                                  onCase { name := "truth", count := 2 } (tr 0) fun v j =>
+                                                    if 0 = j then
+                                                      (ask 1 0 0 (Value.nat 0) (Value.nat d)).bind fun w_6 =>
+                                                        onCase { name := "truth", count := 2 } w_6 fun v j =>
+                                                          if 0 = j then
+                                                            some
+                                                              (Value.case { name := "truth", count := 2 } 0
+                                                                (Value.tuple []))
+                                                          else
+                                                            if 1 = j then
+                                                              (program.value 13
+                                                                    [Value.tuple (List.map row G), Value.nat G.length,
+                                                                      Value.nat n, Value.tuple [row c, row w]]).bind
+                                                                fun v =>
+                                                                (ask 1 0 0 (Value.nat 0) v).bind fun w =>
+                                                                  onCase { name := "truth", count := 2 } w fun v_1 j =>
+                                                                    if 0 = j then
+                                                                      some
+                                                                        (Value.case { name := "truth", count := 2 } 0
+                                                                          (Value.tuple []))
+                                                                    else ⋯
+                                                            else none
+                                                    else
+                                                      if 1 = j then
+                                                        if d = 0 then
+                                                          onCase { name := "truth", count := 2 } (tr 0) fun v j =>
+                                                            if 0 = j then
+                                                              some
+                                                                (Value.case { name := "truth", count := 2 } 0
+                                                                  (Value.tuple []))
+                                                            else
+                                                              if 1 = j then
+                                                                if lower674 n G G.length = [] then
+                                                                  (program.value 10
+                                                                        [Value.tuple (List.map row G), Value.nat n,
+                                                                          Value.nat G.length, Value.nat 0]).bind
+                                                                    fun w =>
+                                                                    onCase { name := "truth", count := 2 } w fun v j =>
+                                                                      if 0 = j then
+                                                                        some
+                                                                          (Value.case { name := "truth", count := 2 } 0
+                                                                            (Value.tuple []))
+                                                                      else
+                                                                        if 1 = j then
+                                                                          some
+                                                                            (Value.case { name := "code", count := 4 } 3
+                                                                              (Value.tuple []))
+                                                                        else none
+                                                                else
+                                                                  some
+                                                                    (Value.case { name := "truth", count := 2 } 0
+                                                                      (Value.tuple []))
+                                                              else none
+                                                        else
+                                                          some
+                                                            (Value.case { name := "truth", count := 2 } 0
+                                                              (Value.tuple []))
+                                                      else none
+                                                else none
+                                        else none
+                                else none
+                        else none
+                else none
+        else none)
+CompleteSource674.lean:160:61: warning: This simp argument is unused:
+  lt_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:160:68: warning: This simp argument is unused:
+  le_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:160:75: warning: This simp argument is unused:
+  eq_yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:6: warning: This simp argument is unused:
+  is_if not_shown_none
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, not_shown_no, shown,
+    is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:27: warning: This simp argument is unused:
+  not_shown_no
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    shown, is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:40: warning: This simp argument is unused:
+  shown
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, is_some, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:46: warning: This simp argument is unused:
+  is_some
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, hv, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:54: warning: This simp argument is unused:
+  hv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hm, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:57: warning: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hp, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:60: warning: This simp argument is unused:
+  hp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hm, hpos]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CompleteSource674.lean:161:63: warning: This simp argument is unused:
+  hpos
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [question, rows, lengthEvent, getEvent, eq_ask, if_known, lt_yes, le_yes, eq_yes, is_if not_shown_none,
+    not_shown_no, shown, is_some, hv, hm, hp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.ShelfCode.check_complete674' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
