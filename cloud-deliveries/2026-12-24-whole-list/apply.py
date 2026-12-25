@@ -181,6 +181,8 @@ def main():
     first = clone.line("rev-parse", "HEAD")
     print(clone.line("rev-parse", "HEAD^{tree}"), "before, commit", first[:8])
     if not (clone.folder / FREEZE).exists():
+        if not (clone.folder / FREEZE).parent.exists():
+            stop("edition 4 isn't in this main")
         if o.rehearse:
             (clone.folder / FREEZE).write_bytes(b"# The freeze of edition 4\n\nA stand-in, for a rehearsal.\n")
             clone.git("add", FREEZE); clone.commit("STAND-IN for the record of the freeze of edition 4", "stand-in for the record of the freeze")

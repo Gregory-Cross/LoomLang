@@ -61,4 +61,4 @@ k, l, u, v and others stood for different things in up to three deliveries. Ques
 | `a-two-editions` won't fit main | it fitted. What didn't was the check of the pages: main got a page on the run sheet |
 | two files or lemmas of one name | one: `stands_iff`, a helper in the audit, made by two sessions |
 | 35 minutes for the proofs | see [REPORT.md](REPORT.md) |
-| edition 4 in main means frozen | **no.** Its `FREEZE.md` isn't there |
+| edition 4 in main means frozen | not when I began: its `FREEZE.md` came three hours later, in `24500252`, and the list goes on there unchanged |

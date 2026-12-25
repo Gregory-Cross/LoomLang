@@ -2,11 +2,11 @@
 
 A yes or no for each is enough. My lean is yes to all nine. After a no, those pages stay as they are today. That does no harm, except for question 1.
 
-**When:** after you have frozen edition 4, that is, declared its rules and prices final. That hasn't happened yet. Until then none of this goes onto the pages.
+**When:** now. Edition 4 is frozen since the evening of 24 December, so its rules and prices are final. Question 1 is the most urgent.
 
 **What speaks against a yes:** each new page has to be kept right, and has been read by AI sessions only, not by a person.
 
-**1. May the pages say that there are two editions, 3 and 4?** An edition is one fixed set of rules and prices. *A visitor sees* both named on the front page, and how to choose one. Without this yes the front page goes on calling edition 3 the newest, which will be false. The other eight questions build on this one: with a no here, they fall too. Lean: yes.
+**1. May the pages say that there are two editions, 3 and 4?** An edition is one fixed set of rules and prices. *A visitor sees* both named on the front page, and how to choose one. Today the front page still calls edition 3 the newest, and that is no longer true. The other eight questions build on this one: with a no here, they fall too. Lean: yes.
 
 **2. May the page in the browser run edition 4 too, and advise visitors to begin with it?** *A visitor sees* programs of both editions run without installing anything. New beside each step is a count of how much the program has in its memory at that moment. Counting changes no price, and it helps to see why a program grows large. Lean: yes.
 

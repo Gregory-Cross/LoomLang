@@ -7271,7 +7271,7 @@ index 289e131f1ab0cc5b8b48c7fe759686ee3c07c1a9..589c526a2e8935aa9a81d6043c0b44bb
    same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
    same3 "13-code-distance" LoomE3.ShelfCode.program
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
-index e740b1de78976b3c815fcca89a119d81fcec4a8c..c655adfb4af8ca0303bef2e4203e3436555715dc 100644
+index e740b1de78976b3c815fcca89a119d81fcec4a8c..88edbf513a021976b38a2a3a2ddc379360d31944 100644
 --- a/reference/lean/E4-shelf/checks/check.py
 +++ b/reference/lean/E4-shelf/checks/check.py
 @@ -16,15 +16,24 @@ PROGRAMS = {                                     # and in each one operation, as
@@ -7335,11 +7335,11 @@ index e740b1de78976b3c815fcca89a119d81fcec4a8c..c655adfb4af8ca0303bef2e4203e3436
  theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome}
      (h : LoomE4.Runs P.on4 σ y k o) (hr : o.result = .returned w) :
      ∃ v k₀ o₀, LoomE3.Runs P none (BothEditions.lower y) k₀ o₀ ∧ o₀.result = .returned v := ⟨_, LoomE3.returned_back0 h hr⟩
-@@ -107,6 +118,29 @@ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w :
-         ("Shelf4/First.lean", "theorem whole (y : Value) : Returns LoomE3.First03", "theorem whole0 (y : Value) : Returns LoomE3.First03")], """
+@@ -108,7 +119,31 @@ theorem LoomE3.returned_back {P : LoomE3.Program} {σ : LoomE4.Schedule} {y w :
  theorem LoomE4.First03.whole (y : LoomE4.Value) (_ : ∃ n, y = .nat n := by exact ⟨_, rfl⟩) :
      LoomE4.Returns LoomE3.First03.program.on4 y (BothEditions.lift (LoomE3.First03.answer (BothEditions.lower y))) (LoomE3.First03.price (BothEditions.lower y)).on4 := LoomE4.First03.whole0 y
-+"""),
+ """),
+-    ("edition 4 may refuse what edition 3 lets in, all proofs mended", "Shelf4/Enters.lean", "theorem enters_on4", "theorem enters_on4_both", """
 +    ("a shortest walk of 09 needn't be a cheapest one on edition 4, all proofs mended", "Shelf4/Older.lean", "theorem shortestRun", "theorem shortestRun0", """
 +theorem LoomE4.Older09.shortestRun {σ : LoomE4.Schedule} {k : LoomE4.Pair} {o : LoomE4.Outcome} (q : LoomE3.ShortestShelf.Input) (a b : Nat)
 +    (h : LoomE4.Runs LoomE3.ShortestShelf.program.on4 σ (BothEditions.lift q.encode) k o) (hr : o.result = .returned (.case ⟨"shortest", 1⟩ 0 (.tuple [.nat a, .nat b]))) :
@@ -7362,10 +7362,13 @@ index e740b1de78976b3c815fcca89a119d81fcec4a8c..c655adfb4af8ca0303bef2e4203e3436
 +theorem LoomE4.Older14.returns (d : Nat) (xs : List (Table14.Key × Nat)) (ks : List Table14.Key) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d) :
 +    ∃ p, LoomE4.Returns LoomE3.TableShelf.program.on4 (BothEditions.lift (LoomE3.TableShelf.input d xs ks)) (.nat (ks.map fun j => LoomE3.TableShelf.lastNat 0 j xs).sum) p :=
 +  ⟨_, LoomE4.Older14.returns0 d xs ks hx hk⟩
- """),
-     ("edition 4 may refuse what edition 3 lets in, all proofs mended", "Shelf4/Enters.lean", "theorem enters_on4", "theorem enters_on4_both", """
++"""),
++    ("edition 4 may refuse what edition 3 lets in, all proofs mended", "Shelf4/Enters.lean", [
++        ("Shelf4/Enters.lean", "theorem enters_on4 ", "theorem enters_on4_both "), ("Shelf4/Older.lean", "enters_on4 ", "enters_on4_both ")], """
  theorem LoomE3.enters_on4 (P : LoomE3.Program) (σ : LoomE3.Schedule) (x : LoomE3.Value)
-@@ -187,6 +221,12 @@ end LoomE4.ShelfCount
+     (h : P.on4.enters (σ.map LoomE3.Interrupt.on4) (BothEditions.lift x) = true) : P.enters σ x = true := LoomE3.enters_on4_both P σ x ▸ h
+ """),
+@@ -187,6 +222,12 @@ end LoomE4.ShelfCount
      ("the theorem on 21 speaks only of allowances above 0, all proofs mended", "Shelf4/Colours/Proved.lean", "coloursRun", "coloursRun0", """
  theorem LoomE4.Colours.coloursRun {σ : LoomE4.Schedule} {x : LoomE4.Value} {a : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x a o)
      (hr : o.result = .returned (.nat 1)) (_ : 0 < a.W) : ∃ n k rows c q, x = input n k rows c q ∧ Right n k rows c q ∧ Graph n rows ∧ Least n rows k := coloursRun0 h hr
@@ -7378,7 +7381,7 @@ index e740b1de78976b3c815fcca89a119d81fcec4a8c..c655adfb4af8ca0303bef2e4203e3436
  """),
      ("a yes of 22 speaks of the input of zeros only, all proofs mended", "Shelf4/Circuits/Answered.lean", "circuitsRun", "circuitsRun0", """
  theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value} {k : LoomE4.Pair} {o : LoomE4.Outcome} (h : LoomE4.Runs program σ x k o)
-@@ -198,6 +238,58 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
+@@ -198,6 +239,58 @@ theorem LoomE4.Circuits.circuitsRun {σ : LoomE4.Schedule} {x w : LoomE4.Value}
  """),
      ("in 22 a gate 1 is an and, in the words of the theorem", "Shelf4/Circuits/Columns.lean", "else if op=1 then a||b", "else if op=1 then a&&b"),
      ("the program of 22 in Lean has an or for the xor", "Shelf4/Circuits/Program.lean", ".bxor", ".bor", ""),

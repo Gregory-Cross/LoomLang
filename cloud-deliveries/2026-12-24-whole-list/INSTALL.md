@@ -2,7 +2,7 @@
 
 PROPOSED. Nothing is installed. For **Windows PowerShell 5.1**; **on Windows all of it is NOT RUN.** On Linux the script and the tests ran, see [REPORT.md](REPORT.md). This folder takes the place of `one-list` and of the seven later deliveries; don't install any of them beside it, nor what one-list replaced. The steps with digests: [LIST.md](LIST.md).
 
-**Before.** The list is made for main at `e2c7b8b8`. There edition 4 is in, but **its record `compiler/m2/editions/E4/FREEZE.md` isn't**. The owner's part waits for that file; `apply.py` refuses it until then.
+**Before.** The list was made on main at `e2c7b8b8`. While it was made, edition 4 was frozen: main at `24500252`, one file more. The list goes on there without a change: tried, with all and with none of the owner's part. So nothing has to be waited for but the owner's answers.
 
 - Run each block in one window, in this order. Behind `#` stands what must be seen; if something else is seen, stop.
 - Hold the build slot, the run slot and the memory cap as AGENTS.md says.
@@ -27,18 +27,18 @@ $P = "$WORK\d\cloud-deliveries\2026-12-24-whole-list"
 **1. Rehearse, any day.** Python 3.9 or later and git:
 
 ~~~powershell
-py -3 -B "$P\apply.py" $REPO "$WORK\r1" --yes all --rehearse; $LASTEXITCODE      # "All in, ...", then 0
+py -3 -B "$P\apply.py" $REPO "$WORK\r1" --yes all; $LASTEXITCODE      # "All in, ...", then 0
 ~~~
 
-If main is still at `e2c7b8b8`, the trees are those in LIST.md.
+If main is still at `24500252`, the trees are those in LIST.md.
 
-**2. After the freeze**, with the owner's answers, here a yes to 1, 3, 4 and 6 but no program 23:
+**2. In earnest**, with the owner's answers, here a yes to 1, 3, 4 and 6 but no program 23:
 
 ~~~powershell
 py -3 -B "$P\apply.py" $REPO "$WORK\after" --yes 1,3,4,6 --not 23; $LASTEXITCODE      # "All in, ...", then 0
 ~~~
 
-- Without `--yes` only the series goes in. It changes nothing that is to be frozen, so it could go in before the freeze too.
+- Without `--yes` only the series goes in. It changes no frozen file.
 - The second line shows the name and address that the commits carry. **A push makes both public.** If the address is private, stop, set another, and start with a new folder.
 - After a `STOP:` nothing is spoilt: the repository is untouched. Rename the new clone and start again.
 - `--show 1,3` only names the steps.
@@ -88,7 +88,7 @@ git merge --ff-only FETCH_HEAD; $LASTEXITCODE                         # 0
 | `isn't the file that was delivered` | git or an editor changed line ends. Take the folder anew as in block 0 |
 | `before NN: FILE isn't the file that the patch was made for` | `git log -- FILE`. If only words changed, that step has to be fitted and its tests run again. **If a price or an operation changed, stop everything**: prices stand in proofs, answers and pages |
 | `FILE isn't the file that the marks in pages/ were made for` | the same for a shared page: make the same change in `pages\FILE`, outside the marks or in both versions, and then write the plan anew; whoever fits it runs `checks/choices.py` |
-| 0 fails after the freeze | the freeze changed the edition's page. Read what changed, then write its digest into `reference\lean\E4\checks\pins.json` |
+| 0 fails | somebody changed a page of an edition. It is frozen: stop |
 | `came out differently` | never expected: keep the clone, report it |
 | a `fingerprint` moved | read the statement. Never write the list anew to make it quiet |
 
@@ -96,7 +96,7 @@ git merge --ff-only FETCH_HEAD; $LASTEXITCODE                         # 0
 
 | To | Then |
 |---|---|
-| 1 | nothing of the owner's goes in. README.md goes on calling edition 3 the newest, which is false from the day of the freeze |
+| 1 | nothing of the owner's goes in. README.md goes on calling edition 3 the newest, which is false since the freeze |
 | 2 | the page in the browser goes on refusing edition 4, and the pages say so |
 | 3 | 4 falls. The shelf keeps its fifteen programs and its old order |
 | 4, or one program | those aren't there; the numbers stay free, and the proofs stay. The proofs' check says which programs the shelf lacks |
