@@ -1,3 +1,4 @@
+import Lean.Elab.Command
 import LoomE3.Renamed
 import Shelf.First
 import Shelf.Planar.Proved
@@ -42,5 +43,11 @@ example : ¬ Alike {} First01.program (fits 0 next) := fun h => by
   have := congrArg (·[0]?) h.2
   simp [First01.program, First01.body, First01.at_, fits, next, Renaming.between, Renaming.body, Renaming.expr, Renaming.val, Renaming.noNames, List.range, List.range.loop] at this
 example : ¬ Alike { place := fun _ => 1 } First01.program ⟨[], [next, plusTwo], 0⟩ := fun h => absurd h.1 (by decide)
+
+/-! The judge doesn't read this file, since it isn't in the library. So it looks at itself: nothing here may be taken for granted. -/
+open Lean Elab Command in
+run_cmd do
+  for (n, i) in (← getEnv).constants.map₂.toList do
+    if i matches .axiomInfo _ then throwError "{n} is an axiom"
 
 end LoomE3.Carried
