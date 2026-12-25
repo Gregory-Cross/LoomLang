@@ -1,3 +1,4 @@
+"""race.py TREE NEW_FOLDER ENDLESS_START.json    ends the command 60 times just when its program has started. How many programs go on alone? (big.json of the kept test is such a start)"""
 import sys,os,subprocess,time,pathlib,importlib.util,signal
 tree,T,ev=sys.argv[1:]; T=pathlib.Path(T); T.mkdir()
 code="""
