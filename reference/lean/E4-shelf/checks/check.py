@@ -61,6 +61,14 @@ def check(place, say=print, write=()):
         say("build: " + ("failed" if code else "warnings"))
         return 1
     say(f"build: passed in {time.time() - began:.0f} s")
+    starts = sorted((place / "starts").glob("*.json"))
+    with tempfile.TemporaryDirectory() as made:                         # the documents of Shelf4/FromFile are those that the shelf's runner makes
+        for f in starts:
+            code, out = run([sys.executable, "-B", str(place.parents[2] / "examples/run.py"), f.stem, "--prepare", "--records", str(Path(made) / f.stem)], place)
+            if code or (Path(made) / f.stem / f"{f.stem}-input-1.start.json").read_bytes() != f.read_bytes():
+                say(f"starts: examples/run.py makes another document than starts/{f.name} {out[-300:] if code else ''}")
+                return 1
+    say(f"starts: {len(starts)} documents, as examples/run.py makes them")
     code, out = run(["lake", "build", "Shelf4.Network.Pins"], place)      # the statements on 18 once more
     say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
     if code or "warning:" in out:
@@ -68,7 +76,7 @@ def check(place, say=print, write=()):
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
-    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
+    if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out or any(f"file: starts/{f.name} is that of the theorems" not in out for f in starts) or out.count("examples/") < 1 or not starts:
         return 1
     if sources() != given:
         say("sources: a proof file changed a file while it was built or audited")

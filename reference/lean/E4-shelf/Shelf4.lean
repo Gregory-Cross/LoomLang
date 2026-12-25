@@ -22,3 +22,4 @@ import Shelf4.Fractions.Example
 import Shelf4.Enters
 import Shelf4.Older
 import Shelf4.Table
+import Shelf4.FromFile

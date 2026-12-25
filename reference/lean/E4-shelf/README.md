@@ -49,6 +49,15 @@ Lean is a program that checks mathematical proofs. In the files, look for the wo
 | negative numbers | `add_value` and nine more, `mainRun` | [Shelf4/Signed/Proved.lean](Shelf4/Signed/Proved.lean) |
 | fractions | `add_value` and eight more, `mainRun` | [Shelf4/Fractions/Proved.lean](Shelf4/Fractions/Proved.lean) |
 
+## From the bytes of a file
+
+The theorems below speak of a program as Lean holds it. `Shelf4/FromFile` goes back to the file that you keep. A *start document* is what `examples/run.py` makes of a program and an input (`--prepare --records FOLDER` writes it). "A run of these bytes" is a run of what the reader of [edition 4's Lean text](../E4/README.md) hands over for them; that this is what the file says, and all that it says, is [proved there](../E4/THEOREMS.md) (item 54).
+
+- Programs 08, 10 and 13: if a run of a start document that carries the program returns the yes, then what the page claims is true of the numbers in this document, whatever they are (`FromFile.prime_any`, `pell_any`, `code_any`). For the first input of each page the numbers are filled in: 7 is prime (`prime_file`), 3, 2 is the least solution for 2 (`pell_file`), 3 is the least distance of the code with the row 111 (`code_file`).
+- Program 01: the document of its first input has a run, and every run of it returns 5 and pays 32 work and 3 construction (`sum_file`).
+
+**Still to be believed:** that the evaluator reads the document and runs it as this text says (compared, not proved), and that `run.py` made the document of your question.
+
 ## Program by program
 
 What is proved of the shelf's programs of edition 3, and where. *Carried* means: there is one proof, on edition 3, and a theorem on whole programs brings it over with its prices; the program is the same file for both editions. *Its own* means: another program with its own proof.
