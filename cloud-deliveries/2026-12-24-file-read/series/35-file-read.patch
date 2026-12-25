@@ -123,6 +123,27 @@ index dbd2b1c7913874781e3257a139db6f342bb1dc4d..6b87a09af5bb284ec95f1a6fe996c124
  
  /-- The number at the front of a question. -/
  def first : LoomE3.Value → Nat
+diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
+index e6dbfc715a9e07fb4689c6ac7317228cccb57e73..5c964b7aae9726127375ed1e36f9390aa5621dfc 100644
+--- a/reference/lean/E4-shelf/checks/Audit.lean
++++ b/reference/lean/E4-shelf/checks/Audit.lean
+@@ -1055,3 +1055,16 @@ run_cmd do
+   sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
+   sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
+   sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
++
++-- The theorems for any file, in full: with every profile that the reader takes, and without a condition on the schedule.
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p08.program p08.declarations p08.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"prime", 1⟩ 0 (.tuple []))) : ∃ s n c, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfPrime.question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n := prime_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p10.program p10.declarations p10.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"pell", 3⟩ 0 (.tuple []))) : ∃ s d a0 x y rs, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.Shelf10.inputV d a0 x y rs ∧
++      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := pell_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
++      (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
 index 67bcf1826185c126df0dba35198197d2c596645e..65b063c52ffe0f8bb86a0006231572cdada061ed 100644
 --- a/reference/lean/E4-shelf/checks/check.py

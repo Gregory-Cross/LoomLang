@@ -87,7 +87,7 @@ index 0000000000000000000000000000000000000000..4d86904772b60f9a617a0453c56e2a12
 +
 +end LoomE4.FromFile
 diff --git a/reference/lean/E4-shelf/checks/Audit.lean b/reference/lean/E4-shelf/checks/Audit.lean
-index e6dbfc715a9e07fb4689c6ac7317228cccb57e73..27b4bc4edd75a2400863e4eff97ceb4e4d9af9c8 100644
+index 5c964b7aae9726127375ed1e36f9390aa5621dfc..3369c4e718817b52dec8595d054f096d068b2134 100644
 --- a/reference/lean/E4-shelf/checks/Audit.lean
 +++ b/reference/lean/E4-shelf/checks/Audit.lean
 @@ -15,6 +15,7 @@ namespace ShelfAudit       -- so that a proof file may call something of its own
@@ -107,6 +107,17 @@ index e6dbfc715a9e07fb4689c6ac7317228cccb57e73..27b4bc4edd75a2400863e4eff97ceb4e
    sameProgram p08.program p08.declarations p08.pool "../../../examples/08-prime-proof-tree/program.json"
    sameProgram p10.program p10.declarations p10.pool "../../../examples/10-pell-least-solution/program.json"
    sameProgram p13.program p13.declarations p13.pool "../../../examples/13-code-distance/program.json"
+@@ -1068,3 +1071,10 @@ open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
+ example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p13.program p13.declarations p13.pool later) (o : Outcome) (h : FileRuns bytes o)
+     (yes : o.result = .returned (.case ⟨"code", 4⟩ 0 (.tuple []))) : ∃ s n G d w l, FileSays bytes s ∧ BothEditions.lower s.input = LoomE3.ShelfCode.question n G d w l ∧
+       (∀ r ∈ G, LoomE3.ShelfCode.Binary n r) ∧ LoomE3.ShelfCode.Least n G d := code_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p03.program p03.declarations p03.pool later) (o : Outcome) (h : FileRuns bytes o) (m : Nat)
++    (yes : o.result = .returned (.nat m)) : ∃ s n, FileSays bytes s ∧ s.input = .nat n ∧ m = n * (n + 1) / 2 := sum_any ht c h yes
++open LoomE4.Written LoomE4.Written.Coded LoomE4.FromFile in
++example (bytes : ByteArray) (t : Decode.J) (ht : File bytes t) (later : Bool) (c : Carries t p06.program p06.declarations p06.pool later) (o : Outcome) (h : FileRuns bytes o)
++    (yes : o.result = .returned (.case ⟨"truth", 2⟩ 1 (.tuple []))) : ∃ s n q more, FileSays bytes s ∧
++      BothEditions.lower s.input = .tuple (.nat n :: .nat q :: more) ∧ n = 2 * q := double_any ht c h yes
 diff --git a/reference/lean/E4-shelf/checks/check.py b/reference/lean/E4-shelf/checks/check.py
 index 65b063c52ffe0f8bb86a0006231572cdada061ed..7b3379f90b747ad810a7c6c6a5fff46c34789021 100644
 --- a/reference/lean/E4-shelf/checks/check.py

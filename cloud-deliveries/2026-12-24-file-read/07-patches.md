@@ -26,6 +26,7 @@ SHA-256, message and tree of each: [plan.json](plan.json).
 - `Decode.lean`: `dot_same`. No change of the reader.
 - `checks/Trees.lean`, check 10. `checks/check.py`: the faults work again ([06](06-faults.md)), and one more is kept.
 - README of `E4-shelf`: what *carries* means, that the documents ask for edition 3, which program 10 is meant, and that three statements are idle.
+- `checks/Audit.lean` writes the theorems for any file out in full, so that a weakened one is refused even if somebody writes the fingerprints anew.
 - The lists of statements and fingerprints, written anew after reading what moved ([04](04-reader.md)).
 
 **Not in it: `22-text-from-file`.** It needs `E4-text` of `text-theorem-five`, which the whole list doesn't have. It waits for that folder; its own file isn't touched by 35. NOT RUN here.
