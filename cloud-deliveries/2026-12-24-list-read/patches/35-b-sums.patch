@@ -1,0 +1,36 @@
+diff --git a/README.md b/README.md
+index efebafbe2f4565e323d2aecb08bb046f5a529b5a..d01c31e5413bcfe634680b6879f10918e2fa1946 100644
+--- a/README.md
++++ b/README.md
+@@ -32,7 +32,7 @@ Nine short pages, in this order:
+ 
+ 1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+ 2. [Write a program](docs/start/WRITE.md) of your own, with [ten patterns to copy](docs/start/PATTERNS.md), from a choice to a search, and [a long loop](docs/start/LONG-LOOPS.md). It needs numbers below 0? [Ten definitions to copy](docs/start/NEGATIVE.md) compute with them, and [nine more](docs/start/FRACTIONS.md) with fractions.
+-3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
++3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it. The script there only adds up the payments: a record whose result somebody has changed passes it.
+ 4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+ 5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+ 6. [Everything on one page](docs/start/SHEET.md): all expressions and prices of editions 3 and 4, to look things up in.
+diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
+index 0c7c10b5132d2997dc94bcc2e9dd2817a4727f57..561fba6111d901454f277a051178fe30b2014a40 100644
+--- a/docs/start/RECORD.md
++++ b/docs/start/RECORD.md
+@@ -15,7 +15,7 @@ line  step         site                   paid           left
+    3  literal      main.right           [1, 0]        [37, 5]
+    4  add          main.sum            [33, 3]         [4, 2]
+ last line: {"later_readable_state": {}, "public_actions": [], "result": 7}
+-The sums agree.
++The sums agree. Not checked: the prices, the result, and which program ran.
+ ```
+ 
+ Each pair is work, then construction. The run begins with [40, 5]. It enters `main`, reads x, reads the 2, adds, and ends with 7.
+diff --git a/docs/start/read_record.py b/docs/start/read_record.py
+index 4df49be84b22d25f287e780871b8a316407b099f..9a36141a11b4050188f8b6385d24ca2e629d544c 100644
+--- a/docs/start/read_record.py
++++ b/docs/start/read_record.py
+@@ -21,4 +21,4 @@ for n, x in enumerate(lines, 1):
+ if lines and lines[-1].get("kind") not in ("public-projection", "pre-entry"): wrong.append("the last line, with the ending, is missing")
+ print("last line:", json.dumps(lines[-1].get("projection", lines[-1]), ensure_ascii=False) if lines else "none")
+ if left is None: sys.exit("nothing to check: no line of this record holds a balance")
+-print("\n".join(wrong) if wrong else "The sums agree."); sys.exit(1 if wrong else 0)
++print("\n".join(wrong) if wrong else "The sums agree. Not checked: the prices, the result, and which program ran."); sys.exit(1 if wrong else 0)

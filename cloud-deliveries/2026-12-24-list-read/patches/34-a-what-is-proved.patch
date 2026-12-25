@@ -1,0 +1,52 @@
+diff --git a/README.md b/README.md
+index a6cd6d8168e92ee0e61e0d40fc80bc224f84fbbb..efebafbe2f4565e323d2aecb08bb046f5a529b5a 100644
+--- a/README.md
++++ b/README.md
+@@ -55,7 +55,7 @@ Apart from the two folders named below, the folders [playground](playground/READ
+ | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of editions 3 and 4 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
+ | Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+ | Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
+-| Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). None of this says anything about the code of the evaluator or the compiler. |
++| Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
+ 
+ **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
+ 
+diff --git a/docs/about/DESIGN-EXPLAINED.md b/docs/about/DESIGN-EXPLAINED.md
+index 18a97b78667278b848b2eefe6e30d9510d19a1c6..470199b91d93bf72b1b979d939fd211db8668f56 100644
+--- a/docs/about/DESIGN-EXPLAINED.md
++++ b/docs/about/DESIGN-EXPLAINED.md
+@@ -67,7 +67,7 @@ The owner's standing instruction is that "Loom's aim is new mathematics and comp
+ | The first native compiler slice ([compiler/m1](../../compiler/m1/README.md)) | Compiles five tiny test programs to Windows x64 executables whose output matches the reference evaluator byte for byte. Marked PARTIAL, with [open items](../../compiler/m1/OPEN-ITEM.md) (section 13). |
+ | Native compiler, milestone 2 ([compiler/m2 ledger](../../compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and `let`. Both exited at PARTIAL for their measured scope (section 13.6). |
+ | Surface syntax | None chosen. The reference evaluator reads JSON graphs; the milestone B driver reads a provisional notation. |
+-| Proofs | None. "Nothing is proved in Loom. The proof evidence consists of a toy kernel of 480 lines, its scripts and their runs ... Both theorems remain owed" (D:1705, decided). |
++| Proofs | None of the design. Proofs about the rules of editions 3 and 4 and about programs came later ([reference/lean](../../reference/lean/E3/README.md)). DESIGN.md says: "Nothing is proved in Loom. The proof evidence consists of a toy kernel of 480 lines, its scripts and their runs ... Both theorems remain owed" (D:1705, decided). |
+ | Slices 2 to 5, the SRE, SkeinLab, the optimizer | On paper only. |
+ 
+ PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. Section 13.6 gives the bounds of the evidence and the historical owner exception for M2 A-1a. Nothing in Loom has full acceptance.
+diff --git a/docs/about/IDEAS.md b/docs/about/IDEAS.md
+index a2da9c00e5a6a5c19ed72f2d14928cbf9abe3588..78f6ef3edf4719e021ac155a8cd01cf18aac65f9 100644
+--- a/docs/about/IDEAS.md
++++ b/docs/about/IDEAS.md
+@@ -7,7 +7,7 @@ Loom is an unfinished research language and compiler. Its design lives in one lo
+ Keep four things in mind while reading.
+ 
+ - **Loom is unfinished.** A reference evaluator runs, and a first native-compiler slice compiles five tiny test programs. Most of what follows exists only on paper.
+-- **Nothing is proved.** DESIGN.md says so plainly: "Nothing is proved in Loom" (D:1705). The two main theorems the design relies on are still owed.
++- **The design isn't proved.** The two main theorems that it relies on are still owed (DESIGN.md, §14). What has been proved since is about the written rules of editions 3 and 4 and about small programs that run by them ([what a proved program is](../start/PROVED.md)), not about the ideas on this page.
+ - **There is no chosen surface syntax.** The reference evaluator reads programs as JSON graphs, and the milestone B driver reads a small provisional notation. Every code snippet on this page is invented for illustration and has never run, unless the text says otherwise.
+ - **Every statement in DESIGN.md carries a standing tag**: decided, proposed or open. *Decided* means settled for the design as it stands, though a decision "may be provisional, concern only a direction, or still await a test" (D:17). *Proposed* means a candidate awaiting adoption. *Open* means not settled. Each idea below gives the standing of its parts as the design tags them.
+ 
+diff --git a/docs/about/WHERE-TO-PICK-UP.md b/docs/about/WHERE-TO-PICK-UP.md
+index 3e1edbb2a830a2a13bec7e3088b1778abf2029e5..520074077fe10df885c916ee5e43560eaebaaffe 100644
+--- a/docs/about/WHERE-TO-PICK-UP.md
++++ b/docs/about/WHERE-TO-PICK-UP.md
+@@ -30,7 +30,7 @@ The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-c
+ 
+ DESIGN.md tags every open question `[open]` and indexes them in §24. The most important ones for a newcomer:
+ - **Surface syntax.** None has been chosen. Slice 1 planned a provisional notation, to be reviewed before anything was built on it (§19.4). The reference evaluator's tests use resolved JSON graphs; the milestone B driver reads a small bootstrap notation (`compiler/READER.md`).
+-- **The two theorems in §14.** Both are owed, and nothing is proved.
++- **The two theorems in §14.** Both are owed. The proofs in [reference/lean](../../reference/lean/E3/README.md) are about the rules of the editions and about programs, and take neither theorem's place.
+ - **The Structural Representation Explorer (SRE).** It is shared by the optimizer and SkeinLab, and its build was deliberately deferred.
+ 
+ The compiler choice is settled for now. Use GCC 16.2.0 for generated C ([DESIGN §19.3](../design/DESIGN.md)). [Revisit the choice](../design/DECISIONS.md) if a milestone needs another compiler or version. This choice alone does not establish qualification.
