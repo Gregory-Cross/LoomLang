@@ -210,7 +210,10 @@ def line (l : String) : J Unit := do
       let (a, b) ← split "=" x
       let (n, t) ← pair a
       return { name := n, type := t, ctors := (← list pair b).map fun (n, t) => { name := n, type := t } : InductiveType }
-    put (.inductDecl (← list name ps) (← nat k) sorts false)
+    let k ← nat k
+    put (.inductDecl (← list name ps) k sorts false)
+    -- Lean's kernel cuts this number to 32 binary digits and says nothing.
+    for s in sorts do if let some (.inductInfo i) := (← get).env.find? s.name then if i.numParams != k then stop s!"{s.name}: the kernel holds {i.numParams} parameters, the text has {k}"
   | ["A", n, _, _] => stop s!"the axiom {← name n} is none of Lean's three"
   | ["Q"] => stop "a second quotient: Lean's library has it"
   | ["F", _] => modify fun s => { s with names := #[.anonymous], levels := #[], terms := #[] }
