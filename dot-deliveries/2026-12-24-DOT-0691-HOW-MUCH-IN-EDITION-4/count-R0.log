@@ -1,0 +1,101 @@
+BUILD CodeCount691 d77b839d6275d20100589de59f67f25b6316f034a85b4db256f5ef6e9de6ddca
+<scratch>/code/CodeCount691.lean:16:62: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≤ -1
+where
+ a := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:21:63: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≤ -1
+  a ≥ 1
+where
+ a := ↑(factor m n)
+ b := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:26:63: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≤ -1
+  b ≥ 0
+  a ≥ 1
+  a - b ≥ 1
+where
+ a := ↑(factor m n)
+ b := ↑m
+ c := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:29:90: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≤ -1
+  c ≥ 0
+  b ≥ 0
+  a ≥ 1
+  a - b ≥ 1
+  a - c ≥ 1
+where
+ a := ↑(factor m n)
+ b := ↑m
+ c := ↑n
+ d := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:33:89: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≤ -1
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 1
+  a - b ≥ 1
+  a - c ≥ 1
+  a - d ≥ 0
+where
+ a := ↑(factor m n)
+ b := ↑m
+ c := ↑n
+ d := ↑m * ↑(n + 1)
+ e := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:36:27: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≤ -2
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 1
+  a - b ≥ 1
+  a - c ≥ 1
+  a - d ≥ 0
+  a - e ≥ 0
+where
+ a := ↑(factor m n)
+ b := ↑m
+ c := ↑n
+ d := ↑m * ↑(n + 1)
+ e := ↑n * ↑(m + 1)
+ f := ↑2 ^ m
+<scratch>/code/CodeCount691.lean:40:66: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≤ -2
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 1
+  a - b ≥ 1
+  a - c ≥ 1
+  a - d ≥ 0
+  a - e ≥ 0
+  a ≥ 0
+where
+ a := ↑(factor m n)
+ b := ↑m
+ c := ↑n
+ d := ↑m * ↑(n + 1)
+ e := ↑n * ↑(m + 1)
+ f := ↑2 ^ m
+'CodeCount691.envelope_le' depends on axioms: [propext, sorryAx, Quot.sound]
+Traceback (most recent call last):
+  File "<scratch>/build.py", line 20, in <module>
+    for n in sys.argv[4:]:build(n)
+                          ^^^^^^^^
+  File "<scratch>/build.py", line 17, in build
+    subprocess.run(['flock','-w','180',str(lock),'bash','-c','ulimit -v 8388608;exec timeout 150 "$@"','_',str(lean),'-j1','-s65536','-o',str(f),str(p)],cwd=r,env=env,check=True)
+  File "<python>/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['flock', '-w', '180', '<workspace>/loom-workshop-r5/build.lock', 'bash', '-c', 'ulimit -v 8388608;exec timeout 150 "$@"', '_', '<workspace>/q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s65536', '-o', '<scratch>/olean/CodeCount691.olean', '<scratch>/code/CodeCount691.lean']' returned non-zero exit status 1.
