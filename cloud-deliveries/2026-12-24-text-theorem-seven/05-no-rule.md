@@ -94,3 +94,9 @@ There are 27 suppositions of `Assumed` and 3 of `Starts`; none becomes false. Wi
 - INFERENCE: this patch may go in before the compiler's; only the patched emitter prints the new text `gap`.
 
 Scripts: `emit.py` (texts), `gap.py`, `frozen.py`, `both.py` (18 texts, two trees), `beside.py` with `starts.py` (beside LoomE4), `hard.py` (storage, full file, sanitizers), `edit.py` (makes the Lean patch).
+
+## Read by the author of this delivery
+
+A subagent made this part. I read the change of `Source`, `Assumed`, `Rules`, `Right` and `Begins` line by line; `r_unmatched` says what the page says of a call that no rule fits, and no more than the proof uses. I carried it over to the weaker suppositions of [02](02-suppositions.md) and to the folder of [06](06-folder.md): [lean/no-rule.patch](lean/no-rule.patch) goes on top of the folder patch, and then there are 30 suppositions, 27 and 3. The numbers 28 and 3 above, and `rules/E4-text-no-rule.patch`, belong to the folder as text-theorem-six left it. Of the new patch the proof and the texts with rules were built; its audit, fingerprints and planted faults were NOT RUN again on the new folder, whose lists of texts must first learn of `gap`.
+
+The card names the branch `claude/cloud-2026-12-23-second-reader`. It doesn't exist; `A-FINAL.patch` is on `claude/cloud-2026-12-24-second-reader`, at f120bd91.

@@ -1,0 +1,589 @@
+diff --git a/reference/lean/E4-text/Text/Assumed.lean b/reference/lean/E4-text/Text/Assumed.lean
+index 1fa2540..30e89bb 100644
+--- a/reference/lean/E4-text/Text/Assumed.lean
++++ b/reference/lean/E4-text/Text/Assumed.lean
+@@ -34,7 +34,7 @@ structure Memory where
+   bal : Pair
+   /-- the lines of paid events that are sent, the latest first. (The lines of a `let` and of a choice are no events and aren't among them.) -/
+   trace : List Event
+-  /-- the end that the line of an unpaid event says -/
++  /-- the end that the line of an unpaid event says, or that of a search in which no rule fits -/
+   stop : Option End
+   /-- the whole record, once its last line is sent -/
+   record : Option Outcome
+@@ -342,6 +342,21 @@ def CText.found (t : CText) (cells : Nat → Option Value) (i : Nat) : Option (N
+   if r.op ≠ .rules then none else
+   t.firstHead cells (← t.heads.lookup (← r.heads)) 0
+ 
++/-- The values of n cells one after another, from cell j on, if all are full. -/
++def valuesFrom (cells : Nat → Option Value) : (n j : Nat) → Option (List Value)
++  | 0, _ => some []
++  | n + 1, j => match cells j, valuesFrom cells n (j + 1) with
++    | some v, some vs => some (v :: vs)
++    | _, _ => none
++/-- `a1_match(r,&f,i)` finds no rule: the end is the failure of the definition of row i, with the values of its parameters in their order. Nothing, if a rule fits
++or if row i isn't one of rules with its heads and with every parameter full. -/
++def CText.unfit (t : CText) (cells : Nat → Option Value) (i : Nat) : Option End := do
++  let r ← t.rows[i]?
++  if r.op ≠ .rules then none else
++  match t.firstHead cells (← t.heads.lookup (← r.heads)) 0 with
++  | some _ => none
++  | none => return .failed (← t.numberOf r.definition) (← valuesFrom cells r.choice 0)
++
+ /-! ## The suppositions -/
+ 
+ /-- Cell i holds v, or nothing; the others stay. -/
+@@ -375,7 +390,7 @@ def Memory.Ready (m : Memory) : Prop := m.Calm ∧ m.next = 0
+ /-- Everything but the cells, those of the functions that wait too, the result and a call that is handed over. -/
+ def Memory.said (m : Memory) := (m.bal, m.trace, m.stop, m.record, m.fault, m.short, m.limit)
+ 
+-/-- A refused event has sent its line, which says this end. What the cells hold then isn't said. -/
++/-- A refused event has sent its line, which says this end; or a search in which no rule fits has sent its own. What the cells hold then isn't said. -/
+ def Memory.Stopped (m : Memory) (o : Outcome) : Prop :=
+   m.stop = some o.result ∧ m.bal = o.bal ∧ m.trace = o.trace ∧ m.record = none ∧ m.fault = false ∧ m.short = false ∧ m.limit = false
+ 
+@@ -486,13 +501,20 @@ structure Assumed (M : Machine) : Prop where
+       M.view (M.select text o i s).1 = { M.view s with cells := y.move (M.view s).cells })
+   /-- `a1_match(r,&f,i)` on the row of the rules, with every parameter full and the cells of the variables that it is to fill empty: it gives the number of the
+   first rule in written order whose head fits the parameters, and each variable of that head gets the payload at its place. The parameters keep theirs. It sends
+-  a line and pays nothing. Or a limit is met: then it gives a number below 0. (Of parameters that fit no head this says nothing.) -/
++  a line and pays nothing. Or a limit is met: then it gives a number below 0. (Of parameters that fit no head `r_unmatched` speaks.) -/
+   r_match : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .matching i :: l) :: S) s → ∀ r k xs, (M.view s).Ready →
+     t.rows[i]? = some r → (∀ j, j < r.choice → ∃ v, (M.view s).cells j = some v) → t.found (M.view s).cells i = some (k, xs) →
+     (∀ x ∈ xs, (M.view s).cells x.1 = none) →
+     ((M.matching text o i s).2 = none ∧ (M.view (M.matching text o i s).1).limit = true) ∨
+     ((M.matching text o i s).2 = some k ∧
+       M.view (M.matching text o i s).1 = { M.view s with cells := fill (M.view s).cells (xs.map (·.1)) (xs.map (·.2)) })
++  /-- `a1_match(r,&f,i)` on the row of the rules, with every parameter full, if the head of no rule fits them: it sends its one line, which says that and names
++  the definition of the row, and gives a number below 0. It pays nothing. From then on the run has this end: the failure of that definition with these values,
++  which the runtime keeps for the last line. No other variable that is looked at here is set. Or a limit is met: then it gives a number below 0 too. -/
++  r_unmatched : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .matching i :: l) :: S) s → ∀ e, (M.view s).Ready →
++    t.unfit (M.view s).cells i = some e →
++    (M.matching text o i s).2 = none ∧ ((M.view (M.matching text o i s).1).limit = true ∨
++      (M.view (M.matching text o i s).1).Stopped ⟨e, (M.view s).bal, (M.view s).trace⟩)
+   /-- `a1_release(r,&f,i,false)` on a full cell empties it and gives true. -/
+   r_release : ∀ {text o t}, M.Taken text o t → ∀ {g i l S s}, M.At text o t ((g, .orInvalid (.release i) :: l) :: S) s → ∀ v,
+     (M.view s).fault = false → (M.view s).cells i = some v →
+@@ -520,7 +542,8 @@ structure Assumed (M : Machine) : Prop where
+     (M.view (M.call text o .project s).1).limit = true ∨
+     (M.call text o .project s).2 = true ∧ M.view (M.call text o .project s).1 =
+       { M.view s with record := some ⟨.returned v, (M.view s).bal, (M.view s).trace⟩ }
+-  /-- `a1_project(r)` after a refused event: the last line says the stop, and it gives true. Or a limit is met. -/
++  /-- `a1_project(r)` after a refused event: the last line says the stop, and it gives true. After a search in which no rule fits the last line says the
++  failure instead: the name of the definition and the values of its arguments. Or a limit is met. -/
+   r_projectStop : ∀ {text o t}, M.Taken text o t → ∀ {g l S s}, M.At text o t ((g, .returnProject :: l) :: S) s → ∀ e, (M.view s).Stopped e →
+     (M.view (M.call text o .project s).1).limit = true ∨
+     (M.call text o .project s).2 = true ∧ (M.view (M.call text o .project s).1).record = some e ∧
+diff --git a/reference/lean/E4-text/Text/Begins.lean b/reference/lean/E4-text/Text/Begins.lean
+index 6951d9c..6982f71 100644
+--- a/reference/lean/E4-text/Text/Begins.lean
++++ b/reference/lean/E4-text/Text/Begins.lean
+@@ -394,7 +394,7 @@ theorem start_right (text : String) (p : Source) (ok : accepts text p = true) (C
+   refine (A.s_last ht ⟨p, laid⟩ done).imp id fun last => ⟨last, ?_⟩
+   obtain ⟨orderly, none, o, offer, taken, exit⟩ := A.s_run ht ⟨p, laid⟩ done last
+   simp only [Source.laid, Bool.and_eq_true, decide_eq_true_eq] at laid
+-  obtain ⟨has, input, plan⟩ := begun_admitted laid.1.1.1.1.1 laid.1.1.1.1.2 orderly none offer
++  obtain ⟨has, input, plan⟩ := begun_admitted laid.1.1.1.1.1.1 laid.1.1.1.1.1.2 orderly none offer
+   have own : o.pool = s.pool ∧ o.schedule = s.schedule := by
+     simp only [Start.offer, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at offer
+     obtain ⟨_, _, _, _, _, _, _, _, rfl⟩ := offer; exact ⟨rfl, rfl⟩
+@@ -465,7 +465,7 @@ theorem whole_runs {text : String} {p : Source} {t : CText} {s : Start} {o : Off
+   obtain ⟨t', ht', laid⟩ := accepts_iff ok
+   rw [ht] at ht'; cases ht'
+   simp only [Source.laid, Bool.and_eq_true, decide_eq_true_eq] at laid program
+-  obtain ⟨has, input, plan⟩ := begun_admitted laid.1.1.1.1.1 laid.1.1.1.1.2 orderly none offer
++  obtain ⟨has, input, plan⟩ := begun_admitted laid.1.1.1.1.1.1 laid.1.1.1.1.1.2 orderly none offer
+   have := (text_right text p ok strong (model_assumed {}) o has (by simp only [Program.enters, program.1, program.2, input, plan, Bool.and_self]) trivial).2 strong_limit
+   replace this : strong.exit text o = 0 := model_done this.1 strong_limit
+   simp [whole, ht, orderly, none, offer, this]
+diff --git a/reference/lean/E4-text/Text/Model.lean b/reference/lean/E4-text/Text/Model.lean
+index 47b835c..6156065 100644
+--- a/reference/lean/E4-text/Text/Model.lean
++++ b/reference/lean/E4-text/Text/Model.lean
+@@ -183,7 +183,9 @@ def modelMatching (w : Weak) (text : String) (i : Nat) (m : Memory) : Memory ×
+   if w.matching = some i then (w.meets m, none) else
+   match (read text).bind fun t => t.found m.cells i with
+   | some (k, xs) => ({ m with cells := fill m.cells (xs.map (·.1)) (xs.map (·.2)) }, some k)
+-  | none => ({ m with fault := true }, none)
++  | none => match (read text).bind fun t => t.unfit m.cells i with
++    | some e => ({ m with stop := some e }, none)
++    | none => ({ m with fault := true }, none)
+ 
+ def modelStart (o : Offer) : Toy := ⟨⟨fun _ => none, [], 0, none, o.allowance, [], none, none, false, false, false⟩, fun _ => none⟩
+ 
+@@ -388,6 +390,30 @@ theorem due_fee {t : CText} {o : Offer} {cells : Nat → Option Value} {i : Nat}
+       split at h <;> simp at h
+     · simp [hop]
+ 
++/-- Where no rule fits, none is found. -/
++theorem unfit_found {t : CText} {cells : Nat → Option Value} {i : Nat} {e : End} (h : t.unfit cells i = some e) : t.found cells i = none := by
++  unfold CText.unfit at h
++  unfold CText.found
++  cases hr : t.rows[i]? with
++  | none => rfl
++  | some r =>
++    simp only [hr, Option.bind_eq_bind, Option.bind_some] at h ⊢
++    split at h
++    · contradiction
++    · next hop =>
++      rw [ite_eq_right hop]
++      cases hk : r.heads with
++      | none => rfl
++      | some k =>
++        simp only [hk, Option.bind_some] at h ⊢
++        cases hl : t.heads.lookup k with
++        | none => rfl
++        | some hs =>
++          simp only [hl, Option.bind_some] at h ⊢
++          split at h
++          · contradiction
++          · assumption
++
+ /-- All suppositions hold for each of them. -/
+ theorem model_assumed (w : Weak) : Assumed (model w) where
+   c_run := by intro text o t T r h; rw [show (model w).run text o = r from model_run T h]; exact .inr ⟨rfl, rfl⟩
+@@ -528,6 +554,19 @@ theorem model_assumed (w : Weak) : Assumed (model w) where
+     split
+     · exact .inl ⟨rfl, rfl⟩
+     · exact .inr ⟨rfl, rfl⟩
++  r_unmatched := by
++    intro text o t T g i l S s _ e ready unfit
++    replace unfit : t.unfit s.m.cells i = some e := unfit
++    replace ready : s.m.Ready := ready
++    have h1 : ((read text).bind fun t => t.unfit s.m.cells i) = some e := by rw [T.tree]; exact unfit
++    have h2 : ((read text).bind fun t => t.found s.m.cells i) = none := by rw [T.tree]; exact unfit_found unfit
++    show (modelMatching w text i s.m).2 = none ∧ ((modelMatching w text i s.m).1.limit = true ∨
++      (modelMatching w text i s.m).1.Stopped ⟨e, s.m.bal, s.m.trace⟩)
++    simp only [modelMatching, h1, h2]
++    split
++    · exact ⟨rfl, .inl rfl⟩
++    · obtain ⟨⟨h1, h2, h3, h4, h5⟩, _⟩ := ready
++      exact ⟨rfl, .inr (by simp [Memory.Stopped, h2, h3, h4, h5])⟩
+   r_release := by intros; exact ⟨rfl, rfl⟩
+   r_releaseResult := by intros; exact ⟨rfl, rfl⟩
+   r_clean := by intros; exact ⟨rfl, rfl⟩
+diff --git a/reference/lean/E4-text/Text/Right.lean b/reference/lean/E4-text/Text/Right.lean
+index 8295a77..698dfa6 100644
+--- a/reference/lean/E4-text/Text/Right.lean
++++ b/reference/lean/E4-text/Text/Right.lean
+@@ -275,6 +275,7 @@ structure Stood (p : Source) (q : Nat → Nat → Option Nat) (o : Offer) (t : C
+   here : p.defs[F]? = some D
+   pos : 0 < n
+   one : 0 < D.parameters.length
++  number : t.numberOf D.name.toList = some F
+   has : D.body.Has o.pool
+   fits : D.body.fits t.choices (p.defs.map (·.parameters.length)) D.parameters.length = true
+   given : p.given.getD F [] = D.body.given (some (F, true)) n
+@@ -310,7 +311,7 @@ theorem rounds (A : Assumed M) (T : M.Taken text o t) {p : Source} {q : Nat →
+   unfold Defn.main at here'
+   rcases Doing.beside A T (p.program o.pool) D.name _ _ p.given ⟨decide (D.body.subjects ≠ 0), q⟩ W calls D.body ⟨F, D.parameters.length, [], !root⟩
+     (by simp [Source.program, st.here]) ws n _ _ _ s k st.pos (by split <;> trivial) st.has st.fits
+-    (fun c hc => st.waits c (by rw [← Doing.waits_key F (!root)]; exact hc)) st.rows st.tables st.arms st.heads ready cells len rfl (by simp [st.here])
++    (fun c hc => st.waits c (by rw [← Doing.waits_key F (!root)]; exact hc)) st.rows st.tables st.arms st.heads ready cells len rfl (by simp [st.here]) st.number
+     (Nat.le_refl _) (by simp [Defn.root]) hW here' with
+     (⟨gives, s1, v, b1, tr1, h1, v1, w1, r1⟩ | ⟨y, hy, ⟨jumps, s1, us, b1, tr1, h1, v1, l1, w1, r1⟩ | h⟩) | h
+   · replace gives : D.body.gives (some (F, !root)) = true := gives
+@@ -499,7 +500,7 @@ theorem mem_funsOf {p : Source} {q : Nat → Nat → Option Nat} {f : Nat} {h :
+ 
+ theorem Source.stood {p : Source} {x : Open} {o : Offer} (ht : t = p.tree x) (has : p.Has o.pool) (fits : p.fits = true)
+     (ord : x.ordered p.defs.length = true) {F n : Nat} {D : Defn} (hD : p.defs[F]? = some D) (hn : (firstRows p.defs 1)[F]? = some n)
+-    (driven : p.driven t = true) : Stood p (viaOf p.given x.drivers) o t F n D := by
++    (driven : p.driven t = true) (numbered : p.numbered t = true) : Stood p (viaOf p.given x.drivers) o t F n D := by
+   simp only [Source.fits, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at fits
+   have hmem := List.mem_of_getElem? hD
+   have hch : t.choices = p.choices := by rw [ht]; rfl
+@@ -508,7 +509,10 @@ theorem Source.stood {p : Source} {x : Open} {o : Offer} (ht : t = p.tree x) (ha
+     intro j r h
+     rw [ht, Nat.add_comm]; exact h
+   have st := Source.each_stands (fun d f n => d.body.rows_length ..) rows hD hn
+-  refine ⟨hD, st.2, (fits.2 D hmem).1, has D hmem, by rw [hch]; exact (fits.2 D hmem).2, Source.given_at hD hn, fun c hc => ?_, by rw [hch]; exact st.1, fun q hq => ?_, fun q hq => ?_, fun q hq => ?_⟩
++  have number : t.numberOf D.name.toList = some F := by
++    simp only [Source.numbered, List.all_eq_true, decide_eq_true_eq] at numbered
++    exact numbered (D, F) (by rw [List.mem_zipIdx_iff_getElem?]; exact hD)
++  refine ⟨hD, st.2, (fits.2 D hmem).1, number, has D hmem, by rw [hch]; exact (fits.2 D hmem).2, Source.given_at hD hn, fun c hc => ?_, by rw [hch]; exact st.1, fun q hq => ?_, fun q hq => ?_, fun q hq => ?_⟩
+   · -- a call that waits finds its function
+     obtain ⟨i, f⟩ := c
+     have hfit : ∃ E, p.defs[f]? = some E := by
+@@ -570,7 +574,7 @@ theorem text_right (text : String) (p : Source) (ok : accepts text p = true) : R
+   obtain ⟨t, ht, laid⟩ := accepts_iff ok
+   have T : M.Taken text o t := ⟨ht, ⟨p, laid⟩, taken⟩
+   simp only [Source.laid, Bool.and_eq_true, decide_eq_true_eq] at laid
+-  obtain ⟨⟨⟨⟨⟨tree, fits⟩, ord⟩, -⟩, -⟩, driven⟩ := laid
++  obtain ⟨⟨⟨⟨⟨⟨tree, fits⟩, ord⟩, -⟩, -⟩, driven⟩, numbered⟩ := laid
+   have sane : (outcome (p.program o.pool) o.schedule o.input o.allowance).result ≠ .malformed := by
+     simp only [Program.enters, Bool.and_eq_true] at enters
+     exact admitted_never_malformed enters.1.1.1 enters.1.1.2 (runs_iff.2 rfl)
+@@ -604,7 +608,7 @@ theorem text_right (text : String) (p : Source) (ok : accepts text p = true) : R
+     cases h : p.defs with
+     | nil => rw [h] at hE; simp at hE
+     | cons E ds => rfl
+-  have st := Source.stood tree has fits ord hE hn driven
++  have st := Source.stood tree has fits ord hE hn driven numbered
+   have dr : Driven t p.given := by
+     intro G i F h c hc
+     simp only [CText.road, Option.bind_eq_some_iff] at h
+@@ -628,7 +632,7 @@ theorem text_right (text : String) (p : Source) (ok : accepts text p = true) : R
+     · subst h1
+       simp only [Defn.fun, Bool.false_eq_true, ite_false, Option.some.injEq, decide_eq_true_eq] at hnum
+       subst hnum
+-      exact ⟨n, D, rfl, hq ▸ Source.stood tree has fits ord hD hn driven⟩
++      exact ⟨n, D, rfl, hq ▸ Source.stood tree has fits ord hD hn driven numbered⟩
+     · subst h1; simp [Defn.fun] at hnum
+   have hroot : t.root = some (E.fun q true 0 1) := by
+     have hin : E.fun q true 0 1 ∈ t.funs := by
+diff --git a/reference/lean/E4-text/Text/Ruled.lean b/reference/lean/E4-text/Text/Ruled.lean
+index ea490f5..195c03b 100644
+--- a/reference/lean/E4-text/Text/Ruled.lean
++++ b/reference/lean/E4-text/Text/Ruled.lean
+@@ -1,6 +1,7 @@
+ import Text.Kernel
+ /-
+-Two texts with definitions by rules, as the emitter wrote them, and what the theorem says of each. Both programs are made for the test.
++Three texts with definitions by rules, as the emitter wrote them, and what the theorem says of each. The programs are made for the test.
++In the third a call may fit no rule.
+ -/
+ namespace LoomText4
+ open LoomE4
+@@ -9,6 +10,7 @@ set_option maxRecDepth 1000000
+ 
+ text_file Two.text "../texts/two.c.txt"
+ text_file Count.text "../texts/count.c.txt"
++text_file Gap.text "../texts/gap.c.txt"
+ 
+ /-- Two rules: some(some p), q gives p + q; anything else gives its second part. -/
+ def Two.source : Source :=
+@@ -24,10 +26,18 @@ def Count.source : Source :=
+       ⟨[.var "u", .var "y"], .op "g" (.call 2) (.cons (.loc "u1" 0) .nil)⟩]⟩,
+     ⟨"g", ["z"], .ruled [⟨[.var "t"], .loc "t1" 0⟩]⟩]⟩
+ 
++/-- Two rules, and none for a value that isn't of this choice: the run ends there, inside a tuple and perhaps after jumps, with a failure. -/
++def Gap.source : Source :=
++  ⟨[("peano", 2)], [⟨"main", ["x"], .plain (.op "t" .tup (.cons (.lit "n" "one") (.cons (.op "c" (.call 1) (.cons (.loc "x1" 0) (.cons (.lit "n1" "one") .nil))) .nil)))⟩,
++    ⟨"f", ["a", "b"], .ruled [⟨[.con0 ⟨"peano", 2⟩ 0, .var "q"], .loc "q1" 0⟩,
++      ⟨[.con1 ⟨"peano", 2⟩ 1 (.var "p"), .var "w"], .op "again" (.call 1) (.cons (.loc "p1" 0) (.cons (.op "s" (.prim .add) (.cons (.loc "w1" 1) (.cons (.lit "o" "one") .nil))) .nil))⟩]⟩]⟩
++
+ theorem Two.accepted : accepts Two.text Two.source = true := by rw [accepts_chars Two.text.toList_eq]; decide +kernel
+ theorem Count.accepted : accepts Count.text Count.source = true := by rw [accepts_chars Count.text.toList_eq]; decide +kernel
++theorem Gap.accepted : accepts Gap.text Gap.source = true := by rw [accepts_chars Gap.text.toList_eq]; decide +kernel
+ 
+ theorem Two.right : Right Two.text Two.source := text_right _ _ Two.accepted
+ theorem Count.right : Right Count.text Count.source := text_right _ _ Count.accepted
++theorem Gap.right : Right Gap.text Gap.source := text_right _ _ Gap.accepted
+ 
+ end LoomText4
+diff --git a/reference/lean/E4-text/Text/Rules.lean b/reference/lean/E4-text/Text/Rules.lean
+index 43f9c84..9f03dbe 100644
+--- a/reference/lean/E4-text/Text/Rules.lean
++++ b/reference/lean/E4-text/Text/Rules.lean
+@@ -229,40 +229,34 @@ theorem placesOf_fit {ch : List (Chars × Nat)} (hch : t.choices = ch) (cells :
+           exact ⟨by simp [List.range'_succ], fun bs h => by
+             simp only [List.cons_append, List.nil_append, Option.some.injEq] at h; subst h; simp [i2 _ h2]⟩
+ 
+-theorem free_fits : ∀ {ps : List Shape} {ws : List Value}, (ps.all fun | .var _ => true | _ => false) = true → ws.length = ps.length →
+-    (fitHead (ps.map Shape.pattern) ws).isSome = true
+-  | [], [], _, _ => rfl
+-  | [], _ :: _, _, h | _ :: _, [], _, h => by simp at h
+-  | p :: ps, w :: ws, h, hl => by
+-    simp only [List.all_cons, Bool.and_eq_true] at h
+-    cases p with
+-    | var x =>
+-      obtain ⟨bs, hb⟩ := Option.isSome_iff_exists.1 (free_fits (ws := ws) h.2 (by simpa using hl))
+-      simp [Shape.pattern, fitHead, Pattern.fit, hb]
+-    | _ => simp at h
+-
+-/-- The first head that fits is that of the first rule that matches. -/
++/-- The first head that fits is that of the first rule that matches; and if there is none, no rule matches. -/
+ theorem found_first {ch : List (Chars × Nat)} (hch : t.choices = ch) (cells : Nat → Option Value) (d : String) (pool : String → Option Value) (a : Nat) (ws : List Value)
+     (hc : ∀ i, i < ws.length → cells i = ws[i]?) : ∀ (rs : List Ruling) (k : Nat), (∀ r ∈ rs, ws.length = r.head.length ∧ ∀ p ∈ r.head, p.fits ch = true) →
+-    rs.any Ruling.free = true →
+-    ∃ m r bs, rs[m]? = some r ∧ firstMatch (rs.map (·.rule d pool)) ws = some (bs, r.body.expr d pool) ∧ bs.length = r.vars ∧
+-      t.firstHead cells ((rs.zipIdx k).map fun (r, k) => placesOf ch d k a r.head) k = some (k + m, (List.range' a bs.length).zip bs)
+-  | [], _, _, h => by simp at h
+-  | r :: rs, k, hr, hany => by
++    (∃ m r bs, rs[m]? = some r ∧ firstMatch (rs.map (·.rule d pool)) ws = some (bs, r.body.expr d pool) ∧ bs.length = r.vars ∧
++      t.firstHead cells ((rs.zipIdx k).map fun (r, k) => placesOf ch d k a r.head) k = some (k + m, (List.range' a bs.length).zip bs)) ∨
++    (firstMatch (rs.map (·.rule d pool)) ws = none ∧ t.firstHead cells ((rs.zipIdx k).map fun (r, k) => placesOf ch d k a r.head) k = none)
++  | [], _, _ => .inr ⟨rfl, rfl⟩
++  | r :: rs, k, hr => by
+     have hr0 := hr r (by simp)
+     have fit := placesOf_fit hch cells d k r.head ws a 0 (fun i hi => by rw [Nat.zero_add]; exact hc i hi) hr0.1 hr0.2
+     simp only [List.map_cons, firstMatch, List.zipIdx_cons, CText.firstHead, Ruling.rule, fit.1]
+     cases h : fitHead (r.head.map Shape.pattern) ws with
+-    | some bs => exact ⟨0, r, bs, rfl, rfl, fit.2 bs h, rfl⟩
++    | some bs => exact .inl ⟨0, r, bs, rfl, rfl, fit.2 bs h, rfl⟩
+     | none =>
+-      have hany : rs.any Ruling.free = true := by
+-        simp only [List.any_cons, Bool.or_eq_true] at hany
+-        rcases hany with hf | hf
+-        · have := free_fits (ws := ws) hf hr0.1
+-          rw [h] at this; cases this
+-        · exact hf
+-      obtain ⟨m, r', bs, h1, h2, h3, h4⟩ := found_first hch cells d pool a ws hc rs (k + 1) (fun r hr' => hr r (by simp [hr'])) hany
+-      exact ⟨m + 1, r', bs, h1, h2, h3, by simpa [show k + (m + 1) = k + 1 + m by omega] using h4⟩
++      rcases found_first hch cells d pool a ws hc rs (k + 1) (fun r hr' => hr r (by simp [hr'])) with ⟨m, r', bs, h1, h2, h3, h4⟩ | h
++      case inr => exact .inr h
++      exact .inl ⟨m + 1, r', bs, h1, h2, h3, by simpa [show k + (m + 1) = k + 1 + m by omega] using h4⟩
++
++/-- The values of full cells. -/
++theorem valuesFrom_full {cells : Nat → Option Value} : ∀ (ws : List Value) (j : Nat), (∀ i, i < ws.length → cells (j + i) = ws[i]?) →
++    valuesFrom cells ws.length j = some ws
++  | [], _, _ => rfl
++  | w :: ws, j, h => by
++    have h0 : cells j = some w := by simpa using h 0 (by simp)
++    have ih := valuesFrom_full (cells := cells) ws (j + 1) fun i hi => by
++      have := h (i + 1) (by simp; omega)
++      rw [show j + 1 + i = j + (i + 1) by omega, this]; rfl
++    simp only [List.length_cons, valuesFrom, h0, ih]
+ 
+ /-! ## The chain of the bodies -/
+ 
+@@ -345,7 +339,7 @@ theorem Doing.beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : S
+     (tabs : ∀ p ∈ D.tables n, t.tables.lookup p.1 = some p.2) (arms : ∀ p ∈ D.armsOf d z.arity n, t.arms.lookup p.1 = some p.2)
+     (heads : ∀ p ∈ D.headsOf d t.choices z.arity n, t.heads.lookup p.1 = some p.2) (ready : (M.view s).Ready)
+     (cells : (M.view s).cells = fun j => ws[j]?) (len : ws.length = z.arity) (held : z.held = []) (har : ar[z.self]? = some z.arity)
+-    (hvb : z.arity + D.lets ≤ b) (hbw : b + D.temps ≤ w) (hW : (M.view s).bal.W ≤ W) (here : M.At text o t ((g, D.code sp z n b w ++ l) :: S) s) :
++    (num : t.numberOf d.toList = some z.self) (hvb : z.arity + D.lets ≤ b) (hbw : b + D.temps ≤ w) (hW : (M.view s).bal.W ≤ W) (here : M.At text o t ((g, D.code sp z n b w ++ l) :: S) s) :
+     Went M text o t P ar g S l s w (run P o.schedule ⟨.transfer z.self ws, k, (M.view s).bal, (M.view s).trace⟩) k (some z)
+       (D.gives (some z.key)) (D.jumps (some z.key)) (D.given (some z.key) n) ∨
+     Ended M text o t g S (run P o.schedule ⟨.transfer z.self ws, k, (M.view s).bal, (M.view s).trace⟩) := by
+@@ -379,8 +373,22 @@ theorem Doing.beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : S
+     simp only [Doing.temps] at hbw
+     have rowI := Stands.one (rows.right (ruleEach_length (fun r k n => r.body.rows_length ..) rs 0 n))
+     -- the search
+-    obtain ⟨m, r, bs, hr, hmatch, hlen, hfound⟩ := found_first rfl (M.view s).cells d o.pool z.arity ws (fun i _ => by rw [cells]) rs 0
+-      (fun r hr => ⟨by rw [len, (fits.2 r hr).1.1], (fits.2 r hr).1.2⟩) fits.1
++    have hh := heads (n + ruleSize rs, rs.zipIdx.map fun (r, k) => placesOf t.choices d k z.arity r.head) (by simp [Doing.headsOf])
++    simp only at hh
++    rcases found_first rfl (M.view s).cells d o.pool z.arity ws (fun i _ => by rw [cells]) rs 0
++      (fun r hr => ⟨by rw [len, (fits.2 r hr).1.1], (fits.2 r hr).1.2⟩) with ⟨m, r, bs, hr, hmatch, hlen, hfound⟩ | ⟨hmatch, hfound⟩
++    case inr =>
++      -- no rule fits: the run of the language ends here, and the search says the same end
++      have stop : run P o.schedule ⟨.transfer z.self ws, k, (M.view s).bal, (M.view s).trace⟩ = ⟨.failed z.self ws, (M.view s).bal, (M.view s).trace⟩ :=
++        run_stop (by simp [LoomE4.step, plan, hP, Doing.body, hmatch])
++      have unfit : t.unfit (M.view s).cells (n + ruleSize rs) = some (.failed z.self ws) := by
++        have hv := valuesFrom_full (cells := (M.view s).cells) ws 0 (fun i _ => by rw [cells, Nat.zero_add])
++        rw [len] at hv
++        simp [CText.unfit, rowI, rulesRow, rowOf, hh, hfound, num, hv]
++      simp only [Doing.code, List.cons_append] at here
++      obtain ⟨h, h'⟩ := A.r_unmatched T here _ ready unfit
++      rw [stop]
++      exact .inr (.inl ⟨_, here.next (by simp only [Machine.line, h]), h'⟩)
+     rw [Nat.zero_add] at hfound
+     have hmem := List.mem_of_getElem? hr
+     have fit := (fits.2 r hmem).2
+@@ -391,8 +399,6 @@ theorem Doing.beside (A : Assumed M) (T : M.Taken text o t) (P : Program) (d : S
+       run_go (by simp [LoomE4.step, plan, hP, Doing.body, hmatch])
+     rw [go]
+     have found : t.found (M.view s).cells (n + ruleSize rs) = some (m, (List.range' z.arity bs.length).zip bs) := by
+-      have hh := heads (n + ruleSize rs, rs.zipIdx.map fun (r, k) => placesOf t.choices d k z.arity r.head) (by simp [Doing.headsOf])
+-      simp only at hh
+       simp only [CText.found, rowI, Option.bind_eq_bind, Option.bind_some]
+       simp only [rulesRow, rowOf, ne_eq, not_true_eq_false, ite_false, Option.bind_some, hh, hfound]
+     simp only [Doing.code, List.cons_append] at here
+diff --git a/reference/lean/E4-text/Text/Source.lean b/reference/lean/E4-text/Text/Source.lean
+index 711ba41..2865d27 100644
+--- a/reference/lean/E4-text/Text/Source.lean
++++ b/reference/lean/E4-text/Text/Source.lean
+@@ -740,12 +740,10 @@ def Shape.fits (ch : List (Chars × Nat)) : Shape → Bool
+   | .var _ => true
+   | .con0 c j => ch.contains (c.name.toList, c.count) && j < c.count
+   | .con1 c j p => ch.contains (c.name.toList, c.count) && j < c.count && p.fits ch
+-/-- A head of variables only: every call fits it. -/
+-def Ruling.free (r : Ruling) : Bool := r.head.all fun | .var _ => true | _ => false
+-/-- Each head has a pattern for each parameter, and one of them fits every call: a definition without such a rule has no text. -/
++/-- There is a rule, and each head has a pattern for each parameter. (Perhaps none fits a call: then the run ends with a failure.) -/
+ def Doing.fits (ch : List (Chars × Nat)) (ar : List Nat) (a : Nat) : Doing → Bool
+   | .plain e => e.fits ch ar a
+-  | .ruled rs => rs.any Ruling.free && rs.all fun r => r.head.length = a && r.head.all (Shape.fits ch) && r.body.fits ch ar r.vars
++  | .ruled rs => !rs.isEmpty && rs.all fun r => r.head.length = a && r.head.all (Shape.fits ch) && r.body.fits ch ar r.vars
+ 
+ /-- Every definition has a parameter, the entry just one, and the bodies fit. -/
+ def Source.fits (p : Source) : Bool :=
+@@ -805,10 +803,19 @@ def Source.driven (p : Source) (t : CText) : Bool :=
+     (match t.rows[i]? with | some r => r.arity ≤ d.room | none => false) &&
+     (given.getD g []).all fun (j, h) => t.road d.number j = some h
+ 
++/-- The names of the definitions, in the order of their rows. -/
++def CText.definitions (t : CText) : List Chars := (t.rows.map Row.definition).eraseDups
++/-- The number of the definition with this name: its place in that order, which is the N of its `definition_N`. So a reader of a line that names a definition
++finds its number. -/
++def CText.numberOf (t : CText) (name : Chars) : Option Nat := t.definitions.idxOf? name
++
++/-- The table gives each definition its own number, by its name: no two have the same. -/
++def Source.numbered (p : Source) (t : CText) : Bool := p.defs.zipIdx.all fun (d, f) => t.numberOf d.name.toList = some f
++
+ /-- `t` is the tree of the text of p. Whether its tables are large enough for the frames that a build lets stand isn't asked: the runtime ends a run
+ that needs more with an exit that isn't 0, and `Assumed` says no more. -/
+ def Source.laid (p : Source) (t : CText) : Bool :=
+-  t = p.tree t.open && p.fits && t.open.ordered p.defs.length && t.writtenRight && t.sound && p.driven t
++  t = p.tree t.open && p.fits && t.open.ordered p.defs.length && t.writtenRight && t.sound && p.driven t && p.numbered t
+ 
+ /-- Is this the text of this program? A computation on the characters. -/
+ def accepts (text : String) (p : Source) : Bool :=
+diff --git a/reference/lean/E4-text/texts/gap.c.txt b/reference/lean/E4-text/texts/gap.c.txt
+new file mode 100644
+index 0000000..a973ee8
+--- /dev/null
++++ b/reference/lean/E4-text/texts/gap.c.txt
+@@ -0,0 +1,154 @@
++#include "a1.h"
++ticket loom_a1_tickets[16]={0};
++uint64_t loom_a1_visits[13]={0};
++cell loom_a1_projection={0};
++argument_set loom_a1_sets[2]={0};
++producer loom_a1_positions[4]={0};
++static const char *const formals_1[]={"f.a","f.b"};
++static const size_t args_4[]={2,3};
++static const size_t args_5[]={1,4};
++static const size_t args_10[]={8,9};
++static const size_t args_11[]={7,10};
++static const size_t args_12[]={6,11};
++static const struct case_tag tags_12[]={{3,0},{3,1},{0,0}};
++static const pattern heads_12[]={{tags_12+0,1,0,NULL},{tags_12+1,0,2,"f.r0.q"},{tags_12+1,1,2,"f.r1.p"},{tags_12+2,0,3,"f.r1.w"},{tags_12+2,0,0,NULL}};
++static const size_t written[]={1,3,9,0};
++static const m1_choice declared[]={{"peano","2"},{NULL,NULL}};
++static const m1_choice choices[]={{"option","2"},{"order","3"},{"truth","2"},{"peano","2"},{NULL,NULL}};
++static const char *const spoiled[]={NULL};
++static const size_t ruled[]={12};
++static const node nodes[]={
++{"entry","main.entry",NULL,ENTRY,0,0,0,0,"main",NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL},
++{"n","main.n","one",LITERAL,0,0,5,1,"main",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL},
++{"x1","main.x1",NULL,LOCAL,0,0,4,1,"main",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},
++{"n1","main.n1","one",LITERAL,0,0,4,2,"main",NULL,0,0,3,NULL,NULL,0,0,0,NULL,NULL},
++{"c","main.c",NULL,CALL,0,0,5,2,"main","f",2,0,4,args_4,formals_1,0,0,0,NULL,NULL},
++{"t","main.t",NULL,TUPLE,0,0,0,0,"main",NULL,2,0,5,args_5,NULL,0,0,0,NULL,NULL},
++{"q1","f.q1",NULL,LOCAL,0,0,12,1,"f",NULL,0,2,8,NULL,NULL,12,0,0,NULL,NULL},
++{"p1","f.p1",NULL,LOCAL,0,0,11,1,"f",NULL,0,2,4,NULL,NULL,12,0,0,NULL,NULL},
++{"w1","f.w1",NULL,LOCAL,0,0,10,1,"f",NULL,0,3,5,NULL,NULL,12,0,0,NULL,NULL},
++{"o","f.o","one",LITERAL,0,0,10,2,"f",NULL,0,0,6,NULL,NULL,0,0,0,NULL,NULL},
++{"s","f.s",NULL,ADD,0,0,11,2,"f",NULL,2,0,7,args_10,NULL,0,0,0,NULL,NULL},
++{"again","f.again",NULL,CALL,0,0,12,2,"f","f",2,0,8,args_11,formals_1,0,0,0,NULL,NULL},
++{"rules.","f.rules.",NULL,RULES,0,0,0,0,"f",NULL,2,0,8,args_12,NULL,0,2,2,NULL,heads_12},
++};
++static const image program={"b9be76fb074c443e2dd0459fea86f456451a73e872e942d9f5706b216d57311a","\141\064\055\160\141\151\162","main","main.x",nodes,13,16,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,loom_a1_sets,loom_a1_positions,2,4,written,3,0,4,declared,1,choices,4,spoiled,0,{NULL,NULL},NULL,NULL,0,NULL,ruled,1};
++const image *a1_image(void) { return &program; }
++A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {
++volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })
++static bool definition_1(run *,activation *,size_t,cell *);
++static __attribute__((noinline,unused)) bool definition_1(run *r,activation *caller,size_t call,cell *pass) {
++cell frame[9]={0};
++activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};
++int b;
++if(!a1_receive(r,&f,0,pass+0)) return false;
++if(!a1_receive(r,&f,1,pass+1)) return false;
++a1_close(r,&f);
++body:
++b=a1_match(r,&f,12); if(b<0) goto stop;
++if(b==0) {
++if(!a1_step(r,&f,6)) goto stop;
++if(!a1_release(r,&f,2,false)) return false;
++} else if(b==1) {
++if(!a1_open(r,&f,11)) goto stop;
++if(!a1_step(r,&f,7)) goto stop;
++if(!a1_step(r,&f,8)) goto stop;
++if(!a1_step(r,&f,9)) goto stop;
++if(!a1_step(r,&f,10)) goto stop;
++if(!a1_release(r,&f,6,false)) return false;
++if(!a1_release(r,&f,5,false)) return false;
++if(!a1_tail(r,&f,11)) goto stop;
++if(!a1_release(r,&f,3,false)) return false;
++if(!a1_release(r,&f,2,false)) return false;
++if(!a1_release(r,&f,1,false)) return false;
++if(!a1_release(r,&f,0,false)) return false;
++if(!a1_jump(r,&f,11)) goto stop;
++goto body;
++}
++if(!a1_return(r,&f,8)) goto stop;
++if(!a1_release(r,&f,1,false)) return false;
++if(!a1_release(r,&f,0,false)) return false;
++return true;
++stop:
++if(r->fault) return false;
++for(size_t i=9;i-->0;) if(!a1_release(r,&f,i,true)) return false;
++a1_abandon(r,&f);
++return false;
++}
++static __attribute__((noinline)) m1_status root(run *r) {
++cell frame[6]={0}; activation f={.cells=frame};
++if(!a1_step(r,&f,0)) goto stop;
++if(!a1_step(r,&f,1)) goto stop;
++if(!a1_open(r,&f,4)) goto stop;
++if(!a1_step(r,&f,2)) goto stop;
++if(!a1_step(r,&f,3)) goto stop;
++if(!a1_step(r,&f,4)) goto stop;
++{ cell pass[2]={frame[2],frame[3]};
++frame[2]=(cell){0};
++frame[3]=(cell){0};
++A1_GUARD(stack_call,fill();)
++if(!definition_1(r,&f,4,pass)) goto stop; }
++if(!a1_step(r,&f,5)) goto stop;
++if(!a1_release(r,&f,4,false)) return M1_INVALID;
++if(!a1_release(r,&f,1,false)) return M1_INVALID;
++if(!a1_move(r,&f,5)) goto stop;
++if(!a1_release(r,&f,0,false)) return M1_INVALID;
++if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }
++if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;
++return M1_DONE;
++stop:
++if(r->fault) return M1_INVALID;
++for(size_t i=6;i-->0;) if(!a1_release(r,&f,i,true)) return M1_INVALID;
++a1_abandon(r,&f);
++if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }
++return a1_project(r)?M1_DONE:M1_INCOMPLETE;
++}
++m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }
++const char *a1_empty(size_t i,bool read) {
++if(i==0) return read?"empty read source root":"empty root";
++if(i==1) return read?"empty read source t1":"empty t1";
++if(i==2) return read?"empty read source t2":"empty t2";
++if(i==3) return read?"empty read source t3":"empty t3";
++if(i==4) return read?"empty read source t4":"empty t4";
++if(i==5) return read?"empty read source t5":"empty t5";
++return read?"empty read source projection":"empty projection"; }
++const char *a1_full(size_t i) {
++if(i==0) return "full destination root";
++if(i==1) return "full destination t1";
++if(i==2) return "full destination t2";
++if(i==3) return "full destination t3";
++if(i==4) return "full destination t4";
++if(i==5) return "full destination t5";
++return "full destination projection"; }
++const char *a1_cell_name(size_t call,size_t i,bool read) {
++if(i==SIZE_MAX) return a1_empty(i,read);
++switch(call) {
++case 4:
++case 11:
++if(i==0) return read?"empty read source f.a":"empty f.a";
++if(i==1) return read?"empty read source f.b":"empty f.b";
++if(i==2) return read?"empty read source f.cell.2":"empty f.cell.2";
++if(i==3) return read?"empty read source f.r1.w":"empty f.r1.w";
++if(i==4) return read?"empty read source f.t1":"empty f.t1";
++if(i==5) return read?"empty read source f.t2":"empty f.t2";
++if(i==6) return read?"empty read source f.t3":"empty f.t3";
++if(i==7) return read?"empty read source f.t4":"empty f.t4";
++if(i==8) return read?"empty read source f.t5":"empty f.t5";
++break;
++} return a1_empty(i,read); }
++const char *a1_cell_full(size_t call,size_t i) {
++if(i==SIZE_MAX) return a1_full(i);
++switch(call) {
++case 4:
++case 11:
++if(i==0) return "full destination f.a";
++if(i==1) return "full destination f.b";
++if(i==2) return "full destination f.cell.2";
++if(i==3) return "full destination f.r1.w";
++if(i==4) return "full destination f.t1";
++if(i==5) return "full destination f.t2";
++if(i==6) return "full destination f.t3";
++if(i==7) return "full destination f.t4";
++if(i==8) return "full destination f.t5";
++break;
++} return a1_full(i); }
+diff --git a/reference/lean/E4-text/texts/gap.json b/reference/lean/E4-text/texts/gap.json
+new file mode 100644
+index 0000000..092aa39
+--- /dev/null
++++ b/reference/lean/E4-text/texts/gap.json
+@@ -0,0 +1 @@
++{"batch":"T","start":"t","selection":["main","entry",1],"admissions":{"h":"input"},"offered":["h"],"builtin_pool":[],"grant":{"W":1000,"C":1000},"pool":{"one":1,"e":["tuple",[]],"b":["case","option",2,1,"one"],"s0":["case","peano",2,1,"b"],"input":["case","peano",2,1,"s0"]},"declarations":{"peano":2},"context":{"admission":"A","admission_map":"M","build":"B","program":"P","export":"b","scope":"serial-root","schedule":"no-external-interruption","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"}},"program":{"entry":"main","definitions":{"main":{"parameters":["x"],"root":"t","sites":{"t":["tuple",["n","c"]],"n":["literal","one"],"c":["call","f",["x1","n1"]],"x1":["local","main.x"],"n1":["literal","one"]}},"f":{"parameters":["a","b"],"rules":[{"patterns":[["con","peano",0,[]],["var","q"]],"body":"q1"},{"patterns":[["con","peano",1,[["var","p"]]],["var","w"]],"body":"again"}],"sites":{"q1":["local","f.r0.q"],"again":["call","f",["p1","s"]],"p1":["local","f.r1.p"],"s":["prim","add",["w1","o"]],"w1":["local","f.r1.w"],"o":["literal","one"]}}}}}
