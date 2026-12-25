@@ -1,0 +1,64 @@
+QuadProof678.lean:5:14: warning: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+QuadProof678.lean:6:16: warning: Variable name `d` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _d
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+QuadProof678.lean:13:51: error: unsolved goals
+case neg
+a b c d r : Nat
+h2 : 2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d
+h1 : 2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d
+h3 : 2 * (a * b) + 4 * c + (r + 1) * (r + 1) ≤ a * a + b * b + 4 * d
+⊢ (if 0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c then 1 else 2 then some (Value.nat 1)
+    else
+      if 0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then 1 else 2 then some (Value.nat 1)
+      else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+
+case pos
+a b c d r : Nat
+h3 : a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1)
+h1 : 2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d
+h2 : a * a + b * b + 4 * d ≤ 2 * (a * b) + 4 * c + r * r
+⊢ (if 0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c then 1 else 2 then some (Value.nat 1)
+    else
+      if 0 = if 2 * (a * b) + 4 * c + r * r = a * a + b * b + 4 * d then 1 else 2 then some (Value.nat 1)
+      else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨ 2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d then 1
+        else 0))
+
+case neg
+a b c d r : Nat
+h1 : 2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d
+h2 : a * a + b * b + 4 * d ≤ 2 * (a * b) + 4 * c + r * r
+h3 : 2 * (a * b) + 4 * c + (r + 1) * (r + 1) ≤ a * a + b * b + 4 * d
+⊢ (if 0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c then 1 else 2 then some (Value.nat 1)
+    else
+      if 0 = if 2 * (a * b) + 4 * c + r * r = a * a + b * b + 4 * d then 1 else 2 then
+        if 0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then 1 else 2 then some (Value.nat 1)
+        else some (Value.nat 0)
+      else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d ∧
+                a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+'LoomE4.Poly678.calcEquation' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

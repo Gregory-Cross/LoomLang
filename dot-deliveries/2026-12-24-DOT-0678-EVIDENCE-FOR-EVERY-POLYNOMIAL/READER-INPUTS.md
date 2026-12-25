@@ -1,0 +1,1 @@
+Reader sees PAGE.md alone and polynomial x²+44100. Explain why a yes is mathematically justified, what the general enumeration promises, and what rejected/no answer means. Do not infer source or runtime validation from page.

@@ -1,0 +1,90 @@
+QuadProof678.lean:5:14: warning: Variable name `c` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _c
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+QuadProof678.lean:6:16: warning: Variable name `d` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _d
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+QuadProof678.lean:16:22: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case isTrue.isTrue
+a b c d r : Nat
+h✝¹ : a * a + b * b + 4 * d = 2 * (a * b) + 4 * c
+h✝ : 2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d → 0 = 1
+⊢ some (Value.nat 1) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d ∧
+                a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+QuadProof678.lean:16:22: error: Tactic `split` failed: Could not split an `if` or `match` expression in the goal
+
+Hint: Use `set_option trace.split.failure true` to display additional diagnostic information
+
+case isFalse.isTrue
+a b c d r : Nat
+h✝¹ : ¬a * a + b * b + 4 * d = 2 * (a * b) + 4 * c
+h✝ : 2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d → 0 = 2
+⊢ some (Value.nat 1) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d ∧
+                a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+QuadProof678.lean:13:51: error: unsolved goals
+case isFalse.isFalse.isTrue
+a b c d r : Nat
+h✝² : ¬a * a + b * b + 4 * d = 2 * (a * b) + 4 * c
+h✝¹ : ¬(2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d → 0 = 2)
+h✝ : 2 * (a * b) + 4 * c + r * r = a * a + b * b + 4 * d
+⊢ (if a * a + b * b + 4 * d ≤ 2 * (a * b) + 4 * c + r * r → 0 = 1 then
+      if
+          2 * (a * b) + 4 * c + (r + 1) * (r + 1) ≤ a * a + b * b + 4 * d →
+            0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then 1 else 2 then
+        some (Value.nat 1)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d ∧
+                a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+
+case isFalse.isFalse.isFalse
+a b c d r : Nat
+h✝² : ¬a * a + b * b + 4 * d = 2 * (a * b) + 4 * c
+h✝¹ : ¬(2 * (a * b) + 4 * c ≤ a * a + b * b + 4 * d → 0 = 2)
+h✝ : ¬2 * (a * b) + 4 * c + r * r = a * a + b * b + 4 * d
+⊢ (if a * a + b * b + 4 * d ≤ 2 * (a * b) + 4 * c + r * r → 0 = 2 then
+      if
+          2 * (a * b) + 4 * c + (r + 1) * (r + 1) ≤ a * a + b * b + 4 * d →
+            0 = if a * a + b * b + 4 * d = 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then 1 else 2 then
+        some (Value.nat 1)
+      else some (Value.nat 0)
+    else some (Value.nat 0)) =
+    some
+      (Value.nat
+        (if
+            a * a + b * b + 4 * d < 2 * (a * b) + 4 * c ∨
+              2 * (a * b) + 4 * c + r * r < a * a + b * b + 4 * d ∧
+                a * a + b * b + 4 * d < 2 * (a * b) + 4 * c + (r + 1) * (r + 1) then
+          1
+        else 0))
+QuadProof678.lean:11:8: error: (kernel) declaration has metavariables 'LoomE4.Poly678.calcEquation'
+'LoomE4.Poly678.calcEquation' depends on axioms: [propext, Classical.choice, Quot.sound, calcEquation]

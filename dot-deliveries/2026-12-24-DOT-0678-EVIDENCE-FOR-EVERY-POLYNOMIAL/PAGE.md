@@ -1,0 +1,7 @@
+# Proposed visitor page — another way to show no factors
+
+The question is whether a monic integer polynomial of positive degree has a factorization into two positive-degree rational polynomials. The existing fast tests may fail even when the answer is no.
+
+Take x²+44100. Its discriminant is −176400, so it has no rational root and no rational linear factor. This proof does not depend on finding a suitable prime. For monic quadratics x²+b x+c, give a square bracket: either b²−4c is negative, or a nonnegative integer r with r²<b²−4c<(r+1)². The checker verifies this inequality with integer arithmetic (never floating point). An exact yes proves no rational factor; a rejected bracket does not prove the polynomial reducible. Every irreducible monic quadratic has such evidence.
+
+For general degrees, a complete (but potentially very long) mathematical certificate is to check every bounded monic candidate factor, using a coefficient bound derived from the input and a large evaluation point that makes nonzero polynomial remainders detectably nonzero, or direct polynomial division. The bound and coverage are part of the check, not facts trusted from the person supplying the evidence. For each candidate, a nonzero remainder refutes divisibility. Every irreducible monic integer polynomial has this mathematical evidence by Gauss's lemma and the coefficient bound. That is not a promise of a short proof, a numerical allowance, adapter admission, or a completed evaluator run. See the report for which of these checker paths actually exists and what its theorem covers.
