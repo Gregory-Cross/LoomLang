@@ -5,7 +5,7 @@ Not looked at: the browser, and the "Try" lines of the shelf. usage: python3 doc
 import json, pathlib, re, shutil, subprocess, sys, tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PAGES = ["README.md"] + [f"docs/start/{n}.md" for n in ("RUN", "WRITE", "LONG-LOOPS", "RECORD", "MESSAGES", "ENDINGS", "SHEET", "MODEL")] + ["examples/README.md"]
-PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
+PAGES += [p for n in ("YOUR-OWN", "COMPILE", "EDITION-4", "NEGATIVE", "FRACTIONS", "PATTERNS") if (REPO / (p := f"docs/start/{n}.md")).exists()]     # pages that may be missing
 PAGES += sorted(str(p.relative_to(REPO)) for p in REPO.glob("examples/*/README.md"))
 text = {p: (REPO / p).read_text(encoding="utf-8") for p in PAGES}
 good, bad = 0, []
@@ -56,10 +56,46 @@ with tempfile.TemporaryDirectory() as tmp:
             rows = [x.split() for x in type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux suites").splitlines()]
             said("936 in all", str(sum(int(r[1]) for r in rows if r[-1] == "PASS")) + " in all"); said("13 lines", f"{len(rows)} lines")
             out = start("docs/start/no-solution.json"); said("contradiction.0(⟨⟩)", out); said("6682 work and 455 construction", out)
+        if page.endswith("/NEGATIVE.md"):
+            out = type_in("python3 docs/start/signed_check.py 100"); check(" as Python says, 0 not" in out, page, "the ten definitions against Python", out)
+            copied = json.loads((here / "docs/start/signed.json").read_text(encoding="utf-8"))["program"]["definitions"]["main"]["sites"]
+            shown = re.findall(r'"(\w+)": (\[.*?\])(?=, "\w+":|,?$)', next(b for k, b in blocks if k == "json").split("\n", 1)[1], re.M)
+            check(len(shown) == 4 and all(copied.get(k) == json.loads(v) for k, v in shown), page, "main as it is shown", str(shown))
+        if page.endswith("/FRACTIONS.md"):
+            out = type_in("python3 docs/start/fractions_check.py 60"); check(" as Python says, 0 not" in out, page, "the nine definitions against Python", out)
+            copied = json.loads((here / "docs/start/fractions.json").read_text(encoding="utf-8")); shown = [json.loads("{" + b.strip().rstrip(",") + "}") for k, b in blocks if k == "json"]
+            check(len(shown) == 2 and all(copied["pool"].get(k) == v for k, v in shown[0].items()) and shown[1] == {"main": copied["program"]["definitions"]["main"]}, page, "pool and main as they are shown", str(shown))
         if page.endswith("/WRITE.md"):
+            copied = json.loads("{" + next(b for k, b in blocks if '"larger"' in b) + "}")   # the two definitions to copy, called on a pair
+            for name, x, y, says in (("larger", 5, 9, "9"), ("larger", 9, 5, "9"), ("larger", 7, 7, "7"), ("larger", "empty", 5, "option.0(⟨⟩)"), ("less", 5, 9, "truth.1(⟨⟩)"),
+                                     ("less", 9, 5, "truth.0(⟨⟩)"), ("less", 7, 7, "truth.0(⟨⟩)"), ("less", 5, "empty", "option.0(⟨⟩)")):
+                d = json.loads((here / "docs/start/first.json").read_text(encoding="utf-8")); d["grant"] = {"W": 1000, "C": 100}; d["admissions"]["input"] = "mine"
+                d["pool"] = {"zero": 0, "one": 1, "empty": ["tuple", []], "false": ["case", "truth", 2, 0, "empty"], "true": ["case", "truth", 2, 1, "empty"], "none": ["case", "option", 2, 0, "empty"],
+                             "m": 5, "n": 9, "k": 7, "mine": ["tuple", [{5: "m", 9: "n", 7: "k"}.get(v, v) for v in (x, y)]]}
+                d["program"]["definitions"] = {name: copied[name], "main": {"parameters": ["x"], "root": "c", "sites": {"c": ["call", name, ["p", "q"]],
+                    "p": ["get", "x1", "i0"], "q": ["get", "x2", "i1"], "x1": ["local", "main.x"], "x2": ["local", "main.x"], "i0": ["literal", "zero"], "i1": ["literal", "one"]}}}
+                (here / "my.json").write_text(json.dumps(d), encoding="utf-8"); out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json")
+                check(f"Result: {says}\n" in out, page, f"{name} of {x} and {y}: {says}", out)
             said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
         for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
+        if page.endswith("/PATTERNS.md"):   # its table: each file with two inputs; the first must be the one in the file. And each line of JSON must stand in its file
+            seen, paid, folder = {}, {}, here / "docs/start/patterns"
+            def pooled(pool, v):   # the name of a value in the pool, put there if it is missing
+                entry = v if isinstance(v, int) else ["tuple", [pooled(pool, x) for x in v]]
+                name = next((k for k, x in pool.items() if x == entry), f"mine{len(pool)}"); pool[name] = entry; return name
+            for name, given, says, pw, pc in re.findall(r"^\| `(.*?)` \| `(.*?)` \| `(.*?)` \| (\d+) work, (\d+) construction \|$", text[page], re.M):
+                d = json.loads((folder / name).read_text(encoding="utf-8")); value = json.loads(given.replace("⟨", "[").replace("⟩", "]")); was = d["admissions"]["input"]
+                d["admissions"]["input"] = pooled(d["pool"], value); check(name in seen or d["admissions"]["input"] == was, page, f"{name}: the first input isn't the one in the file")
+                seen[name] = seen.get(name, 0) + 1; paid.setdefault(name, pw); (here / "my.json").write_text(json.dumps(d), encoding="utf-8")
+                out = type_in("python3 reference/ocaml/linux-quickstart.py ../loom-linux run my.json"); check(f"Result: {says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"{name} with {given}: {says}, {pw}, {pc}", out)
+            files = sorted(f.name for f in folder.glob("*.json")); check(sorted(seen) == files and set(seen.values()) == {2}, page, f"two rows for each of {len(files)} files", str(seen))
+            for part in re.split(r"^## ", text[page], flags=re.M):
+                for name in re.findall(r"\(patterns/(.*?)\)", part):
+                    whole = re.sub(r"\s", "", (folder / name).read_text(encoding="utf-8"))
+                    for block in re.findall(r"^```json\n(.*?)^```$", part, re.S | re.M):
+                        for line in block.splitlines(): check(re.sub(r"\s", "", line).rstrip(",") in whole, page, f"{name} has no {line}")
+            for name, words in (("10-check.json", "Checking one place costs {} work"), ("08-first-hit.json", "pattern 8 costs {} for")): check(words.format(paid.get(name)) in text[page], page, f"{name}: {words.format(paid.get(name))}")
         if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
             (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
             stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")

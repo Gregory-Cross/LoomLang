@@ -1,0 +1,18 @@
+{
+"batch": "patterns", "start": "definition",
+"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
+  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+"pool": {"six": 6, "ten": 10, "one": 1},
+"admissions": {"input": "six"}, "offered": ["input"],
+"grant": {"W": 10000, "C": 1000},
+"declarations": [], "builtin_pool": [], "selection": ["main", "more", 1],
+"program": {"entry": "main", "definitions": {
+  "main": {"parameters": ["x"], "root": "more", "sites": {
+    "more": ["prim", "add", ["big", "o"]], "o": ["literal", "one"],
+    "big": ["call", "larger", ["x1", "t"]], "x1": ["local", "main.x"], "t": ["literal", "ten"]}},
+  "larger": {"parameters": ["a", "b"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
+    "test": ["prim", "compare", ["a1", "b1"]], "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
+    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]}}}}
+}

@@ -1,0 +1,20 @@
+{
+"batch": "patterns", "start": "repeat",
+"context": {"admission": "A0", "admission_map": "M0", "build": "B0",
+  "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+  "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"},
+"pool": {"four": 4, "zero": 0, "one": 1},
+"admissions": {"input": "four"}, "offered": ["input"],
+"grant": {"W": 10000, "C": 1000},
+"declarations": [], "builtin_pool": [], "selection": ["main", "go", 1],
+"program": {"entry": "main", "definitions": {
+  "main": {"parameters": ["x"], "root": "go", "sites": {
+    "go": ["call", "sum", ["x1", "z"]], "x1": ["local", "main.x"], "z": ["literal", "zero"]}},
+  "sum": {"parameters": ["n", "total"], "root": "look", "sites": {
+    "look": ["case_of", "test", "order", [[1, "done"]], "again"],
+    "test": ["prim", "compare", ["n1", "z"]], "n1": ["local", "sum.n"], "z": ["literal", "zero"],
+    "done": ["local", "sum.total"],
+    "again": ["call", "sum", ["less", "newtotal"]],
+    "less": ["prim", "sub", ["n2", "o"]], "n2": ["local", "sum.n"], "o": ["literal", "one"],
+    "newtotal": ["prim", "add", ["t1", "n3"]], "t1": ["local", "sum.total"], "n3": ["local", "sum.n"]}}}}
+}

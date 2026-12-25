@@ -73,7 +73,41 @@ Four rules explain most first errors:
 - A site and a parameter of the same definition can't have the same name.
 - A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`.
 
+## Two comparisons to copy
+
+By the last rule a comparison often needs a definition of its own. These two stand beside `main` in `definitions`:
+
+```json
+"larger": {
+  "parameters": ["a", "b"],
+  "root": "look",
+  "sites": {
+    "look": ["case_of", "test", "order", [[0, "b2"]], "a2"],
+    "test": ["prim", "compare", ["a1", "b1"]],
+    "a1": ["local", "larger.a"], "b1": ["local", "larger.b"],
+    "a2": ["local", "larger.a"], "b2": ["local", "larger.b"]
+  }
+},
+"less": {
+  "parameters": ["a", "b"],
+  "root": "look",
+  "sites": {
+    "look": ["case_of", "test", "order", [[0, "yes"]], "no"],
+    "test": ["prim", "compare", ["a1", "b1"]],
+    "a1": ["local", "less.a"], "b1": ["local", "less.b"],
+    "yes": ["literal", "true"], "no": ["literal", "false"]
+  }
+}
+```
+
+- `["call", "larger", ["m", "n"]]` gives the larger of `m` and `n`; if they are equal, that number.
+- `["call", "less", ["m", "n"]]` answers `truth.1(⟨⟩)` or `truth.0(⟨⟩)`, and `case_of` over `truth` goes on from there. In the pool it needs `"empty": ["tuple", []]`, `"false": ["case", "truth", 2, 0, "empty"]` and `"true": ["case", "truth", 2, 1, "empty"]`. If one of these values is in your pool already, use its name there. `eq` and `le` in [program 13](../../examples/13-code-distance/program.json) are written in the same way.
+- **Don't test first whether `m` and `n` are numbers, and don't put the answer into a case of `option`.** If one of them is no number, `compare` gives none; that is no case of `order`, so the answer is none too. Making such a case and opening it again only costs more.
+- Under another name, change the name in every `local` too.
+
 ## Now your own
+
+[Ten patterns to copy](PATTERNS.md) show the shapes you will need: several inputs, a value used twice, a loop, a walk through a list, a clear yes or no.
 
 Say the result before you run it. Some ideas, from easy to harder:
 
@@ -84,7 +118,7 @@ Say the result before you run it. Some ideas, from easy to harder:
 
 Programs to compare with, some of these among them, are on [the shelf](../../examples/README.md).
 
-You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
+You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no texts, input during a run or imports. Negative numbers and fractions aren't built in, but small definitions that you copy compute with them: [ten](NEGATIVE.md), and [nine more](FRACTIONS.md) for fractions.
 
 If a start is refused, see [what the messages say](MESSAGES.md). [How a run can end](ENDINGS.md) shows each ending with an example. To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).
 
