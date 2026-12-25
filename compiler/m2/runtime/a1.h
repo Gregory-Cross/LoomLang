@@ -240,6 +240,7 @@ typedef struct { char *data; size_t length,capacity; bool failed;
 #endif
 #ifdef LOOM_A3
     size_t from,to; /* where the member `stop` of a stop line begins and ends */
+    struct { size_t from,to; } part[4]; /* of a stop line: what the line of the payment repeats */
 #endif
 } line;
 #ifdef A1_FAIL_KIND

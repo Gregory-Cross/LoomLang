@@ -45,6 +45,12 @@ static void string(line *l, const char *s) {
     static const char hex[] = "0123456789abcdef";
     put(l, "\"");
     for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+#ifdef LOOM_A3
+        const unsigned char *plain = p;
+        while (*p >= 32 && *p != '"' && *p != '\\') ++p; /* nearly every text is one such run, copied at once */
+        append(l, (const char *)plain, (size_t)(p - plain));
+        if (!*p) break;
+#endif
         switch (*p) {
         case '"': put(l, "\\\""); break;
         case '\\': put(l, "\\\\"); break;
@@ -483,7 +489,24 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
     }
     P("}");
 }
-static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
+/* The line of a stop is ready before the hold, and the line of the payment says much of it again, letter for letter. Such a part is written once
+   and then copied. `ready` is the stop's line while the line of the payment is made, else NULL. */
+#ifdef LOOM_A3
+static bool repeated(line *l,const line *ready,unsigned k) {
+    if (ready) append(l,ready->data+ready->part[k].from,ready->part[k].to-ready->part[k].from);
+    else l->part[k].from=l->length;
+    return ready!=NULL;
+}
+#define ONCE(k) if (!repeated(l,ready,k)) {
+#define END(k) l->part[k].to=l->length; }
+#define READY ,const line *ready
+#else /* the images of the editions before stay as they are */
+#define ONCE(k) {
+#define END(k) }
+#define READY
+#endif
+static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after READY) {
+    ONCE(0)
 #ifdef LOOM_A2
     if (A1_PAIRED(e)) {
         P("[{");
@@ -567,6 +590,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     else P("[1,0],\"phase\":\"Hold\"");
 #endif
     P(",\"unreserved\":"); available(l,r,after); P("},");
+    END(0)
     if (e->state==HOST) {
         P("{\"after\":\"hold\",\"cause\":"); S(e->cause); P(",\"outstanding\":"); amount(l,e->request,false);
         P(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Release\"}]"); return;
@@ -659,6 +683,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pair_t debit=ok?e->request:(pair_t){0};
     pair_t settled={r->spent.w+debit.w,r->spent.c+debit.c};
     pair_t tentative={r->spent.w+e->request.w,r->spent.c+e->request.c};
+#ifdef LOOM_A3
+    const line *ready=ok && e->lined?&r->fallback:NULL;
+#endif
     const char *phase=ok?"Commit":e->state==WORK?"WorkCheck":e->state==CONSTRUCTION?"ConstructionCheck":"HostStop";
 #ifdef LOOM_A2
     bool paired=A1_PAIRED(e);
@@ -668,14 +695,18 @@ void a1_record(run *r,activation *f,event *e,line *l) {
 #endif
     P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
     if (ok) amount(l,debit,false); else P("null");
-    P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
+    ONCE(1) P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch); END(1)
     P(",\"committed_pair\":"); amount(l,settled,false);
     P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
     P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":");
     if (e->before) P("null"); else parts(l,e,e->deficit,e->unknown_d);
     P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
     P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":");
+#ifdef LOOM_A3
+    if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative,ready);
+#else
     if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative);
+#endif
     P(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
     P("],\"holds_reached\":[");
     if (e->state!=WORK && !e->before) {
@@ -689,7 +720,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
 #endif
     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
     P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
-    amount(l,ok?debit:r->latest,false); P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
+    amount(l,ok?debit:r->latest,false);
+    ONCE(2)
+    P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
     P(",\"outstanding\":[0,0]");
     pending(l,r,f,e->i,false,false);
 #ifdef LOOM_A2
@@ -697,6 +730,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
 #endif
     if (e->before) P(",\"pending_loops\":[]");
     pending(l,r,f,e->i,true,e->before);
+    END(2)
     P(",\"phase\":"); S(phase);
 #ifdef LOOM_A2
 #ifdef LOOM_A4
@@ -729,7 +763,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
 #else
     if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
 #endif
-    P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
+    P(",\"settled\":"); available(l,r,settled);
+    ONCE(3)
+    P(",\"site\":"); S(p->site); P(",\"source\":{");
 #ifdef LOOM_A2
     if (p->op>=ADD) {
 #ifdef LOOM_A3
@@ -785,6 +821,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         { P(",\"reference\":"); ref(l,e->box); }
     }
     P("},\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"terminal\":{");
+    END(3)
     if (ok) { P("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
     if (e->state==HOST || e->state==AFTER) {
         if (ok) P(",");
