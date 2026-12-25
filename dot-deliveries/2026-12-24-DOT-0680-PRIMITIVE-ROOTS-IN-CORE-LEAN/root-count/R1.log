@@ -1,0 +1,59 @@
+Roots680.lean:75:0: error: unsolved goals
+p : Nat
+hp : PrimeNat p
+c : Int
+hc : ¬↑p ∣ c
+_x : (cs : List Int) ×' (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)
+a✝³ :
+  ∀
+    (y :
+      (cs : List Int) ×' (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x => PSigma.casesOn x fun cs xs => PSigma.casesOn xs fun xs hn => PSigma.casesOn hn fun hn hr => cs.length)
+        y _x →
+      y.2.1.length ≤ y.1.length
+cs : List Int
+xs✝¹ : (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)
+a✝² :
+  ∀
+    (y :
+      (cs : List Int) ×' (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x => PSigma.casesOn x fun cs xs => PSigma.casesOn xs fun xs hn => PSigma.casesOn hn fun hn hr => cs.length)
+        y ⟨cs, xs✝¹⟩ →
+      y.2.1.length ≤ y.1.length
+xs✝ : List Nat
+hn✝¹ : (_ : xs✝.Nodup) ×' ∀ (x : Nat), x ∈ xs✝ → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)
+a✝¹ :
+  ∀
+    (y :
+      (cs : List Int) ×' (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x => PSigma.casesOn x fun cs xs => PSigma.casesOn xs fun xs hn => PSigma.casesOn hn fun hn hr => cs.length)
+        y ⟨cs, ⟨xs✝, hn✝¹⟩⟩ →
+      y.2.1.length ≤ y.1.length
+hn✝ : xs✝.Nodup
+hr✝¹ : ∀ (x : Nat), x ∈ xs✝ → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)
+a✝ :
+  ∀
+    (y :
+      (cs : List Int) ×' (xs : List Nat) ×' (_ : xs.Nodup) ×' ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: cs)),
+    InvImage (fun x1 x2 => x1 < x2)
+        (fun x => PSigma.casesOn x fun cs xs => PSigma.casesOn xs fun xs hn => PSigma.casesOn hn fun hn hr => cs.length)
+        y ⟨cs, ⟨xs✝, ⟨hn✝, hr✝¹⟩⟩⟩ →
+      y.2.1.length ≤ y.1.length
+b : Int
+bs : List Int
+h✝¹ : cs = b :: bs
+hr✝ : ∀ (x : Nat), x ∈ xs✝ → x < p ∧ ↑p ∣ eval (↑x) (c :: b :: bs)
+a : Nat
+xs : List Nat
+h✝ : xs✝ = a :: xs
+hn : (a :: xs).Nodup
+hr : ∀ (x : Nat), x ∈ a :: xs → x < p ∧ ↑p ∣ eval (↑x) (c :: b :: bs)
+ha : a < p ∧ ↑p ∣ eval (↑a) (c :: b :: bs)
+hn' : ¬a ∈ xs ∧ xs.Nodup
+htail : ∀ (x : Nat), x ∈ xs → x < p ∧ ↑p ∣ eval (↑x) (c :: syn (↑a) (c * ↑a + b) bs)
+⊢ bs.length < cs.length
+'LoomE3.ShelfPrime.roots_one_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShelfPrime.power_root_count' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
