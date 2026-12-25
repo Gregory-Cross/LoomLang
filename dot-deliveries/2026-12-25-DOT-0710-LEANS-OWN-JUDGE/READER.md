@@ -1,0 +1,30 @@
+# Independent table-only reader — what a stranger should use
+
+**PASS WITH NITS.** I read only the frozen TABLE.md; SHA-256 matched 310266a964e8b92d7e5232a524262df8d6ebca5abcdad719d43a76ef7d2a8fbf. No other artifacts or historical sources were inspected; no tools under comparison, proof files, or tests were executed. My recommendation is conditional on the table's reported documentation and trust assumptions.
+
+## My choice
+
+**Linux:** for acceptance of one externally commissioned theorem, I would use the officially maintained Lake comparator in a supported Linux verification environment, with the theorem statement and its intended definitions independently supplied as the trusted challenge and explicit theorem names and allowed axioms. For broad project proof replay without a separate challenge, I would choose lake check, but only after establishing that the intended targets/declarations are actually covered. Where supported by the chosen version, a separately implemented checking panel gives a distinct benefit over merely repeating the same kernel. Neither one eliminates the need to inspect the mathematical statement and its input contract.
+
+For an existing Loom release I would additionally keep its project-specific edition identity, program graph correspondence, and versioned declaration/dependency fingerprints. Those are different obligations from ordinary proof replay. I would not discard the established 4.34 project audit or immediately claim that comparator can accept its existing artifacts unchanged: the table explicitly says the newer healthy trials were NOT RUN. The recommended end state is the official checking infrastructure plus a deliberately maintained set of Loom-specific checks, contingent on a successful version-matched migration.
+
+**Windows:** I would keep Loom's pinned local trusted-project regression workflow as documented, not turn that workflow into an independent acceptance boundary for outside submissions. For independent proof acceptance, use the official tool in a separate supported Linux verification environment as the table recommends. Native Windows compatibility of the Loom commands and supported OS-isolation guarantees for newer Lake tools are different claims. I would not promise that a specific Windows compatibility layer or virtual-machine setup meets the documented requirements without verification. If the supported independent environment is unavailable, report independent acceptance NOT RUN; do not relax the trust/isolation conditions.
+
+## Why this is not a universal winner
+
+The table correctly distinguishes three different questions:
+1. Is the supplied proposition actually proved under accepted axioms?
+2. Does that proposition and its dependency meaning match an independently specified intended theorem?
+3. Is this the exact named Loom program/edition and historical semantic identity we intended to qualify?
+
+Official proof checking is the natural foundation for (1), comparator is particularly suitable for a new independent (2), and Loom's existing checks supply specialized evidence for (3). A saved fingerprint is useful for regression against a trusted baseline; it cannot on its own establish that the initial statement was correct, nor is it a mathematical proof of equivalence across changed representations. Identical proof acceptance and unchanged statement identities also do not establish correspondence to an external parser, real input, or machine execution.
+
+## Documentation and comparison limitations
+
+* This is a documentary comparison across different pinned versions, not a run comparison. The current development manual is not identical to the stable 4.37.1 documentation, and the table explicitly withholds backports. The older 4.34 project may need source or dependency adaptation before being checked on the newer toolchain. I would want a per-feature version/platform checklist before promising installation, not assume all described features coexist in every version.
+* The trust boundaries are not directly comparable. A fresh replay using Lean's kernel is distinct from a documented independently implemented verifier, and neither automatically certifies the human interpretation. The comparator's challenge is trusted and must itself be independently specified; a theorem selected by the solution author is not equivalent evidence. Similarly, a fingerprint baseline trusted by project maintainers is not independently commissioned theorem evidence. A stranger should know who supplied the trusted inputs and what exact proposition and dependencies were checked.
+* Coverage figures (148 saved rows, 81 shelf rows, default targets, explicit theorem names) are different kinds of counts. They are not directly evidence of which workflow has wider semantic coverage. A declaration inventory, named acceptance scope, and version-specific success criterion would make the comparison more useful.
+* “Stronger” is appropriately qualified by task, but the last-mile migration recommendation should remain conditional. No healthy newer-Lean replay, platform trial, runtime measurement, or comparative assurance test was reported. Thus no evidence that the new setup can directly check the exact existing shelf or that a particular Windows workflow works for a stranger today.
+* For reproducibility, tell a stranger the toolchain version, intended scope, trusted challenge/axiom policy, artifact binding, and supported environment; preserve a clear checked/unchecked ledger. The table provides references for those instructions but is not itself a step-by-step newcomer guide. Do not confuse installation reliability or usability with assurance.
+
+My strongest conclusion is a division of labour, not a whole-project replacement: official replay/challenge tooling for independent mathematical acceptance when supported; Loom-specific identity/correspondence checks for the project promises that remain separate. I did not verify the current tool versions, CLI details, OS support claims, or project source assertions beyond reading the supplied table, nor do I claim any actual proof on either platform was checked in this reader trial.
