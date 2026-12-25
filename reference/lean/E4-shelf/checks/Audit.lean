@@ -31,6 +31,7 @@ def named : List Name := [
   /- 18 -/ `LoomE4.Network.check_run_sound, `LoomE4.Network.typed_returns, `LoomE4.Network.malformed_no_claim, `LoomE4.Network.zeroOne,
     `LoomE4.Network.Pins.yes_iff, `LoomE4.Network.Pins.no_iff, `LoomE4.Network.Pins.only_two,
   /- 19 -/ `LoomE4.ShelfCount.countRun, `LoomE4.ShelfCount.countReturns, `LoomE4.ShelfCount.entersCount,
+  /- 20 -/ `LoomE4.ShelfGraph.graphRun, `LoomE4.ShelfGraph.graphReturns, `LoomE4.ShelfGraph.returns42, `Textbook.graph42, `Textbook.ramsey55,
   /- any program -/ `BothEditions.lower_lift, `BothEditions.lift_lower, `LoomE4.value_plain, `LoomE4.value_ruled, `LoomE4.value_of_run,
     `LoomE4.returns_of_value, `LoomE4.value_iff_run]
 
@@ -412,6 +413,41 @@ example (n : Nat) : ∃ (p : Pair) (ps : List Nat), Returns LoomE4.ShelfCount.pr
 example (n : Nat) : LoomE4.ShelfCount.program.enters none (.nat n) = true := entersCount n
 end
 
+/-! 20. The points of a graph are 0 to n − 1. Row i is a number, and i is joined to j if its digit j is 1. -/
+section
+open LoomE4.ShelfGraph RamseyMath
+example (rs : List Nat) (i j : Nat) : adj rs i j = (rs[i]?.getD 0).testBit j := rfl
+example (n : Nat) (rs : List Nat) : Graph n rs ↔ rs.length = n ∧ ∀ i, i < n → rs[i]?.getD 0 < 2 ^ n ∧ adj rs i i = false ∧ ∀ j, j < n → adj rs i j = adj rs j i := Iff.rfl
+example : maskOf [] = 0 := rfl
+example (i : Nat) (xs : List Nat) : maskOf (i :: xs) = 2 ^ i ||| maskOf xs := rfl
+/-- The yes: there are no s points of which each two are joined, and no t points of which no two are. -/
+example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 0 (.tuple []))) :
+    ∃ (n s t : Nat) (rs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ 0 < s ∧ 0 < t ∧ Graph n rs ∧
+      (¬ ∃ xs : List Nat, xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true) ∧
+      ¬ ∃ xs : List Nat, xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false :=
+  let ⟨n, s, t, rs, hv, hs, ht, hg, h0, _⟩ := graphRun h hr (.inl rfl); ⟨n, s, t, rs, hv, hs, ht, hg, (h0 rfl).1, (h0 rfl).2⟩
+example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (w : Nat) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 1 (.nat w))) :
+    ∃ (n s t : Nat) (rs xs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ Graph n rs ∧ w = maskOf xs ∧
+      xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true :=
+  let ⟨n, s, t, rs, hv, _, _, hg, _, h1, _⟩ := graphRun h hr (.inr ⟨0, w, by decide, rfl⟩); let ⟨xs, hx, e⟩ := h1 w rfl; ⟨n, s, t, rs, xs, hv, hg, e, hx⟩
+example (σ : Schedule) (v : Value) (k : Pair) (o : Outcome) (w : Nat) (h : Runs LoomE4.ShelfGraph.program σ v k o) (hr : o.result = .returned (.case ⟨"ramsey", 3⟩ 2 (.nat w))) :
+    ∃ (n s t : Nat) (rs xs : List Nat), v = .tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)] ∧ Graph n rs ∧ w = maskOf xs ∧
+      xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false :=
+  let ⟨n, s, t, rs, hv, _, _, hg, _, _, h2⟩ := graphRun h hr (.inr ⟨1, w, by decide, rfl⟩); let ⟨xs, hx, e⟩ := h2 w rfl; ⟨n, s, t, rs, xs, hv, hg, e, hx⟩
+/-- The other way round, for every graph: without a schedule there is an answer, and it is the yes exactly if there are no such points. -/
+example (n s t : Nat) (rs : List Nat) (hg : Graph n rs) (hs : 0 < s) (ht : 0 < t) :
+    ∃ (a : Value) (p : Pair), Returns LoomE4.ShelfGraph.program (.tuple [.nat n, .nat s, .nat t, .tuple (rs.map .nat)]) a p ∧
+      (a = .case ⟨"ramsey", 3⟩ 0 (.tuple []) ↔
+        (¬ ∃ xs : List Nat, xs.length = s ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = true) ∧
+        ¬ ∃ xs : List Nat, xs.length = t ∧ (∀ x ∈ xs, x < n) ∧ xs.Pairwise fun a b => a < b ∧ adj rs a b = false) :=
+  let ⟨a, p, h, _, e⟩ := graphReturns n s t rs hg hs ht; ⟨a, p, h, e⟩
+/-- The graph of the page gets the yes; and with no word of Loom, for any relation J that goes both ways: five points all joined or all apart need 43 points. -/
+example : ∃ p, Returns LoomE4.ShelfGraph.program (.tuple [.nat 42, .nat 5, .nat 5, .tuple (rows42.map .nat)]) (.case ⟨"ramsey", 3⟩ 0 (.tuple [])) p := returns42
+example (n : Nat) (h : ∀ J : Fin n → Fin n → Prop, (∀ a b, J a b → J b a) →
+    (∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → J (f a) (f b)) ∨
+    ∃ f : Fin 5 → Fin n, (∀ a b, a ≠ b → f a ≠ f b) ∧ ∀ a b, a ≠ b → ¬ J (f a) (f b)) : 43 ≤ n := Textbook.graph42 n h
+end
+
 /-! The programs -/
 
 open LoomE4.Decode in
@@ -469,6 +505,7 @@ run_cmd do
   same4 "17-binary-equations" LoomE4.ShelfRows.program
   same4 "18-sorting-network" LoomE4.Network.program
   same4 "19-primes-below" LoomE4.ShelfCount.program
+  same4 "20-ramsey-graph" LoomE4.ShelfGraph.program
   same3 "08-prime-proof-tree" LoomE3.ShelfPrime.program
   same3 "10-pell-least-solution" LoomE3.Shelf10.shelf
   same3 "13-code-distance" LoomE3.ShelfCode.program

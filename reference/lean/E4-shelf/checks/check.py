@@ -14,7 +14,8 @@ ROOT = HERE.parents[2]
 PROGRAMS = {                                     # and in each one operation, as definition and site, here and in edition 3: a fault exchanges its operands
     "08-prime-proof-tree": (("rows", "s117"), ("rows", "s117")), "10-pell-least-solution": (("pair", "s1"), ("pair", "s7")),
     "13-code-distance": (("plainPair", "s24"), ("plainPair", "s24"))}
-NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8")}     # edition 4 only
+NEW = {"16-proth-prime": ("lt", "s1"), "17-binary-equations": ("lt", "s1"), "18-sorting-network": ("lt", "s1"), "19-primes-below": ("strike", "s8"),
+       "20-ramsey-graph": ("lt", "s1")}     # edition 4 only
 SAME = {n: f"examples/{n}/program.json" for n in NEW}      # the shelf's own file of edition 4: the same bytes as the file in data
 SAME["10-pell-least-solution"] = "examples/10-pell-least-solution/edition-4/program.json"
 FIRST = {"01-add-and-budget": ("main", "sum"), "02-larger-number": ("main", "test"), "03-recursive-sum": ("sum", "dec"), "04-tuple-sum": ("walk", "inc"),
@@ -177,6 +178,9 @@ theorem countRun (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (v : Value
 theorem countReturns (n : Nat) : ∃ p, Returns program (.nat n) (.nat (answers n).length) p := by rw [answers_length]; exact countReturns0 n
 end LoomE4.ShelfCount
 """),
+    ("the program of 20 in Lean takes or for and", "Shelf4/Graph/Program.lean", '⟨"bit","s0"⟩ .band', '⟨"bit","s0"⟩ .bor'),
+    ("the theorem on 20 speaks only of runs that nobody interrupts, all proofs mended", "Shelf4/Graph/Answered.lean", "theorem graphRun {σ v k o a} (h :", "theorem graphRun {σ v k o a} (_ : σ = none) (h :", ""),
+    ("in the graph on 42 points a point is joined to itself", "Shelf4/Graph/FortyTwo.lean", "[2280274621574,", "[2280274621575,"),
     ("a proof is missing", "Shelf4/Prime/Proved.lean", "  exact ⟨n, c, hv, good_prime (good_of_yes n c h)⟩", "  sorry"),
     ("an axiom is added", "Shelf4/Prime/Proved.lean", None, "\naxiom anything : False\n"),
     ("the examples of the audit are skipped", "Shelf4/Prime/Proved.lean", "import Shelf4.Prime.Tree\n", """import Shelf4.Prime.Tree
