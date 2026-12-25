@@ -1,0 +1,51 @@
+# 0715 — A question for five strangers
+
+**PARTIAL, author questionnaire and print audit complete; simulated reader trials separate.** Do not build another mathematical-discovery tool merely because published mathematics uses computers, and do not contact anyone on this card. The nine source accounts already document actual reformulations, cost of selected computational steps, difficult checking and explicit existing remedies. They do not reliably tell us where a present researcher spent their own time or which parts were practically avoidable. My choice is letter A unless a real recipient has no recent episode involving computation. A small purposive interview sample could refute a design premise or offer one reproducible case, never establish a market or general tool demand. Real interviews, new source retrieval, survey inference, tool implementation and historical computations are NOT RUN.
+
+## Binding and reading
+SOURCE: parent supplied exact public blobs under card scratch from the pinned base e4a12b5d42c3ba3f624e17a7b81fc308b78a1b55 and the three earlier research delivery output manifests and workshop manifest. The local SHA-256 comparison verified 166/166 individually listed inputs and 324/324 supplied inputs, using exact paths and commit IDs in INPUT_BINDINGS.json. Read 0706 twenty-case table and source ledger, 0708 retrospective and source register, 0709 taxonomy; the three letters ask about known gaps in that material. No other source files or outside contact. Primary publication passages are inherited from the bound prior reading, not newly reopened. PRINT.md identifies nine and their exact locations, their evidence, and what is still unknown.
+
+## Three unknowns only, with rejection conditions
+
+PROPOSED:
+1. **Where active human effort actually went.** The historical accounts quantify some CPU/core time but rarely active person-hours. Ask for the concrete stage of a recent project, what happened and what changed it. Drop a new workflow-tool idea if examples reveal no repeated burdens that are distinct from mathematical reasoning itself, or if ordinary well-understood workflows already remove the costly step with negligible effort. Do not conflate elapsed time with human time.
+2. **What separates a candidate result from a defensible mathematical claim in day-to-day work.** Existing certificates and proofs show that this gap can be closed (0706 refs 05b, 11b); they do not show how costly it is for another investigator to adapt available methods. Drop a new evidence-checking or translation tool idea if actual episodes show mature ordinary tools already cover the gap at manageable cost, or the residual burden is a new theorem requiring domain insight rather than repeatable verification work.
+3. **Why actual question or representation changes happen.** 0708's retrospectively selected successes and failures cannot recover abandoned choices; 0709's taxonomy is human interpretation of historical outcomes. Drop a question/representation-suggestion tool idea if actual examples show changes had no significant avoidable search/coordination component, if ordinary approaches already suffice, or if the essential signal only becomes clear after bespoke expert proof and is not available before the decision.
+
+These are falsifiable reasons not to pursue particular ideas, not a promise to pursue any if a few anecdotes are favorable. One convincing negative example can refute a universal premise; evidence of recurrence across several contexts plus a small reproduced case would be required before any project.
+
+## Letters
+
+PROPOSED: exact frozen versions LETTER-A.md, LETTER-B.md and LETTER-C.md. A asks about a recent concrete time-consuming part; B focuses on moving from a computation to a mathematical claim; C asks about one past change or decision. Each invites a short account of past conduct, contains exactly one question, makes no mention of a prospective tool, does not demand attachments or private information, and is under 120 words. A does not ask the recipient to speculate about what they might buy or use. The phrase “took the most of your own time” is necessary to distinguish human effort from compute-time anecdotes; it does not imply there was a preventable problem. B and C are narrower and may exclude first-hand researchers with no such episode. Reader exercise uses three distinct existing case summaries, not prompts to pretend actual authors were contacted.
+
+## Choice of people (at most five)
+
+PROPOSED: one each, purposefully varied, not a random or representative sample:
+1. Computational number theorist who has personally implemented a search (tests encoding/algorithm choice and separating compute vs person time).
+2. Combinatorial mathematician who has led a finite exhaustive search and checked coverage (tests representation/symmetry and practical verification).
+3. Mathematical formalization researcher who has checked somebody else's published computational result (tests input-to-proof handoff, existing verifiers).
+4. Mathematician in geometry/topology who has used data or computation to form/refute a conjecture (tests movement from candidate patterns to exact statements).
+5. Researcher with a recent abandoned computational mathematics project, ideally different from the other four (reduces success-only survivor selection, tests lost time and credible stop choices).
+
+No individual names, contacts, messages or identifiers. They are categories, not recruited people. Use the same A letter where possible to compare accounts; two alternative questions could be used if the episode is specifically one of checking or changing direction. Avoid pressing for private or unpublished work. A real answer consisting of “nothing unusual”, or “existing tool solved it”, is valuable. If all true episodes are either already in print or have no repeatable practical bottleneck, stop the tool question rather than request more speculative interviews.
+
+## Reader trial method
+
+The three packet files contain the exact frozen letter and selected case summary derived from the bound 0706 table: A case04 Mertens, B case11 Boolean Pythagorean triples, C case15 knot signature/slope. No author's hypothesis or drop-rules in packets; no outside source. The roleplay is not testimony, not empirical interview evidence and not proof of market need. It tests whether an ordinary mathematician-shaped reader can answer concretely without guessing private facts. The actual raw answers and interpretation follow separately.
+
+## Checks and commands
+SOURCE: Python inventory SHA-256 validation under `ulimit -v 1048576` (1 GiB; not reached) and exact frozen word counts with whitespace splitting: A 73, B 62, C 71. Letters contain one question mark each. Packet letter bytes copied without modification; prior case summary only. No scripts from source run, no historical computation, no network retrieval or contact.
+
+## Independent simulated reader responses — result
+
+SOURCE: READER-A.md, READER-B.md and READER-C.md are the unchanged responses from three readers with no part in drafting these letters. Each had only its corresponding letter and the public summary (the exact packets are saved as PACKET-A/B/C.md). All three explicitly denied being actual interviews and distinguished source facts, mathematical inference, or imagined gaps.
+
+| Reader and question | What the exercise actually taught us about the question (INFERENCE) | What it did not establish |
+|---|---|---|
+| A, case04 Mertens, time-consuming step | Reader could recount change of method and distinguish human time from CPU time. The words “what eventually did you do about it” softly suggest the greatest time cost was a removable problem; it may instead be worthwhile mathematical insight. A short but decisive representation insight, waiting and coordination may be missed. | Which step took most personal time, whether anyone had a particular frustration, whether it was their latest project. |
+| B, case11 Pythagorean triples, moving from result to claim | Reader gave different obligations for existence and nonexistence and an inference about longer prefixes. B elicits a meaningful correspondence between mathematics and Boolean encoding; it can nevertheless produce an entirely accurate procedural summary without exposing effort. Crucially, trustworthy encoding and evidence-producing design may precede computation, not follow it. | The actual order of human decisions, repair steps, independent checks or effort needed. |
+| C, case15 natural slope, change of direction | Reader recounted refutation and refinement but noticed selection bias: memorable changes/abandonments are selected over deliberate continuation. The respondent could omit real-time available evidence and competing options unless volunteered. | Any private decision chronology, whether this really was last such decision, who decided, or time spent. |
+
+All three pass the comprehension/answerability check **as roleplays**: they answer a concrete historical question on a bounded case and do not make an unsupported first-person claim. None supplies a new historical fact. The new information is about question behavior and blind spots, not actual researchers' lives. This discriminating exercise supports keeping the broad A letter: it is the only one explicitly anchored in active human effort and welcomes no unusual burden. B is a useful narrower alternative when evidence handoff is central, whereas C is better for learning about decisions but intentionally selects a change event. A's “did you do about it” framing remains a modest leading concern; treat ongoing or deliberately unchanged work as a valid response rather than presume an avoidable inconvenience. All letters remain frozen exactly as tested; no untested fourth version is presented.
+
+**Decision:** if the owner later elects to seek these accounts, use A with five different kinds of people and retain null/no-friction answers. No one has been contacted, no contact is being sought on this card, there is no measured prevalence or empirical need, and no tool is recommended merely from these simulated answers. The print record and these simulated blind spots jointly justify the smaller question, not the larger project.
