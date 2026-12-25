@@ -32,6 +32,12 @@ run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in named do
     unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+  -- File by file: if one file has an axiom and another a theorem of its name, Lean keeps the theorem, and two such files can prove each other's.
+  for m in env.header.moduleNames, d in env.header.moduleData do
+    unless [`Init, `Std, `Lean].contains m.getRoot do
+      unless m.getRoot == `LoomE3 do throwError "the file {m} belongs to no folder that is checked"
+      for i in d.constants do
+        if i matches .axiomInfo _ then throwError "the file {m} has the axiom {i.name}"
   let mut count := 0
   for (name, info) in env.constants.toList do
     if (`LoomE3).isPrefixOf name then

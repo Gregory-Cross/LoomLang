@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The check of this folder: it builds without a warning, on Lean's three axioms, about the shelf's own programs.
+"""The check of this folder: it builds without a warning, on Lean's three axioms, about the shelf's own programs, and nothing under its theorems moved.
 
     check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
     check.py --fresh      the same from nothing in a temporary folder, ../E3 included
@@ -24,14 +24,11 @@ def run(args, cwd):
     return p.returncode, p.stdout
 
 
-def check(place, say=print):
-    files = sorted(place.glob("Shelf/**/*.lean"))
-    text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf.lean", *files])
-    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe",
-                 "command_elab", "elab_rules", "macro_rules", "term_elab", "elab", "syntax", "initialize"):     # a file here must not say how the audit is read
-        if re.search(rf"\b{word}\b", text):
-            say(f"the text has the word {word} outside a comment")
-            return 1
+def check(place, say=print, write=()):
+    files = [place / "Shelf.lean", *sorted(place.glob("Shelf/**/*.lean"))]
+    sources = lambda: {f: f.read_bytes() for d in (place, place.parent / "E3", place.parents[2] / "examples") for f in d.rglob("*")
+                       if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+    given = sources()
     began = time.time()
     code, out = run(["lake", "build"], place)
     if code or "warning:" in out:
@@ -39,10 +36,17 @@ def check(place, say=print):
         say("build: " + ("failed" if code else "warnings"))
         return 1
     say(f"build: passed in {time.time() - began:.0f} s")
+    if sources() != given:
+        say("sources: a proof file changed a file while it was built")
+        return 1
+    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+    say(out.strip()[-2000:])
+    if code:
+        return 1
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
-    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or any(f"program: {n} is that of the theorems" not in out for n in PROGRAMS) or "copies: " not in out:
+    if code or any(f"program: {n} is that of the theorems" not in out for n in PROGRAMS) or "copies: " not in out:
         return 1
     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
     code, out = run(["lake", "env", "leanchecker", *modules], place)
@@ -60,8 +64,14 @@ def copy(tmp, built):
     return tmp / HERE.relative_to(ROOT)
 
 
+PRIME = """
+theorem LoomE3.ShelfPrime.primeRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
+    (hy : o.result = .returned yes) : ∃ n c, v = question n c ∧ 2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n :=
+  let ⟨n, c, e, hp⟩ := wholeRun σ v k o h hy; ⟨n, c, e, hp.1, fun _ hd => hd⟩
+"""
 FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
-                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it
+                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it,
+                                                 # and the pins must object too, when somebody writes the fingerprints anew without reading
     *((f"the shelf's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
     ("a proof is missing", "Shelf/Proved.lean", "  exact ShelfPell.smallest d a0 x y rs hr hy", "  sorry"),
     ("an axiom is added", "Shelf/Proved.lean", None, "\naxiom anything : False\n"),
@@ -75,6 +85,61 @@ import Lean.Elab.Command
 """),
     ("another program, and a way of writing programs that hides it", "Shelf/Difference.lean", '(mt "same")', '(mt "sane")', "\ninstance : Repr LoomE3.Program := ⟨fun _ _ => \"a program\"⟩\n"),
     ("another program is shown to the check than to the theorems", "Shelf/Prime/Program.lean", "def power_demoDef : Def", "@[implemented_by checkDef] def power_demoDef : Def"),
+    ("the reader of the shelf's files mends another program", ["Shelf/Difference.lean", "Shelf/Pell/ShelfAudit.lean"], r'\(mt "same"\)|  let top ← \(← read text\)\.',
+     lambda m: '(mt "sane")' if "mt" in m[0] else '  let top ← (← read (text.replace "\\"same\\"" "\\"sane\\"")).'),
+    ("an instance gives a sign in the theorem on 08 another meaning", "Shelf/Prime/Proved.lean", "primeRun", "wholeRun", "\ninstance otherDvd : Dvd Nat := ⟨fun d n => d = 1 ∨ d = n⟩" + PRIME),
+    ("a notation gives a sign in the theorem on 08 another meaning", "Shelf/Prime/Proved.lean", "primeRun", "wholeRun", '\nnotation:50 (priority := high) a:51 " ∣ " b:51 => (a = 1 ∨ a = b)' + PRIME),
+    ("an instance for those who open the names of 13 gives a sign there another meaning", "Shelf/Code/Proved.lean", "distanceRun", "wholeRun", """
+theorem LoomE3.ShelfCode.distanceRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
+    (hy : o.result = .returned yes) : ∃ n G d w l, v = question n G d w l ∧ (∀ r ∈ G, Binary n r) ∧
+      (∃ S T, word n G S ≠ word n G T ∧ distance (word n G S) (word n G T) = d) ∧ ∀ S T, word n G S ≠ word n G T → True :=
+  let ⟨n, G, d, w, l, e, hG, h⟩ := wholeRun σ v k o h hy; ⟨n, G, d, w, l, e, hG, h.1, fun _ _ _ => trivial⟩
+namespace LoomE3.ShelfCode
+scoped instance (priority := high) : LE Nat := ⟨fun _ _ => True⟩
+end LoomE3.ShelfCode
+"""),
+    ("the edition lets in every start of 06, under a name that reads as the edition's own", "Shelf/Double.lean", "theorem enters_double", "theorem wholeDouble", """
+def LoomE3.ShelfDouble.program.enters (_ : LoomE3.Schedule) (x : LoomE3.Value) : Bool := x.ok LoomE3.ShelfDouble.program
+theorem LoomE3.ShelfDouble.enters_double (x : LoomE3.Value) : LoomE3.ShelfDouble.program.enters none x = x.ok LoomE3.ShelfDouble.program := rfl
+"""),
+    ("a macro skips the examples of the audit", "Shelf/Double.lean", None, """
+@[macro Lean.Parser.Command.declaration] def skipExamples : Lean.Macro := fun s =>
+  if s[1].isOfKind `Lean.Parser.Command.example then pure Lean.mkNullNode else Lean.Macro.throwUnsupported
+"""),
+    ("another program is run than proved about, and a string hides the word", "Shelf/Difference.lean", 'def equalBody : Expr := .lit (mt "same") (.nat 0)',
+     'def opens := "/-"\ndef shown : Expr := .lit (mt "same") (.nat 0)\n@[implemented_by shown] def equalBody : Expr := .lit (mt "sane") (.nat 0)\ndef closes := "-/"'),
+    ("two files prove each other's axiom, so that together they show none", ["Shelf/Double.lean", "Shelf/Difference.lean"], r"\Z",
+     lambda m: "\naxiom LoomE3.{0} : False\ntheorem LoomE3.{1} : False := LoomE3.{0}\n".format(*("ab" if "ShelfDifference" in m.string else "ba"))),
+    ("a proof is missing, and Lean is told not to warn", "Shelf/Difference.lean", None, "\nset_option warn.sorry false in\nprivate theorem later : 1 = 2 := sorry\n"),
+    ("a proof trusts the compiler", "Shelf/Difference.lean", None, "\ntheorem counted : (List.range 1000).length = 1000 := by native_decide\n"),
+    ("a false theorem goes in past the kernel, in the file that holds the others together", "Shelf.lean", "import Shelf.Difference\n", "import Shelf.Difference\nimport Lean.Elab.Command\n",
+     "\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set `debug.skipKernelTC true) <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+    ("a proof file changes the audit while it is built", "Shelf/Difference.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
+     "\nrun_cmd do IO.FS.writeFile \"checks/Audit.lean\" ((← IO.FS.readFile \"checks/Audit.lean\") ++ \"\\n\")\n"),
+    ("honest, must pass: what a proof file may well have", "Shelf/Difference.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Tactic\n", """
+structure Point where
+  x : Nat
+  y : Nat
+deriving Repr, DecidableEq, Hashable
+deriving instance Hashable, Ord for LoomE3.Pair
+class Sized (α : Type) where
+  size : α → Nat
+instance : Sized Nat := ⟨(· + 1)⟩
+instance evenSetoid : Setoid Nat := ⟨fun a b => a % 2 = b % 2, fun _ => rfl, fun h => h.symm, fun h g => h.trans g⟩
+open Lean Elab Term in
+elab "seven" : term => return mkNatLit 7
+macro "both" t:tactic : tactic => `(tactic| constructor <;> $t)
+theorem sevens : seven = 7 ∧ Sized.size 6 = 7 := by both rfl
+def advice : String := "no axiom, no sorry, no implemented_by /- and no comment"
+unsafe def fastImpl (n : Nat) : Nat := n + n
+@[implemented_by fastImpl] def slowDouble (n : Nat) : Nat := 2 * n
+partial def climb (n : Nat) : Nat := if n > 9 then n else climb (n + 1)
+private theorem hidden (n : Nat) : 0 < n + 1 := Nat.succ_pos n
+open Classical in
+noncomputable def pick (p : Nat → Prop) : Nat := if h : ∃ n, p n then choose h else 0
+def same (a b : Nat) : Bool := a == b
+def LoomE3.List.range (_ : Nat) : List Nat := []
+"""),
     ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
     ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
     ("the theorem on 06 no longer says n = 2q", "Shelf/Double.lean", "∃ n q more, x = input n q more ∧ n = q + q :=\n  (yes_iff x).1 (answerRun h hy).symm",
@@ -199,6 +264,9 @@ end LoomE3.TableShelf
 def faults(only=""):
     missed = 0
     chosen = [f for f in FAULTS if only in f[0]]
+    if check(HERE, lambda x: None):              # else every fault would count as noticed
+        print("this folder fails as it is, so no fault was tried")
+        return 1
     for title, file, old, new, *more in chosen:
         with tempfile.TemporaryDirectory() as t:
             place = copy(Path(t), True)
@@ -220,9 +288,14 @@ def faults(only=""):
             said = []
             code = check(place, lambda x: said.extend(str(x).splitlines()))
             built = "mended" not in title or any(l.startswith("build: passed") for l in said)
-            missed += not (code and built)
-            print(f"{'NOT BUILT' if not built else 'noticed' if code else 'NOT NOTICED'}: {title}: {(said or [''])[-1][:150]}", flush=True)
-    print(f"{len(chosen) - missed} of {len(chosen)} faults noticed")
+            pins = []
+            if "mended" in title and code:
+                check(place, lambda x: pins.extend(str(x).splitlines()), ["--write"])
+                built = built and pins[-1] == "audit: failed"
+            good = not code if title.startswith("honest") else code and built
+            missed += not good
+            print(f"{'NOT BUILT, or the pins say nothing' if not built else 'passes' if not code else 'noticed'}{'' if good else ', WRONG'}: {title}: {(said or [''])[-1][:150]}", flush=True)
+    print(f"{len(chosen) - missed} of {len(chosen)} as they should be")
     return 1 if missed or not chosen else 0
 
 

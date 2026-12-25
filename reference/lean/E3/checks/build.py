@@ -75,7 +75,7 @@ def check(place):
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
     if code or len(counts) != 1 or int(counts[0]) == 0:
         return 1
-    modules = sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))
+    modules = ["LoomE3", *sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))]
     code, out, top = run(["lake", "env", "leanchecker", *modules], place)
     print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
     return 1 if code or not modules else 0

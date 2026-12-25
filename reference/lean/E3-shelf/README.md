@@ -95,9 +95,20 @@ None of it is new. The criterion behind program 08 goes back to É. Lucas; that 
 Lean and Python as for [../E3](../E3/README.md#build-and-check). In this folder:
 
 ~~~
-python3 -B checks/check.py             builds; no sorry, no axiom beyond Lean's three; the shelf's programs; the kernel again
+python3 -B checks/check.py             builds; nothing under a theorem moved, no axiom beyond Lean's three; the pins and the shelf's programs; the kernel again
 python3 -B checks/check.py --fresh     the same from nothing, in a temporary folder
-python3 -B checks/check.py --faults    after a build: plants fifty-six faults in copies; each must be noticed
+python3 -B checks/check.py --faults    after a build: plants sixty-eight faults in copies; each must be noticed, and an honest file must pass
 ~~~
 
 Run it after a change of the nine programs or of `../E3`: a change of any of the nine breaks the check.
+
+**The guard** is `../E3/checks/fingerprints.py`: a process of its own reads the finished statements, and every definition under them, as data. It runs nothing of a proof file, so no instance, notation, macro or name there can make a changed theorem look like the old one. If a number moves, see [there](../E3/README.md#build-and-check). **The pins**, `checks/Audit.lean`, are the text for you to read: each main theorem once more, in the words of `../E3`.
+
+**You add a program?** Its files into `Shelf.lean`; a row into `PROGRAMS` in `checks/check.py`; in `checks/Audit.lean` the names of its theorems into `named`, each statement once more as an `example`, and a line `same` at the end. Then `python3 -B ../E3/checks/fingerprints.py --write`, and commit the list with the rest.
+
+**What no check in this folder notices:**
+
+- That a *new* theorem says less than it seems to. Its number is new too, and the pins are read with the signs that the proof files leave behind. So before you write a new number, look in the new files for `notation`, `macro`, `syntax`, `elab` and `instance`, and for a definition that has the name of one of Lean's or of `../E3`.
+- What a proof file does to compiled files, or to Lean, while it is built: it can run any code. The check compares the sources before and after, no more. Whoever doesn't trust the author builds on a machine that is then thrown away.
+- What a changed `lakefile.toml` does: it can take files from somewhere else under the names of these folders. Read every change of one.
+- A changed file of the shelf together with a proof file that meddles with the audit: that comparison, unlike the fingerprints, runs beside the code of the proof files.

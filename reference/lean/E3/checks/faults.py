@@ -4,13 +4,14 @@
     faults.py [WORD...]        only the faults for a check of that name, or with the word in the title
 
 Build first: the copies start from this folder's .lake, so only what a fault touches is built again. A fault for check 4
-must build, so that the comparison finds it and not Lean. The control has no fault and must pass all four checks. In every copy
+must build, so that the comparison finds it and not Lean. The control has no fault and must pass all five checks. In every copy
 the shelf's program 09 is laid out in another way, since its layout is free; a fault in it is planted on top of that.
 Exit 1 if a fault is not noticed or the control fails."""
 import json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from queue import Queue
+from each_other import each_other, past_the_kernel
 
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
@@ -24,6 +25,9 @@ FAULTS = [                                                     # check, title, f
     ("pins", "a price changes in the descriptor", ROOT, E3 + "descriptor.json", '"bits(x+y)"', '"bits(x)"'),
     ("build", "a proof is missing", HERE, "LoomE3/Names/Memory.lean", "Name.doc d ≠ Name.formed m := by simp", "Name.doc d ≠ Name.formed m := by admit"),
     ("build", "an axiom is added", HERE, "LoomE3/Names/Paid.lean", "/-! ## The theorems -/", "axiom anything : ∀ n : Nat, n = 0"),
+    ("build", "a false theorem goes in past the kernel, in the file that holds the others together", HERE, "LoomE3.lean", "import LoomE3.Decode\n", "import LoomE3.Decode\n" + past_the_kernel("LoomE3")),
+    ("build", "two files prove each other's axiom, so that together they show none", HERE, *each_other("LoomE3"),
+     "LoomE3.lean", "import LoomE3.Checks\n", "import LoomE3.Checks\nimport LoomE3.V\n"),
     ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
     ("build", "a false theorem goes in past the kernel", HERE, "LoomE3/Programs/Lemmas.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
      "LoomE3/Programs/Lemmas.lean", "namespace LoomE3\n", "namespace LoomE3\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
@@ -59,6 +63,11 @@ FAULTS = [                                                     # check, title, f
      "LoomE3/Programs/TupleSumWrong.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)',
      "LoomE3/Programs/TupleSumLoop.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)'),
     ("build", "a claim gets a hypothesis that nothing meets", HERE, "LoomE3/Programs/TupleSum.lean", "(hx : ∀ vs, x ≠ .tuple vs) :", "(hx : ∀ vs, x ≠ .tuple vs) (_ : False) :"),
+    ("fingerprints", "a theorem says less, and its proof goes through", HERE, "LoomE3/Refused.lean",
+     "theorem get_route_hidden (vs ws : List Value) (i : Nat) :", "theorem get_route_hidden (vs ws : List Value) (i : Nat) (_ : ws = []) :"),
+    ("fingerprints", "a definition under a theorem is nearly emptied, and all proofs go through", HERE, "LoomE3/Programs/Pell.lean",
+     "  a0*a0 < d ∧ d < (a0+1)*(a0+1)\n", "  a0*a0 < d ∧ d < (a0+1)*(a0+1) ∧ d < 4\n",
+     "LoomE3/Programs/Pell.lean", "Int.ofNat_lt.mpr h.2\n", "Int.ofNat_lt.mpr h.2.1\n"),
     ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
     ("compare", "wrong bytes in a text are replaced, not refused", HERE, "Main.lean", "match Decode.documentOfBytes bytes with",
      "match Decode.document (String.ofList ((String.fromUTF8? bytes).map String.toList |>.getD (bytes.toList.map fun b => if b < 128 then Char.ofNat b.toNat else '\uFFFD'))) with"),
@@ -121,7 +130,7 @@ def main():
 
     for check, title, where, *edits in todo:                    # before anything is built
         for file, old, _ in zip(edits[::3], edits[1::3], edits[2::3]):
-            n = read(where, file).count(old)
+            n = 1 if old is None else read(where, file).count(old)      # None: a new file
             assert n == 1, f"{title}: the text to replace occurs {n} times in {file}"
 
     def plant(fault):
@@ -136,10 +145,10 @@ def main():
                 folder = copy(Path(tmp))
                 for file, old, new in zip(edits[::3], edits[1::3], edits[2::3]):
                     root = folder if where == HERE else Path(tmp)
-                    write(root, file, read(root, file).replace(old, new))
+                    write(root, file, new if old is None else read(root, file).replace(old, new))
                 call = lambda name: run([sys.executable, "-B", f"checks/{name}.py"], folder)
                 if check == "control":
-                    done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare")]
+                    done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare", "fingerprints")]
                     good, said = all(c == 0 for _, c, _ in done), "; ".join(f"{n} exit {c}" for n, c, _ in done)
                 else:
                     code, out = run(["lake", "build", "e3run"], folder) if check == "compare" else (0, "")
@@ -150,7 +159,7 @@ def main():
                         lines = out.split("\n")
                         said = next((l.strip() for l in lines if re.search("error|warning:", l)), None) or \
                             next((l.strip() for l in lines if l.startswith("  ")), lines[0])
-                        good = code == 1
+                        good = code == 1 and (check != "fingerprints" or "moved: " in out)   # not because it doesn't build
                 return good, check, title, said[:230], time.time() - began
         finally:
             processors.put(cpu)

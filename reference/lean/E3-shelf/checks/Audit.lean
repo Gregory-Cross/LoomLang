@@ -1,11 +1,13 @@
 import Lean.Elab.Command
 import Shelf
 /-
-Run by checks/check.py. The main theorems are there and say what is written here; no theorem of this folder or of ../E3, private ones included,
-rests on more than Lean's own three axioms; and the nine programs of the theorems are those of the shelf's files, compared
-whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
+Run by checks/check.py, for whoever wants to know what the theorems say: each main theorem says what is written here, and the nine programs
+of the theorems are those of the shelf's files, compared whole: definitions, sites, literals, choices, entry. White space in those files
+doesn't matter. This file reads its signs as the proof files leave them, so it is no guard: that is ../../E3/checks/fingerprints.py, which
+takes from here the names under `named` and looks for axioms too.
 -/
 open Lean Elab Command LoomE3
+namespace ShelfAudit       -- so that a proof file may call something of its own `same`
 
 def named : List Name := [
   /- 06 -/ `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
@@ -26,21 +28,14 @@ def named : List Name := [
     `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
   /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run]
 
-run_cmd do
-  let env ← getEnv
-  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  for name in named do
-    unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
-  let mut count := 0
-  for (name, info) in env.constants.toList do
-    let some i := env.getModuleIdxFor? name | continue
-    let root := env.header.moduleNames[i.toNat]!.getRoot
-    if root == `Shelf || root == `LoomE3 then
-      if info matches .axiomInfo _ then throwError "added axiom {name}"
-      let bad := (← collectAxioms name).filter (!allowed.contains ·)
-      if !bad.isEmpty then throwError "{name} rests on {bad}"
-      if root == `Shelf && (info matches .thmInfo _) then count := count + 1
-  logInfo m!"axioms: {count} theorems of this folder, with those that Lean generates; none rests on more than {allowed}"
+/-! Are the statements below read at all? This one is false, and Lean must say so. -/
+/--
+error: Tactic `decide` proved that the proposition
+  1 = 2
+is false
+-/
+#guard_msgs in
+example : 1 = 2 := by decide
 
 /-! The statements once more, so that none can be weakened unseen, and what the definitions of this folder mean that they name. Not here: those of ../E3. -/
 
@@ -164,6 +159,8 @@ example (v : Value) (σ : Schedule) (k : Pair) (o : Outcome) (hr : Runs shelf σ
 example (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
     (hy : 0 < y) (hs : x * x = d * y * y + 1) (hl : ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X) :
     ∃ p, Returns shelf (inputV d a0 x y rs) (.case ⟨"pell", 3⟩ 0 .empty) p := ShelfPell.acceptsLeast d a0 x y rs h hc hy hs hl
+example (v : Value) : shelf.value 6 [v] = some (.case ⟨"pell", 3⟩ 0 .empty) ↔
+    ∃ d a0 x y rs, v = inputV d a0 x y rs ∧ floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs ∧ answer d a0 rs.length = (x, y) := ShelfPell.yes_iff v
 example (d a0 : Nat) : floorBound d a0 ↔ a0 * a0 < d ∧ d < (a0 + 1) * (a0 + 1) := .rfl
 example (d a0 x y : Nat) (rs : List Pell501.Row) : shelf.enters none (inputV d a0 x y rs) = true := ShelfProved.enters_pell d a0 x y rs
 /-- The right first period: each row is right, none but the last has 1 in the middle, and the last is ⟨a0, 1, 2·a0⟩. -/
