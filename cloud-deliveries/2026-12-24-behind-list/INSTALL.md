@@ -88,7 +88,7 @@ py -3 -B checks\check.py; $LASTEXITCODE                               # "kernel 
 |---|---|---|
 | `lake build`, from nothing, **two** threads | 687 s | **4.9 GB own**, for one file, `FromFile/PrimeRead.lean`, near the end, 40 s; the next is `FromFile/Pell.lean` with 3.1 GB |
 | `E4`, `checks\build.py` | 239 s | 1.1 GB |
-| `E4-shelf`, `checks\check.py` | SHELF | **5.2 GB own**, the judge |
+| `E4-shelf`, `checks\check.py` | 378 s | **5.2 GB own**, the judge |
 
 - One thread makes one Lean at a time. INFERENCE for the PC: the build 25 to 45 minutes, `E4` with its checks 10 to 15, the shelf 10 to 15. **Allow an hour and a half.**
 - **So 6 GB free is just enough and no more**, twice: near the end of the build and in the last command. INFERENCE: with a page file on, Windows gets through a short lack, slowly.
