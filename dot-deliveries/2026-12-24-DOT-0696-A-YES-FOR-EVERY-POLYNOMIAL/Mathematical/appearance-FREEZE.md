@@ -1,0 +1,3 @@
+# H-parametric appearance join
+Expected mathematical theorem (fixed before proof checks): with verified original helper values satisfying Facts696 at an explicitly supplied H, validated factor list, and a height theorem bounding the coefficients of each factor of degree ≤ floor(n/2) by H, no proper monic integer factorization is possible. The proof must use the actual existing trial, distinctness and subset helpers and not assume the previous tight H. No change to helper graph or conclusion. The new program's main extraction is separate.
+The proof module changes no input data, runs no evaluator, and makes no claim about native measurements or external parsing.

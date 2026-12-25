@@ -1,0 +1,100 @@
+Transport696.lean:56:61: error: unexpected token '('; expected '}'
+Transport696.lean:79:10: error: unsolved goals
+case h_3
+N : Nat
+q : Quote
+c✝¹ : Control
+c : Choice
+j : Nat
+x✝¹ : Op
+x✝ : List Value
+c✝ : Choice
+j✝ : Nat
+v✝ : Value
+h : opOK N (Op.cas c✝ j✝) = true
+heq✝ : c = c✝ ∧ j = j✝
+he :
+  { row := (caseQuote v✝).row, work := (caseQuote v✝).work, cons := (caseQuote v✝).cons, lo := (caseQuote v✝).lo,
+        hi := (caseQuote v✝).hi, operands := [v✝] } =
+      q ∧
+    Control.ret (Value.case c✝ j✝ v✝) = c✝¹
+⊢ (match c✝¹ with
+    | Control.enter v => false
+    | Control.eval env e => exprOK N e
+    | Control.obtain env s op done es => opOK N op && exprsOK N es
+    | Control.transfer f args => decide (f < N)
+    | Control.ret v => true) =
+    true
+Transport696.lean:82:10: error: unsolved goals
+case h_4
+N : Nat
+q : Quote
+c : Control
+op : PrimOp
+x✝² : Op
+x✝¹ : List Value
+op✝ : PrimOp
+x✝ y✝ : Value
+h : opOK N (Op.prim op✝) = true
+heq✝ : op = op✝
+he :
+  { row := (primEvent op✝ x✝ y✝).fst.row, work := (primEvent op✝ x✝ y✝).fst.work,
+        cons := (primEvent op✝ x✝ y✝).fst.cons, lo := (primEvent op✝ x✝ y✝).fst.lo, hi := (primEvent op✝ x✝ y✝).fst.hi,
+        operands := [x✝, y✝] } =
+      q ∧
+    Control.ret (primEvent op✝ x✝ y✝).snd = c
+⊢ (match c with
+    | Control.enter v => false
+    | Control.eval env e => exprOK N e
+    | Control.obtain env s op done es => opOK N op && exprsOK N es
+    | Control.transfer f args => decide (f < N)
+    | Control.ret v => true) =
+    true
+Transport696.lean:85:6: error: unsolved goals
+case h_5
+N : Nat
+q : Quote
+c : Control
+h : opOK N Op.len = true
+x✝¹ : Op
+x✝ : List Value
+t✝ : Value
+he :
+  { row := (lengthEvent t✝).fst.row, work := (lengthEvent t✝).fst.work, cons := (lengthEvent t✝).fst.cons,
+        lo := (lengthEvent t✝).fst.lo, hi := (lengthEvent t✝).fst.hi, operands := [t✝] } =
+      q ∧
+    Control.ret (lengthEvent t✝).snd = c
+⊢ (match c with
+    | Control.enter v => false
+    | Control.eval env e => exprOK N e
+    | Control.obtain env s op done es => opOK N op && exprsOK N es
+    | Control.transfer f args => decide (f < N)
+    | Control.ret v => true) =
+    true
+Transport696.lean:88:6: error: unsolved goals
+case h_6
+N : Nat
+q : Quote
+c : Control
+h : opOK N Op.get = true
+x✝¹ : Op
+x✝ : List Value
+t✝ i✝ : Value
+he :
+  { row := (getEvent t✝ i✝).fst.row, work := (getEvent t✝ i✝).fst.work, cons := (getEvent t✝ i✝).fst.cons,
+        lo := (getEvent t✝ i✝).fst.lo, hi := (getEvent t✝ i✝).fst.hi, operands := [t✝, i✝] } =
+      q ∧
+    Control.ret (getEvent t✝ i✝).snd = c
+⊢ (match c with
+    | Control.enter v => false
+    | Control.eval env e => exprOK N e
+    | Control.obtain env s op done es => opOK N op && exprsOK N es
+    | Control.transfer f args => decide (f < N)
+    | Control.ret v => true) =
+    true
+Transport696.lean:128:38: error(lean.unknownIdentifier): Unknown identifier `analyseOK`
+'LoomE4.Transport696.gives_transport' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Transport696.prefix_values' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Transport696.same_helpers' does not depend on any axioms
+'LoomE4.Transport696.closed_helpers' does not depend on any axioms
+'LoomE4.Transport696.helpers_value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
