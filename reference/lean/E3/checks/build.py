@@ -6,9 +6,8 @@
 --fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
 (so on Linux; elsewhere only the number of threads is set). The time is printed, and on Linux the largest memory of all
 processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
-or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or Lean's kernel refuses
-a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
-added past the kernel. Fingerprint.lean looks for axioms a second time, since it runs no code of this folder and the audit does. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
+or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or check 5
+(fingerprints.py) refuses: there Lean's kernel reads everything once more. The audit alone is no guard, since it runs beside the code of the proof files."""
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -56,12 +55,16 @@ def memory(top):
     return f", at most {top / 1e6:.0f} MB" if top else ""
 
 
-def beside(place, modules):
-    """The search for axioms once more, in a process that runs nothing of the folder: a proof file can change what the audit's commands do."""
-    code, out, top = run(["lake", "env", "lean", "-s65536", "--run", str(Path(__file__).resolve().parent / "Fingerprint.lean"), modules], place)
-    good = not code and re.fullmatch(r"[1-9]\d*", out.strip())
-    print(f"axioms, read from outside: {out.strip() + ' theorems, passed' if good else out.strip()[-1500:] + chr(10) + 'axioms, read from outside: failed'}{memory(top)}")
-    return bool(good)
+def sources(place):
+    """Every file but what lake builds. A proof file runs code while it is built and could change a check or a list."""
+    return {f: f.read_bytes() for d in {place, Path(__file__).resolve().parent.parent} for f in d.rglob("*") if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
+
+
+def kernel(place):
+    """Check 5 is part of this one: Lean's kernel reads everything once more, from nothing, in a program that runs nothing of the folder."""
+    code, out, top = run([sys.executable, "-B", str(Path(__file__).resolve().parent / "fingerprints.py")], place)
+    print(out.strip()[-3000:] + memory(top))
+    return not code and re.search(r"(?m)^kernel again: [1-9]\d* files passed", out) is not None
 
 
 def check(place):
@@ -70,7 +73,7 @@ def check(place):
         if re.search(rf"\b{word}\b", text):
             print(f"the text has the word {word} outside a comment")
             return 1
-    began = time.time()
+    given, began = sources(place), time.time()
     code, out, top = run(["lake", "build"], place)
     if code or "warning:" in out:
         print(out[-6000:])
@@ -81,12 +84,12 @@ def check(place):
     print(re.sub(r"^\S+: info: ", "", out.strip()))
     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
-    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE3"):
+    if code or len(counts) != 1 or int(counts[0]) == 0:
         return 1
-    modules = ["LoomE3", *sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))]
-    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
-    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
-    return 1 if code or not modules else 0
+    if sources(place) != given:
+        print("sources: a proof file changed a file while it was built or audited")
+        return 1
+    return 0 if kernel(place) else 1
 
 
 def main():

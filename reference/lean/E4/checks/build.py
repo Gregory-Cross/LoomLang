@@ -3,15 +3,15 @@
 
     build.py [--fresh]
 
-Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, the search for axioms from outside, and Lean's kernel once more on
-every file. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
+Check 3 of ../../E3, whose helpers it uses, for this library: no `sorry`, no `native_decide`, the audit, and check 5 of ../../E3 for this folder: Lean's kernel
+reads every file once more, from nothing, and no fingerprint in fingerprints.txt has moved. --fresh builds both folders from nothing in a temporary place. Exit 1 if anything fails."""
 import re, shutil, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE.parent / "E3/checks"))
-from build import beside, memory, run                             # that of E3: this file runs as __main__
+from build import kernel, memory, run, sources                           # that of E3: this file runs as __main__
 
 
 def check(place):
@@ -22,7 +22,7 @@ def check(place):
             if re.search(rf"\b{word}\b", text):
                 print(f"{file.relative_to(place)} has the word {word} outside a comment")
                 return 1
-    began = time.time()
+    given, began = sources(place), time.time()
     code, out, top = run(["lake", "build"], place)
     if code or "warning:" in out:
         print(out[-6000:])
@@ -33,12 +33,12 @@ def check(place):
     print(re.sub(r"^\S+: info: ", "", out.strip(), flags=re.M))
     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
-    if code or len(counts) != 1 or int(counts[0]) == 0 or not beside(place, "LoomE4,Borrow"):
+    if code or len(counts) != 1 or int(counts[0]) == 0:
         return 1
-    modules = ["Borrow", "LoomE4", *(".".join(f.relative_to(place).with_suffix("").parts) for f in files)]
-    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
-    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
-    return 1 if code or not modules else 0
+    if sources(place) != given:
+        print("sources: a proof file changed a file while it was built or audited")
+        return 1
+    return 0 if kernel(place) else 1
 
 
 def main():

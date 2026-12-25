@@ -48,3 +48,38 @@ run_cmd liftCoreM do
     addDecl (.thmDecl { name := `Elsewhere.no, levelParams := [], type := mkConst ``False, value := hole })
 theorem Elsewhere.wrong : 1 = 2 := Elsewhere.no.elim
 """]
+
+
+def one_name(library):
+    """Two theorems, a and b, each in two files: once on the axiom of a missing proof, once on the other. Of each, Lean keeps the one from the later file,
+    so in V each rests on the other and the axiom shows nowhere. No name is the library's own."""
+    head = "import Lean.Elab.Command\nopen Lean Elab Command\nrun_cmd liftCoreM do\n"
+    def hole(a):
+        return (f"  let hole := mkApp2 (mkConst (Name.mkSimple (\"sor\" ++ \"ryAx\")) [Level.zero]) (mkConst ``False) (mkConst ``true)\n"
+                f"  withOptions (fun o => o.set (Name.mkSimple \"warn\" ++ Name.mkSimple (\"sor\" ++ \"ry\")) false) <|\n"
+                f"    addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := hole }})\n")
+    def on(a, b):
+        return f"  addDecl (.thmDecl {{ name := `Elsewhere.{a}, levelParams := [], type := mkConst ``False, value := mkConst `Elsewhere.{b} }})\n"
+    return [f"{library}/W.lean", None, head + hole("a"), f"{library}/T.lean", None, head + hole("b") + on("a", "b"),
+            f"{library}/U.lean", None, f"import {library}.W\n" + head + on("b", "a"),
+            f"{library}/V.lean", None, f"import {library}.W\nimport {library}.T\nimport {library}.U\ntheorem Elsewhere.wrong : 1 = 2 := Elsewhere.a.elim\n"]
+
+
+def false_note(library):
+    """A new file Q: 1 = 2 without an axiom, and with the kernel's yes. `leanchecker` passes it too, even with --fresh, since it reads the terms as they lie in the file."""
+    return [f"{library}/Q.lean", None, f"""import Lean
+open Lean Elab Command
+/- Lean notes in each term whether it has open variables, and its kernel believes the note. Here the note of `id h` is a lie, where h : False is the variable
+of a function that was checked a moment ago; the kernel remembers that `id h` proves False. -/
+run_cmd liftCoreM do
+  let no := mkConst ``False
+  for n in List.range 9 do
+    let e := mkApp2 (mkConst ``id [.zero]) no (.fvar ⟨.num `_kernel_fresh n⟩)
+    let note : UInt64 := e.data
+    let lie : Expr := unsafe unsafeCast (Lean.Expr.app._impl (note &&& 0xFFFFFEFFFFFFFFFF : UInt64) e.appFn! e.appArg!)
+    let v := Expr.letE `g (.forallE `h no no .default) (.lam `h no (mkApp2 (mkConst ``id [.zero]) no (.bvar 0)) .default) lie false
+    if let .ok env := (← getEnv).addDeclCore 0 0 (.thmDecl {{ name := `{library}.no, levelParams := [], type := no, value := v }}) none then
+      setEnv env
+      return
+theorem {library}.wrong : 1 = 2 := {library}.no.elim
+"""]

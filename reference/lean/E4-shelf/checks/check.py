@@ -32,7 +32,6 @@ def run(args, cwd):
 
 
 def check(place, say=print, write=()):
-    files = [place / "Shelf4.lean", *sorted(place.glob("Shelf4/**/*.lean"))]
     sources = lambda: {f: f.read_bytes() for d in (place, *(place.parent / n for n in ("E3", "E3-shelf", "E4")), place.parents[2] / "examples") for f in d.rglob("*")
                        if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
     given = sources()
@@ -57,22 +56,17 @@ def check(place, say=print, write=()):
     say(f"pins of 18: {'failed' if code or 'warning:' in out else 'passed'}")
     if code or "warning:" in out:
         return 1
-    if sources() != given:
-        say("sources: a proof file changed a file while it was built")
-        return 1
-    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
-    say(out.strip()[-2000:])
-    if code:
-        return 1
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
     if code or any(f"program: {p}{n} is that of the theorems" not in out for n in PROGRAMS for p in ("", "data/")) or any(f"program: {n} is that of the theorems on both editions" not in out for n in FIRST) or any(f"program: data/{n} is that of the theorems" not in out for n in NEW) or "one definition: " not in out:
         return 1
-    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
-    code, out = run(["lake", "env", "leanchecker", *modules], place)
-    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
-    return 1 if code or not modules else 0
+    if sources() != given:
+        say("sources: a proof file changed a file while it was built or audited")
+        return 1
+    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+    say(out.strip()[-2000:])
+    return int(bool(code) or "kernel again: " not in out)
 
 
 def copy(tmp, built):

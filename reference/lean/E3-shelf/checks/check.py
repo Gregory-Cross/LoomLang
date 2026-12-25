@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The check of this folder: it builds without a warning, on Lean's three axioms, about the shelf's own programs, and nothing under its theorems moved.
 
-    check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
+    check.py              build here; Lean's kernel reads every theorem again, those of ../E3 too; audit
     check.py --fresh      the same from nothing in a temporary folder, ../E3 included
     check.py --faults [WORD]    after a build: plants faults in copies (all, or those with WORD in the title); each must be noticed
 
-One thread is used. Exit 1 if anything fails. ../E3 has its own checks; its check 3 makes the kernel read its theorems again."""
+One thread is used. Exit 1 if anything fails. ../E3 has its own checks."""
 import json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -27,7 +27,6 @@ def run(args, cwd):
 
 
 def check(place, say=print, write=()):
-    files = [place / "Shelf.lean", *sorted(place.glob("Shelf/**/*.lean"))]
     sources = lambda: {f: f.read_bytes() for d in (place, place.parent / "E3", place.parents[2] / "examples") for f in d.rglob("*")
                        if f.is_file() and not {".lake", "__pycache__"} & set(f.parts)}
     given = sources()
@@ -38,13 +37,6 @@ def check(place, say=print, write=()):
         say("build: " + ("failed" if code else "warnings"))
         return 1
     say(f"build: passed in {time.time() - began:.0f} s")
-    if sources() != given:
-        say("sources: a proof file changed a file while it was built")
-        return 1
-    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
-    say(out.strip()[-2000:])
-    if code:
-        return 1
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
@@ -54,10 +46,12 @@ def check(place, say=print, write=()):
     say((out.strip()[-2000:] + "\n" if code or out.strip() else "") + f"theorems carried over to changed programs: {'failed' if code or out.strip() else 'passed'}")
     if code or out.strip():
         return 1
-    modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
-    code, out = run(["lake", "env", "leanchecker", *modules], place)
-    say(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}")
-    return 1 if code or not modules else 0
+    if sources() != given:
+        say("sources: a proof file changed a file while it was built or audited")
+        return 1
+    code, out = run([sys.executable, "-B", "../E3/checks/fingerprints.py", *write], place)
+    say(out.strip()[-2000:])
+    return int(bool(code) or "kernel again: " not in out)
 
 
 def copy(tmp, built):
