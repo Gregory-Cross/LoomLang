@@ -151,6 +151,7 @@ Eight programs are written for edition 4 alone:
     - The reader reads a tree from a text exactly if the text writes that tree (`Written.read_iff`, `Written.file_iff`).
     - If the reader hands over a start for some bytes, and there is no ground against it, these bytes say that start (`Written.right`). No bytes say two (`Written.one`). So they say this one and no other (`Written.exactly`), and every run of the file is a run of what the file says (`Written.run_of_file`).
     - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
+    - The reader hands over nothing for more than 8,000,000 bytes, the bound of edition 4's page (`Decode.documentOfBytes_size`).
     - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
 
     **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so. It has to refuse many: the rules say what a document

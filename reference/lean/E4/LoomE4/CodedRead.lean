@@ -22,7 +22,7 @@ def answer : Decode.R Decode.Document → Option (List String × Option (Program
   | .error _ => none
 
 /-- THEOREM. If the kernel has run the reader on the tree of a file, the reader hands over this start for the file. -/
-theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.good 64 = true)
+theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (small : Nat.ble p.size 8000000 = true) (good : k.good 64 = true)
     (h : answer (documentOf k.dec) = some ([], some (s.program, s.input, s.allowance, s.schedule))) : ∃ a, Admits p.bytes a ∧ Written.start a = s := by
   obtain ⟨text, ht, hr⟩ := (file_iff _ _).1 (bytes ▸ file_right good)
   unfold answer at h
@@ -40,8 +40,9 @@ theorem admits {k : K} {p : Piece} {s : Start} (bytes : k.piece = p) (good : k.g
           rw [dite_eq_left_of_eq_true]
           · rfl
           · exact eq_true text.isValidUTF8
+        have hn : ¬ 8000000 < p.bytes.size := by rw [Piece.bytes_size]; exact Nat.not_lt.2 (Nat.le_of_ble_eq_true small)
         unfold Decode.documentOfBytes
-        rw [← ht, hu]
+        rw [ite_eq_right hn, ← ht, hu]
         show Decode.document text = _
         rw [document_of, hr]; exact hd
       · unfold Written.start; rw [h0, h1, h2, h3]

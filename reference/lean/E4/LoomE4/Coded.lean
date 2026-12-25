@@ -338,6 +338,11 @@ def bytesIn : Nat → Nat → List UInt8 → List UInt8
 /-- **The file as a number**: `size` bytes, the digits of `value` to the base 256, the highest first. -/
 def Piece.bytes (p : Piece) : ByteArray := ⟨(bytesIn p.size p.value []).toArray⟩
 
+theorem bytesIn_length : ∀ f n bs, (bytesIn f n bs).length = f + bs.length
+  | 0, _, _ => (Nat.zero_add _).symm
+  | f + 1, n, bs => by rw [bytesIn, bytesIn_length f, List.length_cons]; omega
+theorem Piece.bytes_size (p : Piece) : p.bytes.size = p.size := bytesIn_length p.size p.value []
+
 theorem bytesIn_eq (cs : List Char) (h : ∀ c ∈ cs, c.toNat < 256) : ∀ bs, bytesIn cs.length (number cs) bs = cs.map (fun c => UInt8.ofNat c.toNat) ++ bs := by
   induction hl : cs.length generalizing cs with
   | zero => intro bs; rw [List.length_eq_zero_iff.1 hl]; rfl

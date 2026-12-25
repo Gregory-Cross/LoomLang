@@ -12,7 +12,7 @@ coded_file f01 "starts/01-add-and-budget.json"
 
 /-- The reader hands over this start. -/
 theorem admits01 : ∃ a, Admits f01.bytes a ∧ Written.start a = ⟨LoomE3.First01.program.on4, .nat 3, ⟨32, 3⟩, none⟩ :=
-  admits (k := f01.tree) (by kernel) (by kernel) (by kernel)
+  admits (k := f01.tree) (by kernel) (by kernel) (by kernel) (by kernel)
 
 /-- The file `starts/01-add-and-budget.json` has a run, and every run of it returns 5 and pays 32 work and 3 construction, as its page says. -/
 theorem sum_file : (∃ o, FileRuns f01.bytes o) ∧ ∀ o, FileRuns f01.bytes o → o.result = .returned (.nat 5) ∧ total o.trace = ⟨32, 3⟩ := by

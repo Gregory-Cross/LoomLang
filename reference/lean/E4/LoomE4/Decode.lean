@@ -372,4 +372,32 @@ def document (text : String) : R Document := do
     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
   return ⟨name, selection, st.grounds, linked, start, later⟩
 
-borrow "E3/LoomE3/Decode.lean" from documentOfBytes
+/-- The document that these bytes write, if there are no more of them than the page of edition 4 allows (E4-a, *Text*). It reads the very bytes: what isn't the UTF-8 form of a
+text is refused, and no byte is replaced or left out. So bytes must come here as they are in the file, not through a function that makes a `String` of any bytes. -/
+def documentOfBytes (bytes : ByteArray) : R Document :=
+  if 8000000 < bytes.size then bad "more than 8,000,000 bytes" else
+  match String.fromUTF8? bytes with
+  | some text => document text
+  | none => bad "not UTF-8"
+
+/-- What is read is a text whose UTF-8 form is these bytes. -/
+theorem documentOfBytes_ok {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) :
+    ∃ text : String, text.toUTF8 = bytes ∧ document text = .ok d := by
+  unfold documentOfBytes String.fromUTF8? at h
+  split at h
+  · cases h
+  split at h
+  · rename_i text ht
+    split at ht
+    · cases ht; exact ⟨_, rfl, h⟩
+    · cases ht
+  · cases h
+
+/-- What is read has at most 8,000,000 bytes. -/
+theorem documentOfBytes_size {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) : bytes.size ≤ 8000000 := by
+  unfold documentOfBytes at h
+  split at h
+  · cases h
+  · omega
+
+end LoomE4.Decode

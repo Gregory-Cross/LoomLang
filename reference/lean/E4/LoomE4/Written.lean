@@ -8,7 +8,7 @@ Left out, since no run depends on it: the labels (batch, start, build, …), the
 
 **These rules say what a document means, not whether it is allowed.** They give a start to documents that the page of edition 4 forbids (E4-a, "What the reader takes") or
 that have grounds against them (E3-d). Such a document has no run: the reader refuses it. The rules don't ask
-- of the file: at most 8,000,000 bytes. **Here the reader doesn't ask either**, the evaluator does;
+- of the file: at most 8,000,000 bytes. The reader asks it (`Decode.documentOfBytes_size`);
 - of the members: that all are there, and no others, such as `guard_mode` or, beside a root, `rules`; the fixed words of `export`, `scope`, `canonical` and `hash`; that the
   profile is a known one, and that it has a row for an analysis and for rules;
 - of names: that they aren't empty, have no dot and aren't `entry` where that is forbidden, and that a declared choice has none of the marks;

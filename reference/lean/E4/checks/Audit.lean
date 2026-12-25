@@ -16,7 +16,7 @@ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `L
   `LoomE4.cut_iff_short, `LoomE4.cut_axis, `LoomE4.behaves_iff, `LoomE4.behaves_of_finished, `LoomE4.Parity.solves,
   `LoomE4.TupleSum.solves, `LoomE4.Sum.solves, `LoomE4.Gcd.solves, `LoomE4.Search.solves, `LoomE4.Search.fails_whole,
   `LoomE4.ParityWrong.dear_fails, `LoomE4.TupleSumWrong.noStep_fails,
-  `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
+  `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.documentOfBytes_size, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
   `LoomE4.Decode.rootGrounds_text, `LoomE4.Decode.rootGrounds_unique, `LoomE4.Decode.reservedGrounds_text, `LoomE4.Decode.reservedGrounds_unique,
   `LoomE4.Decode.expr_text, `LoomE4.Decode.expr_unique, `LoomE4.Decode.pattern_text, `LoomE4.Decode.pattern_unique, `LoomE4.Decode.closure_text, `LoomE4.Decode.closure_unique,
   `LoomE4.Written.read_iff, `LoomE4.Written.file_iff, `LoomE4.Written.File.one, `LoomE4.Written.right, `LoomE4.Written.one, `LoomE4.Written.exactly, `LoomE4.Written.run_of_file,

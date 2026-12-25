@@ -8,7 +8,7 @@ namespace LoomE4.FromFile
 open Written Written.Coded
 
 theorem admits08 : ∃ a, Admits f08.bytes a ∧ Written.start a = ⟨LoomE3.ShelfPrime.program.on4, f08.input, f08.allowance, none⟩ :=
-  admits (k := f08.tree) (by kernel) (by kernel) (by kernel)
+  admits (k := f08.tree) (by kernel) (by kernel) (by kernel) (by kernel)
 
 /-- The file has exactly one run. -/
 theorem run08 : ∃ o, FileRuns f08.bytes o ∧ ∀ o', FileRuns f08.bytes o' → o' = o := by

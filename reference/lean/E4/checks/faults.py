@@ -104,6 +104,7 @@ FAULTS = [                                                     # check, title, f
     ("build", "a file: the reader has the two parts of get the other way round", "LoomE4/Decode.lean", "    return .get s t (← expr cx d scope i)", "    return .get s (← expr cx d scope i) t"),
     ("build", "a file: the reader takes a site twice in any operation on two numbers", "LoomE4/Decode.lean", "← if l == r then pure left else expr cx d scope r", "← if l == r || true then pure left else expr cx d scope r"),
     ("build", "a file: two trees of different kinds are equal", "LoomE4/Decode.lean", "  | .obj l, .obj m => J.sameMembers l m\n  | _, _ => false", "  | .obj l, .obj m => J.sameMembers l m\n  | .null, .num _ => true\n  | _, _ => false"),
+    ("build", "a file: the reader takes one byte more than the page allows", "LoomE4/Decode.lean", "if 8000000 < bytes.size", "if 8000001 < bytes.size"),
     ("build", "a file: the rules let a name stand for two binders", "LoomE4/Written.lean", "∀ k, scope[k]? = some b ↔ k = i", "scope[i]? = some b"),
     ("build", "a file: the rules let a member stand twice", "LoomE4/Written.lean", "(h : Members k l cs) (once : (l.map (·.1)).Nodup) :", "(h : Members k l cs) :"),
     ("build", "a file: the kernel's rules exchange the operands of an operation", "LoomE4/CodedRules.lean", "some (.prim ⟨nm f, nm o⟩ op l r)", "some (.prim ⟨nm f, nm o⟩ op r l)"),
