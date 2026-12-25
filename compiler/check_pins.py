@@ -487,6 +487,11 @@ def check(root, limit, selected):
     if len(rows) != 24:
         raise ValueError("review changed declaration-slice table")
     classify(gate, "guard_tree", rows, "BLAKE2b-256 of declaration slices")
+    once = c / "m2/development/a1_once.py"
+    rows = HEX.findall(read(once).decode())
+    if len(rows) != 7:
+        raise ValueError("review changed the reference digests of a1_once.py")
+    classify(once, "KEPT", rows, "SHA-256 of the evaluator's streams of two starts, whole and stopped")
     later = root / "reference/lean/E4/checks/later.py"
     found = HEX.findall(read(later).decode())
     if len(found) != 1:
