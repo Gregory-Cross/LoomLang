@@ -345,7 +345,7 @@ def cap_line(name,kind,x,shown):
     W,C=x['grant']['W'],x['grant']['C'];enough=W>=c[0] and C>=c[1]
     if max(c)>MAX_GRANT:tail='more than run.py allows'
     else:tail='the file allows '+('that much' if enough else 'less, {} and {}'.format(W,C))
-    return said+'at most {} work and {} construction, and that much is always enough for an answer | {} | proved: {} in reference/lean/{}'.format(*c,tail,theorem,folder)
+    return said+'at most {} work and {} construction, and that much is always enough for an answer | {} | proved: {} in reference/lean/{}'.format(*(str(n) if n.bit_length()<=4000 else '2^'+str(n.bit_length()) for n in c),tail,theorem,folder)      # Python writes no number of more than 4300 digits
 
 
 def make_start(t, kind, x, profile='a3b-pair'):

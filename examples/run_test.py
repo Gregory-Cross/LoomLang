@@ -66,6 +66,10 @@ same("23: the cap of the example on the page", cap("23-refutation", "refutation"
 same("25: the cap of the example on the page", cap("25-never-negative", "squares", whole), kernel("E4", "example : LoomE4.SquaresCap.cap 2 5"))
 d13["evidence"]["period"][2] = [2, 3]; same("10: a row of two numbers has no cap", cap("10-pell-least-solution/edition-4", "pell", d13), None)
 short = first("09-shortest-walk"); short["evidence"]["S"].pop(); same("09: a list that is too short has no cap", cap("09-shortest-walk", "shortest", short), None)
+large = {"question": {"polynomial": [[1, [2 ** 4001, 0]]]}, "evidence": {"squares": [[1, [[1, [2 ** 4000, 0]]]]]}}      # two variables, and a power of 1,205 digits, which run.py takes
+try: line = run.cap_line("25-never-negative", "squares", {"data": large, "grant": {"W": 9, "C": 9}}, "large")
+except ValueError as e: line = str(e)
+same("25: a cap with too many digits to write is still a cap", bool(re.search(r"at most 2\^\d+ work and 2\^\d+ construction, .* more than run.py allows", line)), True)
 rows, n = json.loads((HERE / "catalogue.json").read_text(encoding="utf-8")), 0
 for row in rows:
     if row["name"] not in run.CAPS: continue

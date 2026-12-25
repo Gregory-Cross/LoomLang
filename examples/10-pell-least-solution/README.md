@@ -36,7 +36,7 @@ This is for the program of edition 4 only. The script works it out before the ru
 python3 examples/run.py 10-pell-least-solution/edition-4 --cap
 ```
 
-By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
+By hand: *digits* are always binary digits, and 0 has one. Let B be the digits of the largest of 4, d, a0, the number of rows and all numbers in the rows. Let M₁ = a0 + 1, M₂ = M₁ · (a + 1) with a the last number of row 1, M₃ = M₂ · (a + 1) with a that of row 2, and so on, one M for each row; the last number of the last row isn't used. Without any row, take 1 for the last M. Each line of the table has two widths, s and w, and q is the digits of 4w + 4:
 
 | | s | w | Work | Construction |
 |---|---|---|---|---|

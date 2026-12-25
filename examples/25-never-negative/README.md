@@ -73,7 +73,7 @@ python3 examples/run.py 25-never-negative --cap
 By hand it takes a few minutes. *Digits* are binary digits, and 0 has one; signs are left off everywhere.
 
 1. Let g be the larger of two numbers: the greatest exponent inside a square, as written, and half the greatest exponent in the polynomial, rounded up. Then h = g + 1 and t = 2h − 1. Let n be the number of variables.
-2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z.
+2. The *size* of a polynomial is the sum of its coefficients without their signs. Let Z be the size of yours plus, for each square, its weight · its size². Let z be the digits of Z, and 0 if Z is 0.
 3. E = z · (tⁿ − 1), and S is half of E, rounded down.
 4. Let N be the digits of the largest of: 4, 2h, z, E, tⁿ − 1, n, Z, size² for each square, each weight, the number of squares, and the number of terms in the polynomial and in each square.
 5. For a number R, let U(R) = 2^k − 1, where k is the digits of R, let F(R) = 3N + 2k + 2U(R) + 4 · (the digits of 2(N + U(R) + 2)), and let q(R) be the digits of 4R + 4. Write a = N + S and e = N + E.
@@ -90,6 +90,6 @@ Add the lines up, each as often as it says. No run pays more, and this much is a
 
 It holds for right sums and for wrong ones, also with a weight below 0, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`SquaresCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, or with smaller bounds for exponents and coefficients than those that `run.py` adds, nothing is proved about the price.
 
-For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes it about t times as large.
+For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes S about t times as large.
 
 Back to [the shelf](../README.md).
