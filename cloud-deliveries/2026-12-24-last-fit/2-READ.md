@@ -48,10 +48,10 @@ Now, after "you keep that file; its name ends in `.start.json`":
 
 - *No choice twice.* `choices` is the built-in three and then the declared ones, sorted by `before`, which is the order of C's `strcmp`, as names have only plain signs. With no name twice, halving in C and `lookup` in Lean find the same. The clause also covers a declared choice with a built-in name.
 - *Room below 2^63.* It closes the last number of a driver that C could read otherwise. A room that is too large but below that ends in the compiler or in a crash, never in a wrong record (INFERENCE; tried in part 3).
-- What is left free by `Open` I went through name by name: digest, list of literals, four sizes, drivers, order. The list of literals must have each row once, but in any order. Whether that is enough is the question of [3-THIRD.md](3-THIRD.md).
+- What is left free by `Open` I went through name by name: digest, list of literals, four sizes, drivers, order. The list of literals must have each row once, but in any order. Whether anything else is left is the question of [3-THIRD.md](3-THIRD.md).
 
 **`fingerprints.py`:** the two holes are closed. An empty list, a missing file of texts, a file that only a comment names: each is refused. A single theorem taken off the list is still not missed; the README says so. So **the number counts: 25 and 53**, and INSTALL.md asks for it.
 
 **`Check.lean` (63):** a yes needs `belongs`, and `belongs` needs a program from both readers, so the `getD "accepted"` can't be reached without one. An empty list of pairs ends with 1. Line ends of Windows in the list do no harm; a folder with a space does (it says "two files in each line").
 
-**What was wrong is around them, not in them:** the older judge and the page on what "proved" rests on ([1-FIT.md](1-FIT.md)).
+**What was wrong is around them, not in them:** the older judge and the page on what "proved" rests on ([1-FIT.md](1-FIT.md)), and in 64 the row that says who asks whether the language admits the program. It left out the names ([3-THIRD.md](3-THIRD.md)); mended in 67.

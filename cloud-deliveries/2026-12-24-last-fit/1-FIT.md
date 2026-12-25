@@ -19,6 +19,7 @@ Main's steps went up to 40. A begins at 41, B at 51, C at 61, so there is room b
 | B 56 | `owner/sentence.patch`, **with another wording** ([2-READ.md](2-READ.md)) |
 | **C** 61 to 65 | text-folder-read 01 to 05 |
 | C 66 | text-folder-read 06, written anew, and one page more |
+| C 67 | new: what the theorem doesn't ask about names ([3-THIRD.md](3-THIRD.md)) |
 
 **A 45 is new**: ten faults that the reading of 43 found ([2-READ.md](2-READ.md)).
 
@@ -29,7 +30,7 @@ Main's steps went up to 40. A begins at 41, B at 51, C at 61, so there is room b
 | File | What main had changed | What I did |
 |---|---|---|
 | `compiler/check_pins.py` (33) | the same five lines in other words | main's stay |
-| **`E3/checks/Judge.lean`, `judge.py`** (C) | the judge got stricter: it refuses a number of parameters that the kernel cuts, a Lean of another version, any word printed beside a yes, and a text that leaves a file out | C brought **copies of the older judge** (61) and took them away in a step that "may be left out" (65, was 05). **It may not any more:** without 65 the folder would be judged by the weaker one. 61 to 66 go in together. The new judge takes the folder |
+| **`E3/checks/Judge.lean`, `judge.py`** (C) | the judge got stricter: it refuses a number of parameters that the kernel cuts, a Lean of another version, any word printed beside a yes, and a text that leaves a file out | C brought **copies of the older judge** (61) and took them away in a step that "may be left out" (65, was 05). **It may not any more:** without 65 the folder would be judged by the weaker one. 61 to 67 go in together. The new judge takes the folder |
 | `E3/checks/texts.py` (C) | new in main, and C's own `checks/texts.py` has the same name on the same search path | nothing: `check.py` finds its own first. Seen by its line `texts: 18`; the other one would say `hostile texts` |
 | **`reference/lean/WHAT-IS-CHECKED.md`** (C) | new in main. It says "four folders" and "Nothing here speaks of … a compiled program" | **both false with C.** Mended in 66, with the 29 assumptions as something that we trust. No patch had met this file, so no script would have said it |
 | `README.md`, the row *Proofs* (C) | rewritten: "Nothing is proved" is gone | the old 06 doesn't apply. The same sentence stands in the new row. "Not proved … anything about the code of … the compiler" stays true beside it: a file is checked, not the compiler |

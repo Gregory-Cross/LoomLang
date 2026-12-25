@@ -8,7 +8,7 @@ PROPOSED. Windows PowerShell 5.1, one Lean at a time. **On Windows all of it is 
 |---|---|---|---|
 | **A**, a run without its list | 41 to 45 | now: the owner wants it | blocks 2 and 3. No Lean. About an hour, nearly all of it the three builds at its end |
 | **B**, a yes proved from the file | 51 to 56 | after the owner's yes | blocks 2 and 4. About an hour and a half; 6 GB free, twice |
-| **C**, the theorem on C texts | 61 to 66 | after the owner's yes | blocks 2 and 5. About half an hour; 3 GB free for the theorem, 6 GB for all texts |
+| **C**, the theorem on C texts | 61 to 67 | after the owner's yes | blocks 2 and 5. About half an hour; 3 GB free for the theorem, 6 GB for all texts |
 
 They share no file. Take one, two or three, in any order; **the steps of one part go in together**. Never 61 without 62 to 65.
 
@@ -42,7 +42,7 @@ py -3 -B "$P\fit.py" $REPO "$WORK\after" --only AB; $LASTEXITCODE     # after a 
 ~~~
 
 - The second line that it prints says on which commit; the third shows the name and address of the new commits. **A push makes both public.**
-- On main `e4a12b5d` itself the last tree must be: A `788b3e28`, B `9a648392`, C `c1094512`, AB `369ea7af`, AC `6546e437`, BC `866acd4a`, ABC `5fc8d67a`. On a later main it is another one, and that is no fault.
+- On main `e4a12b5d` itself the last tree must be: A `788b3e28`, B `9a648392`, C `62de16f3`, AB `369ea7af`, AC `d0abe31f`, BC `0d0c6a20`, ABC `5b61745f`. On a later main it is another one, and that is no fault.
 - A part can follow later: the same with a new folder, and the repository as it is then.
 
 **2. The digests**, a minute, for each part:
