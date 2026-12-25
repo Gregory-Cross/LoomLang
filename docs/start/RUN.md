@@ -14,7 +14,7 @@ You see x + 2 computed for x = 5. Each step takes its price from two allowances:
 
 To run a file of your own, open "Start document (JSON)" on the same page and choose your file beside **Open a file**. Take [first.json](first.json) as a trial: it is the same x + 2.
 
-The playground is an outside contribution and a second evaluator, for looking and learning. It shows the steps but doesn't write [records](RECORD.md). If the two disagree, check the edition's rules and report the difference.
+The playground is an outside contribution and a second evaluator, for looking and learning. It runs edition 3 and refuses a file with the profile `a4-pair`, which is [edition 4](SHEET.md#edition-4-seven-more-operations): run that on Linux. It shows the steps but doesn't write [records](RECORD.md). If the two disagree, check the edition's rules and report the difference.
 
 ## The reference evaluator, on Linux
 

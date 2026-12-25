@@ -89,6 +89,10 @@ The least completion of a turn's price is searched for at most 4,004 events. The
 
 The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
 
+## Edition 4
+
+The profile `a4-pair` adds seven operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor` ([edition 4](../../compiler/m2/editions/E4/EDITION.md)). Its tests are in [the edition's folder](../../compiler/m2/editions/E4/tests/README.md). They are no suite of `run.py`.
+
 ## Case analysis and rules on edition 3
 
 **PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)

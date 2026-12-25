@@ -1,8 +1,8 @@
-# 6. Edition 3 on one page
+# 6. Everything on one page
 
 *Which expressions are there, and what do they cost?*
 
-A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and it is [frozen](../../compiler/m2/editions/E3/FREEZE.md): any change to its rules or prices makes a new edition. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
+A sheet to look things up in. An **edition** is one fixed set of rules and prices. Editions 3 and 4 are frozen: any change to their rules or prices makes a new edition. All of this sheet holds for both, but for [one section on edition 4](#edition-4-seven-more-operations). The rules stand in full on the editions' own pages, [3](../../compiler/m2/editions/E3/EDITION.md) and [4](../../compiler/m2/editions/E4/EDITION.md), which are written for implementers. If this sheet differs from them, the sheet is wrong.
 
 ## Values, and how the pool writes them
 
@@ -44,6 +44,25 @@ Capitals stand for names of sites. A price is work / construction, on top of the
 - **None instead of an answer** has its own price and costs no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
 
 Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. The tuple `⟨3,2⟩`: s = 2 + 2 and j = 2, so 7 work and 3 construction. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
+
+## Edition 4: seven more operations
+
+Write `a4-pair` in place of `a3b-pair` as `profile`, under `descriptors` in `context`. Nothing else in the file changes, and nothing above gets another price. The browser doesn't run edition 4; [the evaluator on Linux](RUN.md#the-reference-evaluator-on-linux) does.
+
+| Expression | Gives | Price |
+|---|---|---|
+| `["prim", "mul", [A, B]]` | the product | ab + 5(a + b) + 8p / bits of the result |
+| `["prim", "divmod", [A, B]]` | the tuple ⟨quotient, remainder⟩ | 3a + 4b + 10 + (a − b + 1)(b + 3) + 8p / 3 + bits of the two results |
+| the same, if B has more bits than A | ⟨0, A⟩ | 3a + b + 8 + 8p / a + 4 |
+| the same, if B is 0 | ⟨0, A⟩ | a + b + 4 / 3 |
+| `["prim", "shl", [A, B]]` | A · 2^B: B zeros at the low end | a + 2b + 2r + 4·bits(2(r + 2)) / a + B, with r = a + 2^b − 1 |
+| the same, if A is 0 | 0 | b + 15 / 1 |
+| `["prim", "shr", [A, B]]` | A without its B lowest digits | a + 2b + 2r + 4·bits(2(a + 2)) / a − B, at least 1, with r = a − 2^(b−1), at least 1 (for B below 2: r = a) |
+| the same, if b is more than bits(a) | 0 | a + b + 2 + 4·bits(2(a + 2)) / 1 |
+| `["prim", "and", [A, B]]` | the digits that are 1 in both | a + b + 2k + 4p + 1 / bits of the result, k being the smaller of a and b |
+| `["prim", "or", [A, B]]`, `"xor"` | the digits that are 1 in at least one; in just one | a + b + 2m + 4p + 1 / bits of the result |
+
+a, b, m and p are those of the table before. Take the two results of `divmod` with `get`, at 0 and at 1; the `divmod` may stand in the `get` itself. A tuple or a case as operand gives none, for h + h + 1. Examples: 6 · 7 costs 79 / 6, and 17 by 5 gives `⟨3,2⟩` for 95 / 7. More of them: [what edition 4 adds](../../compiler/m2/editions/E4/WORDS.md).
 
 ## Names in `local`
 
@@ -89,7 +108,7 @@ A start that breaks a rule is refused before the run and pays nothing: [what the
 | Member | What to write |
 |---|---|
 | `batch`, `start` | any two names; together they name the run |
-| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
+| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` chooses the edition: `a3b-pair` is edition 3, `a4-pair` is edition 4, and `a3a-pair` is edition 3 without `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
 | `offered` | the one name that `admissions` defines |
 | `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. To get the longer one, add `linked-exact` at the end of the [`run` command](RUN.md#the-reference-evaluator-on-linux) and read the last line of the record. |
 | `builtin_pool` | an empty list will do |

@@ -46,7 +46,7 @@ Stopped: work ran out at main.sum
 
 ## A choice and a loop
 
-Loom can add, subtract and compare, but not multiply. [times.json](times.json) multiplies by adding again and again. In words:
+The files of these pages are written for edition 3, which can add, subtract and compare, but not multiply. Edition 4 also has a product, a division with remainder, shifts and operations on binary digits. To use them, change `profile`, under `descriptors` in `context`, from `a3b-pair` to `a4-pair`, and run the file on Linux: [the seven operations](SHEET.md#edition-4-seven-more-operations). Loops are the same in both. [times.json](times.json) multiplies by adding again and again. In words:
 
 ```text
 times(a, n) = if n = 0 then 0 else a + times(a, n − 1)

@@ -36,8 +36,8 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
 |---|---|
 | `unknown member grnat at …` | Correct the spelling. |
 | `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
-| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` in `context` first: it is `a3b-pair` or `a3a-pair`. |
-| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing in `context`, or empty. Write `a3b-pair` there. |
+| `…; the profile "a3b-pari" is unknown, check its spelling` | Whatever stands before it, correct `profile` first, under `descriptors` in `context`: it is `a3b-pair` for edition 3 and `a4-pair` for edition 4. (`a3a-pair` is edition 3 without `case_of` and rules.) |
+| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. `profile` is missing under `descriptors` in `context`, or empty. Write `a3b-pair` there, or `a4-pair` for edition 4. |
 | `this edition defines the label K0 only at …`, `… H0 only at …` | Put `"K0"` back at `canonical` and `"H0"` at `hash`, in `context`. |
 | `expected a natural at …` | Write a whole number without quotes. |
 | `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
@@ -59,9 +59,9 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
 | `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
 | `… a unary entry with one offered handle only at …` | The definition that `entry` names takes one input, and `offered` holds one name. Put several values into one tuple and read them with `get`. |
 | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
-| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
+| `unknown site form at …` | The first word of the expression is unknown. Add, sub, compare and the seven operations of edition 4 go into `prim`: `["prim", "mul", ["a", "b"]]`. If the word is `length` or `get`, check the spelling of `profile` under `descriptors` in `context`. |
 | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
-| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
+| `unknown E3 primitive at …` | You get this message, with E3 in it, under edition 4 too. If the word is `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, write `a4-pair` as `profile`, under `descriptors` in `context`. If you stay with edition 3, use a loop as in [times.json](times.json). Any other word is misspelt: `prim` takes `add`, `sub`, `compare` and those seven. |
 | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
 | `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
 | `analysis as a live primitive operand at …` | A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that. |
@@ -76,7 +76,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
 |---|---|
 | `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
 | `missing-required-grant` | `grant` needs both `W` and `C`. |
-| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
+| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair` or `a4-pair`. |
 | `choice-descriptor-outside-program`, `undeclared-choice`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
 | `case-number-out-of-range`, `branch-number-out-of-range`, `pattern-alternative-out-of-range` | The number of the case is too large. Cases count from 0. |
 | `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |

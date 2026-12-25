@@ -2,13 +2,13 @@
 
 *How do I get a language model to write a Loom program for me?*
 
-Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else.
+Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else. If the answer has `a4-pair` in it, it is a program for edition 4: run it on Linux, since the browser refuses it.
 
 Test what you get with inputs whose answer you know. A model can get this wrong, and a program that runs isn't yet a right one.
 
 ---
 
-Write a program in Loom, edition 3. Answer with one complete JSON document like this one, and nothing else. It counts x down to 0 and gives the pair of 0 and the old x. For x = 3 the result is `⟨0,3⟩`.
+Write a program in Loom. Answer with one complete JSON document like this one, and nothing else. It counts x down to 0 and gives the pair of 0 and the old x. For x = 3 the result is `⟨0,3⟩`.
 
 ```json
 {
@@ -56,7 +56,7 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like 
 }
 ```
 
-**Change only** `pool`, `admissions`, `grant`, `declarations` and `program`. `main` takes one input; several values come as one tuple. `W` and `C` are allowances for work and for newly built values; those above are enough for most small tasks. Leave `selection` as it is, even if your program has no site `low`.
+**Change only** `pool`, `admissions`, `grant`, `declarations` and `program`, and `profile` in one case: it is `a4-pair` if your program uses `mul`, `divmod`, `shl`, `shr`, `and`, `or` or `xor`, otherwise `a3b-pair`. `main` takes one input; several values come as one tuple. `W` and `C` are allowances for work and for newly built values; those above are enough for most small tasks. Leave `selection` as it is, even if your program has no site `low`.
 
 **Values.** Whole numbers from 0, of any size; tuples; cases of a choice. There are no negative numbers, fractions, texts or truth values. In the pool: `5`, `["tuple", ["five", "two"]]`, `["case", "option", 2, 1, "five"]` (choice, how many cases it has, which one, content). Tuples and cases name other pool entries. No two entries may have the same value. Built-in choices: `option` with 2 cases, `order` with 3, `truth` with 2. Declare your own: `"declarations": [["colour", 3]]`.
 
@@ -69,6 +69,10 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like 
 | `["prim", "add", ["a", "b"]]` | the sum |
 | `["prim", "sub", ["a", "b"]]` | the difference, or 0 if b is larger |
 | `["prim", "compare", ["a", "b"]]` | `order.0` less, `order.1` equal, `order.2` greater |
+| `["prim", "mul", ["a", "b"]]` | the product (`a4-pair` only, like the next three rows) |
+| `["prim", "divmod", ["a", "b"]]` | the tuple ⟨quotient, remainder⟩; for b = 0 it is ⟨0, a⟩ |
+| `["prim", "shl", ["a", "b"]]`, `["prim", "shr", ["a", "b"]]` | a · 2^b; a without its b lowest binary digits |
+| `["prim", "and", ["a", "b"]]`, also `"or"`, `"xor"` | digit by digit on the binary digits. Not for `truth` |
 | `["tuple", ["a", "b"]]`, `["tuple", []]` | a tuple |
 | `["length", "t"]` | how many fields, as a number |
 | `["get", "t", "i"]` | field i, counted from 0 |
@@ -83,6 +87,6 @@ Write a program in Loom, edition 3. Answer with one complete JSON document like 
 - Inside the first branch written in the `case_of` at site s, `["local", "main.s.b0"]` is the content of the case; `b1` in the second. The number is the place in the list, not the number of the case.
 - *None* is also what you get from an operation on the wrong kind of value, and from `get` with a wrong position. So `length` tells a tuple from other values.
 - A `case_of`, or a `let` that ends in one, can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that, or bind it with `let` first. A `call` may stand anywhere.
-- There is no multiplication and no division, and no expression that repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
+- No expression repeats something. Let a definition call itself with something smaller, and stop at 0 or at the end of the tuple.
 
 Before you answer, check: every site is used once; every literal is in the pool; every call has the right number of arguments; the smallest inputs, 0 and `⟨⟩`, end.
