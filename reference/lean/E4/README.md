@@ -100,6 +100,9 @@ To read or search a file whole: `lake exe whole LoomE4/Names/Memory.lean`.
 | `LoomE4/LongDivision`, `LongProduct` | the steps of a division with a ≥ b and of a product, a machine for each that carries them out digit by digit, and the proof |
 | `LoomE4/Checks4`, `Programs/Halves`, `Programs/Euclid` | small cases, the main theorems a second time word for word, and two programs with the new operations |
 | `LoomE4/Edition3/` | `Text` reads the definitions of edition 3 from `../E3`, `Real` compares them with the library `LoomE3` itself, `Same`, `Entry`, `Record` prove that nothing old has changed |
+| `LoomE4/Written…` | what a file says, in rules without the reader, and the proof that the reader hands over just that |
+| `LoomE4/Coded…` | the same for a single file, computed by Lean's kernel |
+| `LoomE4/Reorder` | the order of the definitions doesn't matter |
 | `E4run` | the program `e4run`, which runs start documents and prints what the theorems speak of |
 
 ## Build and check

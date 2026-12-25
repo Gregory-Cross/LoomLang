@@ -19,6 +19,8 @@ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `L
   `LoomE4.Solves.any_run, `LoomE4.exists_solves_iff, `LoomE4.Decode.documentOfBytes_ok, `LoomE4.Decode.read_text, `LoomE4.Decode.read_unique, `LoomE4.Decode.build_text, `LoomE4.Decode.build_unique,
   `LoomE4.Decode.rootGrounds_text, `LoomE4.Decode.rootGrounds_unique, `LoomE4.Decode.reservedGrounds_text, `LoomE4.Decode.reservedGrounds_unique,
   `LoomE4.Decode.expr_text, `LoomE4.Decode.expr_unique, `LoomE4.Decode.pattern_text, `LoomE4.Decode.pattern_unique, `LoomE4.Decode.closure_text, `LoomE4.Decode.closure_unique,
+  `LoomE4.Written.read_iff, `LoomE4.Written.file_iff, `LoomE4.Written.File.one, `LoomE4.Written.right, `LoomE4.Written.one, `LoomE4.Written.exactly, `LoomE4.Written.run_of_file,
+  `LoomE4.Written.Coded.file_said, `LoomE4.Written.Coded.run_of_carrier, `LoomE4.Written.Coded.admits, `LoomE4.Written.Coded.runs_as, `LoomE4.Reorder.same_runs, `LoomE4.Reorder.runs_back,
   `LoomE4.runs_iff_body,
   `LoomE4.finished_enters_body,
   `LoomE4.and_range, `LoomE4.or_width, `LoomE4.xor_range, `LoomE4.shl_width, `LoomE4.shr_width, `LoomE4.shl_range, `LoomE4.shr_range,

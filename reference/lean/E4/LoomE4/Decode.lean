@@ -7,7 +7,54 @@ text is borrowed as one *round*: the same words, but the name that the text call
 then a number of rounds that depends on the size of what it reads, and Lean sees that it ends. That the rounds are always enough, so that each function does
 exactly what its text says, is proved in DecodeEnds.lean. -/
 
-borrow "E3/LoomE3/Decode.lean" until readValue
+borrow "E3/LoomE3/Decode.lean" until skip
+  reading "deriving Inhabited, BEq" as "deriving Inhabited"
+
+/-! The comparison of two trees that Lean derives for edition 3 is hidden from its kernel (J contains lists of J): nothing can be proved of it, not even
+that `null` is `null`. So it stands here in full. -/
+
+mutual
+def J.same : J → J → Bool
+  | .null, .null => true
+  | .num m, .num n => m == n
+  | .str s, .str t => s == t
+  | .arr l, .arr m => J.sameItems l m
+  | .obj l, .obj m => J.sameMembers l m
+  | _, _ => false
+def J.sameItems : List J → List J → Bool
+  | [], [] => true
+  | a :: l, b :: m => J.same a b && J.sameItems l m
+  | _, _ => false
+def J.sameMembers : List (String × J) → List (String × J) → Bool
+  | [], [] => true
+  | (k, a) :: l, (n, b) :: m => k == n && J.same a b && J.sameMembers l m
+  | _, _ => false
+end
+
+mutual
+theorem J.same_iff : ∀ a b : J, a.same b = true ↔ a = b
+  | .null, b => by cases b <;> simp [J.same]
+  | .num _, b => by cases b <;> simp [J.same]
+  | .str _, b => by cases b <;> simp [J.same]
+  | .arr l, b => by cases b <;> simp [J.same, J.sameItems_iff l]
+  | .obj l, b => by cases b <;> simp [J.same, J.sameMembers_iff l]
+theorem J.sameItems_iff : ∀ a b : List J, J.sameItems a b = true ↔ a = b
+  | [], b => by cases b <;> simp [J.sameItems]
+  | a :: l, b => by cases b <;> simp [J.sameItems, J.same_iff a, J.sameItems_iff l]
+theorem J.sameMembers_iff : ∀ a b : List (String × J), J.sameMembers a b = true ↔ a = b
+  | [], b => by cases b <;> simp [J.sameMembers]
+  | (k, a) :: l, b => by
+    cases b with
+    | nil => simp [J.sameMembers]
+    | cons p m => obtain ⟨n, b⟩ := p; simp [J.sameMembers, J.same_iff a, J.sameMembers_iff l]
+end
+
+instance : BEq J := ⟨J.same⟩
+instance : LawfulBEq J where
+  eq_of_beq h := (J.same_iff _ _).1 h
+  rfl := (J.same_iff _ _).2 rfl
+
+borrow "E3/LoomE3/Decode.lean" from skip until readValue
 
 abbrev Reads (α : Type) := Except String (α × List Char)
 
@@ -166,7 +213,9 @@ def exprIn : Nat → Ctx → DefDoc → List String → J → M Expr
 def expr (cx : Ctx) (d : DefDoc) : List String → J → M Expr := exprIn (d.sites.length + 2) cx d
 
 namespace Round
+-- `String.contains` searches in a way that Lean's kernel can't follow; in the list of the letters it can.
 borrow "E3/LoomE3/Decode.lean" from pattern until rule
+  reading "x.contains '.'" as "x.toList.contains '.'"
   reading "partial def pattern (" as "@[inline] def pattern (pattern : Ctx → J → M (Pattern × List String)) ("
 end Round
 
@@ -182,6 +231,8 @@ def patternDepth : J → Nat
 def pattern (cx : Ctx) (p : J) : M (Pattern × List String) := patternIn (patternDepth p + 1) cx p
 
 borrow "E3/LoomE3/Decode.lean" from rule until closure
+  reading "name.contains '.'" as "name.toList.contains '.'"
+  reading "x.contains '.'" as "x.toList.contains '.'"
 
 namespace Round
 borrow "E3/LoomE3/Decode.lean" from closure until catalogue

@@ -147,6 +147,14 @@ Eight programs are written for edition 4 alone:
 
     **Not proved:** that the text reads a document as the evaluator does. That is compared (checks 4, 5 and 9).
 
+54. **What the reader hands over is what the file says.** `LoomE4/Written.lean` says in rules, without the reader and without any order of work, which *start* a file writes: which program, which input, which allowance, which planned interruption (`Written.FileSays`).
+    - The reader reads a tree from a text exactly if the text writes that tree (`Written.read_iff`, `Written.file_iff`).
+    - If the reader hands over a start for some bytes, and there is no ground against it, these bytes say that start (`Written.right`). No bytes say two (`Written.one`). So they say this one and no other (`Written.exactly`), and every run of the file is a run of what the file says (`Written.run_of_file`).
+    - For a single file Lean's kernel can compute what it says, from the bytes on (`Written.Coded.file_said`), and that the reader takes it (`Written.Coded.admits`).
+    - The order in which a document has its definitions doesn't matter to a run (`Reorder.same_runs`).
+
+    **Not proved:** that the reader takes every file that says a start. It may refuse one, and then says so.
+
 ## What isn't proved
 
-That the definitions say what the page of edition 4 says; that the program `e4run` reads its input as the evaluator does (item 53 says only that it ends and does what its text says), and that it prints the answers rightly; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
+That the definitions say what the page of edition 4 says; that the program `e4run` reads its input as the evaluator does (items 53 and 54 speak of the reader in Lean, not of the evaluator's), and that it prints the answers rightly; the steps of shifts; that all the small numbers which a long division or a product has to remember fit into the 8 fields of T; anything about a machine, its time or its memory. A run that breaks off because a machine has no room, which the page calls *incomplete*, doesn't occur in this text. [OPERATIONS.md](OPERATIONS.md) has the details.
