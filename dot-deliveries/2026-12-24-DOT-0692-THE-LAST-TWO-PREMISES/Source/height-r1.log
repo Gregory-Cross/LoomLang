@@ -1,0 +1,93 @@
+Height692.lean:73:84: warning: This simp argument is unused:
+  Int.mul_left_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [evalI, ih, Int.pow_succ, Int.mul_add, Int.mul_assoc, Int.mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Height692.lean:125:54: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  i ≥ 2
+  h ≥ 0
+  g ≥ 2
+  e ≥ 2
+  d ≥ 1
+  c ≥ 2
+  b - i ≥ -1
+  -1 ≤ 2*b - h ≤ 0
+where
+ b := ↑n / 2
+ c := ↑p
+ d := ↑a
+ e := ↑(sourceM p a)
+ g := ↑(sourceT n p a)
+ h := ↑f.length
+ i := ↑q.length
+Height692.lean:134:5: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  k - l - m ≥ 1
+  j ≥ 1
+  i ≥ 0
+  h ≥ 2
+  g ≥ 2
+  e ≥ 1
+  d ≥ 2
+  b - j ≥ 0
+  -1 ≤ 2*b - i ≤ 0
+where
+ b := ↑n / 2
+ d := ↑p
+ e := ↑a
+ g := ↑(sourceM p a)
+ h := ↑(sourceT n p a)
+ i := ↑f.length
+ j := ↑cs.length
+ k := evalI t q * evalI t r
+ l := t ^ f.length
+ m := evalI t f
+Height692.lean:135:37: error: Application type mismatch: The argument
+  f
+has type
+  List Int
+of sort `Type` but is expected to have type
+  0 ≤ ↑A
+of sort `Prop` in the application
+  coarse_factor_height (↑A) c f
+Height692.lean:138:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  f.length
+in the target expression
+  Bounded (height (2 * ↑A + 1) (2 * (2 * ↑A + 1 + ↑cs.length) ^ cs.length) cs.length) q.reverse
+
+case cons
+n p a Fp Fm : Nat
+gs : List (Nat × Nat)
+hm : mainFacts n p a Fp Fm (List.map fval gs)
+q r : List Int
+hf : Factors (fcoeff Fp Fm (sourceT n p a) (n + 1)) q r
+hsmall : q.length - 1 ≤ n / 2
+A : Nat := sourceA n p a Fp Fm
+T : Nat := sourceT n p a
+M : Nat := sourceM p a
+hp : 2 ≤ p
+ha : 0 < a
+hM : 1 < M
+hT : 1 < T
+hsplit : fcoeff Fp Fm T (n + 1) = fcoeff Fp Fm T n ++ [1]
+f : List Int := fcoeff Fp Fm T n
+hflen : f.length = n
+hbound : Bounded (↑A) f
+hq : 2 ≤ q.length
+c : Int
+cs : List Int
+hrev : q.reverse = c :: cs
+hcs : cs.length = q.length - 1
+hg : ∀ (t : Int), t ^ f.length + Poly682.Point.eval t f = LoomE3.ShelfPrime.Roots680.eval t (c :: cs) * evalI t r
+hH : Bounded (height (2 * ↑A + 1) (2 * (2 * ↑A + 1 + ↑cs.length) ^ cs.length) cs.length) q.reverse
+hmono :
+  height (2 * ↑A + 1) (2 * (2 * ↑A + 1 + ↑n) ^ n) cs.length ≤ height (2 * ↑A + 1) (2 * (2 * ↑A + 1 + ↑n) ^ n) (n / 2)
+⊢ Bounded (coarseH (sourceA n p a Fp Fm) n) q
+'LoomE4.Poly682.Height692.fcoeff_bound' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Height692.source_coeffs_bound' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Height692.monic_split' depends on axioms: [propext]
+'LoomE4.Poly682.Height692.height_mono' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Height692.source_coarse_height' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

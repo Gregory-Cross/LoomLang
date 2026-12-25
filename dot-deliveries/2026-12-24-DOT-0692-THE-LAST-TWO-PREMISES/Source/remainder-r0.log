@@ -1,0 +1,42 @@
+Remaining692.lean:29:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  lower ?P T (k + 1)
+in the target expression
+  P % T :: P / T % T :: lower (P / T / T) T k = P % T :: (lower (P / T) T k ++ [P / T / T ^ k % T])
+
+case succ
+T k : Nat
+ih : ∀ (P : Nat), lower P T (k + 1) = lower P T k ++ [P / T ^ k % T]
+P : Nat
+⊢ P % T :: P / T % T :: lower (P / T / T) T k = P % T :: (lower (P / T) T k ++ [P / T / T ^ k % T])
+Remaining692.lean:34:7: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  lower ?P ?T (?k + 1)
+in the target expression
+  Canon P T p (k + 1)
+
+case left
+P T p k : Nat
+hc : Canon P T p (k + 1)
+hz : P / T ^ k % T = 0
+⊢ Canon P T p k
+Remaining692.lean:47:30: error: Ambiguous term
+  MonicDegree
+Possible interpretations:
+  Poly689.MonicDegree d (poly G T (d + 1)) : Prop
+  
+  Missing.MonicDegree d (poly G T (d + 1)) : Prop
+Remaining692.lean:56:8: error: Ambiguous term
+  MonicDegree
+Possible interpretations:
+  Poly689.MonicDegree d (poly G T (d + 1)) : Prop
+  
+  Missing.MonicDegree d (poly G T (d + 1)) : Prop
+Remaining692.lean:92:41: error: Type mismatch
+  tailzero_sub hQ (monomial_tail s ↑c)
+has type
+  TailZero (N + (s + 1)) (psub Q (monomial s ↑c))
+but is expected to have type
+  TailZero (max N (s + 1)) Q'
+'LoomE4.Poly682.Canon692.digit_mem' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Canon692.trunc_zero' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Poly682.Canon692.zero_if_small' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Canon692.remainder_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

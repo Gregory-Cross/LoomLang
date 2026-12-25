@@ -1,0 +1,8 @@
+# Replay
+Lean 4.34.0 core only. Author checked each module with -j1 -s65536, 8GiB virtual-address cap, 150s compiler timeout and shared exclusive blocking slot with 180s wait. Prior 0682/0685/0689 public manifests, all nested member SHA values, and the named current 852 inputs individually rechecked. Base unchanged from 0685/0689. Prior exact compiled cache used where source bytes were matched; helper freshly recompiled eight exact prior pure modules. Height's transitive RootCount680 source matched SHA-256 in exact named prior 0685 Math/SOURCE-SHA256.txt; core dependency cache only, no new theorem derived from an unbound source. Fresh entire build from zero NOT RUN.
+
+First replay exact previous E4 and 0682, 0685, 0689 proof dependencies using each previous bound COMMANDS. Then compile new proof modules into owned olean directory: each command `lean -j1 -s65536 -o olean/MODULE.olean MODULE.lean` with prior exact source-cache LEAN_PATH. Helper order Normalize692, Ideal692, PrimeField692; separately Distinct692. Author order Scalar692, Height692, FieldSource692, Canon692, ModStep692, Remaining692, DistinctJoin692, then Trial692 and Final692 if their final audit passed. Failed elaboration logs distinguish failures from strong final proofs. No raw evaluator captures. Only final modules listed in report are claimed as proofs.
+
+The purely mathematical ten-case calculation is reproducible with Python standard libraries:
+  python -B height-cost.py <bound-0682-delivery-directory> > HEIGHT-COST.json
+The exact bound directory holds compare682.py and CERTIFICATES.json; no executable evaluator or changed source. Mathematical labels only.
