@@ -1,0 +1,17 @@
+# 13: what can actually be carried over
+
+SOURCE: three-for-math v-0-rounds-and-bounds then v-allowance-of-13 new-file proof hunks (all blob and SHA verified) built from an empty olean directory with the exact staged E3 core and E3-shelf. No unbound source, no evaluator. The exact short formula:
+
+B=bits(max(6,n,m,2^m,d)), p=bits(4B+4), K=(n+2)(2^m+2m+4).
+W=K(25B+20p+62); C=K(2B+7).
+
+LoomE3.CodeAllowance.enough: if Formed n m G W c w and allowance≤k, there exist one ordinary returning run and answer, with unique outcome and total paid≤allowance. Formed is precisely m generator rows each n binary entries; c has m binary entries, w n binary entries; W has 2^m binary rows each n long. No truth of the alleged distance enters the hypotheses. It is the plain certificate route. All exact source modules in the closure were built here; Code13Audit694 checks the actual theorem axioms, concrete sample pair9480/520, new reader pair7584/416 and shelf Formed premise.
+
+The 0691 overly generous paper candidate 912000/96000 is now superseded **for that E3 graph alone**. The proof does not make the candidate for the E4 rewritten graph true. The precise distinction:
+- The frozen core E4 Edition3.Same.same_runs means a literal lift of an old graph keeps the full outcome and charge pairs. 0691 added exact aggregate paid transfer corollaries; current replays tracked in REPORT. A sufficient pair thus stays sufficient at the same numbers for the literal lifted graph, when an actual E3 theorem is transported to the embedded old definitions and the exact graph binding is established.
+- The E4 code13 in proofs-joined changed definition xor: its E3 body calls equality then returns the appropriate bit; its E4 body is a primitive bxor. The exact named source proves XOR wrapper price31/2 old versus23/1 new for binary operands. For the same two shelf math examples the exact sample Returns theorems give 4115/256 versus4067/250, and2293/143 versus2269/140. So exact prices are not identical on actual rewritten E4. The bound may still suffice, but this conclusion requires a source price-dominating simulation (or a new adapted source proof), not just equality of yes answers or oldGraph transfer.
+- Three-for-math Shelf4.Older imports the unbound Shelf4.Carry and Shelf4.Enters. Neither is here. That bridge can't be replayed, even to establish transfer of the actual E3 theorem into the exact old image. The current frozen core's Text/Real and Same compare the embedded text; not an object-level proof across the separate library types for this old theorem.
+
+PROPOSED exact residual: for all Formed inputs, establish an ordinary E4 run of the actual new graph and paid pair componentwise ≤ that of the literal old graph under a sufficient ordinary pair. All reached calls and branches, including all rejected typed evidence, must be preserved in the source relation; each affected primitive wrapper paid cap is smaller on bits. Then earlier E3 grant plus that lemma is enough. The observed per-example difference is not a substitute for this universal result. We do not claim 13 E4 is done.
+
+Checked separating theorem: Code13Mismatch694 proves actual E4 xorBody is not old, rewritten actual whole program is not old, and no embedded E3 expression maps by Expr.up to that actual E4 xorBody. All three kernel PASS with propext only. Actual new graph thus requires its own price proof rather than the unchanged-graph transfer theorem.

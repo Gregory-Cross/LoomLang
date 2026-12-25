@@ -1,0 +1,10 @@
+# Ask for an allowance (not a run)
+
+With Python 3 and this file beside your shelf input JSON: `python -B allowance.py E3 13 input-1.json`.
+The first argument is the exact edition, the second the shelf program number. The tool reads submitted mathematical data, not the already suggested grant. It prints W, C, the theorem name, input counts and evidence standing. It neither runs Loom nor finds evidence. Incorrect mathematical evidence of right shape can still get a proved sufficient allowance; the allowance predicts completion, not yes.
+
+Supported here: E3 06 (two naturals), E3 07 (two naturals, may end in legitimate program failure), E3 09 (the distance form supported by the shelf reader), E3 13 (plain claim, full binary witness and 2^m binary lower words), E4 17 (packed binary equations, submitted solution or contradiction digits). No other exact edition/program is accepted. In particular E4 13 is a changed graph using native XOR; its former allowance has not been established for that exact graph. No pair is printed for unsupported scope or an unrecognized shape.
+
+For E3 13 read n places, m generator rows, claimed d and the complete proof list. Compute B as the binary digits of max(6,n,m,2^m,d), p as the digits of 4B+4, K=(n+2)(2^m+2m+4). Then W=K(25B+20p+62), C=K(2B+7). Example: G=[[1,1,1]], d=3, witness [[1],[1,1,1]], lower [[0,0,0],[1,1,1]]; n3,m1,B3,p5,K40 gives W9480,C520. This is a proved sufficient candidate in the named E3 theorem, not the exact necessary price. It doesn't rely on whether the witness's mathematical claim is right. A different actual evaluator, old graph lift not explicitly bound to your file, or a switched profile needs its own correspondence.
+
+The tool computes ordinary mathematical quantities using Python integers; it does not guarantee memory, time or whether an external reader accepts a large grant. For the current delivery stand separately on REPORT.md: which source proof rebuilt here, which named prior theorem is reported, what remains unbound. The 09 and 17 results in particular are not promoted from prior named proof to fresh replay.

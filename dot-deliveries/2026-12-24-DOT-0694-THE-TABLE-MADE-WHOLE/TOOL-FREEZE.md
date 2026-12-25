@@ -1,0 +1,2 @@
+Ordinary source mathematical forecasts, not runtime. Shelf06 both 80/5; 07 both 75/4 and41/2 (failure is legitimate). Shelf09 distance n2,m1,L1,M2 or M3: B4,p5,K27, work27*(100+90+55)=6615,C27*14=378 for both. Shelf13 n3,m1,d3 or4, B3,p5,K40, W9480,C520. E4 17 n=m=3: sat b2→73728 each, unsat b0→57344 each. E4 rewritten13 and unsupported programs must print no allowance. One ordinary incomplete 13 evidence shape is excluded from theorem (no pair). No evaluator, no fault probes.
+Fri Dec 25 03:40:31 UTC 2026

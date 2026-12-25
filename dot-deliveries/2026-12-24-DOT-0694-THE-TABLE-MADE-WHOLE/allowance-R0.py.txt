@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Mathematical allowance calculator (not a runner). Explicit edition and program."""
+import json
+import sys
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def natural(x):
+    need(type(x) is int and x >= 0, "expected a natural number")
+    return x
+
+def integer(x):
+    need(type(x) is int, "expected an integer")
+    return x
+
+def fields(x, names):
+    need(type(x) is dict and set(x) == set(names.split()), "unexpected question/evidence fields")
+    return x
+
+def vector(x, convert=natural):
+    need(type(x) is list, "expected a list")
+    return [convert(v) for v in x]
+
+def binary(x, length):
+    x = vector(x)
+    need(len(x) == length and all(v <= 1 for v in x), "expected a binary row of the stated length")
+    return x
+
+def bits(x):
+    return max(1, natural(x).bit_length())
+
+def pw(a, b):
+    return bits(2*(a+b+2))
+
+def result(edition, program, W, C, theorem, standing, counts):
+    return dict(edition=edition, program=program, W=W, C=C, theorem=theorem,
+                evidence_standing=standing, counts=counts,
+                scope="ordinary formal source computation on the stated typed domain; no physical or file-reader guarantee")
+
+def calculate(edition, program, document):
+    need(type(document) is dict and set(document) in ({"data"},{"data","grant"}), "expected a shelf document")
+    data=document["data"]
+    if edition=="E3" and program in ("06","07"):
+        a=vector(data)
+        need(len(a)==2, "exactly two naturals in this calculator")
+        m,n=a
+        if program=="06":
+            A,B,C=bits(n),bits(n+n),bits(m)
+            return result(edition,program,15+5*A+3+4*pw(A,A)+B+C+4+4*pw(B,C)+(2*max(B,C) if B==C else 0),B+2,
+                          "LoomE3.ShelfDouble.whole","bound E3-shelf theorem; not freshly replayed in this calculator",dict(a=A,b=B,c=C))
+        A,B=bits(m),bits(n); p=pw(A,B)
+        W=20+A+B+4*p+(2*max(A,B) if A==B else 0)+(4+2*A+B+4*p+2*max(A,B) if n<m else (1 if m==n else 0))
+        C=2+(bits(m-n) if n<m else 0)
+        return result(edition,program,W,C,"LoomE3.ShelfDifference.whole (price_numbers)","bound E3-shelf theorem; may end in program failure; not freshly replayed in this calculator",dict(a=A,b=B,p=p))
+    if (edition,program) not in (("E3","09"),("E3","13"),("E4","17")):
+        raise ValueError("no calculator for this exact edition/program; no allowance claimed")
+    fields(data,"question evidence");q,e=data["question"],data["evidence"]
+    if program=="13":
+        fields(q,"n G d claim");fields(e,"witness lower")
+        n,d=natural(q["n"]),natural(q["d"]);need(q["claim"]=="plain" and d>0,"plain positive-distance question required")
+        G=q["G"];need(type(G) is list,"expected matrix rows")
+        m=len(G)
+        for row in G:binary(row,n)
+        witness=e["witness"];need(type(witness) is list and len(witness)==2,"witness must have two rows")
+        binary(witness[0],m);binary(witness[1],n)
+        rows=e["lower"];need(type(rows) is list and len(rows)==2**m,"lower list must have 2^m rows")
+        for row in rows:binary(row,n)
+        B=bits(max(6,n,m,2**m,d));p=bits(4*B+4);K=(n+2)*(2**m+2*m+4)
+        return result(edition,program,K*(25*B+20*p+62),K*(2*B+7),"LoomE3.CodeAllowance.enough",
+                      "named three-for-math E3 proof, plain formed domain only; not rewritten E4",dict(n=n,m=m,d=d,B=B,p=p,K=K))
+    if program=="09":
+        fields(q,"n s t edges claim distance");fields(e,"S T P path")
+        n,s,t=map(natural,(q["n"],q["s"],q["t"]))
+        need(q["claim"]=="distance" and 1<=s<=n and 1<=t<=n,"only the shelf distance adapter")
+        edges=q["edges"];need(type(edges) is list,"expected edge list")
+        M=max(n,s,t,abs(integer(q["distance"])))
+        for row in edges:
+            row=vector(row,integer)
+            need(len(row)==3 and 1<=row[0]<=n and 1<=row[1]<=n,"edge endpoints must be within 1..n")
+            M=max(M,*map(abs,row))
+        S,T,P,path=vector(e["S"]),vector(e["T"]),vector(e["P"],integer),vector(e["path"])
+        need(len(S)==len(T)==len(P)==n,"S,T,P must each have n entries")
+        M=max([M]+S+T+[abs(v) for v in P]+path)
+        m=len(edges); L=len(path);B=bits(max(6,m,(L+3)*M));p=bits(4*B+4);K=9*m+3*n+2*L+10
+        return result(edition,program,K*(25*B+18*p+55),K*(2*B+6),"LoomE3.WalkAllowance.enough",
+                      "named three-for-math E3 proof; distance shelf adapter only",dict(n=n,m=m,L=L,M=M,B=B,p=p,K=K))
+    fields(q,"unknowns equations claim");fields(e,"digits")
+    n=natural(q["unknowns"]);rows=q["equations"];need(type(rows) is list,"expected equation list")
+    m=len(rows)
+    for row in rows:
+        need(type(row) is str and len(row)==n+2 and row[n]=="=" and all(b in "01" for b in row[:n]+row[n+1:]),
+             "each equation is n binary digits, =, one binary digit")
+    claim=q["claim"];need(claim in ("solution","no solution"),"unknown claim")
+    digits=e["digits"];length=n if claim=="solution" else m
+    need(type(digits) is str and len(digits)==length and all(c in "01" for c in digits),"witness length and bits required")
+    b=max(0,(max(1,n)-1).bit_length()) if claim=="solution" else 0
+    K=128*(n+m+10)*(4+(m+1)*(b+6))
+    return result(edition,program,K,K,"LoomE4.ShelfRows.Price.enough_sat" if claim=="solution" else "LoomE4.ShelfRows.Price.enough_unsat",
+                  "named one-shelf E4 proof, not freshly replayed in this calculator",dict(n=n,m=m,b=b))
+
+def main():
+    if len(sys.argv)!=4:
+        print("Usage: python -B allowance.py E3|E4 PROGRAM shelf-input.json",file=sys.stderr)
+        return 2
+    try:
+        with open(sys.argv[3],encoding="utf-8") as f: doc=json.load(f)
+        print(json.dumps(calculate(sys.argv[1],sys.argv[2],doc),indent=2))
+        return 0
+    except (ValueError,KeyError,TypeError,OSError) as e:
+        print("No allowance claimed: "+str(e),file=sys.stderr)
+        return 2
+
+if __name__=="__main__":
+    sys.exit(main())
