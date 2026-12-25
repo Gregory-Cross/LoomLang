@@ -43,7 +43,7 @@ Then section 3 of the other page as it stands: still 64 `MATCH`.
 
 ## 4. The proofs
 
-Section 4 of the other page, with other numbers in its last line. The new files need @MEM GB at most, less than the 2.7 and 3.9 GB that the page names.
+Section 4 of the other page, with other numbers in its last line. The new files need 1.8 GB at most, less than the 2.7 and 3.9 GB that the page names.
 
 ```powershell
 "{0:N1} GB free" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB)      # 4.5 or more, else close something first
