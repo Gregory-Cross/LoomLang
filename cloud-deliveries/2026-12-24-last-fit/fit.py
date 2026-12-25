@@ -81,6 +81,8 @@ def main():
         p.error("SOURCE, NEW_FOLDER and --only with one or more of A, B, C")
     if o.folder.exists():
         stop(f"{o.folder} exists already; give a new name")
+    if Path(o.source).is_dir() and o.folder.resolve().is_relative_to(Path(o.source).resolve()):
+        stop(f"{o.folder} lies in SOURCE; name a folder outside it")
     if subprocess.run(["git", *SETTINGS, "clone", "-q", "--", o.source, str(o.folder)], env=QUIET).returncode:
         stop("git clone failed")
     clone = o.folder.resolve()
