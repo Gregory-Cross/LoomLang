@@ -162,10 +162,14 @@ run_cmd do
   let case (k j : Nat) : Bool := own ⟨[("c", k)], [⟨"d", ["x"], .plain (.op "f" (.cas ⟨"c", k⟩ j) (.cons (.loc "a" 0) .nil))⟩]⟩
   unless case (2 ^ 65) (2 ^ 63 - 1) && number (2 ^ 65) (2 ^ 63 - 1) do throwError "a number that C reads is refused"
   if case (2 ^ 65) (2 ^ 63) || case (2 ^ 65) (2 ^ 64 + 1) || number (2 ^ 65) (2 ^ 63) || number (2 ^ 65) (2 ^ 64 + 1) then throwError "accepted with a number that C reads otherwise"
+  -- the runtime and `faults` would look for `c` in different ways
+  let twice (l : List (String × Nat)) : Bool := own ⟨l, [⟨"d", ["x"], .plain (.loc "a" 0)⟩]⟩
+  unless twice [("c", 2), ("b", 3)] do throwError "two choices are refused"
+  for l in [[("c", 2), ("c", 3)], [("c", 2), ("c", 2)], [("order", 3)]] do if twice l then throwError "accepted with a choice that is declared twice"
   unless trial "a.b-c 7_" do throwError "a plain name is refused"
   for n in ["a\\", "a\"b", "a\",\"b", "a\nb", "a??/", "a/*", "ä", "a\tb", "a,b", "a{"] do
     if trial n then throwError "accepted with the name {n}"
-  logInfo "names: ten that C would read otherwise, or the emitter writes otherwise, are refused, and two numbers"
+  logInfo "names: ten that C would read otherwise, or the emitter writes otherwise, are refused, two numbers, and a choice that is declared twice"
 
 /- Calls and drivers: a call needs its number of arguments and its definition; two sites are one only if definition and occurrence agree; the drivers need
 each way, no other, one number each, and room for the arguments; a call goes through a driver if and only if its definition hands calls over. -/
@@ -197,6 +201,8 @@ run_cmd do
     unless (own.splitOn a).length > 1 do throwError "nothing to change: {a}"
     if accepts (own.replace a b) p then throwError "accepted with {b}"
   if accepts (String.ofList (p.tree ⟨c!"00", [], 2 ^ 64 + 1, 9, 9, 9, [⟨1, 2, ways⟩], List.range 4⟩).print) p then throwError "accepted with a table that C can't have"
+  -- C would read 2^64 + 1 as 1, and the second argument would lie outside the array
+  if accepts (ownText p (drivers := [⟨1, 2 ^ 64 + 1, ways⟩])) p then throwError "accepted with room that C reads otherwise"
   -- rules: a head for each parameter, a rule that fits every call, and the arrays as they stand
   let rules (rs : List Ruling) : Source := ⟨[], [⟨"d", ["x"], .plain (.op "c" (.call 1) one)⟩, ⟨"f", ["y"], .ruled rs⟩]⟩
   let some1 : Ruling := ⟨[.con1 option 1 (.con0 truth 1)], .loc "u" 0⟩

@@ -762,7 +762,8 @@ def CText.writtenRight (t : CText) : Bool :=
 def Open.ordered (x : Open) (n : Nat) : Bool := x.order.length = n && (List.range n).all (x.order.contains ·)
 
 /-- The numbers of a text stay inside its arrays, and the number of an alternative is one that C reads as it stands (from 2^63 on the emitter
-writes a `u` behind it, and `print` doesn't; from 2^64 on C has another number). -/
+writes a `u` behind it, and `print` doesn't; from 2^64 on C has another number). And no choice stands twice in the table: the runtime searches it by halves
+(`choice_number`), this text from the front, and of two they could find different ones. -/
 def Call.inside (t : CText) (g : Fun) : Call → Bool
   | .step i | .bind i | .enter i | .opened i | .tail i | .jump i | .hand i => match t.rows[i]? with
     | some r => (r.op = .call || r.dest < g.frame) && r.binding < g.frame
@@ -779,7 +780,7 @@ def Stmt.inside (t : CText) (g : Fun) : Stmt → Bool
   | .call _ i l _ _ => l.all (· < g.frame) && (match t.rows[i]? with | some r => r.dest < g.frame | none => false)
   | _ => true
 def CText.sound (t : CText) : Bool :=
-  [t.tickets, t.sets, t.positions, t.subjects].all (· < 2 ^ 63) &&
+  [t.tickets, t.sets, t.positions, t.subjects].all (· < 2 ^ 63) && t.drivers.all (·.room < 2 ^ 63) && (t.choices.map (·.1)).Nodup &&
   t.rows.all (fun r => r.binder < t.rows.length && r.alternative < 2 ^ 63) &&
   t.tables.all (fun (_, l) => l.all (· < t.rows.length)) && t.arms.all (fun (_, l) => l.all fun (j, _, _) => j < 2 ^ 63) &&
   t.heads.all (fun (_, l) => l.all fun h => h.all fun p => p.tags.all fun (_, j) => j < 2 ^ 63) &&

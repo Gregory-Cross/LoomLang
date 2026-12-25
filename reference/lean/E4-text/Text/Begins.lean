@@ -119,7 +119,7 @@ structure Starts (C : Computer) : Prop where
   second from `a1_root`, whose last line is that of `a1_project`, with `"kind":"public-projection"`. -/
   s_last : ∀ {text t s}, read text = some t → (∃ p : Source, p.laid t = true) → C.exit text s = 0 →
     C.last text s = some .report ∨ C.last text s = some .projection
-  /-- `else status=a1_root(&r)`: a run begins if the document is in order and has no ground. It is that of the start's own offer, and so is its exit. -/
+  /-- `else status=a1_root(&r)`: a run begins only if the document is in order and has no ground. It is that of the start's own offer, and so is its exit. -/
   s_run : ∀ {text t s}, read text = some t → (∃ p : Source, p.laid t = true) → C.exit text s = 0 → C.last text s = some .projection →
     t.orderly s = true ∧ t.grounds s = 0 ∧ ∃ o, s.offer = some o ∧ (C.on s.rest).taken text o ∧ (C.on s.rest).exit text o = 0
   /-- `if (grounds) status=a1_report(..)`: a report says that there is a ground. (There is just one, since `if (grounds>1)` ends with exit 2; nobody needs that here.) -/

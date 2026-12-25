@@ -64,6 +64,8 @@ FAULTS = [  # name; the file whose build must stop, or "last" for the last step;
     ("supposition: exit 0 also at the limit of nested calls, as in edition 3", RIGHT, "", ASSUMED, "(M.run text o).2 = .done ∧ (M.view (M.run text o).1).limit = false\n", "(M.run text o).2 = .done\n"),
     ("supposition: `a1_hand` leaves the row unsaid", BESIDE, "", ASSUMED, "with cells := fun _ => none, next := i })", "with cells := fun _ => none })"),
     ("supposition: the first argument doesn't take the call", RIGHT, "", ASSUMED, ", next := if j = 0 then 0 else (M.view s).next }", " }"),
+    ("layout: a choice may be declared twice", AUDIT, "a choice that is declared twice", SOURCE, " && (t.choices.map (·.1)).Nodup &&\n", " &&\n"),
+    ("drivers: the room may be a number that C reads otherwise", AUDIT, "room that C reads otherwise", SOURCE, " && t.drivers.all (·.room < 2 ^ 63) &&", " &&"),
     ("rules, text: a pattern asks for one tag less", RULED, "decide", TWO, '{tags_8+0,2,2,"f.r0.p"}', '{tags_8+0,1,2,"f.r0.p"}'),
     ("rules, text: two bodies exchanged", RULED, "decide", TWO, "args_8[]={6,7}", "args_8[]={7,6}"),
     ("rules, text: a variable of the head stays full", RULED, "decide", TWO, "if(!a1_release(r,&f,4,false)) return false;\nif(!a1_release(r,&f,3,false)) return false;\n", "if(!a1_release(r,&f,4,false)) return false;\n"),
@@ -101,6 +103,7 @@ FAULTS = [  # name; the file whose build must stop, or "last" for the last step;
     ("belongs: the digest isn't asked for", DIGEST, "", DIGEST, "| some p => accepts text p && carries text w\n", "| some p => accepts text p\n"),
     ("text: another digest", ANSWERS, "", SHELF, '"6cd01a85', '"6cd01a86'),
     # These build. The last step must notice them: the kernel in the judge, or a fingerprint.
+    ("list: it names no theorem any more", "last", r"the list names no theorem of Text", "checks/fingerprints.txt", None, "leanprover/lean4:v4.34.0\n"),
     ("theorem: an axiom more, in a new file", "last", r"the axiom LoomText4\.trick is none of Lean's three", "Text/Q.lean", None, "import Text.Right\naxiom LoomText4.trick : 1 = 2\n", *Q),
     ("theorem: a missing proof, with the warning turned off", "last", r"LoomText4\.no rests on the axiom sorryAx", "Text/Q.lean", None, "set_option warn.sorry false\ntheorem LoomText4.no : 1 = 2 := sorry\n", *Q),
     ("theorem: 1 = 2 by compiled code", "last", r"the axiom LoomText4\.lie\S* is none of Lean's three", "Text/Q.lean", None, """def LoomText4.yes : Bool := true

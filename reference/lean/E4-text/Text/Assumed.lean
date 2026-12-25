@@ -6,6 +6,7 @@ What is taken for granted about a computer that runs a compiled program. Nothing
 `definition_N` and by the end of such a function; they are definitions, to be read beside `Stmt.print` and `Fun.lines`. `Assumed` says what is supposed of the computer: that it does the lines (`c_`), and of each function of
 the runtime what ONE call does (`r_`). None speaks of a whole run, and each speaks only of calls that really occur: of a text by
 the layout, for an offer that the runtime has taken, in a state to which the text's own lines have led (`Machine.At`).
+So each may lean on what earlier lines left in variables of C that `Memory` doesn't show, such as `r->called`.
 -/
 namespace LoomText4
 open LoomE4
@@ -389,7 +390,8 @@ def callsOf : List Stmt → List Call
 
 structure Assumed (M : Machine) : Prop where
   /-- C: if the lines of `root`, and of the functions that it calls, one after another as `Machine.At` says, lead to a return, then the compiled
-  function returns this status and leaves the memory so. Or the run breaks off at a limit of the computer. (Of lines that never lead to a return this says nothing.) -/
+  function returns this status and leaves the memory so. Or the run breaks off at a limit of the computer. The order of calls and returns, and the loop of a driver over the
+  calls that are handed over, stand in `Machine.At`; that C keeps it is supposed here too. (Of lines that never lead to a return this says nothing.) -/
   c_run : ∀ {text o t}, M.Taken text o t → ∀ {r}, M.Returns text o t r → (M.view (M.run text o).1).limit = true ∨
     M.view (M.run text o).1 = M.view r.1 ∧ (M.run text o).2 = r.2
   /-- C: where a block calls, `pass` gets the values of these cells, the cells are emptied, and the function begins with an empty frame of its own.

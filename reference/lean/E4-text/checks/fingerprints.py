@@ -9,7 +9,7 @@
 Needs a build. First every declaration of the folder and of all files of ours under it goes through Lean's kernel again (judge.py); what the kernel refuses ends the
 check, and so does an axiom that isn't one of Lean's three. A fingerprint is a SHA-256 over a statement and every definition under it, down to Lean's core, as that kernel
 holds them. A weakened supposition moves it, another proof doesn't. It says "as on the day when the list was written", not "right"."""
-import hashlib, json, sys
+import hashlib, json, re, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -47,9 +47,9 @@ def fingerprint(root, keys, digest):
     return whole.hexdigest()
 
 
-def groups(texts):
+def groups(texts, place):
     """The list, in parts: a module and the theorems that it is asked for. Each part is one run of the judge, so that no run needs the memory of all texts."""
-    first, *rows = LIST.read_text(encoding="utf-8").splitlines()
+    first, *rows = (place / "checks/fingerprints.txt").read_text(encoding="utf-8").splitlines()
     out = {}
     for row in rows:
         module, name, *print_ = row.split()
@@ -60,8 +60,12 @@ def groups(texts):
 
 def check(texts=False, write=False, under=None, place=HERE):
     lean = (place / "lean-toolchain").read_text(encoding="utf-8").strip()
-    first, parts = groups(texts)
+    first, parts = groups(texts, place)
     moved, all_, now = [], 0, {}
+    # what the list doesn't name, the judge never sees: neither an empty list nor a file that Texts.lean alone imports may pass
+    if missing := [m for m in ["Text", *(re.findall(r"(?m)^import (Text\.\S+)", (place / "Texts.lean").read_text(encoding="utf-8")) if texts else [])] if not parts.get(m)]:
+        print(f"fingerprints: the list names no theorem of {', '.join(missing)}")
+        return False
     if first != lean:
         print(f"fingerprints: the list was made with {first}, here is {lean}")
         moved.append("the version of Lean")
