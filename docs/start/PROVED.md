@@ -56,7 +56,7 @@ These lines follow the claim:
 
 The first line puts the run together from its steps: read the input, read the 2, add. Each step has a rule that was proved before, once for all programs. Then two cases: x is a number, or it is something else. In each, what came out of the first line is what was claimed.
 
-You need not be able to follow these lines. If they didn't prove the claim, Lean would refuse them. Somebody who wants to cheat could write commands around them that hide a gap. Against that there is `checks/check.py`, the check of the whole folder: it hands every proof once more to Lean's kernel, the small part of Lean that decides whether a proof holds. [Its page](../../reference/lean/E3-shelf/README.md) says how to run it.
+You need not be able to follow these lines. If they didn't prove the claim, Lean would refuse them. Somebody who wants to cheat could write commands around them that hide a gap. Against that there is `checks/check.py`, the check of the whole folder: it hands every proof once more to Lean's kernel, the small part of Lean that decides whether a proof holds. **It vouches only for files that somebody has read:** building a Lean file runs code in it, on your computer, and that code could tamper with the check too. So don't build a stranger's file that nobody has read. [Its page](../../reference/lean/E3-shelf/README.md) says how to run it.
 
 ## What the checker said
 
