@@ -1,12 +1,12 @@
 diff --git a/docs/start/ENDINGS.md b/docs/start/ENDINGS.md
-index b25cf2e776847c2c176a917e2bce2d1e67ce963c..8b0e68384fbacc44bd6a739bfb40b59ed1327596 100644
+index b25cf2e776847c2c176a917e2bce2d1e67ce963c..afff2af9dfbc7e1054ff25ff5066ecb025b92576 100644
 --- a/docs/start/ENDINGS.md
 +++ b/docs/start/ENDINGS.md
 @@ -33,6 +33,8 @@ The 3 work are for entering `main` and for the two reads. Nothing is taken for a
  
  A loop that never ends stops too, because each call costs work. With a very large allowance you may meet `No answer:` first.
  
-+**A proved cap** tells you before the run how much is always enough. A time limit can't do that: if it runs out, you don't know whether one more second would have done, and on another day or computer it may end elsewhere. With a cap you know that your question gets an answer, right evidence or wrong, and the same price everywhere; if you allow that much and the run stops all the same, something is broken. A cap doesn't promise seconds, nor memory, nor how long the record gets: `run.py` may still end with `No answer:` at its own limits. It speaks of the written rules; that the evaluator follows them is tested, not proved. And it says nothing about whether the answer will be yes. Five programs of the shelf have one: `python3 examples/run.py 23-refutation --cap` prints it.
++**A proved cap** tells you before the run how much is always enough. A time limit can't do that: if it runs out, you don't know whether one more second would have done, and on another day or computer it may end elsewhere. With a cap you know that your question gets an answer, right evidence or wrong, and the same price everywhere; if you allow that much and the run stops all the same, something is broken. A cap doesn't promise seconds, nor memory, nor how long the record gets: `run.py` may still end with `No answer:` at its own limits. It speaks of the written rules; that the evaluator follows them is tested, not proved. And it says nothing about whether the answer will be yes. For five programs of the shelf `run.py` prints one, for example with `python3 examples/run.py 23-refutation --cap`.
 +
  ## No rule fits
  
@@ -70,7 +70,7 @@ index d84bdb6531291ba1bae8dd9f5e55d228d69f50ce..4814c828c8e5a1951d5eae188804ad9f
 +
  Back to [the shelf](../README.md).
 diff --git a/examples/23-refutation/README.md b/examples/23-refutation/README.md
-index b7aed0e75af6f7622f9d43f3d377ad46abf2a49c..b3e686c2f1159d79cc9e4fd1bc35d2a70c51863a 100644
+index b7aed0e75af6f7622f9d43f3d377ad46abf2a49c..c703c449a294cd20f7faec697cdad6d070790c25 100644
 --- a/examples/23-refutation/README.md
 +++ b/examples/23-refutation/README.md
 @@ -68,6 +68,23 @@ With the proof checker Lean ([reference/lean/E4-shelf](../../reference/lean/E4-s
@@ -88,7 +88,7 @@ index b7aed0e75af6f7622f9d43f3d377ad46abf2a49c..b3e686c2f1159d79cc9e4fd1bc35d2a7
 +python3 examples/run.py 23-refutation --cap
 +```
 +
-+By hand: *digits* are binary digits. Let there be m conditions, not counting the steps, and s steps. Behind each step stands a list of numbers; let r be the lengths of these lists added up. Let B be the largest of: 2; the highest variable, 7 if x₇ is the last that you use; the digits of m + s; the digits of the greatest number in a list; the digits of (the length of the longest list + 2). Let p be the digits of 4B + 4. No run pays more than this, and this much is always enough:
++By hand: *digits* are binary digits. Let there be m conditions, not counting the steps, and s steps. Behind each step stands a list of numbers; let r be the lengths of these lists added up. Let B be the largest of: 2; the highest variable, 7 if x₇ is the last that you use; the digits of m + s; the digits of the greatest number in these lists; the digits of (the length of the longest of these lists + 2). Let p be the digits of 4B + 4. No run pays more than this, and this much is always enough:
 +
 +- work: (m + 1) · (25B + 20p + 38) + (r + s + 1) · (54B + 48p + 68) + (s + 1) · (17B + 12p + 40) + 9B + 4p + 29
 +- construction: (m + 1) · (3B + 6) + (r + s + 1) · (8B + 8) + (s + 1) · (2B + 4) + B + 2
@@ -99,7 +99,7 @@ index b7aed0e75af6f7622f9d43f3d377ad46abf2a49c..b3e686c2f1159d79cc9e4fd1bc35d2a7
  
  Back to [the shelf](../README.md).
 diff --git a/examples/25-never-negative/README.md b/examples/25-never-negative/README.md
-index 5dc8b98d80a3fefa2d294544f87390237eca4cab..46e95f00def25874fd6a5e6660d702b4bb5322e0 100644
+index 5dc8b98d80a3fefa2d294544f87390237eca4cab..f2406c8861eca8d20312c2bf3ea837396517d6b2 100644
 --- a/examples/25-never-negative/README.md
 +++ b/examples/25-never-negative/README.md
 @@ -60,6 +60,36 @@ Is x² + x + 1 ever negative? No: it is (x + ½)² + ¾. The program takes whole
@@ -137,7 +137,7 @@ index 5dc8b98d80a3fefa2d294544f87390237eca4cab..46e95f00def25874fd6a5e6660d702b4
 +
 +It holds for right sums and for wrong ones, also with a weight below 0, for every question that `run.py` takes. That is [proved](../../reference/lean/E4-shelf/README.md) (`SquaresCap.capped`), for runs that nobody interrupts, by the written rules of edition 4. It says that the run ends with an answer, not that the answer is yes. It says nothing about seconds, memory or the length of the record, nor whether the evaluator follows the rules. For an input of another form, or with smaller bounds for exponents and coefficients than those that `run.py` adds, nothing is proved about the price.
 +
-+For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program multiplies three times two numbers of about a digits. And a grows with tⁿ: one variable more makes it t times as long.
++For the example with 4x² + 4x + 4, h = 2, t = 3, Z = 12 + 9 + 3 = 24, z = 5, E = 10, S = 5 and N = 5. There are 6 exponents, 3 terms and 3 terms, and 2 squares: 11884 work and 1030 construction. The run pays 5689 and 397. The largest part is 3a²: for each square the program works out three products of numbers with about N + S digits. And S grows with tⁿ: one variable more makes it about t times as large.
  
  Back to [the shelf](../README.md).
 diff --git a/examples/README.md b/examples/README.md

@@ -25,3 +25,18 @@ SOURCE unless marked. `Runs P none x k o`: o is the outcome of a run of P on x w
 - Start documents written by hand can hold anything. There the price can be larger than any formula in the numbers of this page, for example with a number of a million digits where a tuple is expected: `length` then costs a million (its price for no tuple, SHEET.md).
 
 Each page now says this in one sentence.
+
+## 25 once more: `dot/0699`
+
+It came after the caps on this branch and mends the same delivery, `dot/0695`, in two ways: a tighter cap, and a short form in the four letters V, m, k, B. **I keep the cap of this branch.** Compared with [checks/against.py](checks/against.py), [results/against-0699.txt](results/against-0699.txt):
+
+| Work, times the price | least | middle | most | a² + b² + c² | Motzkin |
+|---|---|---|---|---|---|
+| this branch, on the 60 | 1.4 | 3.4 | 34 | 130,306 | 873,310 |
+| 0699, tight | 3.4 | 42 | 374 | 1,348,805 | 25,889,563 |
+| 0699, short form | 4.0 | 170 | 2517 | 7,990,427 | 82,915,355 |
+
+- **Why the short one is so high.** It rounds up the old cap of 0695, not the tighter one of 0699 itself; its REPORT says so. Easier to work out, but for Motzkin 95 times the cap here. So it isn't on the page.
+- **Why the tight one is higher.** It still takes a square's polynomial to be as long as the final sum, and pays for seven full products where three are needed. It names the cure itself (`FINE-SQUARE.md`) but doesn't prove it to the end; here it is proved.
+- **What it does better:** it takes the greatest number that the exponents really make, not tⁿ − 1. In a search of 25,483 questions this made it cheaper than the cap here 56 times in work. Both ideas together would save 15 % in the middle (2.9 in place of 3.4), a third for a² + b² + c². PROPOSED for later, not made: the reader would have to work out a number to the base t for each term.
+- Its statement `whole_typed_tight`: for right and wrong evidence, on the program of the shelf, not idle; like 0695 it leaves the widths L, J, E to whoever uses it. SOURCE for the text; its proof I didn't build: NOT RUN, since nothing of it is used.
