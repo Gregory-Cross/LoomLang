@@ -1,0 +1,1 @@
+Replay unchanged discover.py once in a fresh directory. Expect equal 41 candidate score rows, winner, counts, zero polynomial and factor (ignore measured times). Compare canonical score export, not overall RESULTS JSON digest which includes timing. Ordinary deterministic mathematical recomputation only.

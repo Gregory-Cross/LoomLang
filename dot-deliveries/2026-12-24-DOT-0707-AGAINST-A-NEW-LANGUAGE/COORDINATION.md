@@ -1,0 +1,4 @@
+## Restricted independent reader
+READER.md records the independent reader's recommendations: compare first and second connection costs, distinguish round-trip export from an unanticipated cross-interpretation theorem, and distinguish ranking from end-to-end conjecture discovery. These refinements are PROPOSED, not executed. None of the first three objections is defeated yet.
+
+SOURCE spot-check, 2026-12-25 UTC: independently opened the SageMath press kit (principle 5 and quick facts), Brewster–Dinneen–Faber 1995 abstract and introduction, and Pimentel et al. 2019 p.1 and §IV. The reported release/architecture, roughly 200/over 40 Graffiti counts, and 863,878/24.11%/4.03% notebook counts agree with the cited primary sources. The other historical claims have the author's source-reading standing, not a separate full citation audit.
