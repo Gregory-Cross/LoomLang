@@ -84,7 +84,7 @@ Now change the program in First.lean so that it adds 3, and leave the claim as i
 - **That the program proved is the program in the file.** `checks/check.py` compares the two; that comparison is itself software.
 - **That Lean and your computer work.**
 
-The claim says nothing about how many seconds a run takes. And it is about runs that are left alone: if somebody interrupts a run from outside, no answer comes back.
+The claim says nothing about how many seconds a run takes, how much memory it needs or how long its record gets. And it is about runs that are left alone: if somebody interrupts a run from outside, no answer comes back.
 
 There is a newer version, edition 4. For it the same is proved of this program: the same answers at the same prices ([its proofs](../../reference/lean/E4-shelf/README.md)).
 
