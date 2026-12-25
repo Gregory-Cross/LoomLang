@@ -1,8 +1,10 @@
 """Run the programs of the shelf and compare answer and price with answers.json. See README.md."""
 import argparse
 import contextlib
+from fractions import Fraction
 import hashlib
 import json
+from math import lcm
 import os
 from pathlib import Path
 import re
@@ -13,7 +15,7 @@ import threading
 import time
 
 ROOT = Path(__file__).resolve().parent
-CAT_SHA = 'fee17b77f054ed25a4443c157d9f2edeebccf7361ca95bc29e5d7102e48db21c'
+CAT_SHA = 'c0e91670f52b3aa306300c4ac07044ba338e7b4c197450cb03211681014a47ee'
 MAX_INPUT = 8_000_000
 MAX_STDOUT = 64 * 1024 * 1024
 MAX_STDERR = 1 * 1024 * 1024
@@ -204,6 +206,41 @@ def adapt(kind, data):
         require(type(digits) is str and re.fullmatch('[01]{%d}' % (len(rows) if j else n), digits), 'one digit for each '+('equation' if j else 'unknown'))
         number = lambda s: int('0'+s[::-1], 2)
         return (n, tuple(number(r.replace('=', '')) for r in rows), j, number(digits)), f'linear.{j}(⟨⟩)'
+    if kind == 'inequalities':
+        # A row is [numbers, sign, right side]. Each is made whole by a number above 0, and >= and > are turned round; the multipliers follow, so that the sum stays the same.
+        def number(x):
+            require(type(x) is int or type(x) is str and re.fullmatch(r'-?[0-9]{1,1200}([/.][0-9]{1,1200})?', x) and not re.search(r'/0+$', x), 'write a number as 3, "-3/2" or "0.35"')
+            return Fraction(x)
+        def whole(xs):
+            d = lcm(*(x.denominator for x in xs))
+            return [int(x * d) for x in xs], d
+        zs = lambda xs: tuple(tag('signed', int(x < 0), abs(integer(x))) for x in xs)
+        claim, least = q.get('claim'), q.get('claim') == 'smallest'
+        best = claim in ('largest', 'smallest')
+        obj(q, 'unknowns rows claim' + ' of value' * best); obj(e, 'point' * (claim != 'no solution') + ' multipliers' * (claim != 'solution'))
+        require(claim in ('solution', 'no solution') or best, 'claim: solution, no solution, largest or smallest')
+        n, A, R, scale = nat(q['unknowns']), [], [], []
+        require(type(q['rows']) is list, 'rows: a list')
+        for r in q['rows']:
+            require(type(r) is list and len(r) == 3 and type(r[0]) is list and len(r[0]) == n and r[1] in ('<=', '<', '=', '>=', '>'), 'a row is [one number for each unknown, "<=", "<", "=", ">=" or ">", right side]')
+            row, d = whole([number(x) for x in [*r[0], r[2]]])
+            turn = -1 if '>' in r[1] else 1
+            A.append(zs([turn * x for x in row])); R.append(tag('relation', {'<=': 0, '>=': 0, '<': 1, '>': 1, '=': 2}[r[1]])); scale.append(Fraction(turn, d))
+        if claim != 'no solution':
+            require(type(e['point']) is list and len(e['point']) == n, 'point: one number for each unknown')
+            w, d = whole([number(x) for x in e['point']]); point = zs(w), nat(d)
+        if claim != 'solution':
+            require(type(e['multipliers']) is list and len(e['multipliers']) == len(A), 'multipliers: one number for each row')
+            y = [number(x) * s for x, s in zip(e['multipliers'], scale)]
+        if claim == 'solution': c = tag('evidence', 0, point)
+        elif not best: c = tag('evidence', 1, zs(whole(y)[0]))
+        else:
+            require(type(q['of']) is list and len(q['of']) == n, 'of: one number for each unknown')
+            turn = -1 if least else 1
+            g, d = whole([turn * number(x) for x in [*q['of'], q['value']]])
+            y, _ = whole([*(turn * x for x in y), Fraction(1, d)])
+            c = tag('evidence', 2, (zs(g), nat(y.pop()), zs(y), *point))
+        return (n, tuple(A), tuple(R), c), f"system.{0 if claim == 'solution' else 2 if best else 1}(⟨⟩)"
     if kind == 'refutation':
         # [1, -3] is "x1 or not x3": two numbers whose binary digits say which variables stand in it, plain and with a not.
         obj(q, 'clauses'); obj(e, 'steps')

@@ -71,6 +71,8 @@ Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations b
 
 Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`, which means *false*: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
 
+[Program 24 of the shelf](../../examples/24-linear-inequalities/README.md) answers the same question in edition 4, for inequalities too. There it is easier to ask about your own equations: you type them as rows of numbers, a script finds the certificate, and it is proved that the program's yes is right, by the written rules.
+
 <details><summary>Your own equations</summary>
 
 Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none`, `true`, `false`, `solution` and `contradiction`: the program itself uses them. Don't write a value twice; use the name it has.
