@@ -1,0 +1,160 @@
+FibE4690.lean:14:24: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:17:15: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:26:21: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:33:4: warning: declaration uses `sorry`
+FibE4690.lean:46:22: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:48:63: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:56:12: warning: declaration uses `sorry`
+FibE4690.lean:56:87: warning: declaration uses `sorry`
+FibE4690.lean:59:70: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:65:7: warning: declaration uses `sorry`
+FibE4690.lean:66:97: warning: declaration uses `sorry`
+FibE4690.lean:69:18: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h, ite_true, ite_false, Nat.lt_irrefl, beq_self_eq_true, Bool.true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:72:17: warning: This simp argument is unused:
+  yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, hlt, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:85:3: error: unsolved goals
+case neg
+call : Nat → List Value → Option Value
+a b : Nat
+tail : List Value
+ha : limit < a
+hna : ¬a < limit
+hea : a ≠ limit
+hb : ¬limit < b
+he : ¬b = limit
+hnb : b < limit ∨ b = limit
+⊢ limit ≤ b →
+    ev call (Value.tuple [] :: Value.tuple [] :: Value.nat a :: Value.nat b :: tail) (guardRows (sorry ()) 2 0) =
+      some no
+FibE4690.lean:87:1: error: unsolved goals
+case neg
+call : Nat → List Value → Option Value
+a b : Nat
+tail : List Value
+ha : ¬limit < a
+he : ¬a = limit
+hna : a < limit ∨ a = limit
+⊢ limit ≤ a →
+    (2 = if b < limit then 0 else if b = limit then 1 else 2) →
+      ev call (Value.tuple [] :: Value.tuple [] :: Value.nat a :: Value.nat b :: tail) (guardRows (sorry ()) 2 0) =
+        some no
+FibE4690.lean:83:16: warning: declaration uses `sorry`
+FibE4690.lean:86:98: warning: This simp argument is unused:
+  hnb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [boundExpr, read, nat, ev, primEvent, orderOf, order, evArms, evElse, hna, hea, ha, hb, he, Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:88:85: warning: This simp argument is unused:
+  hna
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [boundExpr, read, nat, ev, primEvent, orderOf, order, evArms, evElse, ha, he, Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:90:37: error: Ambiguous term
+  Row
+Possible interpretations:
+  CoverFib690.Row : Type
+  
+  LoomE4.Row : Type
+FibE4690.lean:90:80: error: unsolved goals
+a b : Nat
+r : sorry
+h : rowOK a b r = true
+⊢ (advance a b sorry).fst % sorry = 0
+FibE4690.lean:96:8: warning: declaration uses `sorry`
+FibE4690.lean:96:38: warning: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FibE4690.lean:96:50: warning: Variable name `hb` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hb
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FibE4690.lean:96:62: warning: Variable name `hr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+FibE4690.lean:106:8: warning: declaration uses `sorry`
+FibE4690.lean:117:1: error: unsolved goals
+case neg
+a b n : Nat
+hh : ¬(limit < a ∧ limit < b ∧ rows.all sorry = true)
+h : limit < a ∧ limit < b ∧ ∀ (x : CoverFib690.Row), x ∈ rows → sorry () x = true
+⊢ ¬PrimeNat (term a b n)
+FibE4690.lean:117:9: warning: This simp argument is unused:
+  hh
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [yes, no] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:121:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 0 [input ?a ?b]
+in the target expression
+  program.value program.entry [input a b] = some yes
+
+⊢ program.value program.entry [input a b] = some yes
+FibE4690.lean:126:5: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  program.value 0 [input ?a ?b]
+in the target expression
+  program.value program.entry [input (a + 1) b] = some no
+
+⊢ program.value program.entry [input (a + 1) b] = some no
+'FibE4690.yes_typed_no_prime' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FibE4690.right_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FibE4690.wrong_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

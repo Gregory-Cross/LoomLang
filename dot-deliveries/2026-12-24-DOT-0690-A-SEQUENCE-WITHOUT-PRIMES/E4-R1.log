@@ -1,0 +1,50 @@
+FibE4690.lean:69:18: warning: This simp argument is unused:
+  hlt
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h, ite_true, ite_false, Nat.lt_irrefl, beq_self_eq_true, Bool.true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:72:17: warning: This simp argument is unused:
+  yes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, hlt, no]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:84:5: error: Type mismatch: After simplification, term
+  rows_eval call a b rows [Value.empty, Value.empty] tail 0
+ has type
+  @Eq (Option Value) (ev call (Value.empty :: Value.empty :: Value.nat a :: Value.nat b :: tail) (guardRows rows 2 0))
+    (some (if ∀ (x : CoverFib690.Row), x ∈ rows → rowOK a b x = true then yes else no))
+but is expected to have type
+  @Eq (Option Value)
+    (ev call (Value.tuple [] :: Value.tuple [] :: Value.nat a :: Value.nat b :: tail) (guardRows rows 2 0))
+    (some (if ∀ (x : CoverFib690.Row), x ∈ rows → rowOK a b x = true then yes else no))
+FibE4690.lean:88:87: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [boundExpr, read, nat, ev, primEvent, orderOf, order, evArms, evElse, hna, hea, ha, hb, hblt,
+    Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:92:74: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [boundExpr, read, nat, ev, primEvent, orderOf, order, evArms, evElse, ha, halt, Value.empty]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FibE4690.lean:121:7: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+FibE4690.lean:128:1: error: failed to synthesize
+  Decidable (some (if limit < a ∧ limit < b ∧ rows.all (rowOK a b) = true then yes else no) = some yes)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+FibE4690.lean:134:1: error: failed to synthesize
+  Decidable (some (if limit < a + 1 ∧ limit < b ∧ rows.all (rowOK (a + 1) b) = true then yes else no) = some no)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'FibE4690.yes_typed_no_prime' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FibE4690.right_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FibE4690.wrong_returns' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

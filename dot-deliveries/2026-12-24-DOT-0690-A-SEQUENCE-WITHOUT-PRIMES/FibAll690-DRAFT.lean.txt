@@ -1,0 +1,80 @@
+import FibE4690
+namespace FibE4690
+open LoomE4 CoverFib690
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 100000
+
+private theorem wrong_second (call:Nat→List Value→Option Value)(a:Nat)(v:Value)(tail:List Value)
+ (hn:∀ b,v≠.nat b):
+ ev call (.nat a::v::tail) boundExpr≠some yes:=by
+  cases v with
+  | nat b=>exact (hn b rfl).elim
+  | tuple vs=>
+    by_cases hlt:a<limit
+    · have hv:ev call (.nat a::.tuple vs::tail) boundExpr=some no:=by
+        simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,ite_true,order,evArms,evElse]
+        rfl
+      rw [hv];intro h;cases h
+    · by_cases he:a=limit
+      · have hv:ev call (.nat a::.tuple vs::tail) boundExpr=some no:=by
+          simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,he,ite_true,ite_false,order,evArms,evElse]
+          rfl
+        rw [hv];intro h;cases h
+      · have hv:ev call (.nat a::.tuple vs::tail) boundExpr=some Value.none:=by
+          simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,he,ite_true,ite_false,order,evArms,evElse]
+          rfl
+        rw [hv];intro h;cases h
+  | case c j w=>
+    by_cases hlt:a<limit
+    · have hv:ev call (.nat a::.case c j w::tail) boundExpr=some no:=by
+        simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,ite_true,order,evArms,evElse]
+        rfl
+      rw [hv];intro h;cases h
+    · by_cases he:a=limit
+      · have hv:ev call (.nat a::.case c j w::tail) boundExpr=some no:=by
+          simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,he,ite_true,ite_false,order,evArms,evElse]
+          rfl
+        rw [hv];intro h;cases h
+      · have hv:ev call (.nat a::.case c j w::tail) boundExpr=some Value.none:=by
+          simp only [boundExpr,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some,primEvent,orderOf,hlt,he,ite_true,ite_false,order,evArms,evElse]
+          rfl
+        rw [hv];intro h;cases h
+
+theorem bound_yes_shape (call:Nat→List Value→Option Value)(u v:Value)(tail:List Value)
+ (h:ev call (u::v::tail) boundExpr=some yes):
+ ∃ a b,u=.nat a ∧ v=.nat b ∧ limit<a ∧ limit<b ∧ rows.all (rowOK a b)=true:=by
+  cases u with
+  | tuple us=>change some Value.none=some yes at h;cases h
+  | case c j w=>change some Value.none=some yes at h;cases h
+  | nat a=>
+    cases v with
+    | nat b=>
+      rw [bound_eval_nat] at h
+      by_cases hh:limit<a ∧ limit<b ∧ rows.all (rowOK a b)=true
+      · exact ⟨a,b,rfl,rfl,hh.1,hh.2.1,hh.2.2⟩
+      · rw [ite_eq_right hh] at h;cases h
+    | tuple vs=> exact (wrong_second call a (.tuple vs) tail (by intro b h;cases h) h).elim
+    | case c j w=> exact (wrong_second call a (.case c j w) tail (by intro b h;cases h) h).elim
+
+theorem all_input_sound {x:Value}(h:program.value 0 [x]=some yes):
+ ∃ a b more,x=.tuple (.nat a::.nat b::more) ∧ ∀ n,¬PrimeNat (term a b n):=by
+  rw [value_plain (e:=body) rfl rfl] at h
+  have hv:ev program.value ((getEvent x (.nat 0)).2::(getEvent x (.nat 1)).2::[x]) boundExpr=some yes:=by
+    simpa only [body,read,nat,ev,List.getElem?_cons_zero,List.getElem?_cons_succ,Option.bind_some] using h
+  obtain ⟨a,b,ha,hb,hA,hB,hr⟩:=bound_yes_shape _ _ _ _ hv
+  have hn:∀ n,¬PrimeNat (term a b n):=fun n=>accepted_no_prime (fixed_rows_accepted hA hB hr) n
+  cases x with
+  | nat x=>simp [getEvent,Value.none] at ha
+  | case c j payload=>simp [getEvent,Value.none] at ha
+  | tuple vs=>
+    rcases vs with _|⟨v,_|⟨w,more⟩⟩
+    · simp [getEvent,Value.none] at ha
+    · simp [getEvent,Value.none] at hb
+    · simp [getEvent] at ha hb
+      subst v;subst w;exact ⟨a,b,more,rfl,hn⟩
+
+theorem all_run_sound {σ x k o}(h:Runs program σ x k o)(hy:o.result=.returned yes):
+ ∃ a b more,x=.tuple (.nat a::.nat b::more) ∧ ∀ n,¬PrimeNat (term a b n):=by
+  exact all_input_sound (value_of_run h hy)
+#print axioms all_run_sound
+end FibE4690

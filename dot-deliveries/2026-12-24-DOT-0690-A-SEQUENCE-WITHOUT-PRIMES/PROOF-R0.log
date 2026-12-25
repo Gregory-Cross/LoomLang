@@ -1,0 +1,17 @@
+CoverFib690.lean:16:21: warning: This simp argument is unused:
+  Nat.add_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [advance, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+CoverFib690.lean:26:6: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case succ.left
+a b n : Nat
+ih :
+  (advance a b n).fst = a * (advance 1 0 n).fst + b * (advance 0 1 n).fst ∧
+    (advance a b n).snd = a * (advance 1 0 n).snd + b * (advance 0 1 n).snd
+⊢ True

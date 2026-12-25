@@ -1,0 +1,3 @@
+Status: PARTIAL; mathematics, typed E4 source and exact wire graph identity PASS; arbitrary Value-shape source theorem was interrupted by exit137; no native runs. Author evidence only, no repository installation or evaluator/native replay.
+Lessons: the finite proper-divisor criterion does not need each modulus prime; enforcing both starts larger than every row divisor handles the otherwise missed equality case. Parametric source proof avoids expanding a fixed 25-row body in the kernel.
+New ideas: keep the table separate from the starting-pair witness, so one validated cover can accept more starting pairs. A later generic E4 table checker could verify coverage and step residues for arbitrary evidence, and bitset coverage could reduce the checking bill.
