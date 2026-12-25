@@ -27,6 +27,13 @@ begun = time.time()
 for name, want, a, b in CASES: report(name, want, lc.compare(child(*a), child(*b), 1 if want == "CUT OFF" else 20)[0])
 report("place of a late difference", "98997", str(lc.compare(child(long + good), child(late + good), 20)[1]))
 report("a slow child is ended", "True", str(time.time() - begun < 8))
+real, asked = time.time, []; time.time = lambda: (asked.append(1), real() + 10**6 * (len(asked) > 2))[1]           # somebody sets the clock while two records are compared
+try: report("the clock is set forward meanwhile", "SAME", lc.compare(child(one + good), child(one + good), 20)[0])
+finally: time.time = real
+starter = subprocess.Popen([sys.executable, "-c", """import importlib.util, sys, time; sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("lc", sys.argv[1]); lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
+print(lc.Side(["/bin/sleep", "30"], b"").p.pid, flush=True); time.sleep(30)""", str(HERE / "linux-compile.py")], stdout=subprocess.PIPE, text=True); started = pathlib.Path("/proc", starter.stdout.readline().strip(), "exe")      # one that has ended has none, though nobody may have fetched its exit
+was = started.exists(); starter.kill(); starter.wait(); time.sleep(.3); report("the command is killed: its program ends too", "True False", "%s %s" % (was, started.exists()))
 GCC = "program.c:5:44:root\t400\tstatic\nprogram.c:9:46:definition_1\t544\tstatic\n"; CLANG = "program.c:5:root\t392\tstatic\nprogram.c:9:definition_1\t536\tstatic\n"
 def frames(text, called):
     try: return str(sorted(lc.frames(text, called).items()))

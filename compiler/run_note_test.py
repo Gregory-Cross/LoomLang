@@ -78,12 +78,30 @@ x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, "--record", "/
 x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, stdout=open("/dev/full", "wb")); expect("check: nobody can read the verdict", x == 3, x)
 x, _ = tool("run", s, W / "full", W / "full.note", stdout=open("/dev/full", "wb")); expect("the note stands though the screen is gone", x == 5 and rn.parts((W / "full.note").read_bytes())[1] is None, x)
 x, said = tool("run", s, W / "small", W / "small.note", preexec_fn=lambda: (signal.signal(signal.SIGXFSZ, signal.SIG_IGN), resource.setrlimit(resource.RLIMIT_FSIZE, (1000, 1000)))); expect("no room on the disk to compile", x == 3 and not (W / "small.note").exists() and "NOT COMPILED" in said, (x, said))
-def within(name, due, start_, words=None, **more):
-    n = W / (name + ".note"); err = os.dup(2); null = os.open(os.devnull, os.O_WRONLY); out = os.dup(1); sys.stdout.flush(); os.dup2(null, 1)
+def within(name, due, start_, words=None, screen=None, **more):
+    n = W / (name + ".note"); r, pipe = os.pipe(); out = os.dup(1); sys.stdout.flush(); os.dup2(pipe, 1)
     try: x = rn.note_of(more.pop("folder", f), start_, n, **more)
-    finally: sys.stdout.flush(); os.dup2(out, 1); [os.close(k) for k in (err, null, out)]
+    finally: sys.stdout.flush(); os.dup2(out, 1); os.close(pipe); os.close(out); shown = os.read(r, 60000).decode(); os.close(r)
+    if screen: expect(name + ": the screen has it", screen in shown, shown)
     said = claimed(n.read_text()) if n.exists() else None; expect(name, x == due and (said is None if words is None else said and words in said[0]), (x, said))
 within("the program is gone", 3, raw, folder=W / "no program")
+link, rn.os.link = os.link, lambda *_: (_ for _ in ()).throw(PermissionError(1, "no second names here")); within("a disk that knows no second name for a file", 5, raw, "an answer"); rn.os.link = link
+chmod, rn.os.fchmod = os.fchmod, lambda *_: (_ for _ in ()).throw(PermissionError(1, "no such rights here")); within("a disk that knows no rights of a file", 5, raw, "an answer"); rn.os.fchmod = chmod
+room, quiet = resource.getrlimit(resource.RLIMIT_FSIZE), signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+put = rn.put
+def full(*a):                                                               # the disk is full just when the note is written
+    resource.setrlimit(resource.RLIMIT_FSIZE, (900, room[1]))
+    try: put(*a)
+    finally: resource.setrlimit(resource.RLIMIT_FSIZE, room)
+rn.put = full; within("no room for the note", 3, raw, screen="claimed answer  6"); rn.put = put; signal.signal(signal.SIGXFSZ, quiet)
+x, said = tool("run", W / "1.json", W / "ascii", W / "ascii.note", env={**os.environ, "PYTHONIOENCODING": "ascii"}); expect("a screen that can't show the answer's signs", x == 5 and (W / "ascii.note").exists() and "Traceback" not in said, (x, said))
+closed = lambda k: (lambda: os.close(k))
+for k, stream in ((1, "output"), (2, "error output")):
+    x, _ = tool("check", W / "0.note", s, "--evaluator", o.evaluator, preexec_fn=closed(k)); y, _ = tool("run", s, W / ("closed%d" % k), W / ("closed%d.note" % k), preexec_fn=closed(k))
+    expect("the %s is closed: check gives its verdict, run its note" % stream, (x, y) == (0, 5) and (W / ("closed%d.note" % k)).exists(), (x, y))
+odd = W / "it's a \"name\" $HOME; -x"; odd.mkdir(); (odd / "cc").write_text('#!/bin/sh\necho "$TMPDIR" >> "$(dirname "$0")/seen"\nexec gcc "$@"\n'); (odd / "cc").chmod(0o755); (odd / "-s.json").write_bytes(raw)
+x, said = tool("run", odd / "-s.json", odd / "f", odd / "-n.note", "--cc", odd / "cc"); expect("names with spaces and quotation marks", x == 5 and (odd / "-n.note").exists(), (x, said))
+expect("the compiler keeps its own files in the new folder", (odd / "seen").read_text().split("\n")[-3:] == [str(odd / "f")] * 2 + [""], (odd / "seen").read_text())
 big = json.dumps(doubling).encode(); rn.lc.build(big, W / "big", note=True); (W / "big/open-calls").write_text("64\n")
 within("too slow", 3, big, "it took more than 0.5 s and was ended", folder=W / "big", seconds=.5)
 expect("storage is bounded at 4 GB", re.search(r"RLIMIT_AS, \(4 << 30, 4 << 30\)", (HERE / "linux-compile.py").read_text()), "")
@@ -93,6 +111,14 @@ b = W / "big.json"; b.write_bytes(big); q = subprocess.Popen([sys.executable, st
 alive = lambda: any(c.is_symlink() and os.path.realpath(c) == str(W / "ended/program") for c in pathlib.Path("/proc").glob("[0-9]*/exe") if os.access(c, os.R_OK)); begun = time.time()
 while not alive() and time.time() < begun + 20: time.sleep(.05)
 was = alive(); q.terminate(); x = q.wait(10); time.sleep(.2); expect("the command is ended: its program ends too, and there is no note", was and x == 143 and not alive() and not (W / "ended.note").exists(), (was, x))
+
+(W / "slow").write_text("#!/bin/sh\necho a line\necho $$ > '%s'\nexec sleep 30\n" % (W / "slow.pid")); (W / "slow").chmod(0o755)              # an evaluator that is in the middle of its record
+unshielded = lambda: [signal.signal(x, signal.SIG_DFL) for x in (signal.SIGINT, signal.SIGHUP)]      # nohup, or a shell with & behind the line, has them ignored, and the command keeps to that
+for sig, due in ((signal.SIGTERM, 143), (signal.SIGINT, 130), (signal.SIGHUP, 129), (signal.SIGKILL, -9)):
+    (W / "slow.pid").unlink(missing_ok=True); q = subprocess.Popen([sys.executable, str(HERE / "run-note.py"), "check", str(W / "0.note"), str(s), "--evaluator", str(W / "slow"), "--record", str(W / "part.list")], stdout=-3, stderr=-3, preexec_fn=unshielded); begun = time.monotonic()
+    while not ((W / "slow.pid").exists() and (W / "slow.pid").read_text().endswith("\n")) and time.monotonic() < begun + 20: time.sleep(.01)
+    time.sleep(.2); q.send_signal(sig); x = q.wait(10); time.sleep(.2); left = [p.name for p in W.glob("part.list*")]
+    expect("check is ended by %s: no list has the name, and the evaluator ends too" % sig.name, x == due and (not left if x > 0 else len(left) == 1 and left[0].endswith(".part")) and not pathlib.Path("/proc", (W / "slow.pid").read_text().strip(), "exe").exists(), (x, left))
 
 body = good.rsplit("end of note", 1)[0]; made, limit = (next(l + "\n" for l in body.split("\n") if l.startswith(w)) for w in ("compiled", "its limits")); at = ("--folder", f)
 for name, a, b, words, more in [("another answer", "answer  6", "answer  7", "THE NOTE IS WRONG", ()), ("a step more", "for 4 paid", "for 5 paid", "THE NOTE IS WRONG", ()), ("another rest", "claimed left    ", "claimed left    1", "THE NOTE IS WRONG", ()),

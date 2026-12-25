@@ -6,7 +6,7 @@
 A trial build with this machine's gcc, or with --cc clang. It does NOT show that the compiler is correct, that the Windows build behaves the
 same, or that anything is accepted: machine code, stack and launcher are not checked. SAME speaks of this one start.
 Compiling runs a C compiler and its output: use it on starts that you trust."""
-import argparse, hashlib, json, os, pathlib, re, resource, select, shutil, signal, subprocess, sys, tempfile, time
+import argparse, ctypes, hashlib, json, os, pathlib, re, resource, select, shutil, signal, subprocess, sys, tempfile, time
 sys.dont_write_bytecode = True
 M2 = pathlib.Path(__file__).resolve().parent / "m2"
 sys.path.insert(0, str(M2 / "machine"))
@@ -31,7 +31,8 @@ def build(raw, folder, compiler="gcc", note=False):
     a1_emit.prepare(raw, "ordinary")                          # a start without an offer can't be run either
     def cc(units, *more):
         for name, text in units.items(): (folder / name).write_bytes(text)
-        subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True)
+        subprocess.run([compiler, *FLAGS, "-isystem", str(M2.parent / "linux"), "-isystem", str(M2 / "editions/E3/tests/linux"), *more], cwd=folder, check=True,
+                       env={**os.environ, "TMPDIR": str(folder)})          # the compiler's own files: if it is ended, they stay there and not in the common folder
     units, _ = a1_bundle.bundle(raw, "production", None, 0, note=note); folder.mkdir()
     cc(units, "-fstack-usage", "-c", "program.c", "-o", "program.o")
     if not (folder / "program.su").is_file(): raise ValueError(compiler + " doesn't report how much stack a function takes (-fstack-usage). Use gcc or clang")
@@ -63,20 +64,27 @@ def known(compiler):
     if not all("#define %s 1\n" % x in said for x in ("__x86_64__", "__LP64__")): return "%s %d: never tried on this kind of machine, only on x86-64" % (name, n)
     return "%s %d%s" % (name, n, "" if n in tried else ": this version was never tried, others were")
 
-def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))      # for a started program
+LIBC = ctypes.CDLL(None)
+
+def storage(): resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+def bounds(parent):
+    """For a started program: its storage, and that it ends with the command, however that ends."""
+    storage(); LIBC.prctl(1, signal.SIGKILL)                  # 1 is PR_SET_PDEATHSIG
+    if os.getppid() != parent: os._exit(1)                    # the command ended before that line
 
 class Side:
     """A started program: what it wrote is counted and digested, not kept."""
     words = REFUSED
     def __init__(self, command, given, env={}, fds=()):
-        self.err, f = tempfile.TemporaryFile(), tempfile.TemporaryFile(); f.write(given); f.seek(0)
-        self.begun, self.p = time.time(), subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=storage)
+        self.err, f, here = tempfile.TemporaryFile(), tempfile.TemporaryFile(), os.getpid(); f.write(given); f.seek(0)
+        self.p = subprocess.Popen(command, stdin=f, stdout=subprocess.PIPE, stderr=self.err, env=env, pass_fds=fds, preexec_fn=lambda: bounds(here))
         self.size, self.sha, self.tail, self.held, self.open = 0, hashlib.sha256(), b"", b"", True
     def read(self):
         self.held = b = os.read(self.p.stdout.fileno(), BLOCK); self.open = bool(b)
         self.size += len(b); self.sha.update(b); self.tail = (self.tail + b)[-(8 << 20):] if b"\n" not in b[:-1] else b
     def end(self, kill, stop):
-        while not kill and time.time() < stop and not os.waitid(os.P_PID, self.p.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT): time.sleep(.01)
+        while not kill and time.monotonic() < stop and not os.waitid(os.P_PID, self.p.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT): time.sleep(.01)
         os.kill(self.p.pid, signal.SIGKILL)                   # nothing happens to a program that has ended
         self.p.stdout.close(); _, status, used = os.wait4(self.p.pid, 0); self.exit = self.p.returncode = os.waitstatus_to_exitcode(status)
         self.cpu = used.ru_utime + used.ru_stime; self.err.seek(0); self.said = self.err.read(4000)
@@ -91,11 +99,11 @@ def ending(tail):
 
 def compare(a, b, seconds):
     """Both records as they are written, block by block. Gives the verdict and how many bytes were compared."""
-    at, wrong, cut, stop = 0, None, False, time.time() + seconds
+    at, wrong, cut, stop = 0, None, False, time.monotonic() + seconds
     while wrong is None and not cut:
         for s in (a, b):
             if s.open and not s.held:
-                if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: s.read()
+                if select.select([s.p.stdout], [], [], max(0, stop - time.monotonic()))[0]: s.read()
                 else: cut = True
         n = min(len(a.held), len(b.held))
         if n and a.held[:n] != b.held[:n]: wrong = at + next(i for i in range(n) if a.held[i] != b.held[i]); break
@@ -108,8 +116,8 @@ def compare(a, b, seconds):
 
 def guarded(s, i, stop):
     """The guard that ended the compiled program, if the line that differs says so. The edition calls such a run incomplete and no other answer."""
-    while s.open and b"\n" not in s.held[i:] and time.time() < stop:
-        if select.select([s.p.stdout], [], [], max(0, stop - time.time()))[0]: held = s.held; s.read(); s.held = held + s.held
+    while s.open and b"\n" not in s.held[i:] and time.monotonic() < stop:
+        if select.select([s.p.stdout], [], [], max(0, stop - time.monotonic()))[0]: held = s.held; s.read(); s.held = held + s.held
     found = re.search(rb'"stop":\{"after":"[a-z-]+","cause":"(stack guard|memory guard)"', s.held[i:].split(b"\n")[0])
     return found and found[1].decode()
 

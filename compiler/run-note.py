@@ -9,8 +9,9 @@ taken. The normal form of a run is the one with its record, the list of its step
 start, and says whether the claimed lines are those of the record. Linux only, editions 3 and 4, with gcc or, with --cc, clang.
 It compiles and runs C: use it on starts that you trust.
 Exit of run: 5 the note claims an ending, as the program itself does, 2 the document was refused, 3 there is no answer, 1 nothing was run; never 0, which is
-the exit of a run with its record. Exit of check: 0 the claimed lines are those of the record, 1 the note is wrong, 3 nothing was compared."""
-import argparse, ctypes, hashlib, importlib.util, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
+the exit of a run with its record. Exit of check: 0 the claimed lines are those of the record, 1 the note is wrong, 3 nothing was compared. 143, 130 or 129:
+ended from outside. A file whose name ends in .part was broken off, and may be deleted."""
+import argparse, contextlib, hashlib, importlib.util, json, os, pathlib, re, signal, subprocess, sys, tempfile, time
 sys.dont_write_bytecode = True
 if hasattr(sys, "set_int_max_str_digits"): sys.set_int_max_str_digits(0)
 spec = importlib.util.spec_from_file_location("linux_compile", pathlib.Path(__file__).resolve().parent / "linux-compile.py")
@@ -83,22 +84,32 @@ def parts(note):
         return None, "it doesn't name one program and its one limit"
     return lines, None
 
-def write(path, content):
-    """All of it or nothing: a full disk leaves no half note under this name."""
-    with tempfile.NamedTemporaryFile("wb", dir=path.parent, prefix=path.name + ".", suffix=".part", delete=False) as f:
-        try: f.write(content); f.flush(); os.fchmod(f.fileno(), 0o644); os.fsync(f.fileno()); os.link(f.name, path)          # link: an existing note is never replaced
-        finally: os.unlink(f.name)
+@contextlib.contextmanager
+def whole(path):
+    """A new file that gets its name only when all of it is there. Whatever ends the command before, no half file has this name.
+    No file is replaced, unless the disk knows no second names and another program makes the file in the same instant."""
+    if os.path.lexists(path): raise FileExistsError("there is a file %s already" % path)
+    with tempfile.NamedTemporaryFile("wb", buffering=0, dir=path.parent, prefix=path.name[:50] + ".", suffix=".part", delete=False) as f:
+        try:
+            yield f
+            with contextlib.suppress(OSError): os.fchmod(f.fileno(), 0o644)          # some disks know no such rights
+            os.fsync(f.fileno())
+            try: os.link(f.name, path)
+            except FileExistsError: raise
+            except OSError:                                               # a disk without second names for a file
+                if os.path.lexists(path): raise FileExistsError("there is a file %s already" % path)
+                os.rename(f.name, path)
+        finally: pathlib.Path(f.name).unlink(missing_ok=True)
+
+def put(f, b):
+    while b: b = b[f.write(b):]
 
 # --- run ----------------------------------------------------------------------------------------------------------------------
 
-LIBC = ctypes.CDLL(None)
-
-def bounds(): lc.storage(); LIBC.prctl(1, signal.SIGKILL)               # 1 is PR_SET_PDEATHSIG: however the command ends, its program ends too
-
-def child(command, given, env=None, fds=(), out=subprocess.DEVNULL, err=subprocess.PIPE):
+def child(command, given, env={}, fds=(), out=subprocess.DEVNULL, err=subprocess.PIPE):
     with tempfile.TemporaryFile() as f:
-        f.write(given); f.seek(0)
-        return subprocess.Popen(command, stdin=f, stdout=out, stderr=err, env=env, pass_fds=fds, preexec_fn=bounds)
+        f.write(given); f.seek(0); here = os.getpid()
+        return subprocess.Popen(command, stdin=f, stdout=out, stderr=err, env=env, pass_fds=fds, preexec_fn=lambda: lc.bounds(here))
 
 def ending(said, exit):
     """What the program's own lines say, taken only if they are whole and its exit fits them."""
@@ -146,10 +157,14 @@ def note_of(folder, raw, path, observer="ordinary", seconds=600):
     else: end = ending(said, p.returncode)
     os.close(ready)
     note = text(claims(end, d), rows, made)
-    try: write(path, note.encode())
-    except OSError as e: print("NO NOTE: it could not be written: " + str(e), file=sys.stderr); return 3
+    try:
+        with whole(path) as f: put(f, note.encode())
+    except OSError as e: lost = str(e)
+    else: lost = None
+    shown = " What stands above is only on the screen." if sys.stdout else ""
     try: print(note, end="", flush=True)
-    except OSError: os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it
+    except OSError: shown = ""; os.dup2(os.open(os.devnull, os.O_WRONLY), 1)          # nobody reads it here; the file has it, if it could be written
+    if lost: print("NO NOTE: it could not be written: %s.%s" % (lost, shown), file=sys.stderr); return 3
     return {"refused": 2, "none": 3}.get(end["kind"], 5)
 
 # --- check -------------------------------------------------------------------------------------------------------------------
@@ -163,7 +178,7 @@ def record(evaluator, raw, observer, seconds, keep=None):
     try:
         while b := os.read(p.stdout.fileno(), lc.BLOCK):
             size += len(b); h.update(b); new = b
-            while keep and b: b = b[keep.write(b):]
+            if keep: put(keep, b)
             left += new
             if b"\n" not in new: continue
             *lines, left = left.split(b"\n"); count += len(lines); last = lines[-1]
@@ -187,6 +202,8 @@ def record_ending(event, last):
     if "axis" in out["stop"]: return {**end, "kind": out["stop"]["axis"], "missing": e["deficits"][out["stop"]["axis"] == "construction"]}
     return {**end, "kind": e["terminal"]["stop"]["after"]}
 
+class NoList(Exception): "The evaluator made no whole record, so no file gets the name of one."
+
 def check(o):
     raw = o.start.read_bytes(); lines, wrong = parts(o.note.read_bytes())
     say = lambda verdict, *more: print("\n".join([verdict, *more]), flush=True)
@@ -201,15 +218,12 @@ def check(o):
     if o.folder:
         if made != build_lines(o.folder): say("ANOTHER BUILD: the program in %s didn't make this note, or has another limit" % o.folder); return 1
     if lines[1].startswith("claimed ending  NONE."): say("NOTHING TO COMPARE: the note claims no ending"); return 3
-    keep = open(o.record, "xb", buffering=0) if o.record else None
     try:
-        end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
-        if keep: os.fsync(keep.fileno())
-    except (OSError, subprocess.SubprocessError) as e:
-        if keep: o.record.unlink()                                       # a part of a record must not stand under this name
-        say("NOT COMPARED: the record could not be made or kept: " + str(e)); return 3
-    finally: keep and keep.close()
-    if end["kind"] in ("none", "refused") and keep: o.record.unlink()    # there is no list
+        with whole(o.record) if o.record else contextlib.nullcontext() as keep:
+            end, size, h, count = record(o.evaluator.resolve(), raw, seen, o.seconds, keep)
+            if end["kind"] in ("none", "refused"): raise NoList
+    except NoList: pass
+    except (OSError, subprocess.SubprocessError) as e: say("NOT COMPARED: the record could not be made or kept: " + str(e)); return 3
     if end["kind"] == "none": say("NOT COMPARED: " + end["cause"]); return 3
     want = [*text(claims(end, d), rows, made).split("\n")[HEAD.count("\n"):-2], ""]
     if lines != want:
@@ -226,7 +240,9 @@ class Words(argparse.ArgumentParser):
     def error(self, message): self.print_usage(sys.stderr); print(message, file=sys.stderr); sys.exit(3 if self.prog.endswith(" check") else 1)      # argparse says 2, which means a refused document here
 
 def main():
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):             # an ordinary end, so that no .part stays; a compiler may still write into the new folder for a moment. nohup keeps its word
+        if signal.getsignal(s) != signal.SIG_IGN: signal.signal(s, lambda n, _: sys.exit(128 + n))
+    for f in filter(None, (sys.stdout, sys.stderr)): f.reconfigure(errors="backslashreplace")      # a screen that can't show a sign of the answer; a closed one is None
     p = Words(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="what", required=True); P = pathlib.Path
     a = s.add_parser("run"); a.add_argument("start", type=P); a.add_argument("folder", type=P, help="is made; holds the C text and the program"); a.add_argument("note", type=P)
     a.add_argument("--cc", default="gcc", metavar="COMPILER", help="gcc (if you say nothing) or clang, also with a version: clang-18")
