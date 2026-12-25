@@ -40,7 +40,7 @@ For all programs of these definitions, admitted or not, unless it says otherwise
 
 - If a first convergent of √d satisfying p² = d·q² + 1 exists, then p and q are each least among positive integer solutions (`Pell.firstHit_minimal`). This proves neither existence nor a program result.
 
-On these rules rest the proofs about the shelf's programs 06, 07, 08, 09, 10, 11 and 13, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
+On these rules rest the proofs about the shelf's programs 06 to 14, in a folder of their own, [../E3-shelf](../E3-shelf/README.md). The checks below don't build it.
 
 ## What is only compared
 

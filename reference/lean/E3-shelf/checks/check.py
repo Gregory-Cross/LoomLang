@@ -3,7 +3,7 @@
 
     check.py              build here, audit, and Lean's kernel reads every theorem of this folder again
     check.py --fresh      the same from nothing in a temporary folder, ../E3 included
-    check.py --faults     after a build: plants faults in copies; each must be noticed
+    check.py --faults [WORD]    after a build: plants faults in copies (all, or those with WORD in the title); each must be noticed
 
 One thread is used. Exit 1 if anything fails. ../E3 has its own checks; its check 3 makes the kernel read its theorems again."""
 import json, os, re, shutil, subprocess, sys, tempfile, time
@@ -11,9 +11,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
-SHELF = [f"examples/{n}/program.json" for n in ("06-check-a-double", "08-prime-proof-tree", "09-shortest-walk", "10-pell-least-solution",
-                                                     "11-planar-triangle", "13-code-distance", "07-exact-difference")]
-SWAP = dict(zip(SHELF, (("main", "test"), ("rows", "s117"), ("ineq", "s000"), ("pair", "s7"), ("euler", "s006"), ("plainPair", "s24"), ("main", "test"))))   # one comparison in each
+PROGRAMS = {                                     # and in each one comparison or subtraction, as definition and site: a fault exchanges its operands
+    "06-check-a-double": ("main", "test"), "07-exact-difference": ("main", "test"), "08-prime-proof-tree": ("rows", "s117"),
+    "09-shortest-walk": ("ineq", "s000"), "10-pell-least-solution": ("pair", "s7"), "11-planar-triangle": ("euler", "s006"),
+    "12-irreducible-polynomial": ("f_eisen", "s75"), "13-code-distance": ("plainPair", "s24"), "14-changing-table": ("zeros", "fewer")}
+SHELF = {f"examples/{n}/program.json": swap for n, swap in PROGRAMS.items()}
 
 
 def run(args, cwd):
@@ -25,7 +27,8 @@ def run(args, cwd):
 def check(place, say=print):
     files = sorted(place.glob("Shelf/**/*.lean"))
     text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [place / "Shelf.lean", *files])
-    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe"):
+    for word in ("sorry", "axiom", "native_decide", "skipKernelTC", "implemented_by", "extern", "csimp", "unsafe",
+                 "command_elab", "elab_rules", "macro_rules", "term_elab", "elab", "syntax", "initialize"):     # a file here must not say how the audit is read
         if re.search(rf"\b{word}\b", text):
             say(f"the text has the word {word} outside a comment")
             return 1
@@ -39,7 +42,7 @@ def check(place, say=print):
     code, out = run(["lake", "env", "lean", "checks/Audit.lean"], place)
     say(re.sub(r"(?m)^\S+: info: ", "", out.strip())[-2000:])
     say(f"audit: {'failed' if code else 'passed'}")
-    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or any(f"program: {f.split('/')[1]} is that of the theorems" not in out for f in SHELF):
+    if code or not re.search(r"axioms: [1-9]\d* theorems", out) or any(f"program: {n} is that of the theorems" not in out for n in PROGRAMS) or "copies: " not in out:
         return 1
     modules = [".".join(f.relative_to(place).with_suffix("").parts) for f in files]
     code, out = run(["lake", "env", "leanchecker", *modules], place)
@@ -57,49 +60,26 @@ def copy(tmp, built):
     return tmp / HERE.relative_to(ROOT)
 
 
-FAULTS = [                                       # title, file, text, instead (and, if there is a fifth, everywhere, and that at the end);
-                                                 # no old text: put at the end; for a program two operands are exchanged
+FAULTS = [                                       # title, file, text, instead; no old text: put at the end; a fifth: the text everywhere, and this at the end
+                                                 # several files: a pattern, exchanged in all, and the end goes to the last; "mended" in the title: Lean must build it
+    *((f"the shelf's program {n[:2]} asks another question", f"examples/{n}/program.json", None, None) for n in PROGRAMS),
     ("a proof is missing", "Shelf/Proved.lean", "  exact ShelfPell.smallest d a0 x y rs hr hy", "  sorry"),
     ("an axiom is added", "Shelf/Proved.lean", None, "\naxiom anything : False\n"),
     ("a false theorem goes in past the kernel", "Shelf/Walk/WalkMath.lean", "import Lean.Elab.Tactic.Omega\n",
      "import Lean.Elab.Tactic.Omega\nimport Lean.Elab.Command\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.withOptions (fun o => o.set (Lean.Name.mkSimple \"debug\" ++ Lean.Name.mkSimple (\"skipKernel\" ++ \"TC\")) true) <| "
      "Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
-    ("the shelf's program 09 asks another question", SHELF[2], None, None),
-    ("the shelf's program 10 asks another question", SHELF[3], None, None),
-    ("a walk may use an edge against its direction", "Shelf/Walk/WalkMath.lean", "e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)", "e ∈ G → Walk G e.u t es → Walk G e.v t (e :: es)"),
-    ("a definition's false example is called true", "Shelf/Proved.lean", "example : ¬ checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)", "example : checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)"),
-    ("a price is off by one", "Shelf/Proved.lean", "0 .empty) ⟨5445, 433⟩", "0 .empty) ⟨5444, 433⟩"),
-    ("the shelf's program 06 asks another question", SHELF[0], None, None),
-    ("the shelf's program 08 asks another question", SHELF[1], None, None),
-    ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
-    ("the program of 08 in Lean takes a row with q·t too large", "Shelf/Prime/Program.lean", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 0""", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 1"""),
-    ("a right certificate needn't have the right product", "Shelf/Prime/Tree.lean", "| done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)", "| done {n g fs prev acc} : GoodRows n g fs fs.length prev acc"),
-    ("1 is prime", "Shelf/Prime/Lucas.lean", "Prop := 2 ≤ n ∧ ∀ d", "Prop := 1 ≤ n ∧ ∀ d"),
+    ("the examples of the audit are skipped", "Shelf/Poly/Proved.lean", "import Shelf.Poly.Certificates\n", """import Shelf.Poly.Certificates
+import Lean.Elab.Command
+@[command_elab Lean.Parser.Command.declaration] def LoomE3.skip : Lean.Elab.Command.CommandElab := fun s => do
+  if s[1].isOfKind ``Lean.Parser.Command.example then pure () else Lean.Elab.throwUnsupportedSyntax
+"""),
+    ("another program, and a way of writing programs that hides it", "Shelf/Difference.lean", '(mt "same")', '(mt "sane")', "\ninstance : Repr LoomE3.Program := ⟨fun _ _ => \"a program\"⟩\n"),
     ("another program is shown to the check than to the theorems", "Shelf/Prime/Program.lean", "def power_demoDef : Def", "@[implemented_by checkDef] def power_demoDef : Def"),
+    ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
+    ("the program of 06 in Lean calls every other pair a double", "Shelf/Double.lean", '(some (.lit (at_ "no") no))', '(some (.lit (at_ "no") yes))'),
     ("the theorem on 06 no longer says n = 2q", "Shelf/Double.lean", "∃ n q more, x = input n q more ∧ n = q + q :=\n  (yes_iff x).1 (answerRun h hy).symm",
      "∃ n q more, x = input n q more :=\n  let ⟨n, q, m, e, _⟩ := (yes_iff x).1 (answerRun h hy).symm; ⟨n, q, m, e⟩"),
-    ("the shelf's program 11 asks another question", SHELF[4], None, None),
-    ("the shelf's program 13 asks another question", SHELF[5], None, None),
-    ("the program of 11 in Lean asks for V - E + F = 0", "Shelf/Planar/Program.lean", """(.lit ⟨"eulerRoot","s034"⟩ (.nat 2))""", """(.lit ⟨"eulerRoot","s034"⟩ (.nat 0))"""),
-    ("the program of 13 in Lean lets a row hold a 2", "Shelf/Code/Program.lean", """(.lit ⟨"vecScan","s9"⟩ (.nat 1))""", """(.lit ⟨"vecScan","s9"⟩ (.nat 2))"""),
-    ("a face goes on at the dart itself, not at its opposite", "Shelf/Planar/Rotation.lean", "∃ r i, R[tail E (opposite d)]? = some r ∧ r[i]? = some (opposite d) ∧", "∃ r i, R[tail E d]? = some r ∧ r[i]? = some d ∧"),
-    ("single points count as parts with edges", "Shelf/Planar/Rotation.lean", "∀ u, u < n → 0 < edges E u → points", "∀ u, u < n → points"),
-    ("two choices of rows count as two words", "Shelf/Code/Distance.lean", "∀ S T, word n G S ≠ word n G T → d ≤", "∀ S T, S ≠ T → d ≤"),
-    ("the theorem on 13 only says that no two words are nearer", "Shelf/Code/Distance.lean", "  (∃ S T, word n G S ≠ word n G T ∧ distance (word n G S) (word n G T) = d) ∧\n", ""),
-    ("the theorem on 11 no longer has Euler's count, all proofs mended", "Shelf/Planar/Proved.lean", "rotationRun", "wholeRun", """
-theorem LoomE3.ShelfPlanar.rotationRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
-    (hy : o.result = .returned yes) : ∃ n E R D F A, v = question n E R D F A ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ Rotation n E R :=
-  let ⟨n, E, R, D, F, A, e, hE, h⟩ := wholeRun σ v k o h hy; ⟨n, E, R, D, F, A, e, hE, h.1⟩
-"""),
-    ("the theorem on 13 no longer says that some two words are so near, all proofs mended", "Shelf/Code/Proved.lean", "distanceRun", "wholeRun", """
-theorem LoomE3.ShelfCode.distanceRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
-    (hy : o.result = .returned yes) : ∃ n G d w l, v = question n G d w l ∧ (∀ r ∈ G, Binary n r) ∧
-      ∀ S T, word n G S ≠ word n G T → d ≤ distance (word n G S) (word n G T) :=
-  let ⟨n, G, d, w, l, e, hG, h⟩ := wholeRun σ v k o h hy; ⟨n, G, d, w, l, e, hG, h.2⟩
-"""),
-    ("a definition for 11 is written otherwise, though it means the same", "Shelf/Planar/Rotation.lean", "Nat := if i + 1 = n then 0 else i + 1", "Nat := if n = i + 1 then 0 else i + 1"),
-    ("a definition for 13 is written otherwise, though it means the same", "Shelf/Code/Distance.lean", "count (fun i => at_ x i ≠ at_ y i)", "count (fun i => at_ y i ≠ at_ x i)"),
-    ("the shelf's program 07 asks another question", SHELF[6], None, None),
+    ("the theorem on 06 no longer speaks of a no", "Shelf/Double.lean", "(hv : o.result = .returned v) : v = answer x := by", "(hv : o.result = .returned v) (_ : v = yes := by assumption) : v = answer x := by"),
     ("the program of 07 in Lean gives 0 where b is larger", "Shelf/Difference.lean", "[⟨[.con0 order 1,.var,.var],equalBody⟩,", "[⟨[.con0 order 1,.var,.var],equalBody⟩,⟨[.con0 order 0,.var,.var],equalBody⟩,"),
     ("the price of 07 is one too high where no rule fits", "Shelf/Difference.lean", "  | _,_ => ⟨0,0⟩", "  | _,_ => ⟨1,0⟩"),
     ("the theorem on 07 no longer has the price, all proofs mended", "Shelf/Difference.lean", "everyRun", "wholeRun", """
@@ -107,24 +87,129 @@ theorem LoomE3.ShelfDifference.everyRun {x σ k o} (h : LoomE3.Runs program σ x
     (price x ≤ k ∧ o.result = answer x) ∨ (¬ price x ≤ k ∧ ∃ r, o.result = .cut r) ∨ ∃ i out, o.result = .interrupted i out :=
   (wholeRun h).imp_left fun h => ⟨h.1, h.2.1⟩
 """),
-    ("another program, and a way of writing programs that hides it", "Shelf/Difference.lean", '(mt "same")', '(mt "sane")', "\ninstance : Repr LoomE3.Program := ⟨fun _ _ => \"a program\"⟩\n"),
-    ("a value may come from a wrong branch", "Shelf/Meaning.lean", "| (i, e) :: rest => if i = j then", "| (i, e) :: rest => if i ≤ j then"),
-    ("the theorem on 06 no longer speaks of a no", "Shelf/Double.lean", "(hv : o.result = .returned v) : v = answer x := by", "(hv : o.result = .returned v) (_ : v = yes := by assumption) : v = answer x := by"),
+    ("the program of 08 in Lean takes a row with q·t too large", "Shelf/Prime/Program.lean", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 0""", """(.lit ⟨"rows","s124"⟩ (.case ⟨"truth",2⟩ 1"""),
+    ("a right certificate needn't have the right product", "Shelf/Prime/Tree.lean", "| done {n g fs prev} : GoodRows n g fs fs.length prev (n - 1)", "| done {n g fs prev acc} : GoodRows n g fs fs.length prev acc"),
+    ("1 is prime", "Shelf/Prime/Lucas.lean", "Prop := 2 ≤ n ∧ ∀ d", "Prop := 1 ≤ n ∧ ∀ d"),
     ("a right certificate gets a yes only if it is let in", "Shelf/Prime/Proved.lean", "theorem accepts {n : Nat} {c : Value} (h : Good n c) :", "theorem accepts {n : Nat} {c : Value} (h : Good n c) (_ : c.ok program = true := by decide +kernel) :"),
     ("the edition lets a question in only if its certificate is let in", "Shelf/Prime/Proved.lean", "theorem enters_good {n c} (h : Good n c) :", "theorem enters_good {n c} (h : Good n c) (_ : c.ok program = true) :"),
+    ("a walk may use an edge against its direction", "Shelf/Walk/WalkMath.lean", "e ∈ G → Walk G e.v t es → Walk G e.u t (e :: es)", "e ∈ G → Walk G e.u t es → Walk G e.v t (e :: es)"),
+    ("a definition's false example is called true", "Shelf/Proved.lean", "example : ¬ checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)", "example : checkedRows 7 2 (Pell.start 2) (rows7 ++ rows7)"),
+    ("a price is off by one", "Shelf/Proved.lean", "0 .empty) ⟨5445, 433⟩", "0 .empty) ⟨5444, 433⟩"),
     ("the theorem on 10 speaks of a0 > 0 only", "Shelf/Proved.lean", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome}", "(rs : List Pell501.Row) {σ : Schedule} {k : Pair} {o : Outcome} (_ : 0 < a0 := by omega)"),
+    ("the theorem on 10 for any input forgets that the rows are right, all proofs mended", "Shelf/Pell/Any.lean", "everyRun", "wholeRun", """
+theorem LoomE3.ShelfPell.everyRun (v : LoomE3.Value) {σ : LoomE3.Schedule} {k : LoomE3.Pair} {o : LoomE3.Outcome} (hr : LoomE3.Runs LoomE3.Shelf10.shelf σ v k o)
+    (hy : o.result = .returned least) : ∃ d a0 x y rs, v = LoomE3.Shelf10.inputV d a0 x y rs ∧
+      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X :=
+  let ⟨d, a0, x, y, rs, e, _, _, h⟩ := wholeRun v hr hy; ⟨d, a0, x, y, rs, e, h⟩
+"""),
+    ("the program of 11 in Lean asks for V - E + F = 0", "Shelf/Planar/Program.lean", """(.lit ⟨"eulerRoot","s034"⟩ (.nat 2))""", """(.lit ⟨"eulerRoot","s034"⟩ (.nat 0))"""),
+    ("a face goes on at the dart itself, not at its opposite", "Shelf/Planar/Rotation.lean", "∃ r i, R[tail E (opposite d)]? = some r ∧ r[i]? = some (opposite d) ∧", "∃ r i, R[tail E d]? = some r ∧ r[i]? = some d ∧"),
+    ("single points count as parts with edges", "Shelf/Planar/Rotation.lean", "∀ u, u < n → 0 < edges E u → points", "∀ u, u < n → points"),
+    ("the theorem on 11 no longer has Euler's count, all proofs mended", "Shelf/Planar/Proved.lean", "rotationRun", "wholeRun", """
+theorem LoomE3.ShelfPlanar.rotationRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
+    (hy : o.result = .returned yes) : ∃ n E R D F A, v = question n E R D F A ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n) ∧ Rotation n E R :=
+  let ⟨n, E, R, D, F, A, e, hE, h⟩ := wholeRun σ v k o h hy; ⟨n, E, R, D, F, A, e, hE, h.1⟩
+"""),
+    ("a definition for 11 is written otherwise, though it means the same", "Shelf/Planar/Rotation.lean", "Nat := if i + 1 = n then 0 else i + 1", "Nat := if n = i + 1 then 0 else i + 1"),
+    ("the program of 12 in Lean has a definition more that nobody calls", "Shelf/Poly/Program.lean", "«definition_q_isint»]", "«definition_q_isint», «definition_q_isint»]"),
+    ("a constant is irreducible", "Shelf/Poly/Proved.lean", "Prop := ¬ Constant f ∧ ∀ g h", "Prop := (¬ Constant f ∨ True) ∧ ∀ g h"),
+    ("a factor of degree 1 counts as a constant", "Shelf/Poly/Proved.lean", "∀ i, 0 < i → coeff f i = 0", "∀ i, 1 < i → coeff f i = 0"),
+    ("the product of two polynomials is always 0", "Shelf/Poly/Proved.lean", "coeff g j * coeff h (i - j)", "coeff g j * coeff h (i - j) * 0"),
+    ("the theorem on 12 speaks of whole factors only, all proofs mended", "Shelf/Poly/Proved.lean", "irreducibleRun", "wholeRun", """
+theorem LoomE3.ShelfPoly.irreducibleRun (σ : LoomE3.Schedule) (x : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs LoomE3.Poly12.Generated.program σ x k o)
+    (hy : o.result = .returned (yes 1) ∨ o.result = .returned (yes 2)) : ∃ as c, x = question as c ∧ as.getLastD 0 = 1 ∧ ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
+      ∀ g h : List Int, IsProduct (as.map fun a : Int => (a : Rat)) (g.map fun a : Int => (a : Rat)) (h.map fun a : Int => (a : Rat)) →
+        Constant (g.map fun a : Int => (a : Rat)) ∨ Constant (h.map fun a : Int => (a : Rat)) :=
+  let ⟨as, c, e, h1, h2, h3⟩ := wholeRun σ x k o h hy; ⟨as, c, e, h1, h2, fun _ _ => h3 _ _⟩
+"""),
+    ("a certificate of kind 2 for 12 needs no rows", "Shelf/Poly/Certificates.lean", "as.getLastD 0=1 ∧ rs≠[] ∧ as.length<8", "as.getLastD 0=1 ∧ True ∧ as.length<8"),
+    ("the program of 13 in Lean lets a row hold a 2", "Shelf/Code/Program.lean", """(.lit ⟨"vecScan","s9"⟩ (.nat 1))""", """(.lit ⟨"vecScan","s9"⟩ (.nat 2))"""),
+    ("two choices of rows count as two words", "Shelf/Code/Distance.lean", "∀ S T, word n G S ≠ word n G T → d ≤", "∀ S T, S ≠ T → d ≤"),
+    ("the theorem on 13 only says that no two words are nearer", "Shelf/Code/Distance.lean", "  (∃ S T, word n G S ≠ word n G T ∧ distance (word n G S) (word n G T) = d) ∧\n", ""),
+    ("the theorem on 13 no longer says that some two words are so near, all proofs mended", "Shelf/Code/Proved.lean", "distanceRun", "wholeRun", """
+theorem LoomE3.ShelfCode.distanceRun (σ : LoomE3.Schedule) (v : LoomE3.Value) (k : LoomE3.Pair) (o : LoomE3.Outcome) (h : LoomE3.Runs program σ v k o)
+    (hy : o.result = .returned yes) : ∃ n G d w l, v = question n G d w l ∧ (∀ r ∈ G, Binary n r) ∧
+      ∀ S T, word n G S ≠ word n G T → d ≤ distance (word n G S) (word n G T) :=
+  let ⟨n, G, d, w, l, e, hG, h⟩ := wholeRun σ v k o h hy; ⟨n, G, d, w, l, e, hG, h.2⟩
+"""),
+    ("a definition for 13 is written otherwise, though it means the same", "Shelf/Code/Distance.lean", "count (fun i => at_ x i ≠ at_ y i)", "count (fun i => at_ y i ≠ at_ x i)"),
+    ("the program of 14 in Lean looks up branch 1 for branch 0", "Shelf/Table/Program.lean", '(.lit ⟨"read", "branch0_at"⟩ (.nat 0))', '(.lit ⟨"read", "branch0_at"⟩ (.nat 1))'),
+    ("a store for users of the two definitions puts the new tree into the wrong branch", "Shelf/Table/TableMath.lean", "else .fork a b c v", "else .fork a b v e"),
+    ("the price of a store is one too high", "Shelf/Table/Price.lean", "34*k.length+v.h+3,", "34*k.length+v.h+4,"),
+    ("the theorem on 14 has inputs without changes and places, and one theorem fewer", ["Shelf/Table/Typed.lean"], r"\b(input|lastNat|totalPrice|typedReturns|typedAnyReturn|whole_outside)\b", r"\g<1>0", """
+namespace LoomE3.TableShelf
+open Table14
+def input (d : Nat) (_ : List (Key×Nat)) (_ : List Key) : Value := input0 d [] []
+def lastNat (_ : Nat) (_ : Key) (_ : List (Key×Nat)) : Nat := 0
+def totalPrice (d : Nat) (_ : List (Key×Nat)) (_ : List Key) : Pair := totalPrice0 d [] []
+theorem none_written (xs : List (Key×Nat)) (ks : List Key) : (ks.map fun j => lastNat 0 j xs).sum = 0 := by induction ks <;> simp_all [lastNat]
+theorem typedReturns (d : Nat) (xs : List (Key×Nat)) (ks : List Key) (_ : ∀ kv∈xs, kv.1.length = d) (_ : ∀ j∈ks, j.length = d) :
+    Returns program (input d xs ks) (.nat ((ks.map fun j => lastNat 0 j xs).sum)) (totalPrice d xs ks) := by
+  rw [none_written]; exact typedReturns0 d [] [] nofun nofun
+theorem typedAnyReturn {d xs ks σ k o v} (_ : ∀ kv∈xs, kv.1.length = d) (_ : ∀ j∈ks, j.length = d) (h : Runs program σ (input d xs ks) k o) (hr : o.result = .returned v) :
+    v = .nat ((ks.map fun j => lastNat 0 j xs).sum) ∧ totalPrice d xs ks ≤ k ∧ total o.trace = totalPrice d xs ks := by
+  rw [none_written]; exact typedAnyReturn0 (d := d) (xs := []) (ks := []) nofun nofun h hr
+end LoomE3.TableShelf
+"""),
+    ("there are no tables for users of the two definitions, all proofs mended", ["Shelf/Table/TableMath.lean", "Shelf/Table/TableHistory.lean", "Shelf/Table/General.lean", "Shelf/Table/TableBulk.lean", "Shelf/Table/Typed.lean"],
+     r"\b(Full|store_then_look|outside|prices)\b", r"\g<1>0", """
+def Table14.Full (_ : Nat) (_ : Table14.Tree α) : Prop := False
+namespace LoomE3.TableShelf
+open Table14
+theorem store_then_look {P : Program} {n m : String} {f g : Nat} (_ : P.defs[f]? = some (readDef n f)) (_ : P.defs[g]? = some (changeDef m g)) {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (_ : k.length = d) (v : Value) :
+    ∃ u, Full d u ∧ P.value g [encTree t, encWay k, v] = some (encTree u) ∧
+      ∀ j, P.value f [encTree u, encWay j] = if j = k then some v else P.value f [encTree t, encWay j] := hf.elim
+theorem outside {P : Program} {n m : String} {f g : Nat} (_ : P.defs[f]? = some (readDef n f)) (_ : P.defs[g]? = some (changeDef m g)) {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (_ : k.length ≠ d) (v : Value) :
+    P.value f [encTree t, encWay k] = none ∧ P.value g [encTree t, encWay k, v] = none := hf.elim
+theorem prices {P : Program} {n m : String} {f g : Nat} (_ : P.defs[f]? = some (readDef n f)) (_ : P.defs[g]? = some (changeDef m g)) {t : Tree Value} {d : Nat} {k : Key} (hf : Full d t) (_ : k.length = d) (v : Value)
+    {env : List Value} {es es' : List Expr} {s s' : Site} {p p' : Pair} (_ : Obtains P env es [encTree t, encWay k] p) (_ : Obtains P env es' [encTree t, encWay k, v] p') :
+    (∃ w, Computes P env (.call s f es) w (p + ⟨2 + 6 * d + (k.map fun i => bits i.val).sum, 0⟩)) ∧
+    ∃ u, Full d u ∧ Computes P env (.call s' g es') (encTree u) (p' + ⟨34 * d + v.h + 4, 5 * d + 2⟩) := hf.elim
+end LoomE3.TableShelf
+"""),
+    ("what 14 returns on any input is said by the program itself, all proofs mended", ["Shelf/Table/WholeRaw2.lean", "Shelf/Table/Typed.lean"], r"\b(rawMain|ordinaryReturned|returned_iff)\b", r"\g<1>0", """
+namespace LoomE3.TableShelf
+noncomputable def rawMain (x : Value) : Option Value := program.value 0 [x]
+theorem ordinaryReturned {x v σ k o} (h : Runs program σ x k o) (hr : o.result=.returned v) : rawMain x=some v := (main_raw x).trans (ordinaryReturned0 h hr)
+theorem returned_iff (x v : Value) : rawMain x=some v ↔ ∃ p, Returns program x v p ∧ ∀ q,Returns program x v q → q=p := by rw [rawMain, main_raw]; exact returned_iff0 x v
+end LoomE3.TableShelf
+"""),
+    ("the price of 14 is called whatever it costs, all proofs mended", ["Shelf/Table/Typed.lean"], r"\b(totalPrice|typedReturns|typedAnyReturn)\b", r"\g<1>0", """
+namespace LoomE3.TableShelf
+open Table14 Classical
+noncomputable def totalPrice (d : Nat) (xs : List (Key×Nat)) (ks : List Key) : Pair :=
+  if h : ∃ p, Returns program (input d xs ks) (.nat ((ks.map fun j => lastNat 0 j xs).sum)) p then choose h else ⟨0, 0⟩
+theorem totalPrice_is {d xs ks} (hx : ∀ kv∈xs, kv.1.length = d) (hk : ∀ j∈ks, j.length = d) : totalPrice d xs ks = totalPrice0 d xs ks := by
+  have h := typedReturns0 d xs ks hx hk
+  unfold totalPrice; split
+  · next e => exact (Returns.unique (choose_spec e) h).2
+  · next e => exact absurd ⟨_, h⟩ e
+theorem typedReturns (d : Nat) (xs : List (Key×Nat)) (ks : List Key) (hx : ∀ kv∈xs, kv.1.length = d) (hk : ∀ j∈ks, j.length = d) :
+    Returns program (input d xs ks) (.nat ((ks.map fun j => lastNat 0 j xs).sum)) (totalPrice d xs ks) := by
+  rw [totalPrice_is hx hk]; exact typedReturns0 d xs ks hx hk
+theorem typedAnyReturn {d xs ks σ k o v} (hx : ∀ kv∈xs, kv.1.length = d) (hk : ∀ j∈ks, j.length = d) (h : Runs program σ (input d xs ks) k o) (hr : o.result = .returned v) :
+    v = .nat ((ks.map fun j => lastNat 0 j xs).sum) ∧ totalPrice d xs ks ≤ k ∧ total o.trace = totalPrice d xs ks := by
+  rw [totalPrice_is hx hk]; exact typedAnyReturn0 hx hk h hr
+end LoomE3.TableShelf
+"""),
+    ("the two definitions of 14 are those of the theorems under their old names only", "Shelf/Table/Copy.lean", '(.loc ⟨n, "found"⟩ 0)⟩', '(.loc ⟨"read", "found"⟩ 0)⟩'),
 ]
 
 
-def faults():
+def faults(only=""):
     missed = 0
-    for title, file, old, new, *more in FAULTS:
+    chosen = [f for f in FAULTS if only in f[0]]
+    for title, file, old, new, *more in chosen:
         with tempfile.TemporaryDirectory() as t:
             place = copy(Path(t), True)
-            if file in SHELF:                    # exchange the two operands of one comparison
+            if isinstance(file, list):
+                for name in file:
+                    f = place / name
+                    f.write_bytes((re.sub(old, new, f.read_text(encoding="utf-8")) + ("".join(more) if name == file[-1] else "")).encode("utf-8"))
+            elif file in SHELF:                  # exchange the two operands of one comparison
                 f = Path(t) / file
                 doc = json.loads(f.read_text(encoding="utf-8"))
-                d, s = SWAP[file]
+                d, s = SHELF[file]
                 doc["program"]["definitions"][d]["sites"][s][2].reverse()
                 f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
             else:
@@ -134,16 +219,17 @@ def faults():
                 f.write_bytes((body + new if old is None else body.replace(old, new) + "".join(more)).encode("utf-8"))
             said = []
             code = check(place, lambda x: said.extend(str(x).splitlines()))
-            missed += not code
-            print(f"{'noticed' if code else 'NOT NOTICED'}: {title}: {(said or [''])[-1][:150]}", flush=True)
-    print(f"{len(FAULTS) - missed} of {len(FAULTS)} faults noticed")
-    return 1 if missed else 0
+            built = "mended" not in title or any(l.startswith("build: passed") for l in said)
+            missed += not (code and built)
+            print(f"{'NOT BUILT' if not built else 'noticed' if code else 'NOT NOTICED'}: {title}: {(said or [''])[-1][:150]}", flush=True)
+    print(f"{len(chosen) - missed} of {len(chosen)} faults noticed")
+    return 1 if missed or not chosen else 0
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if "--faults" in sys.argv[1:]:
-        return faults()
+        return faults(*sys.argv[sys.argv.index("--faults") + 1:][:1])
     if "--fresh" not in sys.argv[1:]:
         return check(HERE)
     with tempfile.TemporaryDirectory() as t:

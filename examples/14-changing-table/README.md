@@ -8,7 +8,12 @@ A Loom tuple can't be changed, only written anew, and a chain of pairs takes k s
 
 `read` and `change` are definitions by rules, one for the end and one for each branch. Trying rules costs nothing, so no position is ever compared. `change` writes one new fork for each digit and takes over the other three branches; the old tree stays as it was. A way that is too short or too long fits no rule, and the run ends in a failure.
 
-Why a read gives the last number written: ways of equal length are the same only for the same place. If two ways have the same next digit, both go into the same branch, which is a smaller tree. If not, the read goes into a branch that the change took over unchanged. At the end of the way stands the new number. (An argument by induction on the length of the way. It isn't checked by machine.)
+Why a read gives the last number written: ways of equal length are the same only for the same place. If two ways have the same next digit, both go into the same branch, which is a smaller tree. If not, the read goes into a branch that the change took over unchanged. At the end of the way stands the new number. This is an argument by induction on the length of the way, and Lean has checked it: [what is proved of this program, and what isn't](../../reference/lean/E3-shelf/README.md).
+
+**If you use `read` and `change` in a program of your own.** You may rely on this, whatever values you store: after a change a read at the same way gives the new value, and at every other way what it gave before. But the two check only what they meet on the way:
+
+- The program doesn't know n. A table for n = 5 has two levels, so 16 places. A read of place 7 gives 0, without a failure. That place 7 isn't there only `run.py` knows; your program must compare the position with n itself.
+- A tree of a wrong shape can be read without a failure too. If a fork has five fields, the fifth is never read, and the next change through this fork drops it. If a fork has too few, a change puts none in their place. So make your tables with `zeros` and `change` only.
 
 **Why four branches.** An earlier version of this program compared positions, as in a search tree with two branches. For n places, n changes and n reads, in work:
 

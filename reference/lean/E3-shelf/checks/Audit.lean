@@ -2,22 +2,29 @@ import Lean.Elab.Command
 import Shelf
 /-
 Run by checks/check.py. The main theorems are there and say what is written here; no theorem of this folder or of ../E3, private ones included,
-rests on more than Lean's own three axioms; and the seven programs of the theorems are those of the shelf's files, compared
+rests on more than Lean's own three axioms; and the nine programs of the theorems are those of the shelf's files, compared
 whole: definitions, sites, literals, choices, entry. White space in those files doesn't matter.
 -/
 open Lean Elab Command LoomE3
 
-def named : List Name := [`LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.ShortestShelf.shelfNoPathRun,
-  `LoomE3.ShortestShelf.shelfNegativeRun, `LoomE3.ShortestShelf.graphTrichotomy, `LoomE3.ShelfProved.smallestRun,
-  `LoomE3.ShelfPell.smallest, `LoomE3.ShelfPell.acceptsLeast, `LoomE3.ShelfProved.enters_finite,
-  `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative, `LoomE3.ShelfProved.enters_pell,
-  `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run,
-  `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
-  `LoomE3.ShelfPrime.lucas, `LoomE3.ShelfPrime.primeRun, `LoomE3.ShelfPrime.yes_iff_good, `LoomE3.ShelfPrime.accepts,
-  `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
-  `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos, `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar,
-  `LoomE3.ShelfPlanar.Rotation.one_step, `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers, `LoomE3.ShelfDifference.answer_numbers, `LoomE3.ShelfDifference.otherwise,
-  `LoomE3.ShelfDifference.enters_difference]
+def named : List Name := [
+  /- 06 -/ `LoomE3.ShelfDouble.answerRun, `LoomE3.ShelfDouble.doubleRun, `LoomE3.ShelfDouble.whole, `LoomE3.ShelfDouble.enters_double,
+  /- 07 -/ `LoomE3.ShelfDifference.whole, `LoomE3.ShelfDifference.everyRun, `LoomE3.ShelfDifference.price_numbers,
+    `LoomE3.ShelfDifference.answer_numbers, `LoomE3.ShelfDifference.otherwise, `LoomE3.ShelfDifference.enters_difference,
+  /- 08 -/ `LoomE3.ShelfPrime.lucas, `LoomE3.ShelfPrime.primeRun, `LoomE3.ShelfPrime.yes_iff_good, `LoomE3.ShelfPrime.accepts,
+    `LoomE3.ShelfPrime.enters_prime, `LoomE3.ShelfPrime.enters_good,
+  /- 09 -/ `LoomE3.ShortestShelf.shelfShortestRun, `LoomE3.ShortestShelf.shelfNoPathRun, `LoomE3.ShortestShelf.shelfNegativeRun,
+    `LoomE3.ShortestShelf.graphTrichotomy, `LoomE3.ShelfProved.enters_finite, `LoomE3.ShelfProved.enters_noPath, `LoomE3.ShelfProved.enters_negative,
+  /- 10 -/ `LoomE3.ShelfProved.smallestRun, `LoomE3.ShelfPell.smallest, `LoomE3.ShelfPell.acceptsLeast, `LoomE3.ShelfProved.enters_pell,
+    `LoomE3.ShelfPell.everyRun, `LoomE3.ShelfPell.yes_iff,
+  /- 11 -/ `LoomE3.ShelfPlanar.rotationRun, `LoomE3.ShelfPlanar.enters_planar, `LoomE3.ShelfPlanar.Rotation.one_step,
+  /- 12 -/ `LoomE3.ShelfPoly.irreducibleRun, `LoomE3.ShelfPoly.yes_iff_good, `LoomE3.ShelfPoly.accepts, `LoomE3.ShelfPoly.enters_poly,
+    `LoomE3.ShelfPoly.Irreducible.scaled,
+  /- 13 -/ `LoomE3.ShelfCode.distanceRun, `LoomE3.ShelfCode.enters_code, `LoomE3.ShelfCode.least_pos,
+  /- 14 -/ `LoomE3.TableShelf.typedReturns, `LoomE3.TableShelf.typedAnyReturn, `LoomE3.TableShelf.whole_outside, `LoomE3.TableShelf.ordinaryReturned,
+    `LoomE3.TableShelf.returned_iff, `LoomE3.TableShelf.enters_table, `LoomE3.TableShelf.store_then_look, `LoomE3.TableShelf.outside,
+    `LoomE3.TableShelf.prices, `LoomE3.TableShelf.read_raw_any, `LoomE3.TableShelf.change_raw_any,
+  /- any program -/ `LoomE3.value_plain, `LoomE3.value_ruled, `LoomE3.value_of_run, `LoomE3.returns_of_value, `LoomE3.value_iff_run]
 
 run_cmd do
   let env ← getEnv
@@ -150,6 +157,10 @@ example (d a0 x y : Nat) (rs : List Pell501.Row) (σ : Schedule) (k : Pair) (o :
 example (d a0 x y : Nat) (rs : List Pell501.Row) (p : Pair) (observed : Returns shelf (inputV d a0 x y rs) (.case ⟨"pell", 3⟩ 0 .empty) p) :
     0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X :=
   let ⟨_, h, _, hs, _⟩ := observed p; ShelfPell.smallest d a0 x y rs h (hs ⟨Nat.le_refl _, Nat.le_refl _⟩).1
+/-- On any input: the form and the right rows are conclusions here. -/
+example (v : Value) (σ : Schedule) (k : Pair) (o : Outcome) (hr : Runs shelf σ v k o) (hy : o.result = .returned (.case ⟨"pell", 3⟩ 0 .empty)) :
+    ∃ (d a0 x y : Nat) (rs : List Pell501.Row), v = inputV d a0 x y rs ∧ floorBound d a0 ∧ checkedRows d a0 (Pell.start a0) rs ∧
+      0 < x ∧ 0 < y ∧ x * x = d * y * y + 1 ∧ ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X := ShelfPell.everyRun v hr hy
 example (d a0 x y : Nat) (rs : List Pell501.Row) (h : floorBound d a0) (hc : checkedRows d a0 (Pell.start a0) rs)
     (hy : 0 < y) (hs : x * x = d * y * y + 1) (hl : ∀ X Y : Nat, 0 < Y → X * X = d * Y * Y + 1 → y ≤ Y ∧ x ≤ X) :
     ∃ p, Returns shelf (inputV d a0 x y rs) (.case ⟨"pell", 3⟩ 0 .empty) p := ShelfPell.acceptsLeast d a0 x y rs h hc hy hs hl
@@ -196,6 +207,58 @@ example (n : Nat) (E : List (Nat × Nat)) (R : List (List Nat)) (h : Rotation n 
 example (x : Value) : ShelfPlanar.program.enters none x = x.ok ShelfPlanar.program := ShelfPlanar.enters_planar x
 end
 
+/-! 12. After the statement: what each word in it means, down to rational and whole numbers. -/
+section
+open ShelfPoly Poly12 Poly12.IntList
+example (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs Generated.program σ x k o)
+    (hy : o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple [])) ∨ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) :
+    ∃ (as : List Int) (c : Value), x = .tuple [IntList.pl as, c] ∧ as.getLastD 0 = 1 ∧
+      ¬ Constant (as.map fun a : Int => (a : Rat)) ∧
+      ∀ g h : List Rat, IsProduct (as.map fun a : Int => (a : Rat)) g h → Constant g ∨ Constant h := irreducibleRun σ x k o h hy
+example (f : List Rat) : Constant f ↔ ∀ i, 0 < i → f[i]?.getD 0 = 0 := Iff.rfl
+example (f g h : List Rat) : IsProduct f g h ↔ ∀ i, f[i]?.getD 0 = productTo g h i (i + 1) := Iff.rfl
+example (g h : List Rat) (i n : Nat) : productTo g h i 0 = 0 ∧ productTo g h i (n + 1) = productTo g h i n + g[n]?.getD 0 * h[i - n]?.getD 0 := ⟨rfl, rfl⟩
+example (a : Int) (as : List Int) : IntList.pl [] = .tuple [] ∧ IntList.pl (a :: as) =
+    .tuple [match a with | .ofNat n => .case ⟨"zrow", 2⟩ 0 (.nat n) | .negSucc n => .case ⟨"zrow", 2⟩ 1 (.nat n), IntList.pl as] := ⟨rfl, rfl⟩
+/-- The right certificates of kind 1 get the first yes and those of kind 2 the second, and no other input gets one. -/
+example (x : Value) :
+    ((∃ σ k o, Runs Generated.program σ x k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 1 (.tuple []))) ↔
+      ∃ (as : List Int) (p s : Nat), x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])] ∧ IntList.EisenCertGood as p s) ∧
+    ((∃ σ k o, Runs Generated.program σ x k o ∧ o.result = .returned (.case ⟨"answer", 3⟩ 2 (.tuple []))) ↔
+      ∃ (as : List Int) (rs : List (Nat × List (List Nat))), x = .tuple [IntList.pl as, .case ⟨"claim", 3⟩ 2 (rl rs)] ∧ ModCertGood as rs) := yes_iff_good x
+example (as : List Int) (p s : Nat) (h : IntList.EisenCertGood as p s) :
+    ∃ q, Returns Generated.program (.tuple [IntList.pl as, .case ⟨"claim", 3⟩ 1 (.tuple [.nat p, .nat s])]) (.case ⟨"answer", 3⟩ 1 (.tuple [])) q := accepts.1 h
+example (as : List Int) (rs : List (Nat × List (List Nat))) (h : ModCertGood as rs) :
+    ∃ q, Returns Generated.program (.tuple [IntList.pl as, .case ⟨"claim", 3⟩ 2 (rl rs)]) (.case ⟨"answer", 3⟩ 2 (.tuple [])) q := accepts.2 h
+example (as : List Int) (p s : Nat) : IntList.EisenCertGood as p s ↔ 2 ≤ as.length ∧ as.getLastD 0 = 1 ∧ (p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7) ∧ (s = 0 ∨ s = 1) ∧
+    (∀ i, i + 1 < as.length → (p : Int) ∣ IntList.coeffZ (if s = 0 then as else IntList.shiftP as) i) ∧
+    ¬ ((p * p : Nat) : Int) ∣ IntList.coeffZ (if s = 0 then as else IntList.shiftP as) 0 := Iff.rfl
+example (as : List Int) (rs : List (Nat × List (List Nat))) : ModCertGood as rs ↔ 2 ≤ as.length ∧ as.getLastD 0 = 1 ∧ rs ≠ [] ∧ as.length < 8 ∧
+    (∀ r ∈ rs, (r.1 = 2 ∨ r.1 = 3 ∨ r.1 = 5 ∨ r.1 = 7) ∧ r.2 ≠ [] ∧ (∀ f ∈ r.2, IrGuard r.1 f) ∧
+      as.map (fun a => (a % (r.1 : Int)).toNat) = (factorProd r.2).map (fun a => (a % (r.1 : Int)).toNat)) ∧
+    ∀ j, 1 ≤ j → 2 * j ≤ as.length - 1 → (rs.all fun r => allowDegree r.2 j) = false := Iff.rfl
+example (p : Nat) (f : List Nat) : IrGuard p f ↔ 2 ≤ f.length ∧ f.getLastD 0 = 1 ∧ (∀ a ∈ f, a < p) ∧
+    ∀ d : List Nat, 0 < d.length → 2 * d.length ≤ f.length - 1 → (∀ a ∈ d, a < p) →
+      ¬ ∃ q, ∀ i, PolyMath.coeff f i % p = PolyMath.coeff (PolyMath.mul q (d ++ [1])) i % p := Iff.rfl
+/-- The words in the two kinds of certificate: the product of the factors, f(x + 1), and the sums of degrees that some of the factors have. -/
+example (f : List Nat) (fs : List (List Nat)) : factorProd [] = [1] ∧ factorProd (f :: fs) = mulP (f.map Int.ofNat) (factorProd fs) := ⟨rfl, rfl⟩
+example (a : Int) (as : List Int) : shiftP [] = [] ∧ shiftP (a :: as) = addP (consP a []) (mulP [1, 1] (shiftP as)) := ⟨rfl, rfl⟩
+example (a : Int) (as bs : List Int) (i : Nat) : coeffZ as i = as[i]?.getD 0 ∧ coeffZ (addP as bs) i = coeffZ as i + coeffZ bs i ∧ coeffZ (consP a as) i = coeffZ (a :: as) i ∧
+    coeffZ (mulP as bs) i = convZ as bs i :=
+  ⟨by induction as generalizing i with | nil => rfl | cons a as ih => cases i <;> simp [coeffZ, ih], coeff_addP as bs i, coeff_consP a as i, coeff_mulP as bs i⟩
+example (a : Int) (as bs : List Int) (i : Nat) : convZ [] bs i = 0 ∧ convZ (a :: as) bs 0 = a * coeffZ bs 0 ∧ convZ (a :: as) bs (i + 1) = a * coeffZ bs (i + 1) + convZ as bs i := ⟨rfl, rfl, rfl⟩
+example (a : Nat) (as bs : List Nat) (i : Nat) : PolyMath.coeff [] i = 0 ∧ PolyMath.coeff (a :: as) 0 = a ∧ PolyMath.coeff (a :: as) (i + 1) = PolyMath.coeff as i ∧
+    PolyMath.mul [] bs = [] ∧ PolyMath.mul (a :: as) bs = PolyMath.add (PolyMath.scale a bs) (0 :: PolyMath.mul as bs) := ⟨rfl, rfl, rfl, rfl, rfl⟩
+example (a : Nat) (as bs : List Nat) (i : Nat) : PolyMath.coeff (PolyMath.add as bs) i = PolyMath.coeff as i + PolyMath.coeff bs i ∧
+    PolyMath.coeff (PolyMath.scale a as) i = a * PolyMath.coeff as i := ⟨PolyMath.coeff_add as bs i, PolyMath.coeff_scale a as i⟩
+example (f : List Nat) (fs : List (List Nat)) (k : Nat) : allowDegree [] k = (k == 0) ∧
+    allowDegree (f :: fs) k = if k = 0 then true else allowDegree fs k || (f.length - 1 ≤ k && allowDegree fs (k - (f.length - 1))) := ⟨rfl, by rw [allowDegree]; rfl⟩
+example (r : Nat × List (List Nat)) (rs : List (Nat × List (List Nat))) (f : List Nat) (fs : List (List Nat)) (a : Nat) : rl [] = .tuple [] ∧
+    rl (r :: rs) = .tuple [.tuple [.nat r.1, fl r.2], rl rs] ∧ fl [] = .tuple [] ∧ fl (f :: fs) = .tuple [nl f, fl fs] ∧ nl [] = .tuple [] ∧ nl (a :: f) = .tuple [.nat a, nl f] :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+example (x : Value) : Generated.program.enters none x = x.ok Generated.program := enters_poly x
+end
+
 /-! 13 -/
 section
 open ShelfCode
@@ -212,6 +275,74 @@ example (x y : List Nat) : distance x y = ((List.range x.length).filter fun i =>
 example (n d : Nat) (G : List (List Nat)) (h : Least n G d) : 0 < d ∧ 0 < n ∧ G ≠ [] := least_pos h
 example (x : Value) : ShelfCode.program.enters none x = x.ok ShelfCode.program := ShelfCode.enters_code x
 end
+
+/-! 14. First the whole program, then `read` and `change` in any program that has them. A way is a list of digits below 4, a change a way and a number. -/
+section
+open TableShelf
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d) :
+    Returns TableShelf.program (TableShelf.input d xs ks) (.nat (ks.map fun j => TableShelf.lastNat 0 j xs).sum) (TableShelf.totalPrice d xs ks) := typedReturns d xs ks hx hk
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (σ : Schedule) (k : Pair) (o : Outcome) (v : Value) (hx : ∀ c ∈ xs, c.1.length = d) (hk : ∀ j ∈ ks, j.length = d)
+    (h : Runs TableShelf.program σ (TableShelf.input d xs ks) k o) (hv : o.result = .returned v) :
+    v = .nat (ks.map fun j => TableShelf.lastNat 0 j xs).sum ∧ TableShelf.totalPrice d xs ks ≤ k ∧ total o.trace = TableShelf.totalPrice d xs ks := typedAnyReturn hx hk h hv
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hl : (∃ c ∈ xs, c.1.length ≠ d) ∨ ∃ j ∈ ks, j.length ≠ d)
+    (σ : Schedule) (k : Pair) (o : Outcome) (v : Value) (h : Runs TableShelf.program σ (TableShelf.input d xs ks) k o) : o.result ≠ .returned v := whole_outside hl h
+example (x : Value) : TableShelf.program.enters none x = x.ok TableShelf.program := enters_table x
+/-- The input, and the last number written to a way, else n. -/
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) : TableShelf.input d xs ks =
+    .tuple [.nat d, TableShelf.encChanges (xs.map fun c => (c.1, .nat c.2)), TableShelf.encPlaces ks] := rfl
+example (j k : List (Fin 4)) (v : Value) (xs : List (List (Fin 4) × Value)) (ks : List (List (Fin 4))) :
+    TableShelf.encChanges [] = .case ⟨"list", 2⟩ 0 (.tuple []) ∧ TableShelf.encChanges ((k, v) :: xs) = .case ⟨"list", 2⟩ 1 (.tuple [TableShelf.encWay k, v, TableShelf.encChanges xs]) ∧
+    TableShelf.encPlaces [] = .case ⟨"list", 2⟩ 0 (.tuple []) ∧ TableShelf.encPlaces (j :: ks) = .case ⟨"list", 2⟩ 1 (.tuple [TableShelf.encWay j, TableShelf.encPlaces ks]) := ⟨rfl, rfl, rfl, rfl⟩
+example (i : Fin 4) (is : List (Fin 4)) : TableShelf.encWay [] = .case ⟨"way", 5⟩ 0 (.tuple []) ∧ TableShelf.encWay (i :: is) = .case ⟨"way", 5⟩ (i.val + 1) (TableShelf.encWay is) := ⟨rfl, rfl⟩
+example (n v : Nat) (j k : List (Fin 4)) (xs : List (List (Fin 4) × Nat)) : TableShelf.lastNat n j [] = n ∧
+    TableShelf.lastNat n j ((k, v) :: xs) = TableShelf.lastNat (if j = k then v else n) j xs := ⟨rfl, rfl⟩
+/-- The price, down to the tariffs of ../E3. -/
+example (d : Nat) (xs : List (List (Fin 4) × Nat)) (ks : List (List (Fin 4))) (hx : ∀ c ∈ xs, c.1.length = d) : TableShelf.totalPrice d xs ks =
+    ⟨22, 0⟩ + TableShelf.zerosPrice d + ⟨xs.length * (34 * d + 22) + 1 + (xs.map fun c => bits c.2).sum, xs.length * (5 * d + 2)⟩ +
+      TableShelf.readsPrice (fun j => TableShelf.lastNat 0 j xs) ks 0 := by
+  have h := writes_price_fixed d (valChanges xs) (fun _ hm => by obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hm; exact hx c hc)
+  rw [totalPrice, h]; simp [valChanges, Function.comp_def, Value.h]
+example (d a : Nat) (f : List (Fin 4) → Nat) (k : List (Fin 4)) (ks : List (List (Fin 4))) : TableShelf.zerosPrice 0 = ⟨3, 0⟩ + (compareQuote 0 0).price ∧
+    TableShelf.zerosPrice (d + 1) = ⟨18, 5⟩ + (compareQuote (d + 1) 0).price + (subQuote (d + 1) 1).price + TableShelf.zerosPrice d ∧
+    TableShelf.readsPrice f [] a = ⟨1, 0⟩ ∧
+    TableShelf.readsPrice f (k :: ks) a = ⟨15, 0⟩ + ⟨1 + 6 * k.length + (k.map fun i => bits i.val).sum, 0⟩ + (addQuote a (f k)).price + TableShelf.readsPrice f ks (a + f k) := ⟨rfl, rfl, rfl, rfl⟩
+/-- Any program with the two definitions; the tables are the trees with d levels everywhere, forks of four, a value at each leaf. -/
+example (P : LoomE3.Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length = d) (v : Value) :
+    ∃ u, Table14.Full d u ∧ P.value g [TableShelf.encTree t, TableShelf.encWay k, v] = some (TableShelf.encTree u) ∧
+      ∀ j, P.value f [TableShelf.encTree u, TableShelf.encWay j] = if j = k then some v else P.value f [TableShelf.encTree t, TableShelf.encWay j] := store_then_look hr hc hf hk v
+example (P : LoomE3.Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length ≠ d) (v : Value) :
+    P.value f [TableShelf.encTree t, TableShelf.encWay k] = none ∧ P.value g [TableShelf.encTree t, TableShelf.encWay k, v] = none := outside hr hc hf hk v
+example (P : LoomE3.Program) (n m : String) (f g : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (hc : P.defs[g]? = some (TableShelf.changeDef m g))
+    (t : Table14.Tree Value) (d : Nat) (k : List (Fin 4)) (hf : Table14.Full d t) (hk : k.length = d) (v : Value) (env : List Value) (es es' : List LoomE3.Expr) (s s' : Site) (p p' : Pair)
+    (ha : Obtains P env es [TableShelf.encTree t, TableShelf.encWay k] p) (ha' : Obtains P env es' [TableShelf.encTree t, TableShelf.encWay k, v] p') :
+    (∃ w, Computes P env (.call s f es) w (p + ⟨2 + 6 * d + (k.map fun i => bits i.val).sum, 0⟩)) ∧
+    ∃ u, Table14.Full d u ∧ Computes P env (.call s' g es') (TableShelf.encTree u) (p' + ⟨34 * d + v.h + 4, 5 * d + 2⟩) := prices hr hc hf hk v ha ha'
+example (d : Nat) (t : Table14.Tree Value) : Table14.Full d t ↔ (d = 0 ∧ ∃ v, t = .leaf v) ∨
+    ∃ e a b c x, d = e + 1 ∧ t = .fork a b c x ∧ Table14.Full e a ∧ Table14.Full e b ∧ Table14.Full e c ∧ Table14.Full e x :=
+  ⟨fun h => by cases h with | leaf v => exact .inl ⟨rfl, _, rfl⟩ | fork h1 h2 h3 h4 => exact .inr ⟨_, _, _, _, _, rfl, rfl, h1, h2, h3, h4⟩,
+    fun h => by rcases h with ⟨rfl, v, rfl⟩ | ⟨e, a, b, c, x, rfl, rfl, h1, h2, h3, h4⟩; exact .leaf v; exact .fork h1 h2 h3 h4⟩
+example (v : Value) (a b c x : Table14.Tree Value) : TableShelf.encTree (.leaf v) = .case ⟨"leaf", 1⟩ 0 v ∧
+    TableShelf.encTree (.fork a b c x) = .tuple [TableShelf.encTree a, TableShelf.encTree b, TableShelf.encTree c, TableShelf.encTree x] := ⟨rfl, rfl⟩
+/-- On any values at all: what a lookup and a store return, and the whole program. -/
+example (P : LoomE3.Program) (n : String) (f : Nat) (hr : P.defs[f]? = some (TableShelf.readDef n f)) (t k : Value) : P.value f [t, k] = TableShelf.rawRead t k := read_raw_any hr t k
+example (P : LoomE3.Program) (m : String) (g : Nat) (hc : P.defs[g]? = some (TableShelf.changeDef m g)) (t k v : Value) : P.value g [t, k, v] = TableShelf.rawChange t k v := change_raw_any hc t k v
+example (x v : Value) (σ : Schedule) (k : Pair) (o : Outcome) (h : Runs TableShelf.program σ x k o) (hv : o.result = .returned v) : TableShelf.rawMain x = some v := ordinaryReturned h hv
+example (x v : Value) : TableShelf.rawMain x = some v ↔ ∃ p, Returns TableShelf.program x v p ∧ ∀ q, Returns TableShelf.program x v q → q = p := returned_iff x v
+example (t p v : Value) (c : Choice) (j : Nat) : TableShelf.rawRead t (.case c j p) =
+      (if c = ⟨"way", 5⟩ then if j = 0 then if isEmpty p then (match t with | .case c' 0 w => if c' = ⟨"leaf", 1⟩ then some w else none | _ => none) else none
+        else if j ≤ 4 then TableShelf.rawRead (getEvent t (.nat (j - 1))).2 p else none else none) ∧
+    TableShelf.rawChange t (.case c j p) v =
+      (if c = ⟨"way", 5⟩ then if j = 0 then if isEmpty p then (match t with | .case c' 0 _ => if c' = ⟨"leaf", 1⟩ then some (.case ⟨"leaf", 1⟩ 0 v) else none | _ => none) else none
+        else if j ≤ 4 then (TableShelf.rawChange (getEvent t (.nat (j - 1))).2 p v).map fun u =>
+          .tuple ([0, 1, 2, 3].map fun i => if i = j - 1 then u else (getEvent t (.nat i)).2) else none else none) := ⟨rfl, rfl⟩
+example (x : Value) : TableShelf.rawMain x = (rawWrites (initial (getEvent x (.nat 0)).2) (getEvent x (.nat 1)).2).bind fun t => rawReads t (.nat 0) (getEvent x (.nat 2)).2 := rfl
+example (t a k v rest : Value) (more : List Value) : rawWrites t (.case ⟨"list", 2⟩ 0 (.tuple [])) = some t ∧ rawReads t a (.case ⟨"list", 2⟩ 0 (.tuple [])) = some a ∧
+    rawWrites t (.case ⟨"list", 2⟩ 1 (.tuple (k :: v :: rest :: more))) = (rawChange t k v).bind (fun u => rawWrites u rest) ∧
+    rawReads t a (.case ⟨"list", 2⟩ 1 (.tuple (k :: rest :: more))) = (rawRead t k).bind (fun w => rawReads t (primEvent .add a w).2 rest) := ⟨rfl, rfl, rfl, rfl⟩
+end
+
 /-! The tool -/
 example (P : LoomE3.Program) (x v : Value) : P.value P.entry [x] = some v ↔ ∃ σ k o, Runs P σ x k o ∧ o.result = .returned v := value_iff_run
 example (P : LoomE3.Program) (σ : Schedule) (x v : Value) (k : Pair) (o : Outcome) (h : Runs P σ x k o) (hv : o.result = .returned v) :
@@ -227,10 +358,22 @@ def same (file : String) (wanted : LoomE3.Program) : CommandElabM Unit := do
   logInfo m!"program: {file} is that of the theorems, {p.defs.length} definitions"
 
 run_cmd do
-  same "10-pell-least-solution" Shelf10.shelf
-  same "09-shortest-walk" ShortestShelf.program
   same "06-check-a-double" ShelfDouble.program
-  same "08-prime-proof-tree" ShelfPrime.program
-  same "13-code-distance" ShelfCode.program
-  same "11-planar-triangle" ShelfPlanar.program
   same "07-exact-difference" ShelfDifference.program
+  same "08-prime-proof-tree" ShelfPrime.program
+  same "09-shortest-walk" ShortestShelf.program
+  same "10-pell-least-solution" Shelf10.shelf
+  same "11-planar-triangle" ShelfPlanar.program
+  same "12-irreducible-polynomial" Poly12.Generated.program
+  same "13-code-distance" ShelfCode.program
+  same "14-changing-table" TableShelf.program
+  -- `readDef` and `changeDef` under other names and at other places: the two in a copy of the file with one definition more, before all others.
+  let text := (← IO.FS.readFile "../../../examples/14-changing-table/program.json").replace "\"read" "\"look" |>.replace "\"change\"" "\"put\"" |>.replace "\"change.r" "\"put.r"
+    |>.replace "\"definitions\": {" "\"definitions\": {\"extra\": {\"parameters\": [\"x\"], \"root\": \"a\", \"sites\": {\"a\": [\"local\", \"extra.x\"]}},"
+  let p ← match Shelf10.loadShelf text with
+    | .ok p => pure p
+    | .error e => throwError "the copy of 14: {e}"
+  unless decide ((@repr _ (@instReprOption _ LoomE3.instReprDef) p.defs[5]?).pretty = (@repr _ (@instReprOption _ LoomE3.instReprDef) (some (TableShelf.readDef "look" 5))).pretty) &&
+      decide ((@repr _ (@instReprOption _ LoomE3.instReprDef) p.defs[6]?).pretty = (@repr _ (@instReprOption _ LoomE3.instReprDef) (some (TableShelf.changeDef "put" 6))).pretty) do
+    throwError "readDef and changeDef aren't the two definitions of 14 in a copy"
+  logInfo m!"copies: the two definitions of 14 in another program are those of the theorems"
