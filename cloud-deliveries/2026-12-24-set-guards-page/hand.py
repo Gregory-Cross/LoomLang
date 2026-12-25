@@ -24,5 +24,6 @@ for name, for_, why, d, hand in gaps.ROWS:
     trials.DOCS = [(name, raw, [(o, c, t if c == 0 else "") for o, (c, t) in both.items()])]
     for k in for_.split():
         m = next(m for m in mis.M if m[0] == k); r = trials.trial(m)
-        if r[2] != 1 or r[4] and hand[0] != 2:             # a document let in that must be refused may break the changed program bad += 1; print("MISSED", name, k, m[1], r[2:])
+        # a document let in that must be refused may break the changed program
+        if r[2] != 1 or r[4] and hand[0] != 2: bad += 1; print("MISSED", name, k, m[1], r[2:])
 print(len(gaps.ROWS), "starts,", bad, "wrong")
