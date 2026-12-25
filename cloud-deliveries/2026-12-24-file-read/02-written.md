@@ -45,7 +45,7 @@ The five are my omission: the page's bound of 100,000 on walks from the roots (E
 
 ## Documents for which rules and page part
 
-`checks/part.py` writes them. For each the start by the rules is **proved in Lean** (`checks/part.lean`, no gap); the page forbids it by the rule named. The Lean reader and the evaluator both refuse all but the last.
+`checks/part.py` writes them. For 02 to 13 it is **proved in Lean** that they say a start by the rules (`checks/part.lean`, no gap, also on the mended rules); for 01 only that its label stands for 6; 14 was seen, not proved. The page forbids each by the rule named, 12 by its grounds. The Lean reader and the evaluator both refuse all but the last.
 
 | | Document | Page |
 |---|---|---|

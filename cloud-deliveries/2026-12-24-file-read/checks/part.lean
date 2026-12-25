@@ -1,6 +1,6 @@
 import LoomE4.CodedFile
 /- Documents that the page forbids and to which the rules give a start all the same (see ../02-written.md). part.py writes them; `lake env lean part.lean` in reference/lean/E4,
-with the folder of the documents in place of /tmp/t/ten. Numbers 04 to 13 stay true after patch 41; the first theorem and 02 too, 01 doesn't. -/
+with the folder of the documents in place of /tmp/t/ten. 00 and 02 to 13 stay true after patch 35; the theorem `width`, on 01, is refused there, as it should be. -/
 open LoomE4 LoomE4.Written LoomE4.Written.Coded
 set_option maxRecDepth 100000
 /-- The rules give the document a start: which one, is computed by the kernel. -/
@@ -24,6 +24,6 @@ says d10 p10 "/tmp/t/ten/10-members-missing.json" true
 says d11 p11 "/tmp/t/ten/11-ring-that-nobody-uses.json" true
 says d12 p12 "/tmp/t/ten/12-grounds-only.json" false
 says d13 p13 "/tmp/t/ten/13-names-with-a-dot.json" true
-/-- 01: "7 digits, namely 011" is 6 by the rules as delivered. After patch 41 this is refused by Lean. -/
+/-- 01: "7 digits, namely 011" is 6 by the rules as delivered. After patch 35 this is refused by Lean. -/
 theorem width (pool : Decode.J) (h : Has pool "six" (.arr [.str "natural", .num 7, .str "011"])) : Stands pool "six" (.nat 6) := .digits h (by decide)
 #print axioms d03.says
