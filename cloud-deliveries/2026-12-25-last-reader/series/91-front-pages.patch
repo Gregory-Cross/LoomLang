@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index 6bd8e5defec12f85a1655c3f7995ddf8a3e45188..3e657b5850daa09be818b3908d9564eec837098b 100644
+index 6bd8e5defec12f85a1655c3f7995ddf8a3e45188..ab1eef698e2c90bd824c4da3f3d93546aa236f06 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,10 +1,12 @@
@@ -33,7 +33,8 @@ index 6bd8e5defec12f85a1655c3f7995ddf8a3e45188..3e657b5850daa09be818b3908d9564ee
 -| Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
 +| Written syntax | None. Programs are JSON files. The code samples in the design documents are invented and have never run. |
  | Specification ([docs/spec](docs/spec/README.md)), [edition 3](compiler/m2/editions/E3/EDITION.md) and [edition 4](compiler/m2/editions/E4/EDITION.md) | The two editions are frozen ([3](compiler/m2/editions/E3/FREEZE.md), [4](compiler/m2/editions/E4/FREEZE.md)). The rest are drafts. |
- | Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). For edition 4, a checker of single C files that the compiler writes comes with a proof: what a run of a file it takes must do, if 29 stated assumptions about C and the runtime hold ([what it covers and what not](reference/lean/E4-text/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
+-| Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). For edition 4, a checker of single C files that the compiler writes comes with a proof: what a run of a file it takes must do, if 29 stated assumptions about C and the runtime hold ([what it covers and what not](reference/lean/E4-text/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
++| Proofs | Not proved are the two main theorems of the design ([DESIGN.md](docs/design/DESIGN.md), §14), and anything about the code of the evaluator or the compiler. Proved are statements about the written rules and about programs that run by them. A second text of each edition, written in Lean, comes with proofs about that text ([edition 3](reference/lean/E3/README.md), [edition 4](reference/lean/E4/README.md)). Further proofs say, for every input, what the answers of most programs on [the shelf](examples/README.md) mean by those rules ([edition 3](reference/lean/E3-shelf/README.md), [edition 4](reference/lean/E4-shelf/README.md)). For edition 4, a checker of single C files that the compiler writes comes with a proof: if a run of a file that it takes comes to its proper end, it made the steps that the rules prescribe, at their prices, as long as 29 stated assumptions about C and the runtime hold ([what it covers and what not](reference/lean/E4-text/README.md)). [What a proved program is](docs/start/PROVED.md) shows one, for readers who don't know Lean. |
  
  **PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
  
@@ -109,4 +110,17 @@ index e7e8b64d3be27086a416edbe7c78fdcb28d43645..20d4b1a362e78da6fa7e088d1a5e066a
 +Loom has no written syntax of its own. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
  
  If JSON is new to you: `{ }` holds pairs of a name and a value, in any order, with a colon between the two; `[ ]` holds a list, where the order counts. Commas stand between entries, never after the last. Names and texts are in double quotes, numbers are not. It is easiest to change a file that works.
+ 
+diff --git a/reference/lean/WHAT-IS-CHECKED.md b/reference/lean/WHAT-IS-CHECKED.md
+index 0cc34ce47257d3a947a981d9e06cae36ed6d4c76..95298ca3208e7692607c8751cd7f8384df247a1d 100644
+--- a/reference/lean/WHAT-IS-CHECKED.md
++++ b/reference/lean/WHAT-IS-CHECKED.md
+@@ -7,7 +7,7 @@ One page for the five folders beside it: [E3](E3/README.md), [E4](E4/README.md),
+ 1. *Every proof, once more, from nothing.* One program writes the compiled proofs out as plain text. A second one, the judge (`E3/checks/Judge.lean`), builds each declaration anew from this text and gives it to Lean's kernel, the small part of Lean that decides whether a proof holds. What we use of Lean's own library goes the same way.
+ 2. *No assumption* but Lean's three usual axioms: `propext`, `Classical.choice`, `Quot.sound`. Nobody else may use a name of Lean's library.
+ 3. *No listed statement has changed unseen*, nor any definition under it. For each there is a fingerprint, a SHA-256.
+-4. *The checks themselves*: `false.py` gives them small libraries with something false in them, `texts.py` false texts. Each must be refused for its own reason, and the honest ones must pass.
++4. *The checks themselves*, by two commands of their own in `E3/checks`, to be run when a check changes: `false.py` gives them small libraries with something false in them, `texts.py` false texts. Each must be refused for its own reason, and the honest ones must pass.
+ 
+ **We trust**, that is, no check of ours would notice an error in:
  
