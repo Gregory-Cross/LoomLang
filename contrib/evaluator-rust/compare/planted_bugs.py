@@ -5,8 +5,9 @@
 It copies the crate to a temporary folder, plants one bug at a time there, builds the copy, and
 counts the cases in which its answer differs from the reference's. Every bug has to be found, and
 the copy without a bug must not differ at all. The crate itself is never changed. The cases are
-random programs, faulty documents, and texts for the reader. A bug gets those that can reach its
-file, and no more of a kind once it has made enough differences there.
+random programs, faulty documents, texts for the reader, and the small documents of small_cases.py.
+A bug gets those that can reach its file, and no more of a kind once it has made enough differences
+there. Like the small documents, each is read from standard input and from a file.
 
 Then it runs the controls of checks.json. Each changes the price of one event by one, and says
 which start of the edition notices that, and how.
@@ -25,6 +26,7 @@ import evaluators
 import random_programs
 import reader
 import refusals
+import small_cases
 
 BUGS = [
     ("prices.rs", "the width p of the counts is taken too small",
@@ -39,6 +41,10 @@ BUGS = [
      "((1 + bits(j)).into(), bits(j))", "((1 + bits(j)).into(), 1)"),
     ("nat.rs", "zero has width zero",
      "u64::from(64 - x.leading_zeros()).max(1)", "u64::from(64 - x.leading_zeros())"),
+    ("nat.rs", "a comparison looks at the first 3,200 binary digits alone",
+     "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(50).cmp(b.iter().rev().take(50))"),
+    ("nat.rs", "a difference that is much shorter than its operands keeps zeros in front",
+     "while limbs.last() == Some(&0) {", "if limbs.last() == Some(&0) {"),
     ("nat.rs", "a balance that is equal to the price is not enough",
      "u128::from(*x) >= amount", "u128::from(*x) > amount"),
     ("machine.rs", "construction is tested before work",
@@ -57,11 +63,15 @@ BUGS = [
     ("machine.rs", "a case without a branch gives none, not the else",
      'Err(_) => Some(analysis.otherwise.expect("without an else every case has a branch")),',
      "Err(_) => None,"),
+    ("machine.rs", "a tuple has no field from index 64 on",
+     "i.as_u64().and_then(", "i.as_u64().filter(|i| *i < 64).and_then("),
     ("machine.rs", "a case of another choice takes the else",
      "if self.code.tags[case.tag as usize].choice != analysis.choice {",
      "if self.code.tags[case.tag as usize].choice != analysis.choice && analysis.otherwise.is_none() {"),
     ("code.rs", "a constructor pattern without a subpattern takes any payload",
      "value.is_empty_tuple()", "true"),
+    ("code.rs", "a head is compared with a value only six constructors deep",
+     "in &self.tags {", "in self.tags.iter().take(6) {"),
     ("admission.rs", "an analysis behind a let is no analysis as an operand",
      "site = body;", "site = body;\nbreak;"),
     ("admission.rs", "the rules after a head of variables count as live",
@@ -90,10 +100,14 @@ BUGS = [
      "count - container.first", "count - container.first + 1"),
     ("json.rs", "a pointer keeps the slash of a name",
      """.replace('/', "~1")""", ""),
+    ("main.rs", "standard input is read even if a file is named",
+     "Some(file) => bytes = std::fs::read(file)?,", "Some(_) => _ = io::stdin().read_to_end(&mut bytes)?,"),
 ]
 PROGRAMS, DOCUMENTS, TEXTS = 300, 1200, 1500
 # The kinds of cases for the files that judge a document. The other files get the random programs.
 KINDS = {"json.rs": [1, 2], "document.rs": [1], "admission.rs": [1]}
+# Every file gets the small documents, except the longest. A copy takes too long for those.
+SMALL, LONG = 3, 100_000
 ENOUGH = 20
 
 # For the price controls: the price of the selected event changes by what the environment says.
@@ -130,6 +144,11 @@ def broken_text(seed):
     return [case[1:4] for case in reader.cases(seed)]
 
 
+def small(number):
+    _, document, linked, _ = small_cases.CASES[number]
+    return [(document, linked, evaluators.reference(document, linked)[0])] if len(document) < LONG else []
+
+
 def build(job):
     """A copy of the crate with one bug, or with none."""
     crate, file, right, wrong = job
@@ -150,7 +169,7 @@ def differs(job):
     binary, (document, linked, answer) = job
     # A bug can turn a loop that ends into one that does not.
     evaluators.RUST, evaluators.PATIENCE = binary, 3
-    return evaluators.rust(document, linked) != answer
+    return small_cases.here(document, linked) != answer
 
 
 def differences(pool, binary, cases):
@@ -204,16 +223,17 @@ def main():
             sys.exit("\n".join(broken))
         cases = [
             [case for some in pool.map(make, jobs, chunksize=8) for case in some]
-            for make, jobs in ((program, seeds), (refusal, range(DOCUMENTS)), (broken_text, range(TEXTS)))
+            for make, jobs in ((program, seeds), (refusal, range(DOCUMENTS)), (broken_text, range(TEXTS)),
+                               (small, range(len(small_cases.CASES))))
         ]
-        print("Differences in random programs, in faulty documents, and in texts for the reader:")
+        print("Differences in random programs, faulty documents, texts for the reader and small documents:")
         for crate, (file, title, _, _) in zip(crates, bugs):
-            kinds = KINDS.get(file, [0]) if file else [0, 1, 2]
+            kinds = [*KINDS.get(file, [0]), SMALL] if file else range(len(cases))
             found = {i: differences(pool, crate / "target/debug/loom-e3", cases[i]) for i in kinds}
             passed = any(count for count, _ in found.values()) == bool(file)
             missed += not passed
             note = "" if passed else "NOT FOUND: " if file else "WRONG: "
-            columns = [f"{found[i][0]:4} of {found[i][1]:4}" if i in found else " " * 12 for i in range(3)]
+            columns = [f"{found[i][0]:4} of {found[i][1]:4}" if i in found else " " * 12 for i in range(len(cases))]
             print(*columns, f" {note}{file or ''} {title}", flush=True)
         binary = crates[-1] / "target/debug/loom-e3"
         jobs = [(binary, checks["examples"][control[3]]["file"], control) for control in controls]

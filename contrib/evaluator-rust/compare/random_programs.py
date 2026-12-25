@@ -20,9 +20,9 @@ from generate import Generator, spell
 PROBE = 3000
 
 
-def make(seed, profile):
+def make(seed, profile, generator=Generator):
     """A document whose grant is often close to what the run needs."""
-    document = Generator(seed, profile).document("s")
+    document = generator(seed, profile).document("s")
     r = random.Random(f"grant/{profile}/{seed}")
     document["grant"] = {"W": PROBE, "C": PROBE}
     probe = rust(spell(document, r))

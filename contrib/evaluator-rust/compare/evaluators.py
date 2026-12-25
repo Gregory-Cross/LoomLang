@@ -87,11 +87,24 @@ def kind(text):
     return next((name for name, begins in KINDS if re.match("program: " + begins, text)), "document")
 
 
+def recorded(program, document, linked=False):
+    """The run of an evaluator that writes its event record."""
+    observer = "linked-exact" if linked else "ordinary"
+    command = [program, key(document), observer, "program-stdin", str(len(document))]
+    return execute(command, document)
+
+
+def rust_records(document, linked=False):
+    """The private records of the evaluator in Rust, which are all lines but the last."""
+    run = recorded(RUST, document, linked)
+    if run.returncode not in (0, 2):
+        raise ValueError(f"no record, exit {run.returncode}: {run.stderr[-300:]!r}")
+    return [json.loads(line) for line in run.stdout.splitlines()[:-1]]
+
+
 def reference(document, linked=False):
     """The reference's answer and its private records."""
-    observer = "linked-exact" if linked else "ordinary"
-    command = [REFERENCE, key(document), observer, "program-stdin", str(len(document))]
-    run = execute(command, document)
+    run = recorded(REFERENCE, document, linked)
     text = run.stderr.decode()
     if run.returncode == 2 and not run.stdout:
         why = kind(text)

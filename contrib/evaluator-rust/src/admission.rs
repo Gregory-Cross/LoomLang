@@ -43,10 +43,26 @@ impl<'t> Choices<'t> {
         self.0.get(name)
     }
 
+    /// Every choice with its count, once the program is known to have no ground.
+    pub fn counts(&self) -> impl Iterator<Item = (&'t str, &Nat)> {
+        self.0.iter().map(|(name, choice)| match choice {
+            Choice::One { count, .. } => (*name, count),
+            Choice::Several => unreachable!("an admitted program declares each choice once"),
+        })
+    }
+
     /// The number of a choice, once the program is known to have no ground.
     pub fn number(&self, name: &str) -> usize {
         match self.0.get(name) {
             Some(Choice::One { number, .. }) => *number,
+            _ => unreachable!("an admitted program names only its own choices"),
+        }
+    }
+
+    /// The count of a choice, once the program is known to have no ground.
+    pub fn count(&self, name: &str) -> &Nat {
+        match self.0.get(name) {
+            Some(Choice::One { count, .. }) => count,
             _ => unreachable!("an admitted program names only its own choices"),
         }
     }
@@ -264,17 +280,7 @@ fn judge_roots<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds<'
 
     // The reserved labels have their own walk. It visits each label once and gives the grounds
     // below it once per path.
-    let mut reached = vec![false; start.pool.len()];
-    for &root in &start.reserved {
-        reached[root] = true;
-    }
-    for &entry in start.pool_order.iter().rev() {
-        if reached[entry] {
-            for &part in start.pool[entry].content.parts() {
-                reached[part] = true;
-            }
-        }
-    }
+    let reached = start.reached(start.reserved.iter().copied());
     if reached.iter().filter(|reached| **reached).count() > WALK_LIMIT {
         return Err(Refusal::Walk("over 100000 labels from builtin_pool"));
     }

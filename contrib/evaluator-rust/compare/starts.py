@@ -12,8 +12,9 @@ LESS_WORK = {"deep": 1000}
 
 
 def starts(value):
-    """The start documents of edition 3 inside a JSON value."""
-    if isinstance(value, dict) and "context" in value:
+    """The start documents of edition 3 inside a JSON value. Kept records can stand around them, which
+    have a context too but no program."""
+    if isinstance(value, dict) and {"context", "program"} <= value.keys():
         if value["context"]["descriptors"]["profile"] in ("a3a-pair", "a3b-pair"):
             yield value
     elif isinstance(value, (dict, list)):

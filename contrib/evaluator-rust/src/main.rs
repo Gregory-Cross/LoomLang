@@ -12,21 +12,25 @@ mod memory;
 mod nat;
 mod output;
 mod prices;
+mod record;
 mod value;
 
 use admission::Decision;
 use code::Code;
 use document::{Refusal, Start};
 use json::Document;
-use machine::{Axis, End, Machine, Outcome, Pair, Watch};
+use machine::{Axis, End, Machine, Outcome, Watch};
 use nat::Nat;
-use output::{Members, Out};
+use output::{pair, Members, Out};
+use record::{Observer, TooLong};
+use std::cmp::Ordering;
 use std::ffi::OsString;
 use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
 use value::{Tag, Value};
 
 const USAGE: &str = "usage: loom-e3 [options] [FILE]
+       loom-e3 KEY OBSERVER program-stdin BYTES
 
 Runs the start document in FILE, or on standard input, and prints one line of JSON.
 
@@ -35,8 +39,16 @@ Runs the start document in FILE, or on standard input, and prints one line of JS
   --memory-limit MIB    stop the run when it holds this much memory (default: 4096)
   --result-limit MIB    leave out a result whose text is longer than this (default: 1024)
 
-Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
-2 the document is refused, 3 one of the two limits was reached.";
+The second form is that of the tests of edition 3. It prints the event record of the document on
+standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-exact, and KEY is
+not used. A record that is longer than 1024 MiB is not printed, not even a part of it.
+
+Standard output has to be open for writing. If a write to it fails midway, a part of the answer or
+of the record can be left there, with exit code 1.
+
+Exit codes: 0 the run ended or has a report before entry, 1 the command, a file or a write failed,
+2 the document is refused, or BYTES is not its number of bytes in plain digits, 3 one of the three
+limits was reached, or the memory was too small for the record.";
 
 struct Options {
     linked_exact: bool,
@@ -48,7 +60,9 @@ struct Options {
 enum Failure {
     /// The command line, a file or a stream.
     Command(String),
-    Refused(Refusal),
+    Refused(String),
+    /// The record is not printed, because it is too long.
+    TooLong,
 }
 
 impl From<io::Error> for Failure {
@@ -59,7 +73,13 @@ impl From<io::Error> for Failure {
 
 impl From<Refusal> for Failure {
     fn from(refusal: Refusal) -> Failure {
-        Failure::Refused(refusal)
+        Failure::Refused(refusal.to_string())
+    }
+}
+
+impl From<TooLong> for Failure {
+    fn from(_: TooLong) -> Failure {
+        Failure::TooLong
     }
 }
 
@@ -68,15 +88,83 @@ fn main() -> ExitCode {
         let _ = writeln!(io::stdout(), "{USAGE}");
         return ExitCode::SUCCESS;
     }
-    let (code, message) = match options().and_then(|options| run(&options)) {
+    let done = match record_options() {
+        Some((observer, bytes)) => record(observer, &bytes).map(|()| true),
+        None => options().and_then(|options| run(&options)),
+    };
+    let (code, message) = match done {
         Ok(true) => return ExitCode::SUCCESS,
         Ok(false) => return ExitCode::from(3),
         Err(Failure::Command(message)) => (1, message),
-        Err(Failure::Refused(refusal)) => (2, refusal.to_string()),
+        Err(Failure::Refused(message)) => (2, message),
+        Err(Failure::TooLong) => {
+            (3, format!("no record: it would have more than {} bytes", record::LONGEST))
+        }
     };
     // Nobody may be listening, and the exit code says the same.
     let _ = writeln!(io::stderr(), "{message}");
     ExitCode::from(code)
+}
+
+/// The observer and the number of bytes, if the command line asks for the event record.
+fn record_options() -> Option<(Observer, String)> {
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    let [_, observer, way, bytes] = &arguments[..] else { return None };
+    let observer = Observer::from_name(observer.to_str()?)?;
+    (way == "program-stdin").then(|| (observer, bytes.to_string_lossy().into_owned()))
+}
+
+/// Standard output. Rust's own says nothing when it is only open for reading.
+#[cfg(unix)]
+fn output() -> io::Result<impl Write> {
+    use std::os::fd::AsFd;
+    Ok(std::fs::File::from(io::stdout().as_fd().try_clone_to_owned()?))
+}
+
+/// Standard output as Rust has it. Without that a Windows console does not show signs like ⟨.
+#[cfg(not(unix))]
+fn output() -> io::Result<impl Write> {
+    Ok(io::stdout().lock())
+}
+
+/// The bytes of standard input, if there are as many as BYTES says.
+fn exactly(bytes: &str) -> Result<Vec<u8>, Failure> {
+    // Rust also reads a number with a plus or with zeros in front, but it does not write one so.
+    let Some(wanted) = bytes.parse().ok().filter(|wanted: &u64| wanted.to_string() == bytes) else {
+        let message = format!("BYTES has to be a plain number below 2^64, not \"{bytes}\"");
+        return Err(Failure::Refused(message));
+    };
+    let mut text = Vec::new();
+    // One more shows that there are too many. The input may be endless.
+    let found = io::stdin().take(wanted.saturating_add(1)).read_to_end(&mut text)? as u64;
+    match found.cmp(&wanted) {
+        Ordering::Equal => Ok(text),
+        Ordering::Less => {
+            Err(Failure::Refused(format!("{found} bytes on standard input, not {wanted}")))
+        }
+        Ordering::Greater => {
+            Err(Failure::Refused(format!("more than {wanted} bytes on standard input")))
+        }
+    }
+}
+
+/// Prints the event record of the document on standard input. It begins only when the record is whole,
+/// but a write that fails midway leaves a part.
+fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
+    // First the output, since the exit after a failed allocation asks for the buffer of Rust's own.
+    let mut out = output()?;
+    memory::end_when_exhausted();
+    let text = exactly(bytes)?;
+    let document = Document::read(&text).map_err(Refusal::Reader)?;
+    let start = Start::read(document.root())?;
+    let parts = match admission::decide(&start, observer == Observer::LinkedExact)? {
+        Decision::Report(report) => record::report(&start, observer, &report)?,
+        Decision::Enter(choices) => record::run(&start, &choices, observer)?,
+    };
+    for part in &parts {
+        out.write_all(part)?;
+    }
+    Ok(out.flush()?)
 }
 
 fn options() -> Result<Options, Failure> {
@@ -212,12 +300,8 @@ fn add_end<'a>(
 }
 
 fn print(members: Members, tags: &[Tag]) -> io::Result<()> {
-    let mut out = BufWriter::new(io::stdout().lock());
+    let mut out = BufWriter::new(output()?);
     Out::Object(members).write(&mut out, tags)?;
     out.write_all(b"\n")?;
     out.flush()
-}
-
-fn pair((work, construction): &Pair) -> Out<'static> {
-    Out::List(vec![Out::Number(work.clone()), Out::Number(construction.clone())])
 }

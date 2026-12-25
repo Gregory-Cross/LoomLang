@@ -79,8 +79,13 @@ impl Profile {
 
 /// A start document whose names are resolved.
 pub struct Start<'t> {
+    pub batch: &'t str,
+    /// The member `start` of the document.
+    pub name: &'t str,
     pub program: &'t str,
+    pub build: &'t str,
     pub export: &'t str,
+    pub admission: &'t str,
     pub admission_map: &'t str,
     pub profile: Profile,
     pub interruption: Option<Interruption<'t>>,
@@ -184,6 +189,18 @@ pub enum Form<'t> {
     Length(usize),
 }
 
+impl Form<'_> {
+    /// The sites whose values the event of this form needs, in written order.
+    pub fn operands(&self) -> &[usize] {
+        match self {
+            Form::Call { arguments: sites, .. } | Form::Tuple(sites) => sites,
+            Form::Case { payload: site, .. } | Form::Length(site) => std::slice::from_ref(site),
+            Form::Primitive(_, sites) => sites,
+            Form::Local { .. } | Form::Literal(_) | Form::Let { .. } | Form::Analysis { .. } => &[],
+        }
+    }
+}
+
 pub struct Branch {
     pub number: Nat,
     pub body: usize,
@@ -218,6 +235,16 @@ pub enum After {
     Commit,
 }
 
+impl After {
+    pub fn name(self) -> &'static str {
+        match self {
+            After::BeforeQuote => "before-quote",
+            After::Hold => "hold",
+            After::Commit => "commit",
+        }
+    }
+}
+
 /// What a definition and an occurrence name together.
 pub enum Named {
     /// A priced event, by number.
@@ -231,6 +258,39 @@ impl<'t> Start<'t> {
     /// The event number of the top entry. The other events have the number of their site.
     pub fn top_entry(&self) -> usize {
         self.sites.len()
+    }
+
+    /// The definition and the occurrence of an event.
+    pub fn names(&self, event: usize) -> (&'t str, &'t str) {
+        match self.sites.get(event) {
+            Some(site) => (self.definitions[site.definition].name, site.name),
+            None => (self.definitions[self.entry].name, "entry"),
+        }
+    }
+
+    /// The entries of the pool that the run is given: every literal and the input.
+    pub fn roots(&self) -> impl Iterator<Item = usize> + '_ {
+        let literals = self.sites.iter().filter_map(|site| match site.form {
+            Form::Literal(entry) => Some(entry),
+            _ => None,
+        });
+        literals.chain(self.input)
+    }
+
+    /// Marks these entries of the pool and everything in them.
+    pub fn reached(&self, roots: impl Iterator<Item = usize>) -> Vec<bool> {
+        let mut reached = vec![false; self.pool.len()];
+        for root in roots {
+            reached[root] = true;
+        }
+        for &entry in self.pool_order.iter().rev() {
+            if reached[entry] {
+                for &part in self.pool[entry].content.parts() {
+                    reached[part] = true;
+                }
+            }
+        }
+        reached
     }
 
     pub fn find(&self, definition: &str, occurrence: &str) -> Named {
@@ -286,8 +346,8 @@ impl<'t> Start<'t> {
                     "start",
                 ],
             )?;
-        string(batch, "/batch")?;
-        string(start, "/start")?;
+        let batch = string(batch, "/batch")?;
+        let name = string(start, "/start")?;
 
         let [admission, admission_map, build, descriptors, export, program_name, schedule, scope] =
             members(
@@ -306,8 +366,8 @@ impl<'t> Start<'t> {
             )?;
         let [canonical, hash, profile] =
             members(descriptors, "/context/descriptors", ["canonical", "hash", "profile"])?;
-        string(admission, "/context/admission")?;
-        string(build, "/context/build")?;
+        let admission = string(admission, "/context/admission")?;
+        let build = string(build, "/context/build")?;
         for (member, place, only) in [
             (canonical, "/context/descriptors/canonical", "K0"),
             (hash, "/context/descriptors/hash", "H0"),
@@ -374,8 +434,12 @@ impl<'t> Start<'t> {
         }
 
         let mut start = Start {
+            batch,
+            name,
             program: string(program_name, "/context/program")?,
+            build,
             export: "b",
+            admission,
             admission_map: string(admission_map, "/context/admission_map")?,
             profile,
             interruption: None,

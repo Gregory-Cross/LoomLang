@@ -47,6 +47,16 @@ impl Nat {
         }
     }
 
+    /// Whether the binary digit at this index is one. The lowest digit has index 0.
+    pub fn digit(&self, index: u64) -> bool {
+        self.limbs()[(index / 64) as usize] >> (index % 64) & 1 == 1
+    }
+
+    /// The binary digits, the highest first.
+    pub fn to_binary(&self) -> String {
+        (0..self.bits()).rev().map(|index| if self.digit(index) { '1' } else { '0' }).collect()
+    }
+
     pub fn as_u64(&self) -> Option<u64> {
         match self {
             Nat::Small(x) => Some(*x),
@@ -387,6 +397,18 @@ mod tests {
         assert_eq!(nat("18446744073709551615").bits(), 64);
         assert_eq!(nat("18446744073709551616").bits(), 65);
         assert_eq!(power(4000).bits(), 4001);
+    }
+
+    #[test]
+    fn binary_digits() {
+        for (x, digits) in [("0", "0"), ("1", "1"), ("6", "110")] {
+            assert_eq!(nat(x).to_binary(), digits);
+        }
+        for n in [1, 63, 64, 65, 128] {
+            let ends = power(n).add(&Nat::Small(1));
+            assert_eq!(ends.to_binary(), format!("1{}1", "0".repeat(n - 1)));
+            assert_eq!(ends.digit(1), n == 1);
+        }
     }
 
     #[test]
