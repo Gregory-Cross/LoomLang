@@ -1,0 +1,131 @@
+PolyMain685.lean:30:2: error: No goals to be solved
+PolyMain685.lean:84:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  2 ≤ n ∧
+    2 ≤ p ∧
+      ¬a = 0 ∧
+        program.value 6 [Value.nat p, Value.nat 2] = some (Value.nat 1) ∧
+          ¬fs = [] ∧
+            (1 =
+                if digitsCode Fp ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 1 n = 0 then 0
+                else if digitsCode Fp ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 1 n = 1 then 1 else 2) ∧
+              (1 =
+                  if digitsCode Fm ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 0 n = 0 then 0
+                  else if digitsCode Fm ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 0 n = 1 then 1 else 2) ∧
+                2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) < p ^ a ∧
+                  program.value 12
+                        [Value.tuple fs, Value.nat 0, Value.nat fs.length, Value.nat 0, Value.nat 1, Value.nat n,
+                          Value.nat p, Value.nat (p ^ a), Value.nat ((n + 1) * (p ^ a * p ^ a) + 1),
+                          Value.nat (subCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) (n + 1))] =
+                      some (Value.nat 1) ∧
+                    evaluateCode Fm ((n + 1) * (p ^ a * p ^ a) + 1)
+                          (2 *
+                                (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                  ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                    n) +
+                              2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                            3)
+                          (n + 1) <
+                        evaluateCode Fp ((n + 1) * (p ^ a * p ^ a) + 1)
+                          (2 *
+                                (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                  ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                    n) +
+                              2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                            3)
+                          (n + 1) ∧
+                      program.value 16
+                          [Value.tuple fs, Value.nat 0, Value.nat fs.length, Value.nat 0, Value.nat 1, Value.nat n,
+                            Value.nat ((n + 1) * (p ^ a * p ^ a) + 1), Value.nat (p ^ a),
+                            Value.nat ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2)),
+                            Value.nat
+                              (2 *
+                                    (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                      ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                        n) +
+                                  2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                3),
+                            Value.nat
+                              (evaluateCode Fp ((n + 1) * (p ^ a * p ^ a) + 1)
+                                  (2 *
+                                        (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                          ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                              1) ^
+                                            n) +
+                                      2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                    3)
+                                  (n + 1) -
+                                evaluateCode Fm ((n + 1) * (p ^ a * p ^ a) + 1)
+                                  (2 *
+                                        (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                          ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                              1) ^
+                                            n) +
+                                      2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                    3)
+                                  (n + 1))] =
+                        some (Value.nat 1)
+but is expected to have type
+  2 ≤ n ∧
+    2 ≤ p ∧
+      0 < a ∧
+        program.value 6 [Value.nat p, Value.nat 2] = some (Value.nat 1) ∧
+          0 < fs.length ∧
+            digitsCode Fp ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 1 n = 1 ∧
+              digitsCode Fm ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) 0 n = 1 ∧
+                2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) < p ^ a ∧
+                  program.value 12
+                        [Value.tuple fs, Value.nat 0, Value.nat fs.length, Value.nat 0, Value.nat 1, Value.nat n,
+                          Value.nat p, Value.nat (p ^ a), Value.nat ((n + 1) * (p ^ a * p ^ a) + 1),
+                          Value.nat (subCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) (p ^ a) (n + 1))] =
+                      some (Value.nat 1) ∧
+                    evaluateCode Fm ((n + 1) * (p ^ a * p ^ a) + 1)
+                          (2 *
+                                (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                  ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                    n) +
+                              2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                            3)
+                          (n + 1) <
+                        evaluateCode Fp ((n + 1) * (p ^ a * p ^ a) + 1)
+                          (2 *
+                                (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                  ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                    n) +
+                              2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                            3)
+                          (n + 1) ∧
+                      program.value 16
+                          [Value.tuple fs, Value.nat 0, Value.nat fs.length, Value.nat 0, Value.nat 1, Value.nat n,
+                            Value.nat ((n + 1) * (p ^ a * p ^ a) + 1), Value.nat (p ^ a),
+                            Value.nat ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2)),
+                            Value.nat
+                              (2 *
+                                    (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                      ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) + 1) ^
+                                        n) +
+                                  2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                3),
+                            Value.nat
+                              (evaluateCode Fp ((n + 1) * (p ^ a * p ^ a) + 1)
+                                  (2 *
+                                        (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                          ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                              1) ^
+                                            n) +
+                                      2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                    3)
+                                  (n + 1) -
+                                evaluateCode Fm ((n + 1) * (p ^ a * p ^ a) + 1)
+                                  (2 *
+                                        (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) *
+                                          ((maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                              1) ^
+                                            n) +
+                                      2 * (maxDigCode Fp Fm ((n + 1) * (p ^ a * p ^ a) + 1) 1 (n + 1) + 2) ^ (n / 2) +
+                                    3)
+                                  (n + 1))] =
+                        some (Value.nat 1)
+'LoomE4.Poly682.Main.mainShape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Main.mainTyped' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

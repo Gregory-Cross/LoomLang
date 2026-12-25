@@ -1,0 +1,33 @@
+import PolySubsets685
+namespace LoomE4.Poly682.Distinct
+open LoomE4.Poly682 LoomE4.Poly682.Arithmetic LoomE4.Poly682.Subsets
+set_option maxRecDepth 100000
+set_option maxHeartbeats 10000000
+set_option linter.unusedSimpArgs false
+def residue (g:Nat×Nat)(p T:Nat):Nat := subCode g.2 0 T p (g.1+1)
+
+theorem distinctSound (fs:List (Nat×Nat))(i j g p T:Nat)(hi:i≤fs.length)(hj:j≤i)
+    (h:program.value 11 [fsval fs,.nat i,.nat j,.nat g,.nat p,.nat T]=some (.nat 1)) :
+    ∀ t:Nat, j≤t → t<i → residue (fs[t]?.getD (0,0)) p T≠g := by
+  intro t ht hti
+  have hji:j<i:=by omega
+  have hjl:j<fs.length:=by omega
+  let f:=fs[j]?.getD (0,0)
+  have hget:(getEvent (fsval fs) (.nat j)).2=fval f:=by
+    simp [fsval,fval,getEvent,f,List.getElem?_eq_getElem hjl,List.getElem?_map]
+  have hn:residue f p T≠g := by
+    intro hh
+    rw [value_plain (d:=def_distinct) rfl rfl] at h
+    simp [body_distinct,ev,evs,evArms,evElse,primEvent,orderOf,order,Value.empty,hji,show i≠j by omega,hget,
+      fval,getEvent,normValue,←residue,hh,az] at h
+  have hnext:program.value 11 [fsval fs,.nat i,.nat (j+1),.nat g,.nat p,.nat T]=some (.nat 1) := by
+    rw [value_plain (d:=def_distinct) rfl rfl] at h
+    simpa [body_distinct,ev,evs,evArms,evElse,primEvent,orderOf,order,Value.empty,hji,show i≠j by omega,hget,
+      fval,getEvent,normValue,←residue,hn,az] using h
+  by_cases he:t=j
+  · simpa [he,f] using hn
+  · exact distinctSound fs i (j+1) g p T hi (by omega) hnext t (by omega) hti
+termination_by i-j
+decreasing_by omega
+#print axioms distinctSound
+end LoomE4.Poly682.Distinct

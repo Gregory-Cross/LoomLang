@@ -1,0 +1,157 @@
+PolyConvolution685.lean:32:4: error: `grind` failed
+case grind.1.1.2.2.1.1.2.1
+T c x : Nat
+xs : List Nat
+ih : pack T (scale c xs) = c * pack T xs
+h : ¬T * pack T (List.map (fun x => c * x) xs) = c * (T * pack T xs)
+h_1 : pack T xs = T * pack T xs
+h_2 : pack T xs = pack T (List.map (fun x => c * x) xs)
+h_3 : ¬T = c
+h_4 : ¬↑(pack T xs) = ↑c * ↑(pack T xs)
+h_5 : ↑(pack T xs) = ↑T * ↑(pack T xs)
+h_6 : ↑c = ↑c * ↑(pack T xs)
+h_7 : ¬↑T = ↑c * ↑(pack T xs)
+h_8 : ↑T = ↑T * ↑(pack T xs)
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+    [prop] pack T (scale c xs) = c * pack T xs
+    [prop] ¬T * pack T (List.map (fun x => c * x) xs) = c * (T * pack T xs)
+    [prop] pack T xs = T * pack T xs
+    [prop] pack T xs = pack T (List.map (fun x => c * x) xs)
+    [prop] ¬T = c
+    [prop] ¬↑(pack T xs) = ↑c * ↑(pack T xs)
+    [prop] ↑(pack T xs) = ↑T * ↑(pack T xs)
+    [prop] ↑c = ↑c * ↑(pack T xs)
+    [prop] ¬↑T = ↑c * ↑(pack T xs)
+    [prop] ↑T = ↑T * ↑(pack T xs)
+  [eqc] True propositions
+    [prop] ↑T = ↑(pack T xs)
+    [prop] ↑T = ↑(pack T (List.map (fun x => c * x) xs))
+    [prop] ↑T = ↑T * ↑(pack T xs)
+    [prop] ↑c = ↑c * ↑(pack T xs)
+    [prop] ↑(pack T xs) = ↑(pack T (List.map (fun x => c * x) xs))
+    [prop] ↑(pack T xs) = ↑T * ↑(pack T xs)
+    [prop] ↑(pack T (List.map (fun x => c * x) xs)) = ↑T * ↑(pack T xs)
+    [prop] pack T xs = pack T (List.map (fun x => c * x) xs)
+    [prop] pack T xs = T * pack T xs
+    [prop] pack T (List.map (fun x => c * x) xs) = T * pack T xs
+  [eqc] False propositions
+    [prop] ↑T = ↑c
+    [prop] ↑T = ↑c * ↑(pack T xs)
+    [prop] ↑c = ↑(pack T xs)
+    [prop] ↑(pack T xs) = ↑c * ↑(pack T xs)
+    [prop] T = c
+    [prop] T * pack T (List.map (fun x => c * x) xs) = c * (T * pack T xs)
+  [eqc] Equivalence classes
+    [eqc] {pack T xs, pack T (List.map (fun x => c * x) xs), T * pack T xs, T * pack T (List.map (fun x => c * x) xs)}
+    [eqc] {pack T (scale c xs), c * pack T xs, c * (T * pack T xs)}
+    [eqc] {HMul.hMul ↑c, HMul.hMul (↑c * ↑(pack T xs))}
+    [eqc] {HMul.hMul c, fun x => c * x}
+    [eqc] others
+      [eqc] {↑(pack T xs), ↑(pack T (List.map (fun x => c * x) xs))}
+      [eqc] {↑T,
+          ↑(pack T xs),
+          ↑(pack T (List.map (fun x => c * x) xs)),
+          ↑(T * pack T xs),
+          ↑(T * pack T (List.map (fun x => c * x) xs)),
+          ↑T * ↑(pack T xs),
+          ↑T * ↑(pack T (List.map (fun x => c * x) xs)),
+          ↑(pack T xs) * ↑T}
+      [eqc] {↑c, ↑c * ↑(pack T xs), ↑c * (↑T * ↑(pack T xs)), ↑c * ↑(pack T xs) * ↑T}
+      [eqc] {↑(c * pack T xs), ↑(c * (T * pack T xs))}
+      [eqc] {-1 * (↑(pack T xs) * ↑T) + ↑(pack T xs),
+          -1 * (↑(pack T xs) * ↑T) + ↑(pack T (List.map (fun x => c * x) xs)),
+          -1 * (↑(pack T xs) * ↑T) + ↑T * ↑(pack T (List.map (fun x => c * x) xs))}
+      [eqc] {-1 * (↑c * ↑(pack T xs) * ↑T) + ↑c, -1 * (↑c * ↑(pack T xs) * ↑T) + ↑c * ↑(pack T xs)}
+      [eqc] {-1 * ↑(T * pack T xs), -1 * (↑(pack T xs) * ↑T)}
+      [eqc] {-1 * (↑c * ↑(pack T xs)), -1 * (↑c * ↑(pack T xs) * ↑T)}
+  [cases] Case analyses
+    [cases] [1/2]: pack T xs = T * pack T xs
+      [cases] source: Model-based theory combination at argument #5 of
+            c * (T * pack T xs)
+          and
+            c * pack T xs
+    [cases] [1/2]: pack T xs = pack T (List.map (fun x => c * x) xs)
+      [cases] source: Model-based theory combination at argument #5 of
+            T * pack T (List.map (fun x => c * x) xs)
+          and
+            c * pack T xs
+    [cases] [2/2]: T = c
+      [cases] source: Model-based theory combination at argument #4 of
+            T * pack T (List.map (fun x => c * x) xs)
+          and
+            c * pack T xs
+    [cases] [2/2]: ↑(pack T xs) = ↑c * ↑(pack T xs)
+      [cases] source: Model-based theory combination at argument #4 of
+            ↑(pack T xs) * ↑T
+          and
+            ↑c * ↑(pack T xs) * ↑T
+    [cases] [1/2]: ↑(pack T xs) = ↑T * ↑(pack T xs)
+      [cases] source: Model-based theory combination at argument #5 of
+            ↑c * (↑T * ↑(pack T xs))
+          and
+            ↑c * ↑(pack T xs)
+    [cases] [1/2]: ↑c = ↑c * ↑(pack T xs)
+      [cases] source: Model-based theory combination at argument #4 of
+            ↑c * ↑(pack T xs) * ↑T
+          and
+            ↑c * ↑(pack T xs)
+    [cases] [2/2]: ↑T = ↑c * ↑(pack T xs)
+      [cases] source: Model-based theory combination at argument #4 of
+            ↑c * ↑(pack T xs) * ↑T
+          and
+            ↑T * ↑(pack T (List.map (fun x => c * x) xs))
+    [cases] [1/2]: ↑T = ↑T * ↑(pack T xs)
+      [cases] source: Model-based theory combination at argument #5 of
+            ↑c * ↑(pack T xs) * ↑T
+          and
+            ↑c * (↑T * ↑(pack T xs))
+  [ematch] E-matching patterns
+    [thm] List.map_map: [@List.map #5 #4 #2 (@List.map #3 _ #1 #0)]
+  [cutsat] Assignment satisfying linear constraints
+    [assign] T := 1
+    [assign] c := 0
+    [assign] x := 2
+    [assign] pack T xs := 1
+    [assign] pack T (scale c xs) := 0
+    [assign] pack T (List.map (fun x => c * x) xs) := 1
+  [ring] Rings
+    [ring] Ring `Lean.Grind.Ring.OfSemiring.Q Nat`
+      [basis] Basis
+        [_] ↑T * ↑(pack T xs) + -1 * ↑(pack T xs) = 0
+        [_] ↑(pack T (List.map (fun x => c * x) xs)) + -1 * ↑(pack T xs) = 0
+      [diseqs] Disequalities
+        [_] ¬-1 * (↑c * ↑(pack T xs)) + ↑(pack T xs) = 0
+        [_] ¬↑T + -1 * ↑c = 0
+    [ring] Ring `Int`
+      [basis] Basis
+        [_] ↑c * ↑(T * pack T xs) + -1 * ↑c = 0
+        [_] ↑(T * pack T xs) ^ 2 + -1 * ↑(T * pack T xs) = 0
+        [_] ↑(pack T xs) + -1 * ↑(pack T (List.map (fun x => c * x) xs)) = 0
+        [_] ↑T + -1 * ↑(T * pack T xs) = 0
+        [_] ↑(pack T (List.map (fun x => c * x) xs)) + -1 * ↑(T * pack T xs) = 0
+      [diseqs] Disequalities
+        [_] ¬-1 * ↑c + ↑(T * pack T xs) = 0
+        [_] ¬↑c + -1 * ↑(T * pack T xs) = 0
+        [_] ¬-1 * ↑c + ↑(T * pack T xs) = 0
+        [_] ¬-1 * ↑c + ↑(T * pack T xs) = 0
+PolyConvolution685.lean:31:21: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scale, pack, Nat.mul_add, Nat.mul_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+PolyConvolution685.lean:31:36: warning: This simp argument is unused:
+  Nat.mul_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [scale, pack, ih, Nat.mul_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE4.Poly682.Packed.pack_add' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Packed.pack_scale' depends on axioms: [propext, sorryAx]
+'LoomE4.Poly682.Packed.pack_product' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.Poly682.Packed.product_bound' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Packed.decodeProduct' depends on axioms: [propext, sorryAx, Quot.sound]

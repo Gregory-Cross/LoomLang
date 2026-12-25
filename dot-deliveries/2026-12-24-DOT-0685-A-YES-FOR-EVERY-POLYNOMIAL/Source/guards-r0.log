@@ -1,0 +1,94 @@
+PolyGuards685.lean:27:2: error: No goals to be solved
+PolyGuards685.lean:46:57: error: failed to synthesize
+  Decidable (Value.none ≠ Value.nat 1)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+PolyGuards685.lean:52:67: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 1
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑y
+ b := ↑x
+ c := ↑?m.33
+ d := ↑?m.34
+PolyGuards685.lean:52:2: error: unsolved goals
+case pos
+x y : Nat
+h : x < y
+⊢ y = max x y
+PolyGuards685.lean:53:66: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 1
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 0
+where
+ a := ↑x
+ b := ↑y
+ c := ↑?m.35
+ d := ↑?m.34
+PolyGuards685.lean:53:2: error: unsolved goals
+case neg
+x y : Nat
+h : ¬x < y
+⊢ x = max x y
+PolyGuards685.lean:76:2: error: unsolved goals
+case pos
+p j : Nat
+hj : 0 < j
+d : Nat
+hd : j ≤ d
+hd2 : d * d ≤ p
+hj2 : j * j ≤ p
+hn : ¬p < j * j
+he : p % j = 0
+h :
+  (match orderOf 0 0 with
+    | Value.case c' j_1 v =>
+      if c' = { name := "order", count := 3 } then
+        evArms program.value [Value.nat p, Value.nat j] v j_1
+          (evElse program.value [Value.nat p, Value.nat j]
+            (some
+              (Expr.call { definition := "prime", occurrence := "s16" } 6
+                [Expr.loc { definition := "prime", occurrence := "s17" } 0,
+                  Expr.prim { definition := "prime", occurrence := "s18" } PrimOp.add
+                    (Expr.loc { definition := "prime", occurrence := "s19" } 1)
+                    (Expr.lit { definition := "prime", occurrence := "s20" } (Value.nat 1))])))
+          [(1, Expr.lit { definition := "prime", occurrence := "s15" } (Value.nat 0))]
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 1)
+⊢ p % d ≠ 0
+PolyGuards685.lean:80:6: error: Type mismatch: After simplification, term
+  h
+ has type
+  (match orderOf (p % j) 0 with
+    | Value.case c' j_1 v =>
+      if c' = { name := "order", count := 3 } then
+        evArms program.value [Value.nat p, Value.nat j] v j_1
+          (evElse program.value [Value.nat p, Value.nat j]
+            (some
+              (Expr.call { definition := "prime", occurrence := "s16" } 6
+                [Expr.loc { definition := "prime", occurrence := "s17" } 0,
+                  Expr.prim { definition := "prime", occurrence := "s18" } PrimOp.add
+                    (Expr.loc { definition := "prime", occurrence := "s19" } 1)
+                    (Expr.lit { definition := "prime", occurrence := "s20" } (Value.nat 1))])))
+          [(1, Expr.lit { definition := "prime", occurrence := "s15" } (Value.nat 0))]
+      else some Value.none
+    | x => some Value.none) =
+    some (Value.nat 1)
+but is expected to have type
+  program.value 6 [Value.nat p, Value.nat (j + 1)] = some (Value.nat 1)
+'LoomE4.Poly682.Guards.ev_branch' depends on axioms: [propext]
+'LoomE4.Poly682.Guards.guard_value' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Guards.self_guard' depends on axioms: [propext, Quot.sound]
+'LoomE4.Poly682.Guards.max2Value' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Guards.maxDigValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE4.Poly682.Guards.primeTrial' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
