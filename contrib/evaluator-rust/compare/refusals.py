@@ -343,7 +343,7 @@ class Faults:
         context, descriptors = self.d["context"], self.d["context"]["descriptors"]
         where, member = self.r.choice([(context, "scope"), (context, "export"), (descriptors, "profile"),
                                        (descriptors, "canonical"), (descriptors, "hash")])
-        where[member] = self.r.choice(["", "x", "a4-pair", "K0", "H0", "K1", "h0", "K0 "])
+        where[member] = self.r.choice(["", "x", "no-pair", "K0", "H0", "K1", "h0", "K0 "])
 
     def handles(self):
         change = self.r.randrange(4)
