@@ -1,0 +1,1920 @@
+diff --git a/reference/lean/E4/LoomE4/Decode.lean b/reference/lean/E4/LoomE4/Decode.lean
+index 6b6edd3..19dbfd7 100644
+--- a/reference/lean/E4/LoomE4/Decode.lean
++++ b/reference/lean/E4/LoomE4/Decode.lean
+@@ -7,7 +7,54 @@ text is borrowed as one *round*: the same words, but the name that the text call
+ then a number of rounds that depends on the size of what it reads, and Lean sees that it ends. That the rounds are always enough, so that each function does
+ exactly what its text says, is proved in DecodeEnds.lean. -/
+ 
+-borrow "E3/LoomE3/Decode.lean" until readValue
++borrow "E3/LoomE3/Decode.lean" until skip
++  reading "deriving Inhabited, BEq" as "deriving Inhabited"
++
++/-! The comparison of two trees that Lean derives for edition 3 is hidden from its kernel (J contains lists of J): nothing can be proved of it, not even
++that `null` is `null`. So it stands here in full. -/
++
++mutual
++def J.same : J → J → Bool
++  | .null, .null => true
++  | .num m, .num n => m == n
++  | .str s, .str t => s == t
++  | .arr l, .arr m => J.sameItems l m
++  | .obj l, .obj m => J.sameMembers l m
++  | _, _ => false
++def J.sameItems : List J → List J → Bool
++  | [], [] => true
++  | a :: l, b :: m => J.same a b && J.sameItems l m
++  | _, _ => false
++def J.sameMembers : List (String × J) → List (String × J) → Bool
++  | [], [] => true
++  | (k, a) :: l, (n, b) :: m => k == n && J.same a b && J.sameMembers l m
++  | _, _ => false
++end
++
++mutual
++theorem J.same_iff : ∀ a b : J, a.same b = true ↔ a = b
++  | .null, b => by cases b <;> simp [J.same]
++  | .num _, b => by cases b <;> simp [J.same]
++  | .str _, b => by cases b <;> simp [J.same]
++  | .arr l, b => by cases b <;> simp [J.same, J.sameItems_iff l]
++  | .obj l, b => by cases b <;> simp [J.same, J.sameMembers_iff l]
++theorem J.sameItems_iff : ∀ a b : List J, J.sameItems a b = true ↔ a = b
++  | [], b => by cases b <;> simp [J.sameItems]
++  | a :: l, b => by cases b <;> simp [J.sameItems, J.same_iff a, J.sameItems_iff l]
++theorem J.sameMembers_iff : ∀ a b : List (String × J), J.sameMembers a b = true ↔ a = b
++  | [], b => by cases b <;> simp [J.sameMembers]
++  | (k, a) :: l, b => by
++    cases b with
++    | nil => simp [J.sameMembers]
++    | cons p m => obtain ⟨n, b⟩ := p; simp [J.sameMembers, J.same_iff a, J.sameMembers_iff l]
++end
++
++instance : BEq J := ⟨J.same⟩
++instance : LawfulBEq J where
++  eq_of_beq h := (J.same_iff _ _).1 h
++  rfl := (J.same_iff _ _).2 rfl
++
++borrow "E3/LoomE3/Decode.lean" from skip until readValue
+ 
+ abbrev Reads (α : Type) := Except String (α × List Char)
+ 
+diff --git a/reference/lean/E4/LoomE4/Written.lean b/reference/lean/E4/LoomE4/Written.lean
+new file mode 100644
+index 0000000..9defa18
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Written.lean
+@@ -0,0 +1,182 @@
++import LoomE4.Decode
++/-
++What a start document says, in rules that don't mention the reader. Four steps: bytes, letters, a tree, a start. Nothing here can fail, has a state or
++goes through the document in an order: each rule says "if this stands there, it means that". WrittenRight.lean proves that a start which the reader
++(Decode.lean) hands over is one that the file says by these rules, and that no file says two.
++
++Left out, since no run depends on it: the labels (batch, start, build, …), the selection, `builtin_pool`, and the names that a record gives to values. The
++conditions under which the reader refuses a document aren't here either.
++-/
++namespace LoomE4.Written
++open Decode (J)
++
++/-! ## A tree as text -/
++
++/-- Spaces, tabs and ends of line, any number of them. -/
++def Blank (cs : List Char) : Prop := ∀ c ∈ cs, c = ' ' ∨ c = '\t' ∨ c = '\n' ∨ c = '\r'
++
++/-- A string stands between quotes as it is: no quote, no backslash, no control character is in it. -/
++def Plain (s : String) : Prop := ∀ c ∈ s.toList, c ≠ '"' ∧ c ≠ '\\' ∧ 0x20 ≤ c.toNat
++
++mutual
++/-- `Text k t cs`: the letters cs write the tree t, and at most k brackets stand inside each other. -/
++inductive Text : Nat → J → List Char → Prop
++  | null {k} : Text k .null ['n', 'u', 'l', 'l']
++  /-- a number is written with its decimal digits -/
++  | num {k} (n : Nat) : Text k (.num n) (Nat.toDigits 10 n)
++  | str {k s} (h : Plain s) : Text k (.str s) ('"' :: s.toList ++ ['"'])
++  | arrEmpty {k b} (h : Blank b) : Text (k + 1) (.arr []) ('[' :: b ++ [']'])
++  | arr {k l cs} (h : Items k l cs) : Text (k + 1) (.arr l) ('[' :: cs ++ [']'])
++  | objEmpty {k b} (h : Blank b) : Text (k + 1) (.obj []) ('{' :: b ++ ['}'])
++  | obj {k l cs} (h : Members k l cs) (once : (l.map (·.1)).Nodup) : Text (k + 1) (.obj l) ('{' :: cs ++ ['}'])
++/-- One or more trees, with a comma between two. -/
++inductive Items : Nat → List J → List Char → Prop
++  | one {k t a cs b} (ha : Blank a) (h : Text k t cs) (hb : Blank b) : Items k [t] (a ++ cs ++ b)
++  | more {k t a cs b l ds} (ha : Blank a) (h : Text k t cs) (hb : Blank b) (rest : Items k l ds) : Items k (t :: l) (a ++ cs ++ b ++ ',' :: ds)
++/-- One or more members `"name": tree`, with a comma between two. -/
++inductive Members : Nat → List (String × J) → List Char → Prop
++  | one {k n t a b c cs d} (ha : Blank a) (hn : Plain n) (hb : Blank b) (hc : Blank c) (h : Text k t cs) (hd : Blank d) :
++      Members k [(n, t)] (a ++ '"' :: n.toList ++ '"' :: b ++ ':' :: c ++ cs ++ d)
++  | more {k n t a b c cs d l ds} (ha : Blank a) (hn : Plain n) (hb : Blank b) (hc : Blank c) (h : Text k t cs) (hd : Blank d) (rest : Members k l ds) :
++      Members k ((n, t) :: l) (a ++ '"' :: n.toList ++ '"' :: b ++ ':' :: c ++ cs ++ d ++ ',' :: ds)
++end
++
++/-- The bytes are the UTF-8 form of a text that writes the tree t. -/
++def File (bytes : ByteArray) (t : J) : Prop :=
++  ∃ (text : String) (a cs b : List Char), text.toUTF8 = bytes ∧ text.toList = a ++ cs ++ b ∧ Blank a ∧ Text 64 t cs ∧ Blank b
++
++/-! ## What the parts of a tree mean -/
++
++/-- t is an object, and v its member k. No object has two members with one name. -/
++def Has (t : J) (k : String) (v : J) : Prop := ∃ l, t = .obj l ∧ l.lookup k = some v
++
++/-- `Stands pool r x`: the label r stands for the value x. -/
++inductive Stands (pool : J) : String → Value → Prop
++  | number {r n} (h : Has pool r (.num n)) : Stands pool r (.nat n)
++  /-- the binary digits, the lowest first, and how many there are -/
++  | digits {r w s n} (h : Has pool r (.arr [.str "natural", .num w, .str s])) (hs : s.toList = (Nat.toDigits 2 n).reverse) : Stands pool r (.nat n)
++  | tuple {r} {part : List (String × Value)} (h : Has pool r (.arr [.str "tuple", .arr (part.map fun p => .str p.1)])) (each : ∀ p ∈ part, Stands pool p.1 p.2) :
++      Stands pool r (.tuple (part.map (·.2)))
++  | case {r name count j r' x} (h : Has pool r (.arr [.str "case", .str name, .num count, .num j, .str r'])) (hx : Stands pool r' x) :
++      Stands pool r (.case ⟨name, count⟩ j x)
++
++/-- What a document has names for. -/
++structure Names where
++  choices : List Choice
++  pool : J
++  definitions : List (String × J)
++  /-- the seven operations of edition 4 may be used -/
++  later : Bool
++
++/-- c is the only choice with this name. -/
++def Names.Choice (N : Names) (name : String) (c : Choice) : Prop := N.choices.filter (·.name == name) = [c]
++
++/-- The binder b is written in one place of the scope, the i-th counted from 0. -/
++def Binds (scope : List String) (b : String) (i : Nat) : Prop := ∀ k, scope[k]? = some b ↔ k = i
++
++def operations : List (String × PrimOp) := [("add", .add), ("sub", .sub), ("compare", .compare)]
++def laterOperations : List (String × PrimOp) :=
++  [("and", .band), ("or", .bor), ("xor", .bxor), ("shl", .shl), ("shr", .shr), ("mul", .mul), ("divmod", .divmod)]
++
++mutual
++/-- `Says N f sites scope t e`: in the definition f, the name of a site t writes the expression e. The scope has the names of the binders, the innermost first. -/
++inductive Says (N : Names) (f : String) (sites : J) : List String → J → Expr → Prop
++  | loc {scope o b i} (h : Has sites o (.arr [.str "local", .str b])) (hb : Binds scope b i) : Says N f sites scope (.str o) (.loc ⟨f, o⟩ i)
++  | lit {scope o r x} (h : Has sites o (.arr [.str "literal", .str r])) (hx : Stands N.pool r x) : Says N f sites scope (.str o) (.lit ⟨f, o⟩ x)
++  /-- the binder of a `let` has the name of its site -/
++  | letIn {scope o a b a' b'} (h : Has sites o (.arr [.str "let", a, b])) (ha : Says N f sites scope a a') (hb : Says N f sites (s!"{f}.{o}" :: scope) b b') :
++      Says N f sites scope (.str o) (.letIn ⟨f, o⟩ a' b')
++  | call {scope o g i es es'} (h : Has sites o (.arr [.str "call", .str g, .arr es])) (hg : N.definitions.findIdx? (·.1 == g) = some i)
++      (hs : SaysAll N f sites scope es es') : Says N f sites scope (.str o) (.call ⟨f, o⟩ i es')
++  | tup {scope o es es'} (h : Has sites o (.arr [.str "tuple", .arr es])) (hs : SaysAll N f sites scope es es') : Says N f sites scope (.str o) (.tup ⟨f, o⟩ es')
++  | cas {scope o name j c a a'} (h : Has sites o (.arr [.str "case", .str name, .num j, a])) (hc : N.Choice name c) (ha : Says N f sites scope a a') :
++      Says N f sites scope (.str o) (.cas ⟨f, o⟩ c j a')
++  | caseOf {scope o a name c arms a' arms'} (h : Has sites o (.arr [.str "case_of", a, .str name, .arr arms, .null])) (hc : N.Choice name c)
++      (ha : Says N f sites scope a a') (hs : SaysArms N f sites scope s!"{f}.{o}" 0 arms arms') : Says N f sites scope (.str o) (.caseOf ⟨f, o⟩ a' c arms' none)
++  | caseElse {scope o a name c arms els a' arms' els'} (h : Has sites o (.arr [.str "case_of", a, .str name, .arr arms, els])) (hc : N.Choice name c)
++      (ha : Says N f sites scope a a') (hs : SaysArms N f sites scope s!"{f}.{o}" 0 arms arms') (he : Says N f sites scope els els') :
++      Says N f sites scope (.str o) (.caseOf ⟨f, o⟩ a' c arms' (some els'))
++  | prim {scope o name op l r l' r'} (h : Has sites o (.arr [.str "prim", .str name, .arr [l, r]]))
++      (ho : (operations ++ if N.later then laterOperations else []).lookup name = some op) (hl : Says N f sites scope l l') (hr : Says N f sites scope r r') :
++      Says N f sites scope (.str o) (.prim ⟨f, o⟩ op l' r')
++  | len {scope o a a'} (h : Has sites o (.arr [.str "length", a])) (ha : Says N f sites scope a a') : Says N f sites scope (.str o) (.len ⟨f, o⟩ a')
++  | get {scope o a b a' b'} (h : Has sites o (.arr [.str "get", a, b])) (ha : Says N f sites scope a a') (hb : Says N f sites scope b b') :
++      Says N f sites scope (.str o) (.get ⟨f, o⟩ a' b')
++/-- One expression for each site, in this order. -/
++inductive SaysAll (N : Names) (f : String) (sites : J) : List String → List J → List Expr → Prop
++  | nil {scope} : SaysAll N f sites scope [] []
++  | cons {scope t e ts es} (h : Says N f sites scope t e) (rest : SaysAll N f sites scope ts es) : SaysAll N f sites scope (t :: ts) (e :: es)
++/-- The branches of a case analysis from the i-th on. The binder of branch i has the name of the site with `.b` and i. -/
++inductive SaysArms (N : Names) (f : String) (sites : J) : List String → String → Nat → List J → List (Nat × Expr) → Prop
++  | nil {scope own i} : SaysArms N f sites scope own i [] []
++  | cons {scope own i j t e ts es} (h : Says N f sites (s!"{own}.b{i}" :: scope) t e) (rest : SaysArms N f sites scope own (i + 1) ts es) :
++      SaysArms N f sites scope own i (.arr [.num j, t] :: ts) ((j, e) :: es)
++end
++
++/-- `SaysPattern N t p xs`: t writes the pattern p, and xs are its variables from left to right. -/
++inductive SaysPattern (N : Names) : J → Pattern → List String → Prop
++  | var {x} : SaysPattern N (.arr [.str "var", .str x]) .var [x]
++  | con0 {name j c} (hc : N.Choice name c) : SaysPattern N (.arr [.str "con", .str name, .num j, .arr []]) (.con0 c j) []
++  | con1 {name j c t p xs} (hc : N.Choice name c) (h : SaysPattern N t p xs) : SaysPattern N (.arr [.str "con", .str name, .num j, .arr [t]]) (.con1 c j p) xs
++
++inductive SaysPatterns (N : Names) : List J → List Pattern → List String → Prop
++  | nil : SaysPatterns N [] [] []
++  | cons {t p xs ts ps ys} (h : SaysPattern N t p xs) (rest : SaysPatterns N ts ps ys) : SaysPatterns N (t :: ts) (p :: ps) (xs ++ ys)
++
++/-- The i-th rule of the definition f. Its variable x is a binder with the name f.r‹i›.x. -/
++def SaysRule (N : Names) (f : String) (sites : J) (i : Nat) (t : J) (r : Rule) : Prop :=
++  ∃ ps xs body, Has t "patterns" (.arr ps) ∧ Has t "body" body ∧ SaysPatterns N ps r.patterns xs ∧ xs.Nodup ∧
++    Says N f sites (xs.map fun x => s!"{f}.r{i}.{x}") body r.body
++
++inductive SaysRules (N : Names) (f : String) (sites : J) : Nat → List J → List Rule → Prop
++  | nil {i} : SaysRules N f sites i [] []
++  | cons {i t r ts rs} (h : SaysRule N f sites i t r) (rest : SaysRules N f sites (i + 1) ts rs) : SaysRules N f sites i (t :: ts) (r :: rs)
++
++/-- The member f of `definitions`, whose content is t, writes the definition D. A parameter p is a binder with the name f.p. -/
++inductive SaysDefinition (N : Names) (f : String) (t : J) : Def → Prop
++  | plain {ps : List String} {sites root e} (hp : Has t "parameters" (.arr (ps.map .str))) (hs : Has t "sites" sites) (hr : Has t "root" root)
++      (h : Says N f sites (ps.map fun p => s!"{f}.{p}") root e) : SaysDefinition N f t ⟨f, ps.length, .plain e⟩
++  | ruled {ps : List String} {sites rs rules} (hp : Has t "parameters" (.arr (ps.map .str))) (hs : Has t "sites" sites) (hr : Has t "rules" (.arr rs))
++      (no : ∀ v, ¬ Has t "root" v) (h : SaysRules N f sites 0 rs rules) : SaysDefinition N f t ⟨f, ps.length, .ruled rules⟩
++
++inductive SaysDefinitions (N : Names) : List (String × J) → List Def → Prop
++  | nil : SaysDefinitions N [] []
++  | cons {f t D ts Ds} (h : SaysDefinition N f t D) (rest : SaysDefinitions N ts Ds) : SaysDefinitions N ((f, t) :: ts) (D :: Ds)
++
++/-- Choices are declared as {"name": count, …} or as [["name", count], …]. -/
++inductive SaysChoices : J → List Choice → Prop
++  | object (cs : List Choice) : SaysChoices (.obj (cs.map fun c => (c.name, .num c.count))) cs
++  | list (cs : List Choice) : SaysChoices (.arr (cs.map fun c => .arr [.str c.name, .num c.count])) cs
++
++/-- When the run is to be interrupted. -/
++inductive SaysSchedule : J → Schedule → Prop
++  | never : SaysSchedule (.str "no-external-interruption") none
++  | at {t f o visit after a cause} (hs : Has t "selection" (.arr [.str f, .str o, .num visit])) (ha : Has t "after" (.str after))
++      (h : [("before-quote", After.beforeQuote), ("hold", .hold), ("commit", .commit)].lookup after = some a) (hc : Has t "cause" (.str cause)) :
++      SaysSchedule t (some ⟨⟨f, o⟩, visit, a, cause⟩)
++
++/-- What a run is made of. -/
++structure Start where
++  program : Program
++  input : Value
++  allowance : Pair
++  schedule : Schedule
++
++/-- The tree writes this start. -/
++structure SaysStart (t : J) (s : Start) : Prop where
++  names : ∃ N : Names, ∃ program declarations main context descriptors profile,
++    Has t "program" program ∧ Has program "definitions" (.obj N.definitions) ∧ SaysDefinitions N N.definitions s.program.defs ∧
++    Has program "entry" (.str main) ∧ N.definitions.findIdx? (·.1 == main) = some s.program.entry ∧
++    Has t "declarations" declarations ∧ SaysChoices declarations s.program.declared ∧ N.choices = [option, order, truth] ++ s.program.declared ∧
++    Has t "pool" N.pool ∧
++    Has t "context" context ∧ Has context "descriptors" descriptors ∧ Has descriptors "profile" (.str profile) ∧ N.later = (profile == "a4-pair")
++  /-- the input is the value of the label that is admitted under the offered handle -/
++  input : ∃ pool handle admissions r, Has t "pool" pool ∧ Has t "offered" (.arr [.str handle]) ∧ Has t "admissions" admissions ∧ Has admissions handle (.str r) ∧
++    Stands pool r s.input
++  allowance : ∃ grant, Has t "grant" grant ∧ Has grant "W" (.num s.allowance.W) ∧ Has grant "C" (.num s.allowance.C)
++  schedule : ∃ context schedule, Has t "context" context ∧ Has context "schedule" schedule ∧ SaysSchedule schedule s.schedule
++
++/-- **The file writes this start.** -/
++def FileSays (bytes : ByteArray) (s : Start) : Prop := ∃ t, File bytes t ∧ SaysStart t s
++
++end LoomE4.Written
+diff --git a/reference/lean/E4/LoomE4/WrittenOne.lean b/reference/lean/E4/LoomE4/WrittenOne.lean
+new file mode 100644
+index 0000000..30d79d7
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/WrittenOne.lean
+@@ -0,0 +1,247 @@
++import LoomE4.WrittenStart
++import LoomE4.Run
++/-
++No file says two starts (`one`). With `right`: if the reader hands over a start for a file, the file says this one and no other (`exactly`).
++-/
++namespace LoomE4.Written
++open Decode (J)
++
++theorem Has.one {t : J} {k : String} {v w : J} (h : Has t k v) (h' : Has t k w) : v = w := by
++  obtain ⟨l, rfl, h⟩ := h
++  exact Option.some.inj (h.symm.trans (has_obj.1 h'))
++
++theorem Names.Choice.one {N : Names} {name : String} {c d : LoomE4.Choice} (h : N.Choice name c) (h' : N.Choice name d) : c = d :=
++  (List.cons.inj (h.symm.trans h')).1
++
++theorem Binds.one {scope b i j} (h : Binds scope b i) (h' : Binds scope b j) : i = j := (h' i).1 ((h i).2 rfl)
++
++theorem arr_ne {a b : String} {l m : List J} (h : a ≠ b) : J.arr (.str a :: l) ≠ J.arr (.str b :: m) := by
++  intro e; injection e with e; injection e with e; injection e with e; exact h e
++
++theorem strs_inj {l m : List String} (h : l.map J.str = m.map J.str) : l = m :=
++  List.map_inj_right (fun _ _ e => by injection e) |>.1 h
++
++theorem Stands.one {pool r x} (h : Stands pool r x) : ∀ y, Stands pool r y → x = y := by
++  induction h with
++  | number h =>
++    intro y h'; cases h' with
++    | number h2 => cases h.one h2; rfl
++    | digits h2 | tuple h2 | case h2 => cases h.one h2
++  | digits h hs =>
++    intro y h'; cases h' with
++    | digits h2 hs2 =>
++      cases h.one h2
++      rw [toDigits_inj (by decide) (by decide) (List.reverse_inj.1 (hs.symm.trans hs2))]
++    | number h2 => cases h.one h2
++    | tuple h2 | case h2 => exact absurd (h.one h2) (arr_ne (by decide))
++  | @tuple r part h each ih =>
++    intro y h'; cases h' with
++    | @tuple _ part' h2 each2 =>
++      have e := h.one h2
++      simp only [J.arr.injEq, List.cons.injEq, and_true, true_and] at e
++      have : ∀ (p q : List (String × Value)), (p.map fun p => J.str p.1) = (q.map fun p => J.str p.1) → (∀ a ∈ p, ∀ y, Stands pool a.1 y → a.2 = y) → (∀ a ∈ q, Stands pool a.1 a.2) → p = q := by
++        intro p
++        induction p with
++        | nil => intro q e _ _; cases q with | nil => rfl | cons => cases e
++        | cons a p ihp =>
++          intro q e h1 h2
++          cases q with
++          | nil => cases e
++          | cons b q =>
++            simp only [List.map_cons, List.cons.injEq, J.str.injEq] at e
++            obtain ⟨e1, e2⟩ := e
++            rw [ihp q e2 (fun a m => h1 a (.tail _ m)) fun a m => h2 a (.tail _ m)]
++            have := h1 a (.head _) b.2 (e1 ▸ h2 b (.head _))
++            rw [show a = b from Prod.ext e1 this]
++      rw [this part part' e ih each2]
++    | number h2 => cases h.one h2
++    | digits h2 | case h2 => exact absurd (h.one h2) (arr_ne (by decide))
++  | case h hx ih =>
++    intro y h'; cases h' with
++    | case h2 hx2 => cases h.one h2; rw [ih _ hx2]
++    | number h2 => cases h.one h2
++    | digits h2 | tuple h2 => exact absurd (h.one h2) (arr_ne (by decide))
++
++theorem Says.name {N f sites scope t e} (h : Says N f sites scope t e) : ∃ o, t = .str o := by cases h <;> exact ⟨_, rfl⟩
++
++/-- Two rules for one site would need two contents of it. -/
++macro "other " h:ident : tactic => `(tactic| (rename Has _ _ _ => h2; exact absurd (($h).one h2) (arr_ne (by decide))))
++
++mutual
++theorem Says.one {N f sites scope t e} (h : Says N f sites scope t e) : ∀ e', Says N f sites scope t e' → e = e' := by
++  intro e' h'
++  match h with
++  | .loc h hb =>
++    cases h' with
++    | loc h2 hb2 => cases h.one h2; rw [hb.one hb2]
++    | _ => other h
++  | .lit h hx =>
++    cases h' with
++    | lit h2 hx2 => cases h.one h2; rw [hx.one _ hx2]
++    | _ => other h
++  | .letIn h ha hb =>
++    cases h' with
++    | letIn h2 ha2 hb2 => cases h.one h2; rw [ha.one _ ha2, hb.one _ hb2]
++    | _ => other h
++  | .call h hg hs =>
++    cases h' with
++    | call h2 hg2 hs2 => cases h.one h2; cases hg.symm.trans hg2; rw [hs.one _ hs2]
++    | _ => other h
++  | .tup h hs =>
++    cases h' with
++    | tup h2 hs2 => cases h.one h2; rw [hs.one _ hs2]
++    | _ => other h
++  | .cas h hc ha =>
++    cases h' with
++    | cas h2 hc2 ha2 => cases h.one h2; rw [hc.one hc2, ha.one _ ha2]
++    | _ => other h
++  | .caseOf h hc ha hs =>
++    cases h' with
++    | caseOf h2 hc2 ha2 hs2 => cases h.one h2; rw [hc.one hc2, ha.one _ ha2, hs.one _ hs2]
++    | caseElse h2 hc2 ha2 hs2 he2 => cases h.one h2; obtain ⟨_, e⟩ := he2.name; cases e
++    | _ => other h
++  | .caseElse h hc ha hs he =>
++    cases h' with
++    | caseOf h2 hc2 ha2 hs2 => cases h.one h2; obtain ⟨_, e⟩ := he.name; cases e
++    | caseElse h2 hc2 ha2 hs2 he2 => cases h.one h2; rw [hc.one hc2, ha.one _ ha2, hs.one _ hs2, he.one _ he2]
++    | _ => other h
++  | .prim h ho hl hr =>
++    cases h' with
++    | prim h2 ho2 hl2 hr2 => cases h.one h2; cases ho.symm.trans ho2; rw [hl.one _ hl2, hr.one _ hr2]
++    | _ => other h
++  | .len h ha =>
++    cases h' with
++    | len h2 ha2 => cases h.one h2; rw [ha.one _ ha2]
++    | _ => other h
++  | .get h ha hb =>
++    cases h' with
++    | get h2 ha2 hb2 => cases h.one h2; rw [ha.one _ ha2, hb.one _ hb2]
++    | _ => other h
++theorem SaysAll.one {N f sites scope ts es} (h : SaysAll N f sites scope ts es) : ∀ es', SaysAll N f sites scope ts es' → es = es' := by
++  intro es' h'
++  match h with
++  | .nil => cases h'; rfl
++  | .cons h hs => cases h' with | cons h2 hs2 => rw [h.one _ h2, hs.one _ hs2]
++theorem SaysArms.one {N f sites scope own i ts es} (h : SaysArms N f sites scope own i ts es) : ∀ es', SaysArms N f sites scope own i ts es' → es = es' := by
++  intro es' h'
++  match h with
++  | .nil => cases h'; rfl
++  | .cons h hs => cases h' with | cons h2 hs2 => rw [h.one _ h2, hs.one _ hs2]
++end
++
++theorem SaysPattern.one {N t p xs} (h : SaysPattern N t p xs) : ∀ p' xs', SaysPattern N t p' xs' → p = p' ∧ xs = xs' := by
++  induction h with
++  | var =>
++    intro _ _ h
++    generalize e : J.arr _ = u at h
++    cases h <;> simp at e
++    subst e; exact ⟨rfl, rfl⟩
++  | con0 hc =>
++    intro _ _ h
++    generalize e : J.arr _ = u at h
++    cases h <;> simp at e
++    rename_i hc2; obtain ⟨rfl, rfl⟩ := e; exact ⟨by rw [hc.one hc2], rfl⟩
++  | con1 hc h ih =>
++    intro _ _ h
++    generalize e : J.arr _ = u at h
++    cases h <;> simp at e
++    rename_i hc2 h2; obtain ⟨rfl, rfl, rfl⟩ := e; obtain ⟨rfl, rfl⟩ := ih _ _ h2; exact ⟨by rw [hc.one hc2], rfl⟩
++
++theorem SaysPatterns.one {N ts ps xs} (h : SaysPatterns N ts ps xs) : ∀ ps' xs', SaysPatterns N ts ps' xs' → ps = ps' ∧ xs = xs' := by
++  induction h with
++  | nil => intro _ _ h; cases h; exact ⟨rfl, rfl⟩
++  | cons h _ ih => intro _ _ h'; cases h' with | cons h2 hs2 => obtain ⟨rfl, rfl⟩ := h.one _ _ h2; obtain ⟨rfl, rfl⟩ := ih _ _ hs2; exact ⟨rfl, rfl⟩
++
++theorem SaysRule.one {N f sites i t r r'} (h : SaysRule N f sites i t r) (h' : SaysRule N f sites i t r') : r = r' := by
++  obtain ⟨ps, xs, b, h1, h2, h3, _, h4⟩ := h
++  obtain ⟨ps', xs', b', k1, k2, k3, _, k4⟩ := h'
++  cases h1.one k1; cases h2.one k2
++  obtain ⟨e, rfl⟩ := h3.one _ _ k3
++  cases r; cases r'; cases e; cases h4.one _ k4; rfl
++
++theorem SaysRules.one {N f sites i ts rs} (h : SaysRules N f sites i ts rs) : ∀ rs', SaysRules N f sites i ts rs' → rs = rs' := by
++  induction h with
++  | nil => intro _ h; cases h; rfl
++  | cons h _ ih => intro _ h'; cases h' with | cons h2 hs2 => rw [h.one h2, ih _ hs2]
++
++theorem SaysDefinition.one {N f t D D'} (h : SaysDefinition N f t D) (h' : SaysDefinition N f t D') : D = D' := by
++  cases h with
++  | plain hp hs hr h =>
++    cases h' with
++    | plain hp2 hs2 hr2 h2 =>
++      have := hp.one hp2
++      simp only [J.arr.injEq] at this
++      cases strs_inj this; cases hs.one hs2; cases hr.one hr2; rw [h.one _ h2]
++    | ruled _ _ _ no => exact absurd hr (no _)
++  | ruled hp hs hr no h =>
++    cases h' with
++    | plain _ _ hr2 => exact absurd hr2 (no _)
++    | ruled hp2 hs2 hr2 _ h2 =>
++      have := hp.one hp2
++      simp only [J.arr.injEq] at this
++      cases strs_inj this; cases hs.one hs2; cases hr.one hr2; rw [h.one _ h2]
++
++theorem SaysDefinitions.one {N ts Ds} (h : SaysDefinitions N ts Ds) : ∀ Ds', SaysDefinitions N ts Ds' → Ds = Ds' := by
++  induction h with
++  | nil => intro _ h; cases h; rfl
++  | cons h _ ih => intro _ h'; cases h' with | cons h2 hs2 => rw [h.one h2, ih _ hs2]
++
++theorem SaysChoices.one {t cs ds} (h : SaysChoices t cs) (h' : SaysChoices t ds) : cs = ds := by
++  cases h with
++  | object => 
++    generalize e : J.obj _ = u at h'
++    cases h' with
++    | object => exact List.map_inj_right (fun a b e => by cases a; cases b; cases e; rfl) |>.1 (J.obj.inj e)
++    | list => cases e
++  | list =>
++    generalize e : J.arr _ = u at h'
++    cases h' with
++    | list => exact List.map_inj_right (fun a b e => by cases a; cases b; cases e; rfl) |>.1 (J.arr.inj e)
++    | object => cases e
++
++theorem SaysSchedule.one {t σ τ} (h : SaysSchedule t σ) (h' : SaysSchedule t τ) : σ = τ := by
++  cases h with
++  | never => cases h' with | never => rfl | «at» h => obtain ⟨_, e, _⟩ := h; cases e
++  | «at» h1 h2 h3 h4 =>
++    cases h' with
++    | never => obtain ⟨_, e, _⟩ := h1; cases e
++    | «at» k1 k2 k3 k4 => cases h1.one k1; cases h2.one k2; cases h4.one k4; cases h3.symm.trans k3; rfl
++
++theorem SaysStart.one {t s s'} (h : SaysStart t s) (h' : SaysStart t s') : s = s' := by
++  obtain ⟨⟨N, prog, decl, main, ctx, ds, pr, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13⟩, ⟨p, hd, ad, r, b1, b2, b3, b4, b5⟩, ⟨g, c1, c2, c3⟩, ⟨x, sc, d1, d2, d3⟩⟩ := h
++  obtain ⟨⟨N', prog', decl', main', ctx', ds', pr', a1', a2', a3', a4', a5', a6', a7', a8', a9', a10', a11', a12', a13'⟩, ⟨p', hd', ad', r', b1', b2', b3', b4', b5'⟩, ⟨g', c1', c2', c3'⟩, ⟨x', sc', d1', d2', d3'⟩⟩ := h'
++  obtain ⟨⟨declared, defs, entry⟩, input, ⟨W, C⟩, σ⟩ := s
++  obtain ⟨⟨declared', defs', entry'⟩, input', ⟨W', C'⟩, σ'⟩ := s'
++  obtain ⟨ch, po, de, la⟩ := N
++  obtain ⟨ch', po', de', la'⟩ := N'
++  dsimp only at *
++  cases a1.one a1'; cases a2.one a2'; cases a4.one a4'; cases a6.one a6'; cases a7.one a7'
++  cases a9.one a9'; cases a10.one a10'; cases a11.one a11'; cases a12.one a12'
++  subst a8 a8' a13 a13'
++  cases a3.one _ a3'; cases a5.symm.trans a5'
++  cases b1.one b1'; cases b2.one b2'; cases b3.one b3'; cases b4.one b4'; cases b5.one _ b5'
++  cases c1.one c1'; cases c2.one c2'; cases c3.one c3'
++  cases d1.one d1'; cases d2.one d2'; cases d3.one d3'
++  rfl
++
++/-- THEOREM. No file says two starts. -/
++theorem one {bytes : ByteArray} {s s' : Start} (h : FileSays bytes s) (h' : FileSays bytes s') : s = s' := by
++  obtain ⟨t, h1, h2⟩ := h
++  obtain ⟨t', h1', h2'⟩ := h'
++  cases h1.one h1'
++  exact h2.one h2'
++
++/-- THEOREM. If the reader hands over a start for a file, then this start is what the file says, and the file says no other. -/
++theorem exactly {bytes : ByteArray} {a : Decode.Start} (h : Admits bytes a) (s : Start) : FileSays bytes s ↔ s = start a :=
++  ⟨fun hs => one hs (right h), fun e => e ▸ right h⟩
++
++/-- A run of what the reader hands over for these bytes. -/
++def FileRuns (bytes : ByteArray) (o : Outcome) : Prop := ∃ a, Admits bytes a ∧ Runs a.program a.schedule a.input a.allowance o
++
++/-- THEOREM. A run of a file is a run of the program that the file says, on its input, with its allowance and under its schedule. -/
++theorem run_of_file {bytes : ByteArray} {s : Start} (hs : FileSays bytes s) {o : Outcome} (h : FileRuns bytes o) :
++    Runs s.program s.schedule s.input s.allowance o := by
++  obtain ⟨a, ha, hr⟩ := h
++  rw [(exactly ha s).1 hs]; exact hr
++
++end LoomE4.Written
+diff --git a/reference/lean/E4/LoomE4/WrittenRight.lean b/reference/lean/E4/LoomE4/WrittenRight.lean
+new file mode 100644
+index 0000000..377950c
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/WrittenRight.lean
+@@ -0,0 +1,284 @@
++import LoomE4.WrittenText
++/-
++A start that the reader hands over, with no ground against it, is a start that the file writes (`right`).
++-/
++namespace LoomE4.Written
++open Decode
++
++theorem has_obj {l : List (String × J)} {k : String} {v : J} : Has (.obj l) k v ↔ l.lookup k = some v :=
++  ⟨fun ⟨_, e, h⟩ => by cases e; exact h, fun h => ⟨l, rfl, h⟩⟩
++
++/-! ## Grounds only grow -/
++
++abbrev Dirty (s : St) : Prop := s.grounds ≠ []
++/-- A ground that is there stays there. -/
++abbrev Grows {α} (m : M α) : Prop := Agree Dirty Dirty m m
++
++theorem Grows.ground (c : String) : Grows (ground c) := Agree.modify _ fun _ _ => by simp [Dirty]
++theorem Grows.look {α} {f : St → M α} (h : ∀ s, Grows (f s)) : Grows (MonadState.get >>= f) :=
++  Agree.look fun s hs => Agree.weaken (h s) (fun _ e => e ▸ hs) fun _ h => h
++theorem Grows.modify (g : St → St) (h : ∀ s, (g s).grounds = s.grounds) : Grows (_root_.modify g) :=
++  Agree.modify _ fun s hs => by simpa [Dirty, h] using hs
++
++/-- Goes through a text and leaves what isn't known to grow. -/
++macro "grow" : tactic => `(tactic| repeat' first
++  | assumption
++  | with_reducible exact Agree.badBind _
++  | with_reducible exact Agree.bad _
++  | with_reducible exact Agree.pure _
++  | with_reducible exact Agree.lift _
++  | with_reducible exact Grows.ground _
++  | with_reducible exact Grows.modify _ fun _ => rfl
++  | with_reducible refine Grows.look fun _ => ?_
++  | with_reducible refine Agree.mapM _ fun _ _ => ?_
++  | with_reducible refine Agree.forM _ fun _ _ => ?_
++  | with_reducible refine Agree.forIn _ _ fun _ _ _ => ?_
++  | with_reducible refine Agree.map _ ?_
++  | with_reducible refine Agree.seq ?_ fun _ => ?_
++  | split)
++
++theorem rootGrounds_grows (n : Nat) : ∀ cx r, Grows (rootGroundsIn n cx r) := by
++  induction n with
++  | zero => exact fun _ _ => Agree.bad _
++  | succ n ih =>
++    intro cx r
++    show Grows (Round.rootGrounds (rootGroundsIn n) cx r)
++    unfold Round.rootGrounds
++    dsimp only
++    grow
++    all_goals exact ih _ _
++
++theorem tag_grows (cx : Ctx) (name : String) (j : Nat) (a b : String) : Grows (tag cx name j a b) := by
++  unfold tag; dsimp only; grow
++
++theorem expr_grows (n : Nat) : ∀ cx d scope t, Grows (exprIn n cx d scope t) := by
++  induction n with
++  | zero => exact fun _ _ _ _ => Agree.bad _
++  | succ n ih =>
++    intro cx d scope t
++    show Grows (exprRound (exprIn n) cx d scope t)
++    unfold exprRound
++    dsimp only
++    grow
++    all_goals first | exact ih _ _ _ _ | exact rootGrounds_grows _ _ _ | exact tag_grows _ _ _ _ _
++
++theorem pattern_grows (n : Nat) : ∀ cx t, Grows (patternIn n cx t) := by
++  induction n with
++  | zero => exact fun _ _ => Agree.bad _
++  | succ n ih =>
++    intro cx t
++    show Grows (Round.pattern (patternIn n) cx t)
++    unfold Round.pattern
++    dsimp only
++    grow
++    all_goals first | exact ih _ _ | exact tag_grows _ _ _ _ _
++
++theorem rule_grows (cx : Ctx) (d : DefDoc) (i : Nat) (t : J) : Grows (rule cx d i t) := by
++  unfold rule; dsimp only; grow
++  all_goals first | exact pattern_grows _ _ _ | exact expr_grows _ _ _ _ _ | (rw [Std.Legacy.Range.forIn_eq_forIn_range']; grow)
++
++theorem definition_grows (cx : Ctx) (d : DefDoc) : Grows (definition cx d) := by
++  unfold definition; dsimp only; grow
++  all_goals first | exact expr_grows _ _ _ _ _ | exact rule_grows _ _ _ _
++
++/-! ## Readings that end without a ground -/
++
++/-- What m hands over has Q, if no ground is there at the end. -/
++def Clean {α} (m : M α) (Q : α → Prop) : Prop := ∀ s a t, m s = .ok (a, t) → t.grounds = [] → Q a
++
++namespace Clean
++variable {α β : Type} {m : M α} {f : α → M β} {P : α → Prop} {Q : β → Prop}
++
++theorem bind (h : Clean m P) (g : ∀ a, Grows (f a)) (k : ∀ a, P a → Clean (f a) Q) : Clean (m >>= f) Q := by
++  intro s b t e ht
++  obtain ⟨⟨a, s'⟩, h1, h2⟩ := bind_ok (show (m s >>= fun p => f p.1 p.2) = .ok (b, t) from e)
++  have hs : s'.grounds = [] := Classical.byContradiction fun hs => ((g a) s' hs).2 _ _ h2 ht
++  exact k a (h _ _ _ h1 hs) _ _ _ h2 ht
++theorem any : Clean m fun _ => True := fun _ _ _ _ _ => trivial
++theorem pure {b : β} (h : Q b) : Clean (Pure.pure b) Q := fun _ _ _ e _ => by cases e; exact h
++theorem bad (w : String) : Clean (liftM (bad w : R β)) Q := fun _ _ _ e _ => nomatch e
++theorem lift (x : R α) : Clean (liftM x) fun a => x = .ok a := fun s a t e _ => by
++  cases x with
++  | error => cases e
++  | ok b => cases e; rfl
++/-- After a ground nothing is clean. -/
++theorem ground (c : String) : Clean (Decode.ground c) fun _ => False := fun _ _ _ e ht => by cases e; cases ht
++theorem look {f : St → M β} (h : ∀ s, Clean (f s) Q) : Clean (MonadState.get >>= f) Q := fun s b t e ht => h s s b t e ht
++theorem imp {P' : α → Prop} (h : Clean m P) (i : ∀ a, P a → P' a) : Clean m P' := fun s a t e ht => i a (h s a t e ht)
++theorem map {f : α → β} (h : Clean m fun a => Q (f a)) : Clean (f <$> m) Q := by
++  rw [← bind_pure_comp]
++  exact bind h (fun _ => Agree.pure _) fun _ => pure
++/-- A loop that never stops early has done every step. -/
++theorem forIn {γ : Type} {f : γ → β → M (ForInStep β)} {P : γ → Prop} (l : List γ) (b : β) (g : ∀ a b, Grows (f a b))
++    (h : ∀ a ∈ l, ∀ b, Clean (f a b) fun r => P a ∧ ∃ b', r = .yield b') : Clean (ForIn.forIn l b f) fun _ => ∀ a ∈ l, P a := by
++  induction l generalizing b with
++  | nil => intro _ _ _ _ _ a ha; cases ha
++  | cons a l ih =>
++    rw [List.forIn_cons]
++    refine bind (h a (.head _) b) (fun r => by grow; exact g _ _) fun r hr => ?_
++    obtain ⟨hp, b', rfl⟩ := hr
++    exact (ih b' fun a m => h a (.tail _ m)).imp fun _ hl => List.forall_mem_cons.2 ⟨hp, hl⟩
++end Clean
++
++/-! ## Expressions -/
++
++/-- What the reader has built from the document, and what the rules call names. -/
++structure Fits (cx : Ctx) (N : Names) : Prop where
++  choices : N.choices = cx.choices
++  once : (cx.choices.map (·.name)).Nodup
++  later : N.later = cx.later
++  values : ∀ r x, cx.values.lookup r = some x → Stands N.pool r x
++  definitions : ∀ g, cx.defs.findIdx? (·.name == g) = N.definitions.findIdx? (·.1 == g)
++
++theorem filter_once {l : List Choice} (h : (l.map (·.name)).Nodup) (name : String) : (l.filter (·.name == name)).length ≤ 1 := by
++  induction l with
++  | nil => simp
++  | cons a l ih =>
++    rw [List.map_cons, List.nodup_cons] at h
++    rw [List.filter_cons]
++    split
++    · rename_i e
++      have : l.filter (·.name == name) = [] := List.filter_eq_nil_iff.2 fun b hb e' => h.1 (List.mem_map.2 ⟨b, hb, by rw [beq_iff_eq.1 e, beq_iff_eq.1 e']⟩)
++      simp [this]
++    · exact ih h.2
++
++/-- A name that is declared stands for one choice. -/
++theorem resolve_right {cx N} (fit : Fits cx N) (name : String) :
++    cx.resolve name = none ∨ ∃ c, cx.resolve name = some (some c) ∧ N.Choice name c := by
++  have h := filter_once fit.once name
++  unfold Ctx.resolve Names.Choice
++  rw [fit.choices]
++  cases e : cx.choices.filter (·.name == name) with
++  | nil => exact .inl rfl
++  | cons c l =>
++    rw [e] at h
++    cases l with
++    | nil => exact .inr ⟨c, rfl, rfl⟩
++    | cons => simp at h
++
++theorem tag_right {cx N} (fit : Fits cx N) (name : String) (j : Nat) (a b : String) : Clean (tag cx name j a b) (N.Choice name) := by
++  unfold tag
++  rcases resolve_right fit name with h | ⟨c, h, hc⟩ <;> rw [h] <;> dsimp only
++  · exact Clean.bind (Clean.ground _) (fun _ => by grow) fun _ h => h.elim
++  · split
++    · exact Clean.bind (Clean.ground _) (fun _ => by grow) fun _ h => h.elim
++    · exact Clean.pure hc
++
++/-- Closes "grounds only grow" for whatever the reader does after a step. -/
++macro "grows" : tactic => `(tactic| (grow; all_goals first
++  | exact expr_grows _ _ _ _ _ | exact rootGrounds_grows _ _ _ | exact tag_grows _ _ _ _ _ | exact pattern_grows _ _ _ | exact rule_grows _ _ _ _ | exact definition_grows _ _))
++
++/-- The binder is in one place. -/
++theorem binds {scope : List String} {b : String} {i : Nat} (h : (scope.zipIdx.filter (·.1 == b)).map (·.2) = [i]) : Binds scope b i := by
++  intro k
++  have : k ∈ (scope.zipIdx.filter (·.1 == b)).map (·.2) ↔ scope[k]? = some b := by
++    simp only [List.mem_map, List.mem_filter, beq_iff_eq, Prod.exists, List.mk_mem_zipIdx_iff_getElem?]
++    constructor
++    · rintro ⟨a, j, ⟨h1, rfl⟩, rfl⟩; exact h1
++    · intro h; exact ⟨b, k, ⟨h, rfl⟩, rfl⟩
++  rw [← this, h]; simp
++
++section
++variable {cx : Ctx} {N : Names} {f : String} {sites : J}
++
++theorem all_right {g : J → M Expr} {scope} (gg : ∀ t, Grows (g t)) (h : ∀ t, Clean (g t) (Says N f sites scope t)) (ts : List J) :
++    Clean (ts.mapM g) (SaysAll N f sites scope ts) := by
++  induction ts with
++  | nil => rw [List.mapM_nil]; exact Clean.pure .nil
++  | cons t ts ih =>
++    rw [List.mapM_cons]
++    exact Clean.bind (h t) (fun _ => by grow; exact gg _) fun e he => Clean.bind ih (fun _ => by grow) fun es hes => Clean.pure (.cons he hes)
++
++theorem arms_right {g : J × Nat → M (Nat × Expr)} {scope own} (gg : ∀ p, Grows (g p))
++    (h : ∀ t i, Clean (g (t, i)) fun r => ∃ b, t = .arr [.num r.1, b] ∧ Says N f sites (s!"{own}.b{i}" :: scope) b r.2) (ts : List J) :
++    ∀ i, Clean ((ts.zipIdx i).mapM g) (SaysArms N f sites scope own i ts) := by
++  induction ts with
++  | nil => intro i; rw [List.zipIdx_nil, List.mapM_nil]; exact Clean.pure .nil
++  | cons t ts ih =>
++    intro i
++    rw [List.zipIdx_cons, List.mapM_cons]
++    refine Clean.bind (h t i) (fun _ => by grow; exact gg _) fun e he => Clean.bind (ih _) (fun _ => by grow) fun es hes => Clean.pure ?_
++    obtain ⟨b, rfl, hb⟩ := he
++    exact .cons hb hes
++end
++
++theorem expr_right {cx N} (fit : Fits cx N) (d : DefDoc) (n : Nat) :
++    ∀ scope t, Clean (exprIn n cx d scope t) (Says N d.name (.obj d.sites) scope t) := by
++  induction n with
++  | zero => exact fun _ _ => Clean.bad _
++  | succ n ih =>
++    intro scope t
++    show Clean (exprRound (exprIn n) cx d scope t) _
++    unfold exprRound
++    refine Clean.bind (Clean.lift _) (fun _ => by dsimp only; grows) fun o ho => ?_
++    have ht : t = .str o := by cases t <;> cases ho; rfl
++    subst ht
++    dsimp only
++    split
++    · rename_i node hn
++      refine Clean.look fun s => ?_
++      split
++      · intro _ _ _ e _; cases e
++      · refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++        have hn := has_obj.2 hn
++        split
++        · split
++          · rename_i hb; exact Clean.pure (.loc hn (binds hb))
++          · exact Clean.bad _
++          · exact Clean.bad _
++        · split
++          · rename_i hx
++            exact Clean.bind Clean.any (fun _ => by grow) fun _ _ => Clean.pure (.lit hn (fit.values _ _ hx))
++          · exact Clean.bad _
++        · exact Clean.bind (ih _ _) (fun _ => by grows) fun _ ha => Clean.bind (ih _ _) (fun _ => by grow) fun _ hb => Clean.pure (.letIn hn ha hb)
++        · split
++          · rename_i hi
++            rw [fit.definitions] at hi
++            split
++            · intro _ _ _ e _; cases e
++            · exact Clean.bind (all_right (fun _ => expr_grows _ _ _ _ _) (ih _) _) (fun _ => by grow) fun _ hs => Clean.pure (.call hn hi hs)
++          · exact Clean.bad _
++        · exact Clean.bind (all_right (fun _ => expr_grows _ _ _ _ _) (ih _) _) (fun _ => by grow) fun _ hs => Clean.pure (.tup hn hs)
++        · exact Clean.bind (tag_right fit _ _ _ _) (fun _ => by grows) fun _ hc => Clean.bind (ih _ _) (fun _ => by grow) fun _ ha => Clean.pure (.cas hn hc ha)
++        · rename_i name arms els _
++          split
++          · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++          refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++          rcases resolve_right fit name with h | ⟨c, h, hc⟩ <;> rw [h] <;> dsimp only
++          · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++          refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++          split
++          · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++          refine Clean.bind (P := (· = c)) (Clean.pure rfl) (fun _ => by grows) fun _ e => ?_
++          subst e
++          refine Clean.bind (ih _ _) (fun _ => by grows) fun _ ha => ?_
++          refine Clean.bind (arms_right (N := N) (f := d.name) (sites := .obj d.sites) (scope := scope) (own := s!"{d.name}.{o}") (fun _ => by grows) (fun t i => ?_) _ 0) (fun _ => by grows) fun _ hs => ?_
++          · split
++            · rename_i e; cases e
++              exact Clean.bind (ih _ _) (fun _ => by grow) fun _ hb => Clean.pure ⟨_, rfl, hb⟩
++            · exact Clean.bad _
++          · split
++            · rename_i he
++              rw [beq_iff_eq] at he; subst he
++              exact Clean.bind (P := (· = none)) (Clean.pure rfl) (fun _ => by grow) fun _ e => by subst e; exact Clean.pure (.caseOf hn hc ha hs)
++            · refine Clean.bind (P := fun r => ∃ e, r = some e ∧ Says N d.name (.obj d.sites) scope els e) (Clean.map ((ih _ _).imp fun _ h => ⟨_, rfl, h⟩)) (fun _ => by grow) fun _ he => ?_
++              obtain ⟨_, rfl, he⟩ := he
++              exact Clean.pure (.caseElse hn hc ha hs he)
++        · rename_i name l r _
++          split
++          · rename_i op hop
++            refine Clean.bind (ih _ _) (fun _ => by grows) fun _ ha => ?_
++            have hop : (operations ++ if N.later then laterOperations else []).lookup name = some op := by
++              rw [fit.later, ← hop]; unfold operations laterOperations; cases cx.later <;> rfl
++            split
++            · rename_i e
++              rw [beq_iff_eq] at e; subst e
++              exact Clean.bind (P := (· = _)) (Clean.pure rfl) (fun _ => by grow) fun _ e => by subst e; exact Clean.pure (.prim hn hop ha ha)
++            · exact Clean.bind (ih _ _) (fun _ => by grow) fun _ hb => Clean.pure (.prim hn hop ha hb)
++          · exact Clean.bad _
++        · exact Clean.bind (ih _ _) (fun _ => by grow) fun _ ha => Clean.pure (.len hn ha)
++        · exact Clean.bind (ih _ _) (fun _ => by grows) fun _ ha => Clean.bind (ih _ _) (fun _ => by grow) fun _ hb => Clean.pure (.get hn ha hb)
++        · exact Clean.bad _
++    · exact Clean.bad _
++
++end LoomE4.Written
+diff --git a/reference/lean/E4/LoomE4/WrittenStart.lean b/reference/lean/E4/LoomE4/WrittenStart.lean
+new file mode 100644
+index 0000000..6820731
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/WrittenStart.lean
+@@ -0,0 +1,604 @@
++import LoomE4.WrittenRight
++/-
++From expressions to the whole document: patterns, rules, definitions, the pool, the start. The theorem is `right` at the end.
++-/
++namespace LoomE4.Written
++open Decode
++
++/-! ## Members -/
++
++theorem closed_right {what allowed} {t : J} {l : List (String × J)} (h : t.closed what allowed = .ok l) : t = .obj l := by
++  unfold J.closed at h
++  replace h := bind_ok h; obtain ⟨l', h1, h2⟩ := h
++  cases t <;> try cases h1
++  split at h2
++  · cases h2
++  · cases h2; rfl
++theorem get_right {what} {l : List (String × J)} {k : String} {v : J} (h : Decode.get what l k = .ok v) : Has (.obj l) k v := by
++  unfold Decode.get at h
++  split at h
++  · cases h; exact has_obj.2 ‹_›
++  · cases h
++theorem string_right {what} {t : J} {s : String} (h : t.string what = .ok s) : t = .str s := by cases t <;> cases h; rfl
++theorem nat_right {what} {t : J} {n : Nat} (h : t.nat what = .ok n) : t = .num n := by cases t <;> cases h; rfl
++theorem list_right {what} {t : J} {l : List J} (h : t.list what = .ok l) : t = .arr l := by cases t <;> cases h; rfl
++theorem members_right {what} {t : J} {l : List (String × J)} (h : t.members what = .ok l) : t = .obj l := by cases t <;> cases h; rfl
++theorem strings_right {what} {ts : List J} {ss : List String} (h : ts.mapM (J.string what) = (.ok ss : R _)) : ts = ss.map .str := by
++  induction ts generalizing ss with
++  | nil => rw [List.mapM_nil] at h; cases h; rfl
++  | cons t ts ih =>
++    rw [List.mapM_cons] at h
++    replace h := bind_ok h; obtain ⟨s, h1, h⟩ := h
++    replace h := bind_ok h; obtain ⟨ss', h2, h⟩ := h
++    cases h
++    rw [string_right h1, ih h2]; rfl
++
++/-! ## Patterns and rules -/
++
++theorem pattern_right {cx N} (fit : Fits cx N) (n : Nat) : ∀ t, Clean (patternIn n cx t) fun r => SaysPattern N t r.1 r.2 := by
++  induction n with
++  | zero => exact fun _ => Clean.bad _
++  | succ n ih =>
++    intro t
++    show Clean (Round.pattern (patternIn n) cx t) _
++    unfold Round.pattern
++    split
++    · dsimp only
++      split
++      · intro _ _ _ e _; cases e
++      · exact Clean.pure .var
++    · refine Clean.bind (tag_right fit _ _ _ _) (fun _ => by grows) fun _ hc => ?_
++      split
++      · exact Clean.pure (.con0 hc)
++      · exact Clean.bind (ih _) (fun _ => by grow) fun _ h => Clean.pure (.con1 hc h)
++      · exact Clean.bad _
++    · exact Clean.bad _
++
++theorem patterns_right {cx N} (fit : Fits cx N) (ts : List J) :
++    Clean (ts.mapM (pattern cx)) fun rs => SaysPatterns N ts (rs.map (·.1)) (rs.map (·.2)).flatten := by
++  induction ts with
++  | nil => rw [List.mapM_nil]; exact Clean.pure .nil
++  | cons t ts ih =>
++    rw [List.mapM_cons]
++    exact Clean.bind (pattern_right fit _ t) (fun _ => by grows) fun _ h => Clean.bind ih (fun _ => by grow) fun _ hs => Clean.pure (.cons h hs)
++
++theorem eraseDups_length (n : Nat) : ∀ l : List String, l.length ≤ n → l.eraseDups.length ≤ l.length ∧ (l.length ≤ l.eraseDups.length → l.eraseDups = l ∧ l.Nodup) := by
++  induction n with
++  | zero => intro l h; cases l with | nil => simp | cons => simp at h
++  | succ n ih =>
++    intro l h
++    cases l with
++    | nil => simp
++    | cons a l =>
++      rw [List.eraseDups_cons]
++      have hf := List.length_filter_le (fun b => !b == a) l
++      simp only [List.length_cons] at h ⊢
++      obtain ⟨h1, h2⟩ := ih (l.filter fun b => !b == a) (by omega)
++      refine ⟨by omega, fun h3 => ?_⟩
++      have e : l.filter (fun b => !b == a) = l := List.filter_eq_self.2 (List.length_filter_eq_length_iff.1 (by omega))
++      rw [e] at h1 h2 h3 ⊢
++      obtain ⟨h4, h5⟩ := h2 (by omega)
++      refine ⟨by rw [h4], List.nodup_cons.2 ⟨fun m => ?_, h5⟩⟩
++      have := List.filter_eq_self.1 e a m
++      simp at this
++
++/-- `grows` for a text with a loop over numbers. -/
++macro "growsToo" : tactic => `(tactic| (grow; all_goals first
++  | exact expr_grows _ _ _ _ _ | exact pattern_grows _ _ _ | (rw [Std.Legacy.Range.forIn_eq_forIn_range']; grow)))
++
++theorem rule_right {cx N} (fit : Fits cx N) (d : DefDoc) (i : Nat) (t : J) : Clean (rule cx d i t) (SaysRule N d.name (.obj d.sites) i t) := by
++  unfold rule
++  refine Clean.bind (Clean.lift _) (fun _ => by dsimp only; growsToo) fun l hl => ?_
++  have := closed_right hl; subst this
++  refine Clean.bind (Clean.lift _) (fun _ => by dsimp only; growsToo) fun p hp => ?_
++  refine Clean.bind (Clean.lift _) (fun _ => by dsimp only; growsToo) fun ps hps => ?_
++  have := list_right hps; subst this
++  refine Clean.bind (patterns_right fit ps) (fun _ => by dsimp only; growsToo) fun rs hrs => ?_
++  dsimp only
++  split
++  · exact Clean.bind (Clean.ground _) (fun _ => by growsToo) fun _ h => h.elim
++  rw [Std.Legacy.Range.forIn_eq_forIn_range']
++  refine Clean.bind (Clean.forIn (P := fun _ => False) _ _ (fun _ _ => by grow) fun _ _ _ => Clean.bind (Clean.ground _) (fun _ => by grow) fun _ h => h.elim) (fun _ => by grows) fun _ hno => ?_
++  have hlen : (rs.map (·.2)).flatten.length ≤ (rs.map (·.2)).flatten.eraseDups.length := by
++    refine Nat.le_of_not_lt fun h => hno (rs.map (·.2)).flatten.eraseDups.length ?_
++    simp only [Std.Legacy.Range.size, List.mem_range'_1]
++    omega
++  obtain ⟨e, once⟩ := (eraseDups_length _ _ (Nat.le_refl _)).2 hlen
++  rw [e]
++  refine Clean.bind (Clean.lift _) (fun _ => by grows) fun b hb => ?_
++  exact Clean.bind (expr_right fit d _ _ _) (fun _ => by grow) fun _ h => Clean.pure ⟨_, _, _, get_right hp, get_right hb, hrs, once, h⟩
++
++theorem rules_right {N : Names} (d : DefDoc) {g : J × Nat → M Rule} (gg : ∀ p, Grows (g p)) (h : ∀ t i, Clean (g (t, i)) (SaysRule N d.name (.obj d.sites) i t))
++    (ts : List J) : ∀ i, Clean ((ts.zipIdx i).mapM g) (SaysRules N d.name (.obj d.sites) i ts) := by
++  induction ts with
++  | nil => intro i; rw [List.zipIdx_nil, List.mapM_nil]; exact Clean.pure .nil
++  | cons t ts ih =>
++    intro i
++    rw [List.zipIdx_cons, List.mapM_cons]
++    exact Clean.bind (h t i) (fun _ => by grow; exact gg _) fun _ h => Clean.bind (ih _) (fun _ => by grow) fun _ hs => Clean.pure (.cons h hs)
++
++/-! ## Definitions -/
++
++theorem defDoc_right {f : String} {t : J} {d : DefDoc} (h : defDoc f t = .ok d) :
++    d.name = f ∧ Has t "parameters" (.arr (d.params.map .str)) ∧ Has t "sites" (.obj d.sites) ∧
++      ((∃ r, d.body = .inl r ∧ Has t "root" r) ∨ ∃ rs, d.body = .inr rs ∧ Has t "rules" (.arr rs) ∧ ∀ v, ¬ Has t "root" v) := by
++  unfold defDoc at h
++  replace h := bind_ok h; obtain ⟨l, h1, h⟩ := h
++  have := closed_right h1; subst this
++  replace h := bind_ok h; obtain ⟨p, h2, h⟩ := h
++  replace h := bind_ok h; obtain ⟨ps, h3, h⟩ := h
++  have := list_right h3; subst this
++  replace h := bind_ok h; obtain ⟨params, h4, h⟩ := h
++  have := strings_right h4; subst this
++  replace h := bind_ok h; obtain ⟨s, h5, h⟩ := h
++  replace h := bind_ok h; obtain ⟨sites, h6, h⟩ := h
++  have := members_right h6; subst this
++  dsimp only at h
++  split at h
++  · cases h
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  split at h
++  · cases h
++  split at h
++  · cases h
++  have hp := get_right h2
++  have hs := get_right h5
++  split at h
++  · rename_i hr _; cases h; exact ⟨rfl, hp, hs, .inl ⟨_, rfl, has_obj.2 hr⟩⟩
++  · rename_i hno hr
++    replace h := bind_ok h; obtain ⟨rs', h7, h⟩ := h
++    have := list_right h7; subst this
++    cases h
++    exact ⟨rfl, hp, hs, .inr ⟨_, rfl, has_obj.2 hr, fun v hv => by rw [has_obj, hno] at hv; cases hv⟩⟩
++  · cases h
++
++theorem definition_right {cx N} (fit : Fits cx N) {t : J} {d : DefDoc} (h : defDoc d.name t = .ok d) : Clean (definition cx d) (SaysDefinition N d.name t) := by
++  obtain ⟨-, hp, hs, hb⟩ := defDoc_right h
++  unfold definition
++  refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++  rcases hb with ⟨r, e, hr⟩ | ⟨rs, e, hr, no⟩ <;> rw [e] <;> dsimp only
++  · refine Clean.bind (expr_right fit d _ _ _) (fun _ => by grow) fun _ he => ?_
++    refine Clean.bind (P := (· = _)) (Clean.pure rfl) (fun _ => by grow) fun _ e => ?_
++    subst e
++    refine Clean.look fun s => ?_
++    split
++    · intro _ _ _ e _; cases e
++    · exact Clean.pure (.plain hp hs hr he)
++  · split
++    · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++    split
++    · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++    refine Clean.bind (rules_right d (fun _ => rule_grows _ _ _ _) (fun _ _ => rule_right fit d _ _) _ 0) (fun _ => by grow) fun _ h => ?_
++    refine Clean.bind (P := (· = _)) (Clean.pure rfl) (fun _ => by grow) fun _ e => ?_
++    subst e
++    refine Clean.look fun s => ?_
++    split
++    · intro _ _ _ e _; cases e
++    · exact Clean.pure (.ruled hp hs hr no h)
++
++theorem definitions_right {cx N} (fit : Fits cx N) : ∀ {ts : List (String × J)} {ds : List DefDoc}, ts.mapM (fun (n, d) => defDoc n d) = (.ok ds : R _) →
++    Clean (ds.mapM (definition cx)) (SaysDefinitions N ts)
++  | [], ds, h => by rw [List.mapM_nil] at h; cases h; rw [List.mapM_nil]; exact Clean.pure .nil
++  | (f, t) :: ts, ds, h => by
++    rw [List.mapM_cons] at h
++    replace h := bind_ok h; obtain ⟨d, h1, h⟩ := h
++    replace h := bind_ok h; obtain ⟨ds', h2, h⟩ := h
++    cases h
++    have e := (defDoc_right h1).1
++    subst e
++    rw [List.mapM_cons]
++    exact Clean.bind (definition_right fit h1) (fun _ => by grows) fun _ h => Clean.bind (definitions_right fit h2) (fun _ => by grow) fun _ hs => Clean.pure (.cons h hs)
++
++theorem places_right : ∀ {ts : List (String × J)} {ds : List DefDoc}, ts.mapM (fun (n, d) => defDoc n d) = (.ok ds : R _) → ds.map (·.name) = ts.map (·.1)
++  | [], ds, h => by rw [List.mapM_nil] at h; cases h; rfl
++  | (f, t) :: ts, ds, h => by
++    rw [List.mapM_cons] at h
++    replace h := bind_ok h; obtain ⟨d, h1, h⟩ := h
++    replace h := bind_ok h; obtain ⟨ds', h2, h⟩ := h
++    cases h
++    rw [List.map_cons, List.map_cons, (defDoc_right h1).1, places_right h2]
++
++theorem findIdx_names {α β : Type} {l : List α} {m : List β} {f : α → String} {g : β → String} (h : l.map f = m.map g) (x : String) :
++    l.findIdx? (fun a => f a == x) = m.findIdx? (fun b => g b == x) := by
++  have hl := List.findIdx?_map (f := f) (l := l) (p := (· == x))
++  have hm := List.findIdx?_map (f := g) (l := m) (p := (· == x))
++  rw [h] at hl
++  exact hl.symm.trans hm
++
++/-! ## The pool -/
++
++theorem entry_right {t : J} {e : Entry} (h : entry t = .ok e) : match e with
++    | .nat n => t = .num n ∨ ∃ w s, t = .arr [.str "natural", .num w, .str s] ∧ s.toList = (Nat.toDigits 2 n).reverse
++    | .tuple rs => t = .arr [.str "tuple", .arr (rs.map .str)]
++    | .case c j r => t = .arr [.str "case", .str c.name, .num c.count, .num j, .str r] := by
++  unfold entry at h
++  split at h
++  · cases h; exact .inl rfl
++  · rename_i w s
++    dsimp only at h
++    split at h
++    · cases h
++    · rename_i hd
++      cases h
++      refine .inr ⟨w, s, rfl, ?_⟩
++      have h01 : ∀ c ∈ s.toList, c = '0' ∨ c = '1' := by
++        intro c hc
++        rcases Classical.em (c = '0' ∨ c = '1') with h | h
++        · exact h
++        · refine absurd (.inr (.inr (.inl ?_))) hd
++          exact List.any_eq_true.2 ⟨c, hc, by simpa [not_or] using h⟩
++      have hw : s.toList.length = w := Classical.byContradiction fun h => hd (.inl h)
++      have hw0 : w ≠ 0 := fun h => hd (.inr (.inl h))
++      have hlast : s.toList.length > 1 → s.toList.getLast? = some '1' := fun h1 =>
++        Classical.byContradiction fun h => hd (.inr (.inr (.inr ⟨by omega, h⟩)))
++      have key := toDigits_ofDigitChars (b := 2) (by decide) (by decide) s.toList.reverse
++        (fun h => hw0 (by rw [← hw, ← List.length_reverse, h]; rfl))
++        (fun c hc => by rcases h01 c (List.mem_reverse.1 hc) with h | h <;> subst h <;> decide)
++        (fun hl => by rw [List.head?_reverse, hlast (by simpa using hl)]; decide)
++      have sum : ∀ l : List Char, (∀ c ∈ l, c = '0' ∨ c = '1') → l.foldr (fun c n => 2 * n + (if c = '1' then 1 else 0)) 0 = Nat.ofDigitChars 2 l.reverse 0 := by
++        intro l
++        induction l with
++        | nil => intro _; rfl
++        | cons c l ih =>
++          intro hl
++          rw [List.foldr_cons, ih fun d hd => hl d (.tail _ hd), List.reverse_cons, Nat.ofDigitChars_append, Nat.ofDigitChars_cons, Nat.ofDigitChars_nil]
++          rcases hl c (.head _) with h | h <;> subst h <;> rfl
++      rw [sum _ h01, key, List.reverse_reverse]
++  · obtain ⟨rs, h1, h2⟩ := bind_ok h
++    cases h2
++    dsimp only
++    rw [strings_right h1]
++  · cases h; rfl
++  · cases h
++
++theorem entries_right : ∀ {ts : List (String × J)} {pool : Pool}, (ts.mapM fun (r, e) => do return (r, ← entry e)) = (.ok pool : R _) →
++    ∀ r e, pool.lookup r = some e → ∃ t, ts.lookup r = some t ∧ entry t = .ok e
++  | [], pool, h, r, e, hr => by rw [List.mapM_nil] at h; cases h; cases hr
++  | (k, t) :: ts, pool, h, r, e, hr => by
++    rw [List.mapM_cons] at h
++    replace h := bind_ok h; obtain ⟨p, h1, h⟩ := h
++    replace h1 := bind_ok h1; obtain ⟨e', h1, h1'⟩ := h1
++    cases h1'
++    replace h := bind_ok h; obtain ⟨ps, h2, h⟩ := h
++    cases h
++    rw [List.lookup_cons] at hr ⊢
++    split at hr
++    · cases hr; exact ⟨t, rfl, h1⟩
++    · exact entries_right h2 r e hr
++
++/-- Every value that is kept is the one that its label stands for. -/
++def Kept (pool : J) (s : List (String × Value)) : Prop := ∀ r x, s.lookup r = some x → Stands pool r x
++
++theorem state_ok {σ α β : Type} {m : StateT σ R α} {f : α → StateT σ R β} {s : σ} {b : β} {t : σ} (h : (m >>= f) s = .ok (b, t)) :
++    ∃ a s', m s = .ok (a, s') ∧ f a s' = .ok (b, t) := by
++  obtain ⟨⟨a, s'⟩, h1, h2⟩ := bind_ok (show (m s >>= fun p => f p.1 p.2) = .ok (b, t) from h)
++  exact ⟨a, s', h1, h2⟩
++
++theorem build_right {pool : Pool} {ts : List (String × J)} (hp : ∀ r e, pool.lookup r = some e → ∃ t, ts.lookup r = some t ∧ entry t = .ok e) (n : Nat) :
++    ∀ path r s x s', buildIn n pool path r s = .ok (x, s') → Kept (.obj ts) s → Kept (.obj ts) s' ∧ Stands (.obj ts) r x := by
++  induction n with
++  | zero => intro _ _ _ _ _ h; cases h
++  | succ n ih =>
++    intro path r s x s' h hs
++    have many : ∀ (rs : List String) path s xs s', rs.mapM (buildIn n pool path) s = .ok (xs, s') → Kept (.obj ts) s →
++        Kept (.obj ts) s' ∧ ∃ part : List (String × Value), rs = part.map (·.1) ∧ xs = part.map (·.2) ∧ ∀ p ∈ part, Stands (.obj ts) p.1 p.2 := by
++      intro rs
++      induction rs with
++      | nil => intro _ _ _ _ h hs; rw [List.mapM_nil] at h; cases h; exact ⟨hs, [], rfl, rfl, by simp⟩
++      | cons a rs ihr =>
++        intro path s xs s' h hs
++        rw [List.mapM_cons] at h
++        replace h := state_ok h; obtain ⟨y, s1, h1, h⟩ := h
++        replace h := state_ok h; obtain ⟨ys, s2, h2, h⟩ := h
++        cases h
++        obtain ⟨k1, hy⟩ := ih _ _ _ _ _ h1 hs
++        obtain ⟨k2, part, rfl, rfl, hall⟩ := ihr _ _ _ _ h2 k1
++        exact ⟨k2, (a, y) :: part, rfl, rfl, List.forall_mem_cons.2 ⟨hy, hall⟩⟩
++    have put : ∀ s x, Kept (.obj ts) s → Stands (.obj ts) r x → Kept (.obj ts) ((r, x) :: s) := by
++      intro s x hs hx r' x' h
++      rw [List.lookup_cons] at h
++      split at h
++      · rename_i e; cases h; rw [beq_iff_eq] at e; subst e; exact hx
++      · exact hs _ _ h
++    change Round.build (buildIn n) pool path r s = _ at h
++    unfold Round.build at h
++    replace h := state_ok h; obtain ⟨s0, s1, h0, h⟩ := h
++    cases h0
++    dsimp only at h
++    cases hx : s.lookup r with
++    | some x' => rw [hx] at h; cases h; exact ⟨hs, hs _ _ hx⟩
++    | none =>
++    rw [hx] at h
++    dsimp only at h
++    split at h
++    · cases h
++    cases he : pool.lookup r with
++    | none => rw [he] at h; cases h
++    | some e =>
++      rw [he] at h
++      dsimp only at h
++      obtain ⟨t, ht, hte⟩ := hp _ _ he
++      have ht := has_obj.2 ht
++      have ent := entry_right hte
++      split at h
++      · rename_i k
++        dsimp only at ent
++        cases h
++        have : Stands (.obj ts) r (.nat k) := by
++          rcases ent with rfl | ⟨w, s, rfl, hd⟩
++          · exact .number ht
++          · exact .digits ht hd
++        exact ⟨put _ _ hs this, this⟩
++      · dsimp only at ent
++        replace h := state_ok h; obtain ⟨ys, s1, h1, h⟩ := h
++        cases h
++        obtain ⟨k, part, rfl, rfl, hall⟩ := many _ _ _ _ _ h1 hs
++        have : Stands (.obj ts) r (.tuple (part.map (·.2))) := .tuple (by rw [ent] at ht; simpa [Function.comp_def] using ht) hall
++        exact ⟨put _ _ k this, this⟩
++      · dsimp only at ent
++        replace h := state_ok h; obtain ⟨y, s1, h1, h⟩ := h
++        cases h
++        obtain ⟨k, hy⟩ := ih _ _ _ _ _ h1 hs
++        rw [ent] at ht
++        have := Stands.case ht hy
++        exact ⟨put _ _ k this, this⟩
++
++theorem values_right {pool : Pool} {ts : List (String × J)} (hp : ∀ r e, pool.lookup r = some e → ∃ t, ts.lookup r = some t ∧ entry t = .ok e) :
++    ∀ (l : Pool) s u s', (l.forM fun (r, _) => discard (build pool [] r)) s = .ok (u, s') → Kept (.obj ts) s → Kept (.obj ts) s'
++  | [], s, u, s', h, hs => by cases h; exact hs
++  | (r, _) :: l, s, u, s', h, hs => by
++    change (discard (build pool [] r) >>= fun _ => l.forM _) s = _ at h
++    replace h := state_ok h; obtain ⟨_, s1, h1, h⟩ := h
++    change (build pool [] r >>= fun _ => pure ()) s = _ at h1
++    replace h1 := state_ok h1; obtain ⟨x, s2, h1, h1'⟩ := h1
++    cases h1'
++    exact values_right hp l _ _ _ h (build_right hp _ _ _ _ _ _ h1 hs).1
++
++/-! ## The whole document -/
++
++theorem declarations_right {t : J} {cs : List Choice} (h : declarations t = .ok cs) : SaysChoices t cs := by
++  unfold declarations at h
++  split at h
++  · rename_i l
++    have : l = cs.map fun c => (c.name, .num c.count) := by
++      induction l generalizing cs with
++      | nil => rw [List.mapM_nil] at h; cases h; rfl
++      | cons p l ih =>
++        rw [List.mapM_cons] at h
++        replace h := bind_ok h; obtain ⟨c, h1, h⟩ := h
++        replace h := bind_ok h; obtain ⟨cs', h2, h⟩ := h
++        replace h1 := bind_ok h1; obtain ⟨n, h1, h1'⟩ := h1
++        cases h; cases h1'
++        rw [ih h2, List.map_cons, ← nat_right h1]
++    subst this; exact .object cs
++  · replace h := bind_ok h; obtain ⟨l, h1, h⟩ := h
++    have := list_right h1; subst this
++    have : l = cs.map fun c => .arr [.str c.name, .num c.count] := by
++      clear h1 ‹∀ _, _›
++      induction l generalizing cs with
++      | nil => rw [List.mapM_nil] at h; cases h; rfl
++      | cons p l ih =>
++        rw [List.mapM_cons] at h
++        replace h := bind_ok h; obtain ⟨c, h1, h⟩ := h
++        replace h := bind_ok h; obtain ⟨cs', h2, h⟩ := h
++        cases h
++        rw [ih h2, List.map_cons]
++        split at h1 <;> cases h1; rfl
++    subst this; exact .list cs
++
++theorem schedule_right {defs top} {t : J} {σ : Schedule} (h : schedule defs top t = .ok σ) : SaysSchedule t σ := by
++  unfold schedule at h
++  split at h
++  · cases h; exact .never
++  · replace h := bind_ok h; obtain ⟨l, h1, h⟩ := h
++    have := closed_right h1; subst this
++    replace h := bind_ok h; obtain ⟨sel, h2, h⟩ := h
++    replace h := bind_ok h; obtain ⟨⟨s, v⟩, h3, h⟩ := h
++    replace h := bind_ok h; obtain ⟨a, h4, h⟩ := h
++    replace h := bind_ok h; obtain ⟨after, h5, h⟩ := h
++    have := string_right h5; subst this
++    have hs : ∃ f o, sel = .arr [.str f, .str o, .num v] ∧ s = ⟨f, o⟩ := by
++      unfold triple at h3
++      split at h3 <;> cases h3; exact ⟨_, _, rfl, rfl⟩
++    obtain ⟨f, o, rfl, rfl⟩ := hs
++    dsimp only at h
++    split at h
++    · rename_i a ha
++      split at h
++      · cases h
++      split at h
++      · cases h
++      replace h := bind_ok h; obtain ⟨c, h6, h⟩ := h
++      replace h := bind_ok h; obtain ⟨cause, h7, h⟩ := h
++      have := string_right h7; subst this
++      cases h
++      exact .at (get_right h2) (get_right h4) ha (get_right h6)
++    · cases h
++
++/-- What the reader calls a start, without the names for a record. -/
++def start (a : Decode.Start) : Start := ⟨a.program, a.input, a.allowance, a.schedule⟩
++
++/-- The reader hands over the start a for these bytes and has no ground against it: the document can run. -/
++def Admits (bytes : ByteArray) (a : Decode.Start) : Prop := ∃ d, documentOfBytes bytes = .ok d ∧ d.grounds = [] ∧ d.start = .ok a
++
++/-- The first loop of the reader: it leaves a ground at a name that is built in, and at one that was there before. -/
++theorem names_once {f : Choice → List String → M (ForInStep (List String))} {built : List String} (g : ∀ c b, Grows (f c b))
++    (h : ∀ c b, Clean (f c b) fun r => r = .yield (c.name :: b) ∧ c.name ∉ built ∧ c.name ∉ b) (l : List Choice) :
++    ∀ b, Clean (forIn l b f) fun _ => (∀ c ∈ l, c.name ∉ built ∧ c.name ∉ b) ∧ (l.map (·.name)).Nodup := by
++  induction l with
++  | nil => intro b; rw [List.forIn_nil]; exact Clean.pure ⟨by simp, .nil⟩
++  | cons c l ih =>
++    intro b
++    rw [List.forIn_cons]
++    refine Clean.bind (h c b) (fun r => by grow; exact g _ _) fun r hr => ?_
++    obtain ⟨rfl, h1, h2⟩ := hr
++    refine (ih _).imp fun _ ⟨h3, h4⟩ => ⟨List.forall_mem_cons.2 ⟨⟨h1, h2⟩, fun a m => ⟨(h3 a m).1, fun k => (h3 a m).2 (.tail _ k)⟩⟩, ?_⟩
++    rw [List.map_cons, List.nodup_cons]
++    refine ⟨fun m => ?_, h4⟩
++    obtain ⟨a, ha, e⟩ := List.mem_map.1 m
++    exact (h3 a ha).2 (e ▸ .head _)
++
++theorem choices_once {l : List Choice} (h : (∀ c ∈ l, c.name ∉ ["option", "order", "truth"] ∧ c.name ∉ ([] : List String)) ∧ (l.map (·.name)).Nodup) :
++    (([option, order, truth] ++ l).map (·.name)).Nodup := by
++  rw [List.map_append, List.nodup_append]
++  refine ⟨by decide, h.2, fun a ha b hb e => ?_⟩
++  obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hb
++  exact (h.1 c hc).1 (e ▸ ha)
++
++theorem guard_ok {β : Type} {c : Prop} [Decidable c] {w : String} {f : Unit → R β} {b : β} (h : (if c then .error w >>= f else f ()) = .ok b) : ¬ c ∧ f () = .ok b := by
++  split at h
++  · cases h
++  · exact ⟨‹_›, h⟩
++
++open Lean Meta Elab Tactic in
++/-- Opens the abbreviations at the head of the left side of `h`, and nothing below them. -/
++elab "opened " h:ident : tactic => withMainContext do
++  let d ← getLocalDeclFromUserName h.getId
++  let some (_, l, r) := (← instantiateMVars d.type).eq? | throwError "no equation"
++  let l := (← (if (← isProjectionFn (l.getAppFn.constName?.getD .anonymous)) then delta? l else pure none)).getD l
++  replaceMainGoal [← (← getMainGoal).replaceLocalDeclDefEq d.fvarId (← mkEq (← whnfCore l) r)]
++
++theorem document_right {text : String} {d : Document} {a : Decode.Start} (h : document text = .ok d) (hg : d.grounds = []) (hs : d.start = .ok a) :
++    ∃ t, Decode.read text = .ok t ∧ SaysStart t (start a) := by
++  unfold document at h
++  replace h := bind_ok h; obtain ⟨t, h1, h⟩ := h
++  refine ⟨t, h1, ?_⟩
++  replace h := bind_ok h; obtain ⟨top, h2, h⟩ := h
++  have := closed_right h2; subst this
++  opened h
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := bind_ok h; obtain ⟨context, hctx, h⟩ := h
++  replace h := bind_ok h; obtain ⟨ctx, h3, h⟩ := h
++  have := closed_right h3; subst this
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := (guard_ok h).2
++  replace h := (guard_ok h).2
++  replace h := bind_ok h; obtain ⟨descriptors, hds, h⟩ := h
++  replace h := bind_ok h; obtain ⟨ds, h4, h⟩ := h
++  have := closed_right h4; subst this
++  replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++  replace h := bind_ok h; obtain ⟨profile, hpr, h⟩ := h
++  have hpr := get_right hpr
++  obtain ⟨L, hL⟩ : ∃ L : Bool, ∀ s, profile = .str s → L = (s == "a4-pair") := ⟨match profile with | .str s => s == "a4-pair" | _ => false, by intro s e; subst e; rfl⟩
++  opened h; split at h
++  case h_4 => cases h
++  all_goals
++    replace h := bind_ok h; obtain ⟨rl, e, h⟩ := h
++    cases e
++    opened h
++    replace h := bind_ok h; obtain ⟨p, hpool, h⟩ := h
++    replace h := bind_ok h; obtain ⟨ts, h5, h⟩ := h
++    have := members_right h5; subst this
++    replace h := bind_ok h; obtain ⟨pool, h6, h⟩ := h
++    replace h := bind_ok h; obtain ⟨⟨_, values⟩, h7, h⟩ := h
++    have entries := entries_right h6
++    have kept := values_right entries _ _ _ _ h7 (fun _ _ h => by cases h)
++    opened h
++    replace h := (guard_ok h).2
++    replace h := bind_ok h; obtain ⟨program, hprog, h⟩ := h
++    replace h := bind_ok h; obtain ⟨prog, h8, h⟩ := h
++    have := closed_right h8; subst this
++    replace h := bind_ok h; obtain ⟨main, hmain, h⟩ := h
++    replace h := bind_ok h; obtain ⟨main', h9, h⟩ := h
++    have := string_right h9; subst this
++    replace h := bind_ok h; obtain ⟨defs, hdefs, h⟩ := h
++    replace h := bind_ok h; obtain ⟨tds, h10, h⟩ := h
++    have := members_right h10; subst this
++    replace h := bind_ok h; obtain ⟨dds, h11, h⟩ := h
++    have place := fun g => findIdx_names (f := DefDoc.name) (g := Prod.fst) (places_right h11) g
++    opened h; split at h
++    case h_2 => cases h
++    rename_i entry hentry
++    rw [place] at hentry
++    opened h
++    replace h := (guard_ok h).2
++    replace h := bind_ok h; obtain ⟨decl, hdecl, h⟩ := h
++    replace h := bind_ok h; obtain ⟨declared, h12, h⟩ := h
++    replace h := (guard_ok h).2
++    replace h := bind_ok h; obtain ⟨adm, hadm, h⟩ := h
++    replace h := bind_ok h; obtain ⟨admissions, h13, h⟩ := h
++    have := members_right h13; subst this
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨offered, hoff, h⟩ := h
++    opened h; split at h
++    case h_2 => cases h
++    rename_i handle
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨reserved, _, h⟩ := h
++    replace h := (guard_ok h).2
++    replace h := bind_ok h; obtain ⟨grant, hgr, h⟩ := h
++    replace h := bind_ok h; obtain ⟨gr, h14, h⟩ := h
++    have := closed_right h14; subst this
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨_, _, h⟩ := h
++    replace h := bind_ok h; obtain ⟨sch, hsch, h⟩ := h
++    replace h := bind_ok h; obtain ⟨σ, h15, h⟩ := h
++    replace h := bind_ok h; obtain ⟨⟨defs', st⟩, hcheck, h⟩ := h
++    cases h
++    let N : Names := ⟨[option, order, truth] ++ declared, .obj ts, tds, L⟩
++    replace hL := hL _ rfl
++    have hd : SaysDefinitions N tds defs' := by
++      refine (?_ : Clean _ (SaysDefinitions N tds)) _ _ _ hcheck hg
++      dsimp only
++      split
++      · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++      refine Clean.bind (names_once (built := ["option", "order", "truth"]) (fun _ _ => by grow) ?_ declared []) (fun _ => by grows) fun _ once => ?_
++      · intro c b
++        split
++        · exact Clean.bind (Clean.ground _) (fun _ => by grow) fun _ h => h.elim
++        rename_i hb
++        split
++        · exact Clean.bind (Clean.ground _) (fun _ => by grow) fun _ h => h.elim
++        rename_i hc
++        refine Clean.pure ⟨rfl, fun m => hb ?_, by simpa using hc⟩
++        simp only [option, order, truth, List.any_cons, List.any_nil, Bool.or_false, Bool.or_eq_true, beq_iff_eq]
++        simp only [List.mem_cons, List.not_mem_nil, or_false] at m
++        rcases m with m | m | m <;> simp [m]
++      split
++      · refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++        split
++        · intro _ _ _ e _; cases e
++        refine Clean.bind Clean.any (fun _ => by grows) fun _ _ => ?_
++        refine definitions_right (N := N) ?_ h11
++        refine ⟨rfl, choices_once once, hL.trans ?_, kept, place⟩
++        first
++          | exact (by decide : ("a3a-pair" == "a4-pair") = false)
++          | exact (by decide : ("a3b-pair" == "a4-pair") = false)
++          | exact (by decide : ("a4-pair" == "a4-pair") = true)
++      · exact Clean.bind (Clean.ground _) (fun _ => by grows) fun _ h => h.elim
++    opened hs
++    replace hs := (guard_ok hs).2
++    opened hs; split at hs
++    case h_2 => cases hs
++    rename_i label W C e
++    simp only [Prod.mk.injEq] at e
++    obtain ⟨hlabel, hW, hC⟩ := e
++    opened hs; split at hs
++    case h_2 => cases hs
++    rename_i input hinput
++    replace hs := (guard_ok hs).2
++    cases hs
++    have hlabel : admissions.lookup handle = some (.str label) := by
++      split at hlabel
++      · cases hlabel; assumption
++      · cases hlabel
++    exact {
++      names := ⟨N, _, _, _, _, _, _, get_right hprog, get_right hdefs, hd, get_right hmain, hentry, get_right hdecl, declarations_right h12, rfl,
++        get_right hpool, get_right hctx, get_right hds, hpr, hL⟩
++      input := ⟨_, _, _, _, get_right hpool, get_right hoff, get_right hadm, has_obj.2 hlabel, kept _ _ hinput⟩
++      allowance := ⟨_, get_right hgr, has_obj.2 hW, has_obj.2 hC⟩
++      schedule := ⟨_, _, get_right hctx, get_right hsch, schedule_right h15⟩ }
++
++/-- THEOREM. What the reader hands over, the file says. -/
++theorem right {bytes : ByteArray} {a : Decode.Start} (h : Admits bytes a) : FileSays bytes (start a) := by
++  obtain ⟨d, h, hg, hs⟩ := h
++  obtain ⟨text, ht, h⟩ := documentOfBytes_ok h
++  obtain ⟨t, hr, h⟩ := document_right h hg hs
++  exact ⟨t, (file_iff _ _).2 ⟨text, ht, hr⟩, h⟩
++
++end LoomE4.Written
+diff --git a/reference/lean/E4/LoomE4/WrittenText.lean b/reference/lean/E4/LoomE4/WrittenText.lean
+new file mode 100644
+index 0000000..0e98d70
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/WrittenText.lean
+@@ -0,0 +1,513 @@
++import LoomE4.Written
++import LoomE4.DecodeEnds
++/-
++The reader of texts reads what is written, and all that is written: `Decode.read text = .ok t` exactly if the text writes the tree t (`read_iff`).
++-/
++namespace LoomE4.Written
++open Decode
++
++/-! ## Digits -/
++
++theorem digitChar_of_isDigit {c : Char} (h : c.isDigit) : Nat.digitChar (c.toNat - '0'.toNat) = c ∧ c.toNat - '0'.toNat < 10 := by
++  have h' : 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
++    simp only [Char.isDigit, Bool.and_eq_true, decide_eq_true_eq, UInt32.le_iff_toNat_le] at h; exact h
++  obtain ⟨a, b⟩ := h'
++  have e : c = Char.ofNat c.toNat := (Char.ofNat_toNat c).symm
++  have : ∀ k, 48 ≤ k → k ≤ 57 → Nat.digitChar (k - 48) = Char.ofNat k := by
++    intro k h1 h2
++    have : k = 48 ∨ k = 49 ∨ k = 50 ∨ k = 51 ∨ k = 52 ∨ k = 53 ∨ k = 54 ∨ k = 55 ∨ k = 56 ∨ k = 57 := by omega
++    rcases this with h | h | h | h | h | h | h | h | h | h <;> subst h <;> decide
++  exact ⟨(this _ a b).trans e.symm, by have : '0'.toNat = 48 := rfl; omega⟩
++
++/-- A list of digits of the base b that doesn't begin with 0, unless it is 0 alone, is what `toDigits` gives for its number. -/
++theorem toDigits_ofDigitChars {b : Nat} (hb : 1 < b) (hb' : b ≤ 10) (ds : List Char) :
++    ds ≠ [] → (∀ c ∈ ds, c.isDigit ∧ c.toNat - '0'.toNat < b) → (ds.length > 1 → ds.head? ≠ some '0') → Nat.toDigits b (Nat.ofDigitChars b ds 0) = ds := by
++  -- from the last digit
++  suffices H : ∀ n (ds : List Char), ds.length = n + 1 → (∀ c ∈ ds, c.isDigit ∧ c.toNat - '0'.toNat < b) → (ds.length > 1 → ds.head? ≠ some '0') →
++      Nat.toDigits b (Nat.ofDigitChars b ds 0) = ds ∧ (ds.head? ≠ some '0' → 0 < Nat.ofDigitChars b ds 0) by
++    intro ne h1 h2
++    cases ds with
++    | nil => exact absurd rfl ne
++    | cons c cs => exact (H cs.length _ rfl h1 h2).1
++  intro n
++  induction n with
++  | zero =>
++    intro ds hl h1 _
++    match ds, hl with
++    | [c], _ =>
++      obtain ⟨hc, hd⟩ := h1 c (.head _)
++      obtain ⟨e, _⟩ := digitChar_of_isDigit hc
++      rw [Nat.ofDigitChars_cons, Nat.ofDigitChars_nil, Nat.mul_zero, Nat.zero_add]
++      refine ⟨by rw [Nat.toDigits_of_lt_base hd, e], fun hne => Nat.pos_of_ne_zero fun h0 => hne ?_⟩
++      rw [h0] at e; rw [← e]; rfl
++  | succ n ih =>
++    intro ds hl h1 h2
++    have ne : ds ≠ [] := by intro h; rw [h] at hl; simp at hl
++    obtain ⟨xs, c, rfl⟩ : ∃ xs c, ds = xs ++ [c] := ⟨ds.dropLast, ds.getLast ne, (List.dropLast_concat_getLast ne).symm⟩
++    have hxl : xs.length = n + 1 := by simpa using hl
++    have hhead : (xs ++ [c]).head? = xs.head? := by cases xs with | nil => simp at hxl | cons => rfl
++    have hx0 := h2 (by simp; omega)
++    rw [hhead] at hx0
++    obtain ⟨ih1, ih2⟩ := ih xs hxl (fun d hd => h1 d (List.mem_append_left _ hd)) fun _ => hx0
++    obtain ⟨hc, hd⟩ := h1 c (by simp)
++    obtain ⟨e, _⟩ := digitChar_of_isDigit hc
++    have pos := ih2 hx0
++    rw [Nat.ofDigitChars_append, Nat.ofDigitChars_cons, Nat.ofDigitChars_nil]
++    refine ⟨?_, fun _ => Nat.lt_of_lt_of_le (Nat.mul_pos (by omega) pos) (Nat.le_add_right ..)⟩
++    rw [← Nat.toDigits_append_toDigits hb pos hd, ih1, Nat.toDigits_of_lt_base hd, e]
++
++theorem toDigits_inj {b m n : Nat} (hb : 1 < b) (hb' : b ≤ 10) (h : Nat.toDigits b m = Nat.toDigits b n) : m = n := by
++  rw [← Nat.ofDigitChars_toDigits (n := m) hb hb', h, Nat.ofDigitChars_toDigits hb hb']
++
++/-! ## Spaces and strings -/
++
++abbrev IsBlank (c : Char) : Prop := c = ' ' ∨ c = '\t' ∨ c = '\n' ∨ c = '\r'
++
++theorem skip_eq (cs : List Char) : ∃ a, cs = a ++ skip cs ∧ Blank a := by
++  induction cs with
++  | nil => exact ⟨[], rfl, by simp [Blank]⟩
++  | cons c cs ih =>
++    unfold skip
++    split
++    · rename_i h
++      obtain ⟨a, e, ha⟩ := ih
++      exact ⟨c :: a, by rw [List.cons_append, ← e], List.forall_mem_cons.2 ⟨h, ha⟩⟩
++    · exact ⟨[], rfl, by simp [Blank]⟩
++
++theorem skip_blank {a cs : List Char} (h : Blank a) : skip (a ++ cs) = skip cs := by
++  induction a with
++  | nil => rfl
++  | cons c a ih =>
++    rw [List.cons_append, skip, ite_eq_left (h c (.head _))]
++    exact ih fun d hd => h d (.tail _ hd)
++
++theorem skip_stop {c : Char} {cs : List Char} (h : ¬ IsBlank c) : skip (c :: cs) = c :: cs := by
++  rw [skip, ite_eq_right h]
++
++abbrev PlainChar (c : Char) : Prop := c ≠ '"' ∧ c ≠ '\\' ∧ 0x20 ≤ c.toNat
++
++theorem readString_right {acc cs rest : List Char} {s : String} (h : readString acc cs = .ok (s, rest)) :
++    ∃ w, cs = w ++ '"' :: rest ∧ s = String.ofList (acc.reverse ++ w) ∧ ∀ c ∈ w, PlainChar c := by
++  induction cs generalizing acc with
++  | nil => simp [readString] at h
++  | cons c cs ih =>
++    unfold readString at h
++    split at h
++    · rename_i e; cases e; cases h; exact ⟨[], rfl, by simp, by simp⟩
++    · cases h
++    · rename_i n1 n2 e; cases e
++      split at h
++      · cases h
++      · rename_i hc
++        obtain ⟨w, e, hs, hw⟩ := ih h
++        refine ⟨c :: w, by rw [e]; rfl, by simpa using hs, List.forall_mem_cons.2 ⟨⟨fun e => ?_, fun e => ?_, by omega⟩, hw⟩⟩
++        · subst e; exact n1 rfl
++        · subst e; exact n2 rfl
++    · cases h
++
++theorem readString_all {w rest : List Char} (hw : ∀ c ∈ w, PlainChar c) (acc : List Char) :
++    readString acc (w ++ '"' :: rest) = .ok (String.ofList (acc.reverse ++ w), rest) := by
++  induction w generalizing acc with
++  | nil => simp [readString]
++  | cons c w ih =>
++    obtain ⟨h1, h2, h3⟩ := hw c (.head _)
++    rw [List.cons_append]; unfold readString
++    split
++    · rename_i e; cases e; exact absurd rfl h1
++    · rename_i e; cases e; exact absurd rfl h2
++    · rename_i e; cases e
++      rw [ite_eq_right (by omega), ih fun d hd => hw d (.tail _ hd)]; simp
++    · rename_i e; cases e
++
++/-! ## Right: what the reader reads is written -/
++
++theorem bind_ok {x : R α} {f : α → R β} {b : β} (h : (x >>= f) = .ok b) : ∃ a, x = .ok a ∧ f a = .ok b := by
++  cases x with
++  | error => cases h
++  | ok a => exact ⟨a, rfl, h⟩
++
++theorem Blank.append {a b : List Char} (ha : Blank a) (hb : Blank b) : Blank (a ++ b) := fun c h => (List.mem_append.1 h).elim (ha c) (hb c)
++
++theorem Items.space {k l ds b} (hb : Blank b) (h : Items k l ds) : Items k l (b ++ ds) := by
++  cases h with
++  | one ha h hc => simpa [List.append_assoc] using Items.one (hb.append ha) h hc
++  | more ha h hc r => simpa [List.append_assoc] using Items.more (hb.append ha) h hc r
++
++theorem Members.space {k l ds b} (hb : Blank b) (h : Members k l ds) : Members k l (b ++ ds) := by
++  cases h with
++  | one ha hn h1 h2 h hd => simpa [List.append_assoc] using Members.one (hb.append ha) hn h1 h2 h hd
++  | more ha hn h1 h2 h hd r => simpa [List.append_assoc] using Members.more (hb.append ha) hn h1 h2 h hd r
++
++theorem read_right_in (n : Nat) :
++    (∀ room cs t rest, readValueIn n room cs = .ok (t, rest) → ∃ a ds, cs = a ++ ds ++ rest ∧ Blank a ∧ Text room t ds) ∧
++    (∀ room acc cs t rest, readItemsIn n room acc cs = .ok (t, rest) → ∃ l ds, t = .arr (acc.reverse ++ l) ∧ cs = ds ++ ']' :: rest ∧ Items room l ds) ∧
++    (∀ room acc cs t rest, readMembersIn n room acc cs = .ok (t, rest) → (acc.map (·.1)).Nodup →
++      ∃ l ds, t = .obj (acc.reverse ++ l) ∧ cs = ds ++ '}' :: rest ∧ Members room l ds ∧ ((acc.reverse ++ l).map (·.1)).Nodup) := by
++  induction n with
++  | zero => exact ⟨fun _ _ _ _ h => (nomatch h), fun _ _ _ _ _ h => (nomatch h), fun _ _ _ _ _ h => (nomatch h)⟩
++  | succ n ih =>
++    obtain ⟨iv, ii, im⟩ := ih
++    refine ⟨fun room cs t rest h => ?_, fun room acc cs t rest h => ?_, fun room acc cs t rest h hacc => ?_⟩
++    · rw [rounds3.value] at h
++      unfold Round.readValue at h
++      obtain ⟨a, ha, hb⟩ := skip_eq cs
++      split at h
++      · rename_i e; cases h; exact ⟨a, _, by rw [ha, e]; simp, hb, .null⟩
++      · rename_i e
++        obtain ⟨⟨s, r⟩, h1, h2⟩ := bind_ok h
++        cases h2
++        obtain ⟨w, e', hs, hw⟩ := readString_right h1
++        have hl : s.toList = w := by rw [hs]; simp
++        refine ⟨a, _, ?_, hb, .str (s := s) (by unfold Plain; rw [hl]; exact hw)⟩
++        rw [ha, e, e', hl]; simp
++      · rename_i cs' e
++        split at h
++        · cases h
++        · rename_i hr
++          obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr
++          obtain ⟨b, hb', hbb⟩ := skip_eq cs'
++          split at h
++          · rename_i e'; cases h; exact ⟨a, _, by rw [ha, e, hb', e']; simp, hb, .arrEmpty hbb⟩
++          · obtain ⟨l, ds, rfl, e'', hi⟩ := ii _ _ _ _ _ h
++            -- the spaces before the first item belong to it
++            refine ⟨a, '[' :: (b ++ ds) ++ [']'], by rw [ha, e, hb', e'']; simp, hb, .arr ?_⟩
++            exact Items.space hbb hi
++      · rename_i cs' e
++        split at h
++        · cases h
++        · rename_i hr
++          obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr
++          obtain ⟨b, hb', hbb⟩ := skip_eq cs'
++          split at h
++          · rename_i e'; cases h; exact ⟨a, _, by rw [ha, e, hb', e']; simp, hb, .objEmpty hbb⟩
++          · obtain ⟨l, ds, rfl, e'', hi, hn⟩ := im _ _ _ _ _ h (by simp)
++            refine ⟨a, '{' :: (b ++ ds) ++ ['}'], by rw [ha, e, hb', e'']; simp, hb, .obj ?_ hn⟩
++            exact Members.space hbb hi
++      · rename_i c cs' _ _ _ _ e
++        dsimp only at h
++        split at h
++        · cases h
++        · rename_i hd
++          cases h
++          have hd1 : (c :: cs').takeWhile Char.isDigit ≠ [] := fun h => hd (.inl h)
++          have hc : c.isDigit := by
++            cases hc : c.isDigit with
++            | true => rfl
++            | false => exact absurd (by rw [List.takeWhile_cons, hc]; rfl) hd1
++          refine ⟨a, (c :: cs').takeWhile Char.isDigit, ?_, hb, ?_⟩
++          · rw [List.append_assoc]
++            have := List.takeWhile_append_dropWhile (p := Char.isDigit) (l := c :: cs')
++            have h2 : (c :: cs').drop ((c :: cs').takeWhile Char.isDigit).length = (c :: cs').dropWhile Char.isDigit := by
++              conv => lhs; arg 2; rw [← this]
++              rw [List.drop_left]
++            rw [h2, this, ← e]; exact ha
++          · have := toDigits_ofDigitChars (b := 10) (by decide) (by decide) ((c :: cs').takeWhile Char.isDigit) hd1
++              (fun d hd => ⟨(List.all_eq_true.1 (List.all_takeWhile (p := Char.isDigit) (l := c :: cs'))) d hd,
++                (digitChar_of_isDigit ((List.all_eq_true.1 (List.all_takeWhile (p := Char.isDigit) (l := c :: cs'))) d hd)).2⟩)
++              (fun hl h0 => hd (.inr ⟨by rw [List.takeWhile_cons, hc] at h0; simpa using h0, hl⟩))
++            have t := Text.num (k := room) (Nat.ofDigitChars 10 ((c :: cs').takeWhile Char.isDigit) 0)
++            rw [this] at t
++            exact t
++      · cases h
++    · rw [rounds3.items] at h
++      unfold Round.readItems at h
++      obtain ⟨⟨v, r⟩, h1, h2⟩ := bind_ok h
++      obtain ⟨a, ds, e, ha, ht⟩ := iv _ _ _ _ h1
++      obtain ⟨b, hb, hbb⟩ := skip_eq r
++      dsimp only at h2
++      split at h2
++      · rename_i e'
++        obtain ⟨l, ds', rfl, e'', hi⟩ := ii _ _ _ _ _ h2
++        refine ⟨v :: l, _, by simp, ?_, .more ha ht hbb hi⟩
++        rw [e, hb, e', e'']; simp
++      · rename_i e'; cases h2
++        exact ⟨[v], _, by simp, by rw [e, hb, e']; simp, .one ha ht hbb⟩
++      · cases h2
++    · rw [rounds3.members] at h
++      unfold Round.readMembers at h
++      obtain ⟨a, ha, hab⟩ := skip_eq cs
++      split at h
++      · rename_i cs1 e
++        obtain ⟨⟨k, r⟩, h1, h2⟩ := bind_ok h
++        obtain ⟨w, e1, hk, hw⟩ := readString_right h1
++        have hl : k.toList = w := by rw [hk]; simp
++        have hp : Plain k := by unfold Plain; rw [hl]; exact hw
++        obtain ⟨b, hb, hbb⟩ := skip_eq r
++        dsimp only at h2
++        split at h2
++        · cases h2
++        · rename_i hnew
++          have hacc' : (((k, J.null) :: acc).map (·.1)).Nodup := by
++            rw [List.map_cons, List.nodup_cons]
++            refine ⟨fun hm => hnew ?_, hacc⟩
++            obtain ⟨p, hp, e⟩ := List.mem_map.1 hm
++            exact List.any_eq_true.2 ⟨p, hp, by simpa using e⟩
++          split at h2
++          · rename_i cs2 e2
++            obtain ⟨⟨v, r2⟩, h3, h4⟩ := bind_ok h2
++            obtain ⟨c, ds, e3, hc, ht⟩ := iv _ _ _ _ h3
++            obtain ⟨d, hd, hdb⟩ := skip_eq r2
++            dsimp only at h4
++            split at h4
++            · rename_i e4
++              obtain ⟨l, ds', rfl, e5, hi, hn⟩ := im _ _ _ _ _ h4 (by simpa using hacc')
++              refine ⟨(k, v) :: l, _, by simp, ?_, .more hab hp hbb hc ht hdb hi, by simpa using hn⟩
++              rw [ha, e, e1, hb, e2, e3, hd, e4, e5, hl]; simp
++            · rename_i e4; cases h4
++              refine ⟨[(k, v)], _, by simp, ?_, .one hab hp hbb hc ht hdb, ?_⟩
++              · rw [ha, e, e1, hb, e2, e3, hd, e4, hl]; simp
++              · have : (acc.reverse ++ [(k, v)]).map (·.1) = (((k, J.null) :: acc).map (·.1)).reverse := by simp
++                rw [this]; exact List.pairwise_reverse.2 (hacc'.imp fun h => Ne.symm h)
++            · cases h4
++          · cases h2
++      · cases h
++/-! ## All: what is written is read -/
++
++/-- The first letter of a tree is no space and closes nothing. -/
++theorem Text.first {k t ds} (h : Text k t ds) : ∃ c r, ds = c :: r ∧ ¬ IsBlank c ∧ c ≠ ']' ∧ c ≠ '}' := by
++  cases h with
++  | null => exact ⟨_, _, rfl, by decide, by decide, by decide⟩
++  | num n =>
++    cases hd : Nat.toDigits 10 n with
++    | nil => exact absurd hd Nat.toDigits_ne_nil
++    | cons c r =>
++      have hc : c.isDigit := Nat.isDigit_of_mem_toDigits (b := 10) (n := n) (by decide) (by decide) (by rw [hd]; exact .head _)
++      refine ⟨c, r, rfl, ?_, ?_, ?_⟩
++      · rintro (h | h | h | h) <;> subst h <;> exact absurd hc (by decide)
++      · rintro rfl; exact absurd hc (by decide)
++      · rintro rfl; exact absurd hc (by decide)
++  | str | arrEmpty | arr | objEmpty | obj => exact ⟨_, _, rfl, by decide, by decide, by decide⟩
++
++theorem Items.first {k l ds} (h : Items k l ds) (rest : List Char) : ∃ c r, skip (ds ++ rest) = c :: r ∧ c ≠ ']' := by
++  cases h with
++  | one ha h _ | more ha h _ _ =>
++    obtain ⟨c, r, rfl, h1, h2, _⟩ := h.first
++    simp only [List.append_assoc, List.cons_append]
++    rw [skip_blank ha, skip_stop h1]
++    exact ⟨_, _, rfl, h2⟩
++
++theorem Members.first {k l ds} (h : Members k l ds) (rest : List Char) : ∃ r, skip (ds ++ rest) = '"' :: r := by
++  cases h with
++  | one ha | more ha =>
++    simp only [List.append_assoc, List.cons_append]
++    rw [skip_blank ha, skip_stop (by decide)]
++    exact ⟨_, rfl⟩
++
++/-- What follows doesn't go on with digits. -/
++def Ended (rest : List Char) : Prop := ∀ c r, rest = c :: r → c.isDigit = false
++
++theorem Ended.blank {b : List Char} {c : Char} {rest : List Char} (hb : Blank b) (hc : c.isDigit = false) : Ended (b ++ c :: rest) := by
++  intro d r e
++  cases b with
++  | nil => cases e; exact hc
++  | cons x b =>
++    cases e
++    rcases hb d (.head _) with h | h | h | h <;> subst h <;> decide
++
++theorem readValue_blank {room a cs} (ha : Blank a) : readValue room (a ++ cs) = readValue room cs := by
++  rw [read_text.1]; unfold Round.readValue; rw [skip_blank ha]
++
++theorem readItems_skip {k acc cs} : readItems k acc (skip cs) = readItems k acc cs := by
++  obtain ⟨a, e, ha⟩ := skip_eq cs
++  conv => rhs; rw [e]
++  rw [read_text.2.1]; unfold Round.readItems; rw [readValue_blank ha]
++
++theorem skip_skip (cs : List Char) : skip (skip cs) = skip cs := by
++  obtain ⟨a, e, ha⟩ := skip_eq cs
++  conv => rhs; rw [e]
++  rw [skip_blank ha]
++
++theorem readMembers_skip {k acc cs} : readMembers k acc (skip cs) = readMembers k acc cs := by
++  rw [read_text.2.2]; unfold Round.readMembers; rw [skip_skip]
++
++/-- A number from 10 on doesn't begin with 0. -/
++theorem toDigits_head {n : Nat} (hn : 0 < n) : (Nat.toDigits 10 n).head? ≠ some '0' := by
++  induction n using Nat.strongRecOn with
++  | _ n ih =>
++    by_cases h : n < 10
++    · rw [Nat.toDigits_of_lt_base h]
++      intro e
++      have : ∀ k, 0 < k → k < 10 → [Nat.digitChar k].head? ≠ some '0' := by
++        intro k h1 h2
++        have : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 := by omega
++        rcases this with h | h | h | h | h | h | h | h | h <;> subst h <;> decide
++      exact this n hn h e
++    · rw [Nat.toDigits_eq_ite (by decide), ite_eq_right h, List.head?_append]
++      have := ih (n / 10) (by omega) (by omega)
++      cases hh : (Nat.toDigits 10 (n / 10)).head? with
++      | none => exact absurd (List.head?_eq_none_iff.1 hh) Nat.toDigits_ne_nil
++      | some c => rw [hh] at this; simpa using this
++
++theorem new_name {acc l : List (String × J)} {n : String} {t : J} (once : ((acc.reverse ++ (n, t) :: l).map (·.1)).Nodup) : ¬ acc.any (·.1 == n) = true := by
++  intro h
++  obtain ⟨p, hp, e⟩ := List.any_eq_true.1 h
++  rw [List.map_append] at once
++  exact (List.nodup_append.1 once).2.2 p.1 (List.mem_map.2 ⟨p, List.mem_reverse.2 hp, rfl⟩) n (by simp) (by simpa using e)
++
++/-- The items that are read go behind those that were there. -/
++theorem read_all_in {k t ds} (h : Text k t ds) : ∀ rest, Ended rest → readValue k (ds ++ rest) = .ok (t, rest) := by
++  refine Text.rec
++    (motive_1 := fun k t ds _ => ∀ rest, Ended rest → readValue k (ds ++ rest) = .ok (t, rest))
++    (motive_2 := fun k l ds _ => ∀ acc rest, readItems k acc (ds ++ ']' :: rest) = .ok (.arr (acc.reverse ++ l), rest))
++    (motive_3 := fun k l ds _ => ∀ acc rest, ((acc.reverse ++ l).map (·.1)).Nodup → readMembers k acc (ds ++ '}' :: rest) = .ok (.obj (acc.reverse ++ l), rest))
++    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ h
++  · intro k rest _
++    rw [read_text.1]; rfl
++  · intro k n rest hr
++    rw [read_text.1]; unfold Round.readValue
++    have all : ∀ c ∈ Nat.toDigits 10 n, c.isDigit := fun c hc => Nat.isDigit_of_mem_toDigits (by decide) (by decide) hc
++    have tw : (Nat.toDigits 10 n ++ rest).takeWhile Char.isDigit = Nat.toDigits 10 n := by
++      rw [List.takeWhile_append_of_pos all]
++      cases rest with
++      | nil => simp
++      | cons c r => rw [List.takeWhile_cons, hr c r rfl]; simp
++    obtain ⟨c, r, e, h1, _⟩ := (Text.num (k := k) n).first
++    have hc : c.isDigit := all c (by rw [e]; exact .head _)
++    rw [e, List.cons_append, skip_stop h1]
++    split
++    · rename_i e'; injection e' with h; subst h; exact absurd hc (by decide)
++    · rename_i e'; injection e' with h; subst h; exact absurd hc (by decide)
++    · rename_i e'; injection e' with h; subst h; exact absurd hc (by decide)
++    · rename_i e'; injection e' with h; subst h; exact absurd hc (by decide)
++    · rename_i e'; cases e'
++      dsimp only
++      rw [← List.cons_append, ← e, tw]
++      rw [ite_eq_right]
++      · have := Nat.ofDigitChars_toDigits (b := 10) (n := n) (by decide) (by decide)
++        rw [List.drop_left]
++        unfold Nat.ofDigitChars at this
++        rw [this]
++      · rintro (h | ⟨h, hl⟩)
++        · exact Nat.toDigits_ne_nil h
++        · subst h
++          -- only 0 begins with 0
++          by_cases hn : n < 10
++          · rw [Nat.toDigits_of_lt_base hn] at hl; simp at hl
++          · exact toDigits_head (n := n) (by omega) (by rw [e]; rfl)
++    · rename_i e'; cases e'
++  · intro k s hp rest _
++    rw [read_text.1]; unfold Round.readValue
++    rw [List.append_assoc, List.cons_append, skip_stop (by decide)]
++    simp only [List.cons_append, List.nil_append]
++    rw [readString_all hp]
++    simp [bind, Except.bind]
++  · intro k b hb rest _
++    rw [read_text.1]; unfold Round.readValue
++    rw [List.append_assoc, List.cons_append, skip_stop (by decide)]
++    simp only [List.cons_append, List.nil_append]
++    rw [ite_eq_right (by omega), skip_blank hb, skip_stop (by decide)]
++    rfl
++  · intro k l cs hi ih rest _
++    rw [read_text.1]; unfold Round.readValue
++    rw [List.append_assoc, List.cons_append, skip_stop (by decide)]
++    simp only [List.cons_append, List.nil_append]
++    rw [ite_eq_right (by omega)]
++    obtain ⟨c, r, e, hc⟩ := hi.first (']' :: rest)
++    have := ih [] rest
++    rw [e]
++    split
++    · rename_i e'; cases e'; exact absurd rfl hc
++    · rw [← e, readItems_skip]; exact this
++  · intro k b hb rest _
++    rw [read_text.1]; unfold Round.readValue
++    rw [List.append_assoc, List.cons_append, skip_stop (by decide)]
++    simp only [List.cons_append, List.nil_append]
++    rw [ite_eq_right (by omega), skip_blank hb, skip_stop (by decide)]
++    rfl
++  · intro k l cs hi once ih rest _
++    rw [read_text.1]; unfold Round.readValue
++    rw [List.append_assoc, List.cons_append, skip_stop (by decide)]
++    simp only [List.cons_append, List.nil_append]
++    rw [ite_eq_right (by omega)]
++    obtain ⟨r, e⟩ := hi.first ('}' :: rest)
++    have := ih [] rest (by simpa using once)
++    rw [e]
++    split
++    · rename_i e'; cases e'
++    · rw [← e, readMembers_skip]; exact this
++  · intro k t a cs b ha _ hb ih acc rest
++    rw [read_text.2.1]; unfold Round.readItems
++    simp only [List.append_assoc]
++    rw [readValue_blank ha, ih _ (.blank hb (by decide))]
++    simp only [bind, Except.bind]
++    rw [skip_blank hb, skip_stop (by decide)]
++    simp
++  · intro k t a cs b l ds ha _ hb _ ih ihr acc rest
++    rw [read_text.2.1]; unfold Round.readItems
++    simp only [List.append_assoc, List.cons_append]
++    rw [readValue_blank ha, ih _ (.blank hb (by decide))]
++    simp only [bind, Except.bind]
++    rw [skip_blank hb, skip_stop (by decide)]
++    simp only [ihr]; simp
++  · intro k n t a b c cs d ha hn hb hc _ hd ih acc rest once
++    rw [read_text.2.2]; unfold Round.readMembers
++    simp only [List.append_assoc, List.cons_append]
++    rw [skip_blank ha, skip_stop (by decide)]
++    simp only
++    rw [readString_all hn]
++    simp only [bind, Except.bind, List.reverse_nil, List.nil_append, String.ofList_toList]
++    rw [ite_eq_right (new_name once), skip_blank hb, skip_stop (by decide)]
++    simp only
++    rw [readValue_blank hc, ih _ (.blank hd (by decide))]
++    simp only
++    rw [skip_blank hd, skip_stop (by decide)]
++    simp
++  · intro k n t a b c cs d l ds ha hn hb hc _ hd _ ih ihr acc rest once
++    rw [read_text.2.2]; unfold Round.readMembers
++    simp only [List.append_assoc, List.cons_append]
++    rw [skip_blank ha, skip_stop (by decide)]
++    simp only
++    rw [readString_all hn]
++    simp only [bind, Except.bind, List.reverse_nil, List.nil_append, String.ofList_toList]
++    rw [ite_eq_right (new_name once), skip_blank hb, skip_stop (by decide)]
++    simp only
++    rw [readValue_blank hc, ih _ (.blank hd (by decide))]
++    simp only
++    rw [skip_blank hd, skip_stop (by decide)]
++    simp only
++    rw [ihr _ _ (by simpa using once)]
++    simp
++
++/-! ## The whole text -/
++
++/-- THEOREM. The reader reads the tree t exactly if the text writes t. -/
++theorem read_iff (text : String) (t : J) :
++    Decode.read text = .ok t ↔ ∃ a cs b, text.toList = a ++ cs ++ b ∧ Blank a ∧ Text 64 t cs ∧ Blank b := by
++  constructor
++  · intro h
++    obtain ⟨⟨v, rest⟩, h1, h2⟩ := bind_ok h
++    obtain ⟨a, ds, e, ha, ht⟩ := (read_right_in _).1 _ _ _ _ h1
++    dsimp only at h2
++    split at h2
++    · rename_i hs
++      cases h2
++      obtain ⟨b, hb, hbb⟩ := skip_eq rest
++      rw [hs, List.append_nil] at hb
++      exact ⟨a, ds, rest, e, ha, ht, hb ▸ hbb⟩
++    · cases h2
++  · rintro ⟨a, cs, b, e, ha, ht, hb⟩
++    unfold Decode.read
++    have hend : Ended b := by
++      intro c r e; subst e
++      rcases hb c (.head _) with h | h | h | h <;> subst h <;> decide
++    rw [e, List.append_assoc, readValue_blank ha, read_all_in ht _ hend]
++    have : skip b = [] := by
++      have := skip_blank (cs := []) hb
++      rwa [List.append_nil] at this
++    simp only [bind, Except.bind, this, ite_true]
++
++/-- THEOREM. A file writes a tree exactly if it is strict UTF-8 and the reader reads that tree. -/
++theorem file_iff (bytes : ByteArray) (t : J) : File bytes t ↔ ∃ text : String, text.toUTF8 = bytes ∧ Decode.read text = .ok t := by
++  constructor
++  · rintro ⟨text, a, cs, b, h, e, ha, ht, hb⟩; exact ⟨text, h, (read_iff _ _).2 ⟨a, cs, b, e, ha, ht, hb⟩⟩
++  · rintro ⟨text, h, hr⟩; obtain ⟨a, cs, b, e, ha, ht, hb⟩ := (read_iff _ _).1 hr; exact ⟨text, a, cs, b, h, e, ha, ht, hb⟩
++
++/-- THEOREM. No file writes two trees. -/
++theorem File.one {bytes : ByteArray} {t t' : J} (h : File bytes t) (h' : File bytes t') : t = t' := by
++  obtain ⟨x, hx, hr⟩ := (file_iff _ _).1 h
++  obtain ⟨y, hy, hr'⟩ := (file_iff _ _).1 h'
++  have : x = y := String.toByteArray_inj.1 (hx.trans hy.symm)
++  subst this
++  exact Except.ok.inj (hr.symm.trans hr')
++
++end LoomE4.Written
