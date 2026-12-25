@@ -4,3 +4,6 @@ import Shelf4.Code.Prices
 import Shelf4.Code.Same
 import Shelf4.Cost.Answer
 import Shelf4.Proth.Cost
+import Shelf4.Rows.Examples
+import Shelf4.Rows.Plain
+import Shelf4.Rows.Allowance
