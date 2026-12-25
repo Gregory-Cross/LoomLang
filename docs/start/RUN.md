@@ -85,4 +85,4 @@ Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none
 
 </details>
 
-Next: [write a program of your own](WRITE.md).
+Next: [write a program of your own](WRITE.md). For long runs: [compile a program on Linux](COMPILE.md).
