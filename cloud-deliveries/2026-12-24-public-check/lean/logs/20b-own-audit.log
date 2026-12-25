@@ -1,0 +1,206 @@
+LoomE4.run_exactly_one: [propext, Quot.sound]
+LoomE4.price_independent: [propext, Quot.sound]
+LoomE4.larger_allowance: [propext, Quot.sound]
+LoomE4.refused_agrees: [propext, Classical.choice, Quot.sound]
+LoomE4.finishes_iff_covers: [propext, Classical.choice, Quot.sound]
+LoomE4.account: [propext, Classical.choice, Quot.sound]
+LoomE4.divmod_right: [propext, Quot.sound]
+LoomE4.div_exact: [propext, Classical.choice, Quot.sound]
+LoomE4.divmod_attained: [propext, Classical.choice, Quot.sound]
+LoomE4.bitwise_steps_enough: [propext, Classical.choice, Quot.sound]
+LoomE4.short_steps_enough: [propext, Classical.choice, Quot.sound]
+LoomE4.LongDivision.division_steps: [propext, Classical.choice, Quot.sound]
+LoomE4.LongDivision.size_pass_keeps: [propext, Classical.choice, Quot.sound]
+LoomE4.LongDivision.buffer_enough: [propext, Classical.choice, Quot.sound]
+LoomE4.LongProduct.product_steps: [propext, Classical.choice, Quot.sound]
+LoomE4.LongProduct.sum_small: [propext, Quot.sound]
+LoomE4.shl_zero: [propext, Quot.sound]
+LoomE4.shl_certified: [propext, Quot.sound]
+LoomE4.certified_stop: [propext, Classical.choice, Quot.sound]
+LoomE4.digits_inside: [propext, Classical.choice, Quot.sound]
+LoomE4.digits_enough: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.kth_value_formed: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.division_event: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.counter_counts: [propext, Quot.sound]
+LoomE4.Names.construction_is_cost: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.made_number_paid: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.one_name_one_value: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.held_cost_paid: [propext, Classical.choice, Quot.sound]
+LoomE4.Names.core_decides: [propext, Quot.sound]
+LoomE4.Names.dead_stays_dead: [propext, Quot.sound]
+LoomE4.Names.two_ways_one_run: [propext, Classical.choice, Quot.sound]
+LoomE4.Edition3.same_runs: [propext, Quot.sound]
+LoomE4.Edition3.same_run: [propext, Quot.sound]
+LoomE4.Edition3.same_entry: [propext, Quot.sound]
+LoomE4.Edition3.same_record: [propext, Quot.sound]
+LoomE4.Edition3.up_onto: [propext, Quot.sound]
+LoomE4.Halves.solves: [propext, Classical.choice, Quot.sound]
+LoomE4.Euclid.solves: [propext, Classical.choice, Quot.sound]
+LoomE4.computes_divmod: [propext, Quot.sound]
+reached 6115 constants; opaque, partial, unsafe or replaced: [String.Internal.append, Lean.opaqueId]
+in LoomE4.*: axioms []; opaque [LoomE4.Names.instReprNValue.repr,
+ LoomE4.Decode.readItems,
+ LoomE4.Decode.readValue,
+ LoomE4.Decode.pattern,
+ LoomE4.Edition3.instReprExpr.repr,
+ LoomE4.Decode.readMembers,
+ LoomE4.Decode.closure,
+ LoomE4.Decode.build,
+ LoomE4.instReprExpr.repr,
+ LoomE4.Decode.reservedGrounds,
+ LoomE4.Decode.expr,
+ LoomE4.Decode.rootGrounds,
+ LoomE4.instReprValue.repr,
+ LoomE4.Decode.instBEqJ.beq]; implemented_by 0: []
+run_exactly_one : ∀ (P : Program) (σ : Schedule) (x : Value) (k : Pair),
+  ∃ o, Runs P σ x k o ∧ ∀ (o' : Outcome), Runs P σ x k o' → o' = o
+@price_independent : ∀ {P : Program} {σ : Schedule} {x : Value} {k k' : Pair} {o o' : Outcome},
+  Runs P σ x k o →
+    Runs P σ x k' o' →
+      o.result.finished = true →
+        o'.result.finished = true → o.result = o'.result ∧ o.trace = o'.trace ∧ total o.trace = total o'.trace
+@larger_allowance : ∀ {P : Program} {σ : Schedule} {x : Value} {k k' : Pair} {o : Outcome},
+  Runs P σ x k o → o.result.isCut = false → k ≤ k' → ∃ o', Runs P σ x k' o' ∧ o'.result = o.result ∧ o'.trace = o.trace
+@refused_agrees : ∀ {P : Program} {σ : Schedule} {x : Value} {k k' : Pair} {o o' : Outcome} {r : Refusal},
+  Runs P σ x k o →
+    o.result = End.cut r →
+      k ≤ k' →
+        Runs P σ x k' o' →
+          (∃ c d, Reach P σ (start x k) c ∧ step P σ c = Next.stop o ∧ Reach P σ (start x k') (c.up d)) ∧
+            ((∃ e later,
+                o'.trace = later ++ e :: o.trace ∧
+                  e.site = r.site ∧
+                    e.visit = r.visit ∧ e.row ∈ r.rows ∧ e.work = r.work ∧ r.lo ≤ e.cons ∧ e.cons ≤ r.hi) ∨
+              (∃ r',
+                  o'.result = End.cut r' ∧
+                    o'.trace = o.trace ∧
+                      r'.site = r.site ∧
+                        r'.visit = r.visit ∧ r'.rows = r.rows ∧ r'.work = r.work ∧ r'.operands = r.operands) ∨
+                ∃ i out,
+                  o'.result = End.interrupted i out ∧
+                    o'.trace = o.trace ∧ i.site = r.site ∧ i.visit = r.visit ∧ i.after = After.hold)
+@finishes_iff_covers : ∀ {P : Program} {σ : Schedule} {x : Value} {p : Pair},
+  Price P σ x p → ∀ (k : Pair), Finishes P σ x k ↔ p.W ≤ k.W ∧ p.C ≤ k.C
+@account : ∀ {P : Program} {σ : Schedule} {x : Value} {k : Pair} {o : Outcome},
+  Runs P σ x k o → k.W = (total o.trace).W + o.bal.W ∧ k.C = (total o.trace).C + o.bal.C
+digits_enough : ∀ (op : PrimOp) {x y x' y' : Nat},
+  bits x = bits x' →
+    bits y = bits y' →
+      (x = 0 ↔ x' = 0) →
+        (y = 0 ↔ y' = 0) →
+          (∀ (r : Range),
+              r ∈ (digits op x y).all → ∀ (i : Nat), r.has i → (r.of x y).testBit i = (r.of x' y').testBit i) →
+            (primEvent op (Value.nat x) (Value.nat y)).fst = (primEvent op (Value.nat x') (Value.nat y')).fst ∧
+              (op ≠ PrimOp.divmod ∨ y ≠ 0 →
+                (primEvent op (Value.nat x) (Value.nat y)).snd = (primEvent op (Value.nat x') (Value.nat y')).snd)
+bitwise_steps_enough : ∀ (x y : Nat),
+  have a := bits x;
+  have b := bits y;
+  ∀ (q : LoomE4.Quote) (n R : Nat),
+    (q, n, R) ∈ [(andQuote x y, x &&& y, min a b), (orQuote x y, x ||| y, max a b), (xorQuote x y, x ^^^ y, max a b)] →
+      (sizePass n R).length + (List.range q.cons).length = R + 1 ∧
+        (sizePass n R).getLast? = some (q.cons - 1) ∧
+          fromPlaces n (List.range q.cons) = n ∧
+            q.work = a + b + R + 4 * pw a b + ((sizePass n R).length + (List.range q.cons).length)
+LongProduct.product_steps : ∀ (x y : Nat) (store : Nat → Bool),
+  have a := bits x;
+  have b := bits y;
+  have R := a + b;
+  have l := LongProduct.schedule a b;
+  have h := (LongProduct.follow x y l (LongProduct.fresh store)).hand;
+  h.width = bits (x * y) ∧
+    h.cells = List.map (fun k => (k, (x * y).testBit k)) (List.range (bits (x * y))).reverse ∧
+      LongProduct.number h.cells = x * y ∧
+        h.cells.length = (mulQuote x y).cons ∧
+          l.length = a * b + 2 * R ∧ (mulQuote x y).work = a + b + R + (R + 8 * pw a b) + l.length
+LongProduct.sum_small : ∀ (x y b n m : Nat),
+  m ≤ bits x →
+    ∀ (store : Nat → Bool),
+      have a := bits x;
+      have s :=
+        (LongProduct.follow x y (List.flatMap (LongProduct.column a b) (List.range n) ++ LongProduct.adds m b n)
+              (LongProduct.fresh store)).hand.sum;
+      s ≤ 2 * a ∧ s < 2 ^ pw a b
+Names.kth_value_formed : ∀ (D : Names.Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) (i : Nat)
+  (key : Names.Key) (a : Names.Name),
+  (List.flatMap (fun e => e.act.made) (Names.newRun D P σ x k).trace.reverse)[i]? = some (key, a) →
+    a = Names.Name.formed (i + 1)
+Names.division_event : ∀ (D : Names.Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair)
+  {later earlier : List Names.NEvent} {e : Names.NEvent},
+  (Names.newRun D P σ x k).trace = later ++ e :: earlier →
+    Names.formedBy e.base.row = 3 →
+      have m := (List.flatMap (fun e => e.act.made) earlier.reverse).length;
+      ∃ q r,
+        e.act =
+            Names.Act.divided q r (Names.Name.formed (m + 1)) (Names.Name.formed (m + 2)) (Names.Name.formed (m + 3)) ∧
+          e.base.cons = 3 + bits q + bits r
+Names.counter_counts : ∀ (D : Names.Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair),
+  (Names.newRun D P σ x k).names =
+    (List.map (fun x => Names.formedBy x.base.row) (Names.newRun D P σ x k).trace).sum + 1
+Names.construction_is_cost : ∀ (D : Names.Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair),
+  have t := (Names.newRun D P σ x k).trace;
+  (∀ (e : Names.NEvent), e ∈ t → e.base.cons = (List.map (fun v => v.fst.cost) e.act.made).sum) ∧
+    (List.map (fun v => v.fst.cost) (List.flatMap (fun e => e.act.made) t.reverse)).sum = Names.paidC t
+@Names.made_number_paid : ∀ {D : Names.Catalogue} {P : Program} {σ : Schedule} {x : Value} {k : Pair}
+  {t : List Names.NEvent} {vs : List Names.NValue},
+  Names.Moment D P σ x k t vs →
+    ∀ {m n : Nat},
+      (∃ v, v ∈ vs ∧ Names.NValue.nat (Names.Name.formed m) n ∈ v.parts) →
+        (∃ e,
+            e ∈ t ∧
+              (Names.Key.nat n, Names.Name.formed m) ∈ e.act.made ∧
+                e.base.cons = (List.map (fun v => v.fst.cost) e.act.made).sum) ∧
+          bits n ≤ Names.paidC t ∧ bits n ≤ k.C
+@Names.one_name_one_value : ∀ {D : Names.Catalogue} {P : Program} {x : Value} {σ : Schedule} {k : Pair},
+  Names.Good D P x →
+    ∀ {t t' : List Names.NEvent} {vs vs' : List Names.NValue},
+      Names.Moment D P σ x k t vs →
+        Names.Moment D P σ x k t' vs' →
+          ∀ {u u' : Names.NValue},
+            (∃ v, v ∈ vs ∧ u ∈ v.parts) → (∃ v, v ∈ vs' ∧ u' ∈ v.parts) → u.name = u'.name → u = u'
+@Names.held_cost_paid : ∀ {D : Names.Catalogue} {P : Program} {σ : Schedule} {x : Value} {k : Pair}
+  {t : List Names.NEvent} {vs us : List Names.NValue},
+  Names.Moment D P σ x k t vs →
+    (∀ (u : Names.NValue), u ∈ us → (∃ v, v ∈ vs ∧ u ∈ v.parts) ∧ ∃ m, u.name = Names.Name.formed m) →
+      (List.map Names.NValue.name us).Nodup →
+        (List.map (fun u => u.key.cost) us).sum ≤ Names.paidC t ∧ (List.map (fun u => u.key.cost) us).sum ≤ k.C
+@Names.core_decides : ∀ {D : Names.Catalogue} {P : Program} {σ : Schedule} {c d : Names.NConfig Nat},
+  c.core = d.core →
+    have o := Names.nrun Names.newRule D P σ c;
+    have o' := Names.nrun Names.newRule D P σ d;
+    o.result = o'.result ∧
+      o.bal = o'.bal ∧ o.names = o'.names ∧ ∃ new, o.trace = new ++ c.trace ∧ o'.trace = new ++ d.trace
+@Names.dead_stays_dead : ∀ {D : Names.Catalogue} {P : Program} {σ : Schedule} {m n : Nat} {c c' : Names.NConfig Nat},
+  Names.Dead m c →
+    m < c.names →
+      Names.after Names.newRule D P σ n c = some c' →
+        Names.Dead m c' ∧ ∃ new, c'.trace = new ++ c.trace ∧ ∀ (x : Names.NEvent), x ∈ new → ¬Names.NEvent.mentions m x
+Names.two_ways_one_run : ∀ (D : Names.Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair),
+  have o := Names.oldRun D P σ x k;
+  have n := Names.newRun D P σ x k;
+  List.map Names.NEvent.base o.trace = List.map Names.NEvent.base n.trace ∧
+    Names.ledger k o.trace.reverse = Names.ledger k n.trace.reverse ∧
+      o.bal = n.bal ∧
+        o.result = Names.NEnd.rename (Names.oldName D P σ x k) n.result ∧
+          (∀ (d : Names.DocName), Names.oldName D P σ x k (Names.Name.doc d) = Names.Name.doc d) ∧
+            o.erase = n.erase ∧ n.erase = outcome P σ x k
+Edition3.same_runs : ∀ (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) (o : Outcome),
+  Runs P.up σ x k o ↔ ∃ o₀, Edition3.Runs P σ x k o₀ ∧ o₀.up = o
+Edition3.same_run : ∀ (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) (o : Edition3.Outcome),
+  Runs P.up σ x k o.up ↔ Edition3.Runs P σ x k o
+Edition3.same_entry : ∀ (P : Edition3.Program) (σ : Schedule) (x : Value),
+  P.up.enters σ x = P.enters σ x ∧ P.up.inA3a = P.inA3a
+Edition3.same_record : ∀ (D : Names.Catalogue) (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair),
+  ∃ o,
+    Edition3.NEnds Names.newRule D P σ (Edition3.nstart D 1 x k) o ∧
+      (∀ (o' : Edition3.NOutcome Nat), Edition3.NEnds Names.newRule D P σ (Edition3.nstart D 1 x k) o' → o' = o) ∧
+        Names.newRun D P.up σ x k = o.up
+Edition3.up_onto : ∀ (P : Program), Edition3.oldProgram P = true → ∃ P₀, P₀.up = P
+Halves.solves : Solves Halves.program Value.nat (fun n => Value.tuple [Value.nat (n / 2), Value.nat (n % 2)])
+  Halves.fullPrice
+@Decode.documentOfBytes_ok : ∀ {bytes : ByteArray} {d : Decode.Document},
+  Decode.documentOfBytes bytes = Except.ok d → ∃ text, text.toUTF8 = bytes ∧ Decode.document text = Except.ok d
+def LoomE4.Solves : {A : Type} → Program → (A → Value) → (A → Value) → (A → Pair) → Prop :=
+fun {A} P enc f p => Nonempty A ∧ ∀ (a : A), P.enters none (enc a) = true ∧ Returns P (enc a) (f a) (p a)
+def LoomE4.Runs : Program → Schedule → Value → Pair → Outcome → Prop :=
+fun P σ input k o => Ends P σ (start input k) o

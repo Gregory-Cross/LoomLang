@@ -1,5 +1,5 @@
 """Seventy cases: (operation, x, y, work, construction). The two last numbers were worked out by hand from table E4-b and typed here before the evaluator
-was asked; model.py took no part. The short forms used, each one the sum a+b+R+T+gamma of the page (s = a+b, p from the row):
+was asked for these cases; model.py took no part. (Its grid, which holds the smallest of them, had run before and had printed counts only.) The short forms used, each one the sum a+b+R+T+gamma of the page (s = a+b, p from the row):
 mul 5s+ab+8p | divmod.funded 3a+b+6+8p + KB+2K+3B+1 | divmod.short s+2(a+4)+8p | divmod.zero s+4 | shl a+2b+2R+4p, R=a+2^b-1 | shl.zero s+14
 shr near a+2b+2R+4p, far s+2+4p | and, or, xor s+2R+1+4p"""
 E = lambda k: 2 ** k

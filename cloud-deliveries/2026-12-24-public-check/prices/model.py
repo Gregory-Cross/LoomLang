@@ -1,4 +1,4 @@
-"""The seven operations of edition 4, written from EDITION.md, MEMBERS.md and DIVISION-PRICE.md alone (no look at the evaluator or at the descriptor).
+"""The seven operations of edition 4, written from EDITION.md, MEMBERS.md and DIVISION-PRICE.md. The descriptor had been read before, the source of the evaluator had not.
 event(op, x, y, W, C, refs) gives what the page says of one event with W and C left: requested, deficits, phase, fragments."""
 
 def bits(n): return max(1, n.bit_length())
