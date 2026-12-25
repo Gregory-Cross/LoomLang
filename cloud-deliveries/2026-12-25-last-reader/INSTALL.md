@@ -69,10 +69,14 @@ $env:LEAN_NUM_THREADS = '1'
 foreach ($F in 'E3', 'E3-shelf', 'E4', 'E4-shelf') { robocopy "$LAST\reference\lean\$F\.lake" "$WORK\after\reference\lean\$F\.lake" /E /NFL /NDL /NJH /NJS /NP | Out-Null; "$F $LASTEXITCODE" }      # four numbers below 8: robocopy's way to say that it went well
 cd "$WORK\after\reference\lean\E4-shelf"
 lake build Shelf4 LoomE4.Decode Shelf.Pell.ShelfAudit Shelf4.Network.Pins Shelf; $LASTEXITCODE      # "Build completed successfully", 0
-py -3 -B checks\check.py; $LASTEXITCODE                               # "SHELFLINE1" and "SHELFLINE2", 0
+py -3 -B checks\check.py; $LASTEXITCODE                               # "fingerprints: 189 theorems, 0 moved or new" and "kernel again: 333 files passed, from nothing; 14908 proofs, on Lean's three axioms at most", 0
 ~~~
 
-TIMES
+| | Linux, one thread | Most memory | INFERENCE for the PC |
+|---|---|---|---|
+| `lake build`, the new files only | 156 s | 1.8 GB (SOURCE: caps-read) | 5 to 10 minutes |
+| `checks\check.py` | 441 s, with other work beside it | 5.4 GB, the judge (SOURCE: last-fit; there are 37 more files now, so somewhat more is possible) | 20 to 30 minutes |
+
 
 - The folder of last-fit is gone, or its block 4 never ran? Leave the line with `robocopy` out: everything is then built from nothing, with last-fit's time and memory (up to 4.9 GB for one file).
 - **If Lean ends without a message, memory ran out.** That is no finding about a proof. Free some and type the same command again; what is built stays.
