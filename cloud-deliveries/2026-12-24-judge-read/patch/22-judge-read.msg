@@ -9,3 +9,4 @@ to a false theorem was found. Three things that it said were more than it knew:
 - "N files passed" counted lines of the text; a file asked for and left out of
   the text is a refusal now.
 New: checks/texts.py, 90 cases for the judge itself; WHAT-IS-CHECKED.md, one page.
+The list of E4-shelf gains ProthShelf.proth, which its README names.

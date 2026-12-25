@@ -14,7 +14,7 @@
 **What it doesn't hold, and doesn't need**: a number or word in a term isn't followed to `Nat` or `String`; nobody else can define these.
 
 **Tried**: 18 pairs of texts, one theorem name and two meanings each: a number, a letter, a variable, a part of a pair, two definitions down, order and number of members, what an unnamed member takes, parameter or index, hidden or open, a hidden value, two universes exchanged,
-the universe of a constant, the size of a sort, implicit or not, `a.b` or `«a.b»`, 1 or "1" in a name. Each moves it. One honest pair stays. For each part of the encoding I took that part out of the judge: a kept case noticed it, 15 of 15.
+the universe of a constant, the size of a sort, implicit or not, `a.b` or `«a.b»`, 1 or "1" in a name. Each moves it. One honest pair stays. I took parts of the encoding out of the judge, or put one in, one at a time: a kept case noticed it, 16 of 16.
 
 **The weak place is a person.** `--write` makes the list anew from whatever is there. The list says "as on that day".
 

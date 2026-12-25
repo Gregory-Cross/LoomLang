@@ -10,14 +10,14 @@
 
 The hostile texts of the first round weren't kept, so they couldn't be tried again as they were. **So I wrote a set that is kept**: `texts.py` in the patch here.
 
-## `texts.py`: 84 cases (SOURCE, log in `logs/texts.txt`)
+## `texts.py`: 90 cases, all judged as they should be (SOURCE, `logs/texts.txt`)
 
-Texts that no Lean wrote, given to the judge directly. About a minute and a half.
+Texts that no Lean wrote, given to the judge directly. One to four minutes, by what else runs.
 
-- 64 judged singly: 5 honest, 59 hostile. In the judge of patch 21 one went through that shouldn't: the number of parameters 2^32 + 1 (harmless, see [02](02-LINE-BY-LINE.md)).
+- 66 judged singly: 4 honest, 62 hostile. In the judge of patch 21 one went through that shouldn't: the number of parameters 2^32 + 1 (harmless, see [02](02-LINE-BY-LINE.md)).
 - one of the honest: 3168 sums by the kernel's fast arithmetic (`add` to `log2`, 16 edge numbers up to 2^130) agree with Python's.
 - letters: the text `"a\0b"` isn't `"a"`, nor `"a\0c"`.
-- 15 pairs of texts whose theorem has one name and another meaning: the fingerprint moves, and stays for the honest pair.
+- 19 pairs of texts, one of them honest, whose theorem has one name and another meaning: the fingerprint moves for 18 and stays for the honest pair.
 - 5 for the tool around the judge: another Lean, a file left out, a judge that prints and goes on, one that ends badly, and the honest one.
 
 ## Where the kernel trusts what it is given
@@ -32,3 +32,11 @@ Texts that no Lean wrote, given to the judge directly. About a minute and a half
 | compiled code | not there, and the axiom would show |
 
 NOT RUN: a level 2^24 deep as a text; texts so large that memory ends (Lean would be stopped: a refusal).
+
+## Faults planted in the judge itself
+
+41, one at a time, in `Judge.lean`, `judge.py` and `fingerprints.py` (`tools/mut.py`, log `logs/planted.txt`): a check taken out, a refusal turned into a yes, a part left out of the fingerprint. **Each is noticed by a kept case.**
+
+- Before this patch the kept cases were those of `false.py`. By their contents (INFERENCE, not run one by one) about 25 of the 41 would have gone unseen there: every fault in how the text is read, and most of those in the fingerprint.
+- A fault in my own tests showed the same way: at first three cases couldn't fail for the part they were named after (the universe of a constant, the size of a sort, the names of variables), because something else in them differed too. They are now apart.
+- Only `false.py` notices four: the first name of a block alone is looked at; axioms looked for in the declaration alone; `sorryAx` among the three; a definition in the place of the theorem. So both files are needed.

@@ -1,5 +1,5 @@
 diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
-index 2ddac31..c7056b0 100644
+index 2ddac31..a55b0c4 100644
 --- a/reference/lean/E3/README.md
 +++ b/reference/lean/E3/README.md
 @@ -62,12 +62,13 @@ python3 -B checks/build.py [--fresh]        3  builds without a warning, then ch
@@ -11,7 +11,7 @@ index 2ddac31..c7056b0 100644
  ~~~
  
 -Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, check 5 half a minute, check 6 one to two minutes, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
-+Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, check 5 half a minute, checks 6 and 7 one to two minutes each, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
++Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, check 5 half a minute, checks 6 and 7 one to three minutes each, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
  
 -**What the kernel's yes rests on.** Check 5 believes no compiled file. `checks/Export.lean` writes their declarations as text. `checks/Judge.lean`, a second program that opens no compiled file but Lean's own, builds each declaration anew from the text and gives it to Lean's kernel, beginning with nothing: what is used of Lean's library goes through the kernel as well. A declaration comes in only with the kernel's yes, on top of those before it, and at once its axioms are looked for in what the kernel holds. So whatever a proof file did, a theorem that is there at the end follows from Lean's rules and the three axioms. Two files, a changed compiled file, a second meaning of a name or a false note inside a term can't change that. You still trust Lean's kernel, the Lean that you downloaded, `Judge.lean` with the scripts around it, and your machine. You also trust yourself: that a statement says what it should, no program can tell. A file that imports `Lake` is refused, since the judge has only `Init`, `Std` and `Lean`. Nobody looks at `Main.lean` in this way: it has the program `e3run` and no theorem.
 +**What the kernel's yes rests on.** [In one page](../WHAT-IS-CHECKED.md). Check 5 believes no compiled file. `checks/Export.lean` writes their declarations as text. `checks/Judge.lean`, a second program that opens no compiled file but Lean's own, builds each declaration anew from the text and gives it to Lean's kernel, beginning with nothing: what is used of Lean's library goes through the kernel as well. A declaration comes in only with the kernel's yes, on top of those before it, and at once its axioms are looked for in what the kernel holds. So whatever a proof file did, a theorem that is there at the end follows from Lean's rules and the three axioms. Two files, a changed compiled file, a second meaning of a name or a false note inside a term can't change that. You still trust Lean's kernel, the Lean that you downloaded, `Judge.lean` with the scripts around it, and your machine. You also trust yourself: that a statement says what it should, no program can tell. A file that imports `Lake` is refused, since the judge has only `Init`, `Std` and `Lean`. Nobody looks at `Main.lean` in this way: it has the program `e3run` and no theorem.
@@ -390,6 +390,18 @@ index 0000000..cfabb18
 +
 +if __name__ == "__main__":
 +    sys.exit(main())
+diff --git a/reference/lean/E4-shelf/checks/fingerprints.txt b/reference/lean/E4-shelf/checks/fingerprints.txt
+index 6233955..18a339b 100644
+--- a/reference/lean/E4-shelf/checks/fingerprints.txt
++++ b/reference/lean/E4-shelf/checks/fingerprints.txt
+@@ -49,6 +49,7 @@ LoomE4.Network.zeroOne 75b4501b51c7a93fe85d707eb7828fedfd55fa6596a43a15417d4c4e0
+ LoomE4.ProthShelf.Price.allowance_returns 22a431454a40c15663095687063187d58055b9275dcd35ce8d925246e6fbbbd7
+ LoomE4.ProthShelf.Price.allowance_unique e360c470e86c801b46e1e00301b8b7e35f815f4a45a1bf47d3504b0695ba1b4c
+ LoomE4.ProthShelf.Price.exactGoodPrice 36daa6f1624e5ccea6824c88b6fee9f50120651c12abd02a4ab66537659c4dbb
++LoomE4.ProthShelf.proth cd3d2a9359006b63800d8c3d1f52b3e3bbb5df42cee3793b22a0e27ac1f02fcd
+ LoomE4.ProthShelf.prothRun 4cde41204bceadab7afcb7a9ab2aee09fec9f9538cece8c0d0e62440216f11ce
+ LoomE4.ProthShelf.yes_iff_good e57ad95507b5e2fa0d3d1cb705e6e41780bf28c3065b0282ac6673795afa3a54
+ LoomE4.ShelfCode.distanceRun ac26991d598f2ab3ebfdbc93eb170338e867ef5510c0edfd00b0198a0af27a4e
 diff --git a/reference/lean/WHAT-IS-CHECKED.md b/reference/lean/WHAT-IS-CHECKED.md
 new file mode 100644
 index 0000000..0e25cba

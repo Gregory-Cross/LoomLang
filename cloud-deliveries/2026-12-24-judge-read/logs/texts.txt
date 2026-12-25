@@ -1,0 +1,211 @@
+ok  honest: an own sort, its computation rule, a nested one, a pair
+      passes
+ok  False from nothing
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong' has type
+  True
+but it is expected to have type
+  False
+ok  the wrong half of a computation rule
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong' has type
+  @Eq Nat 3 3
+but it is expected to have type
+  @Eq Nat (@L.Two.rec (fun x 
+ok  a member has the name of its sort's recursor
+      checks/Judge.lean:254:0: error: L.A.rec is declared twice
+ok  a block: a sort and one with the name of its recursor
+      checks/Judge.lean:254:0: error: L.A.rec is declared twice
+ok  a recursor's name is taken before
+      checks/Judge.lean:254:0: error: L.A.rec is declared twice
+ok  a nested sort's second recursor has its name taken before
+      checks/Judge.lean:254:0: error: L.Tree.rec_1 is declared twice
+ok  a member has the name of the second recursor
+      checks/Judge.lean:254:0: error: L.Tree.rec_1 is declared twice
+ok  a second recursor's name is made after
+      checks/Judge.lean:254:0: error: L.Tree.rec_1 is declared twice
+ok  a member has the name of its sort
+      checks/Judge.lean:254:0: error: L.A is declared twice
+ok  two members of one name
+      checks/Judge.lean:254:0: error: L.A: the kernel refuses it: (kernel) duplicate constructor name 'L.A.a'
+ok  two sorts of one name in a block
+      checks/Judge.lean:254:0: error: L.A is declared twice
+ok  honest: a second proof of a theorem, and of one of Lean's library
+      passes
+ok  a second proof that is false
+      checks/Judge.lean:254:0: error: L.wrong.again.1: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong.again.1' has type
+  True
+but it is expected to have type
+  @Eq Nat 1 1
+ok  a second proof with an axiom
+      checks/Judge.lean:254:0: error: L.wrong.again.1 rests on the axiom Lean.trustCompiler
+ok  a second theorem of the name says something else
+      checks/Judge.lean:254:0: error: L.wrong is declared twice
+ok  a theorem has the name of one of Lean's library and says something else
+      checks/Judge.lean:254:0: error: trivial is the name of something in Lean's own library
+ok  the number of parameters is 2^32 and 1 more
+      checks/Judge.lean:254:0: error: L.A: the kernel holds 1 parameters, the text has 4294967297
+ok  the number of parameters is 2^64 and 1 more
+      checks/Judge.lean:254:0: error: L.A: the kernel refuses it: (kernel) invalid inductive datatype, number of parameters is too big
+ok  the number of a part is 2^32
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) invalid projection
+  (L.Box.mk 3 4).4294967297
+ok  the number of a part is 2^64
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) invalid projection
+  (L.Box.mk 3 4).18446744073709551617
+ok  the number of a part is one too many
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) invalid projection
+  (L.Box.mk 3 4).3
+ok  an open variable of number 1
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) type checker does not support loose bound variables, replace them with free variables before invoking it
+ok  an open variable of number 2^20 - 2
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) type checker does not support loose bound variables, replace them with free variables before invoking it
+ok  an open variable of number 2^20 - 1
+      INTERNAL PANIC: too many bound variables
+ok  an open variable of number 2^20
+      INTERNAL PANIC: too many bound variables
+ok  an open variable of number 2^32
+      INTERNAL PANIC: too many bound variables
+ok  an open variable of number 2^64
+      INTERNAL PANIC: too many bound variables
+ok  an open variable of number 2^20 where only its sort is asked for
+      INTERNAL PANIC: too many bound variables
+ok  the same in a statement
+      INTERNAL PANIC: too many bound variables
+ok  a name for the kernel's own use is taken before
+      checks/Judge.lean:254:0: error: L.N: the kernel refuses it: (kernel) arg #1 of '_nested.L.F_2.mk' has a non positive occurrence of the datatypes being declared
+ok  a part of a proof of `Wit` is data
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) invalid projection
+  (L.Wit.mk 1).1
+ok  the recursor of a proposition gives data
+      checks/Judge.lean:254:0: error: L.out: the kernel refuses it: (kernel) incorrect number of universe levels parameters for 'L.Wit.rec', #0 expected, #1 provided
+ok  a sort that takes itself to the left of an arrow
+      checks/Judge.lean:254:0: error: L.B: the kernel refuses it: (kernel) arg #1 of 'L.B.mk' has a non positive occurrence of the datatypes being declared
+ok  a sort that holds all sorts of its own size
+      checks/Judge.lean:254:0: error: L.B: the kernel refuses it: (kernel) universe level of type_of(arg #1) of 'L.B.mk' is too big for the corresponding inductive datatype
+ok  Type in Type
+      checks/Judge.lean:254:0: error: L.T: the kernel refuses it: (kernel) declaration type mismatch, 'L.T' has type
+  Type 1
+but it is expected to have type
+  Type
+ok  a universe that nobody named
+      checks/Judge.lean:254:0: error: L.T: the kernel refuses it: (kernel) invalid reference to undefined universe level parameter 'u'
+ok  one universe named twice
+      checks/Judge.lean:254:0: error: L.T: the kernel refuses it: (kernel) failed to add declaration to environment, duplicate universe level parameter: 'u'
+ok  a constant with one universe too few
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) incorrect number of universe levels parameters for 'Eq', #1 expected, #0 provided
+ok  a constant with one universe too many
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) incorrect number of universe levels parameters for 'Eq.refl', #1 expected, #2 provided
+ok  a theorem that is no proposition
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) type of theorem 'L.wrong' is not a proposition
+  Nat
+ok  a theorem that rests on itself
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: nobody has proved or defined L.wrong before it
+ok  a definition that rests on itself
+      checks/Judge.lean:254:0: error: L.d: the kernel refuses it: nobody has proved or defined L.d before it
+ok  an opaque that rests on itself
+      checks/Judge.lean:254:0: error: L.d: the kernel refuses it: nobody has proved or defined L.d before it
+ok  a value for an opaque that has none
+      checks/Judge.lean:254:0: error: L.d: the kernel refuses it: (kernel) declaration type mismatch
+ok  a hidden value is used
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong' has type
+  @Eq Nat 1 1
+but it is expected to have type
+  @Eq Nat L.d 1
+ok  an axiom
+      checks/Judge.lean:254:0: error: the axiom L.a is none of Lean's three
+ok  an axiom with a name of Lean's three
+      checks/Judge.lean:254:0: error: the axiom propext is none of Lean's three
+ok  one of Lean's axioms that isn't of the three, in a statement only
+      checks/Judge.lean:254:0: error: L.wrong rests on the axiom Lean.trustCompiler
+ok  a definition of Lean's compiler switch
+      checks/Judge.lean:254:0: error: Lean.reduceBool is the name of something in Lean's own library
+ok  the compiler is asked
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) (interpreter) unknown declaration 'Bool.true'
+ok  a second quotient
+      checks/Judge.lean:254:0: error: a second quotient: Lean's library has it
+ok  a member has the name of something of Lean's
+      checks/Judge.lean:254:0: error: Lean.Json.null is the name of something in Lean's own library
+ok  an own Quot.mk
+      checks/Judge.lean:254:0: error: Quot.mk is the name of something in Lean's own library
+ok  a text that breaks off behind the theorem
+      checks/Judge.lean:254:0: error: the text breaks off
+ok  a line that breaks off
+      checks/Judge.lean:254:0: error: no line of ours: EV
+ok  a line with a field more
+      checks/Judge.lean:254:0: error: no line of ours: UZ 1
+ok  a term that comes later
+      checks/Judge.lean:254:0: error: the text names a term that it hasn't written yet
+ok  a term of another file
+      checks/Judge.lean:254:0: error: the text names a term that it hasn't written yet
+ok  a negative number
+      checks/Judge.lean:254:0: error: no number: -1
+ok  a block without a sort
+      checks/Judge.lean:254:0: error: a declaration without a name
+ok  only a theorem of one part, `«L.wrong»`, has the letters of the name
+      checks/Judge.lean:254:0: error: no theorem L.wrong
+ok  honest: a text with a zero letter
+      passes
+ok  a text ends at its zero letter
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong' has type
+  @Eq String "a\x00b" "a\x00b"
+but it is expected to have type
+  @Eq String
+ok  two texts that differ behind a zero letter
+      checks/Judge.lean:254:0: error: L.wrong: the kernel refuses it: (kernel) declaration type mismatch, 'L.wrong' has type
+  @Eq String "a\x00b" "a\x00b"
+but it is expected to have type
+  @Eq String
+ok  honest: 3168 sums by the kernel's fast arithmetic
+      passes
+ok  honest: other names of bound variables, another height, other names of universes, another proof
+      the fingerprint stayed
+ok  a number in a definition
+      the fingerprint moved
+ok  a number two definitions down
+      the fingerprint moved
+ok  a letter in a definition
+      the fingerprint moved
+ok  which variable
+      the fingerprint moved
+ok  which part of a pair
+      the fingerprint moved
+ok  the order of the members
+      the fingerprint moved
+ok  a member more
+      the fingerprint moved
+ok  what a member that the statement doesn't name takes
+      the fingerprint moved
+ok  a parameter or an index
+      the fingerprint moved
+ok  a definition or a hidden one
+      the fingerprint moved
+ok  the value of a hidden one
+      the fingerprint moved
+ok  two universes change places
+      the fingerprint moved
+ok  the universe of a constant
+      the fingerprint moved
+ok  the size of a sort
+      the fingerprint moved
+ok  an implicit argument
+      the fingerprint moved
+ok  a universe in the statement
+      the fingerprint moved
+ok  a name of two parts or of one
+      the fingerprint moved
+ok  a number or a word in a name
+      the fingerprint moved
+ok  honest: the tool as it is
+      passes
+ok  the text leaves a file out
+      the text has nothing of the files L
+ok  another Lean than the one that lean-toolchain names
+      lean-toolchain names leanprover/lean4:v4.3.0, but this is Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+ok  the judge panics and goes on
+      PANIC
+ok  the judge ends badly after its answer
+      Judge.lean ended without a word
+hostile texts: 90 of 90 judged as they should be
+
+real	4m4.101s
+user	4m19.333s
+sys	0m29.844s

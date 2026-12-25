@@ -36,7 +36,7 @@ Letters and numbers in brackets are those of [01](01-WHAT-IT-MUST-DO.md). "Tried
 ## What it does by itself
 
 - **`put`** is the only place where something of ours comes in (one `addDeclCore`, checking on; the state's `env` is set there and in `fetch`, nowhere else). It refuses every name of Lean's
-  library, for all names of a block. That closes the whole of part C at once: *every* constant that the kernel knows by name is in that library (I looked up 37 names, none is absent),
+  library, for all names of a block. That closes the whole of part C at once: *every* constant that the kernel knows by name is in that library (I looked up 38 names, none is absent),
   so nobody else can say what `Nat.add`, `String.ofList` or `Lean.reduceBool` is. Better than a list of such names, since a list can miss one.
 - **`fetch`** brings Lean's library through the kernel by Lean's own `replay`. It believes the terms as they lie in Lean's files, notes included. So the library is as good as the download, no better.
   A name that `fetch` doesn't find is passed over; the kernel then refuses what uses it.
