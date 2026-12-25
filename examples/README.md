@@ -70,6 +70,6 @@ A run may take 30 seconds and write 64 MiB. That is soon used up, since a record
 
 ## Where they come from
 
-An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 and those with a number above 22 are shorter forms that other AI sessions made of programs of that model. Other AI sessions wrote the second programs for comparison and read all of them. They tried programs 08 to 13, 16, 17 and those above 22 with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+An outside AI model wrote the programs, except 07, 14, 15 and 19. 19 and those with a number above 22 are shorter forms that other AI sessions made of programs of that model. Other AI sessions wrote the second programs for comparison and read all of them. You needn't take our word for them: `run.py` repeats the runs of this page, and that a yes is right is proved for each program that checks a certificate, except 11 (above). No person has read the programs.
 
 Next: [what edition 4 is good for](../docs/start/EDITION-4.md), or [a page for a language model](../docs/start/MODEL.md).
