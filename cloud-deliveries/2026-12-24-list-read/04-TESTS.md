@@ -6,9 +6,9 @@ SOURCE: Ubuntu 24.04, four processors, 16 GB; Lean 4.34.0 (SHA-256 of the downlo
 
 | Test | Result |
 |---|---|
-| four proof folders, in a new clone, built once | build 529 s with other work beside it; E3 36 files, 3115 proofs; E4 @E4@; E3-shelf 129, 6658; E4-shelf 276, 12,369. 0 fingerprints moved |
-| the same four, mended | @FOUR@ |
-| `texts.py`, `false.py`, mended | 90 of 90; @FALSE@ |
+| four proof folders, in a new clone, built once | build 529 s with other work beside it; E3 36 files, 3115 proofs; E4 65, 7038; E3-shelf 129, 6658; E4-shelf 276, 12,369. 0 fingerprints moved |
+| the same four, mended | all pass, the same counts; 168 fingerprints in E4-shelf, one more, from patch 33 |
+| `texts.py`, `false.py`, mended | 90 of 90; 29 of 29 |
 | PROVE.md, PROVED.md (`check_page.py`), mended | as they say |
 | all commands of the pages | 738 as printed, 0 not; mended 740, 0 not |
 | shelf | 64 of 64 `MATCH`; with no yes 30 of 30 |
@@ -20,7 +20,7 @@ SOURCE: Ubuntu 24.04, four processors, 16 GB; Lean 4.34.0 (SHA-256 of the downlo
 | run sheet, signs, fractions, how much is alive | 259; 9930; 1411; 7: 0 not |
 | 18 small ones that need no image (`plan_runs`, shapes, `p2_*`, …) | pass, as on main |
 | the seven price rows of SHEET.md | my own check, [checks/sheet.py](checks/sheet.py): 840 questions, 0 not. With a 9 in place of an 8: 120 noticed |
-| three planted faults that the joiner touched | @MENDED@ |
+| three planted faults that the joiner touched | 3 of 3 noticed |
 
 **Can't run on Linux:** `check_pins.py` (it says INCOMPLETE), `test_a1_import.py` (needs `_winapi`). **NOT RUN here:** the whole lists of planted faults of the four folders (the author's run: 288 of 288), the page in a real browser, all of Windows.
 

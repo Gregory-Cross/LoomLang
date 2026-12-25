@@ -4,7 +4,7 @@ The page is careful, and `apply.py` did what it says in each case that I tried. 
 
 | | On the page | Fault |
 |---|---|---|
-| 1 | "Shorter": four threads, then four windows | takes 8 GB and 12 GB; the PC has 6 free and one Lean at a time. With one thread: @ONE@ |
+| 1 | "Shorter": four threads, then four windows | takes 8 GB and 12 GB; the PC has 6 free and one Lean at a time. With one thread: 2.7 GB for the build (22 minutes on Linux with other work beside it) and 3.9 GB for the last check |
 | 2 | "In earnest", the example `--yes 1,3,4,6 --not 23` | isn't the owner's answer. All nine is `--yes all`. (7.4 hands `1,3,4,6` on whole; 5.1 wasn't tried, so quotation marks are safer) |
 | 3 | `git rev-parse HEAD^{tree}`, in LIST.md | fails in PowerShell without quotation marks |
 | 4 | "If the address is private, stop, set another" | no command. Now: the name that main's last commit already has |

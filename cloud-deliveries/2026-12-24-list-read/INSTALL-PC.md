@@ -80,7 +80,7 @@ Py compiler/m2/development/layout_writer_test.py --faults; $LASTEXITCODE     # "
 
 ## 4. The proofs
 
-**Not the short way of the list's page:** four threads took 8 GB there, and four checks side by side 12 GB. On this PC everything goes one after the other, with one thread. The largest here is @ONE@.
+**Not the short way of the list's page:** four threads took 8 GB there, and four checks side by side 12 GB. On this PC everything goes one after the other, with one thread. The largest here is 2.7 GB for the build (22 minutes on Linux with other work beside it) and 3.9 GB for the last check.
 
 ```powershell pc
 "{0:N1} GB free" -f ((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB)      # 4.5 or more, else close something first

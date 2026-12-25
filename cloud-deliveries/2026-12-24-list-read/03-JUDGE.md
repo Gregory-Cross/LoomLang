@@ -7,7 +7,7 @@ I read `Judge.lean`, `judge.py`, `Export.lean`, `fingerprints.py`, the four `che
 ## The two patches on top of each other
 
 - 21 is step 28, joined with the check of carried theorems. 22 isn't in the list. **33** is 22 with its lines where they belong now, and with `edition3.txt` written anew. Nothing else differs.
-- With both: `texts.py` 90 of 90, `false.py` @FALSE@; the four folders @FOUR@.
+- With both: `texts.py` 90 of 90, `false.py` 29 of 29; the four folders pass (36, 65, 129 and 276 files), 0 fingerprints moved, 168 in `E4-shelf`.
 - Is 22 needed for safety? No. Without it a wrong Lean on the path, a file left out of the text, and words printed beside a yes go unseen. On a PC without `elan` the first is a real case. So: put it in the same day.
 
 ## What the joining left open
