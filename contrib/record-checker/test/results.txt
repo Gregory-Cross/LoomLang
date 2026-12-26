@@ -1,0 +1,130 @@
+What was run, and its output
+============================
+
+EVALUATOR is the reference evaluator, built from reference/ocaml with OCaml 5.5.2 on Linux x86_64.
+How it was built, and that it gives the recorded digests, stands in playground/test/build-results.txt.
+Its source is the one of commit feefe95b, and main at cb15f115 has the same. Python 3.15.2 where nothing
+else is said. The parts of run.py ran side by side, on a machine that was busy with other work.
+
+$ python3 -I test/run.py EVALUATOR 5000 true
+Starts of edition 3: 246, each for both observers and under both namings: 984 records, 18788 lines
+  how the runs end: failure 28, refused before entry 53, result 203, stop: construction 44, stop: interruption 24, stop: work 136, tool error 4
+  accepted 984, rejected 0
+Starts at and just beyond a limit: 11, each for both observers and under both namings: 44 records, 100 lines
+  how the runs end: failure 4, result 10, tool error 8
+  accepted 44, rejected 0
+Random programs: 5000, each for both observers and under both namings: 20000 records, 672480 lines
+  how the runs end: failure 487, refused before entry 525, result 5637, stop: construction 467, stop: interruption 435, stop: work 1820, tool error 629
+  accepted 20000, rejected 0
+true: as it must be
+
+$ python3 -I test/run.py EVALUATOR 400 members
+One member changed, today names: 44271 wrong records from 333 starts, 15254 kinds of change. noticed 44271
+  not counted: 3 changes that gave a true record again
+One member changed, new names: 44289 wrong records from 332 starts, 15231 kinds of change. noticed 44289
+  not counted: 3 changes that gave a true record again
+members: as it must be
+
+$ python3 -I test/run.py EVALUATOR 400 lines
+Lines or bytes changed, today names: 10397 wrong records from 102 starts, 22 kinds of change. noticed 10397
+  not counted: 194 changes that gave a true record again
+Lines or bytes changed, new names: 10409 wrong records from 102 starts, 22 kinds of change. noticed 10409
+  not counted: 182 changes that gave a true record again
+lines: as it must be
+
+$ python3 -I test/run.py EVALUATOR 400 neighbours
+Record of a neighbouring start, today names: 26978 wrong records from 570 starts, 21 kinds of change. noticed 26978
+  not counted: 2562 changes that gave a true record again
+Record of a neighbouring start, new names: 26932 wrong records from 570 starts, 21 kinds of change. noticed 26932
+  not counted: 2608 changes that gave a true record again
+neighbours: as it must be
+
+$ python3 -I test/faults.py
+a tuple costs one work more, today names: line 3, price: requested[0] is 5, but must be 4
+a tuple costs one work more, new names: line 3, price: requested[0] is 5, but must be 4
+a tuple costs one construction more, today names: line 3, price: requested[1] is 3, but must be 2
+a tuple costs one construction more, new names: line 3, price: requested[1] is 3, but must be 2
+a sum costs one work more, today names: line 4, price: requested[0] is 30, but must be 29
+a sum costs one work more, new names: line 4, price: requested[0] is 30, but must be 29
+a comparison costs one work more, today names: line 4, price: requested[0] is 26, but must be 25
+a comparison costs one work more, new names: line 4, price: requested[0] is 26, but must be 25
+a read costs two, today names: line 2, price: requested[0] is 2, but must be 1
+a read costs two, new names: line 2, price: requested[0] is 2, but must be 1
+a call costs two, today names: line 3, price: requested[0] is 2, but must be 1
+a call costs two, new names: line 3, price: requested[0] is 2, but must be 1
+a sum is one too large, today names: line 4, result: fragments[5].binary_digits is "111", but must be "110"
+a sum is one too large, new names: line 4, result: fragments[5].binary_digits is "111", but must be "110"
+3 and 5 are equal, today names: line 4, result: fragments[3].header.alternative is 1, but must be 0
+3 and 5 are equal, new names: line 4, result: fragments[3].header.alternative is 1, but must be 0
+the last digit is read as 0, today names: line 4, digit-reads: fragments[3].digit_reads[2].digit is 0, but must be 1
+the last digit is read as 0, new names: line 4, digit-reads: fragments[3].digit_reads[2].digit is 0, but must be 1
+the second rule is taken though the first head matches, today names: line 4, rule-selection: rejected has 1 entries, but must have 0
+the second rule is taken though the first head matches, new names: line 4, rule-selection: rejected has 1 entries, but must have 0
+the other branch is taken, today names: line 4, analysis: selection.body.occurrence is "z", but must be "x"
+the other branch is taken, new names: line 4, analysis: selection.body.occurrence is "z", but must be "x"
+an interrupted event releases nothing, today names: line 2, steps: fragments has 4 entries, but must have 5
+an interrupted event releases nothing, new names: line 2, steps: fragments has 4 entries, but must have 5
+formed values are counted from 2, today names: line 3, name: fragments[3].reference[1] is 2, but must be 1
+formed values are counted from 2, new names: line 3, name: fragments[3].reference[1] is 2, but must be 1
+13 faults, each under both namings, 0 with another answer than expected
+
+$ python3 -I test/damaged.py EVALUATOR 20000
+Damaged start documents: 20000, each for both observers and under both namings
+  how the runs end: failure 250, refused before entry 2843, result 3687, stop: construction 475, stop: interruption 359, stop: work 1558, tool error 30828
+  of another edition, where the checker only says so: 203
+  starts with a wrong answer: 0
+
+$ python3 -I test/measure.py EVALUATOR
+The reference prints today's names only, so these runs use them (--names today).
+run            size     lines        MB   seconds  us per line  memory MB  answer
+spin           1000      2002       3.8      0.06           30       15.2  accepted
+spin          10000     20002      38.3      0.39           20       15.6  accepted
+spin         100000    200002     387.0      3.51           18       15.6  accepted
+flip           1000      6003      10.6      0.13           22       15.6  accepted
+flip          10000     60003     107.0      1.10           18       15.6  accepted
+flip         100000    600003    1082.3     10.34           17       15.6  accepted
+countdown      1000      9010      20.3      0.20           22       15.6  accepted
+countdown     10000     90010     207.1      1.98           22       15.6  accepted
+countdown     40000    360010     838.9      7.56           21       19.0  accepted
+deep             10       110       0.3      0.02          188       15.6  accepted
+deep            100      1010       8.5      0.07           67       15.6  accepted
+deep            400      4010     109.0      0.53          132       15.6  accepted
+
+$ python3.11 -I test/run.py EVALUATOR 100 true     (Python 3.11.15)
+Starts of edition 3: 246, each for both observers and under both namings: 984 records, 18788 lines
+  how the runs end: failure 28, refused before entry 53, result 203, stop: construction 44, stop: interruption 24, stop: work 136, tool error 4
+  accepted 984, rejected 0
+Starts at and just beyond a limit: 11, each for both observers and under both namings: 44 records, 100 lines
+  how the runs end: failure 4, result 10, tool error 8
+  accepted 44, rejected 0
+Random programs: 100, each for both observers and under both namings: 400 records, 17470 lines
+  how the runs end: failure 5, refused before entry 14, result 125, stop: construction 4, stop: interruption 8, stop: work 35, tool error 9
+  accepted 400, rejected 0
+true: as it must be
+
+$ python3.12 -I test/run.py EVALUATOR 100 true     (Python 3.12.13)
+Starts of edition 3: 246, each for both observers and under both namings: 984 records, 18788 lines
+  how the runs end: failure 28, refused before entry 53, result 203, stop: construction 44, stop: interruption 24, stop: work 136, tool error 4
+  accepted 984, rejected 0
+Starts at and just beyond a limit: 11, each for both observers and under both namings: 44 records, 100 lines
+  how the runs end: failure 4, result 10, tool error 8
+  accepted 44, rejected 0
+Random programs: 100, each for both observers and under both namings: 400 records, 17470 lines
+  how the runs end: failure 5, refused before entry 14, result 125, stop: construction 4, stop: interruption 8, stop: work 35, tool error 9
+  accepted 400, rejected 0
+true: as it must be
+
+test/faults.py gives the same output on 3.11.15 and 3.12.13.
+
+Wrong records that the checker did not notice: none.
+
+NOT RUN
+-------
+- The new names against an evaluator that prints them. None exists yet, so those records come from test/rename.py.
+- Python 3.13 and 3.14, and any system but Linux x86_64.
+- The reference built on Windows, for which the digests were recorded.
+- Records of compiled programs.
+- Memory with the new names on records of an evaluator. README.md gives numbers from records that the checker formed itself.
+- Altered records of more than 60 lines or 1 MB. Of those only the true ones were checked.
+- One-time checks whose programs are not in this folder: the comparison of the new names with a third evaluator, and the
+  tests of the two agents that attacked and reviewed the checker (README.md, "How it was made").
